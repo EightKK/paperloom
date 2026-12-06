@@ -112,6 +112,7 @@ const column = (extra: Partial<ColumnSummary> = {}): ColumnSummary => ({
   label: '品名',
   width: '比率 1',
   widthMm: undefined,
+  cellHeightMm: undefined,
   fit: 'wrap',
   barcode: undefined,
   ...extra,
@@ -143,5 +144,25 @@ describe('fixedTableCapacitiesOf', () => {
       undefined,
       undefined,
     ]);
+  });
+
+  it('wrapShrink の列は、text の wrapShrink と同じくセルの高さを行の高さで割って行数を数える', () => {
+    const widthMm = 25.4 + DEFAULTS.tableCellPaddingMm * 2;
+    // セルの高さ 1in（96px）を、1行 12px（7.5pt × 1.2）で割ると8行。
+    const columns = [
+      column({ widthMm, cellHeightMm: 25.4, fit: 'wrapShrink' }),
+      column({ widthMm, cellHeightMm: 25.4, fit: 'shrink' }),
+      column({ widthMm, cellHeightMm: 25.4, fit: 'clip' }),
+    ];
+    expect(fixedTableCapacitiesOf(columns, style, measure)).toEqual([
+      { fullPerLine: 9, halfPerLine: 19, lines: 8 },
+      { fullPerLine: 9, halfPerLine: 19, lines: 1 },
+      { fullPerLine: 9, halfPerLine: 19, lines: 1 },
+    ]);
+  });
+
+  it('1行も入らない低いセルでも、wrapShrink の列は1行と数える', () => {
+    const columns = [column({ widthMm: 30, cellHeightMm: 1, fit: 'wrapShrink' })];
+    expect(fixedTableCapacitiesOf(columns, style, measure)[0]?.lines).toBe(1);
   });
 });

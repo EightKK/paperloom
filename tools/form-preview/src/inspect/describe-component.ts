@@ -36,6 +36,12 @@ export interface ColumnSummary {
   readonly width: string;
   /** fixedTable の列の幅（mm）。table の列は比率で決まるので undefined。 */
   readonly widthMm: number | undefined;
+  /**
+   * fixedTable の列の（上段の）セルの高さ（mm）。行の高さで、下段（lower）のある列はその半分
+   * （描画の決まりの写し：packages/vue/src/layout/fixed-table-layout.ts の tierBoxesOf）。
+   * table の行の高さは文字で決まるので undefined。
+   */
+  readonly cellHeightMm: number | undefined;
   readonly fit: TextFit;
   readonly barcode: string | undefined;
 }
@@ -129,6 +135,10 @@ function columnsOf(component: Component, definition: FormDefinition): ColumnSumm
     label: listFieldLabelOf(definition.inputs, column.field, component.source),
     width: 'widthMm' in column ? `${column.widthMm}mm` : `比率 ${column.weight}`,
     widthMm: 'widthMm' in column ? column.widthMm : undefined,
+    cellHeightMm:
+      component.type === 'fixedTable'
+        ? component.rowHeightMm / (column.lower === undefined ? 1 : 2)
+        : undefined,
     fit: 'widthMm' in column ? (column.fit ?? DEFAULTS.fixedTableCellFit) : 'wrap',
     barcode: column.barcode?.symbology,
   }));

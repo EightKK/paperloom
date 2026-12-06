@@ -114,6 +114,40 @@ describe('describeComponent', () => {
     expect(describeComponent(fixedTable, '/body/children/0')?.textStyle?.minFontPt).toBe(4);
   });
 
+  it('固定行数の表の列は、セルの高さ（下段のある列は行の高さの半分）とセルの行の高さを持つ', () => {
+    const fixedTable = {
+      ...itemLabel,
+      body: {
+        type: 'box',
+        children: [
+          {
+            type: 'fixedTable',
+            source: 'lines',
+            xMm: 0,
+            yMm: 0,
+            rowHeightMm: 8,
+            columns: [
+              { header: '品名', field: 'code', widthMm: 40, fit: 'wrapShrink' },
+              {
+                header: 'コード',
+                field: 'code',
+                widthMm: 20,
+                lower: { header: '金額', field: 'amount' },
+              },
+            ],
+          },
+        ],
+      },
+    } as FormDefinition;
+    const summary = describeComponent(fixedTable, '/body/children/0');
+    expect(summary?.columns.map((column) => [column.cellHeightMm, column.fit])).toEqual([
+      [8, 'wrapShrink'],
+      [4, 'shrink'],
+    ]);
+    // 描画（paperloom.css の .pl-cell__content）と同じ、セルの行の高さ。
+    expect(summary?.textStyle?.lineHeight).toBe(1.15);
+  });
+
   it('固定の文言の部品', () => {
     const summary = describeComponent(itemLabel, '/body/children/0');
     expect(summary?.content).toEqual({ kind: 'text', text: '現品票' });

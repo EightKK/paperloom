@@ -15,8 +15,15 @@ import {
  * - text：packages/vue/src/components/nodes/TextNode.vue（fit・fontPt・minFontPt）と
  *   packages/vue/src/layout/text-style.ts（lineHeight・align・writingMode・太字）
  * - table・fixedTable：packages/vue/src/components/nodes/TableNode.vue・FixedTableNode.vue（fontPt・縮小の下限）と
- *   packages/vue/src/layout/fixed-table-cells.ts（列の fit）
+ *   packages/vue/src/layout/fixed-table-cells.ts（列の fit）、packages/vue/src/paperloom.css（fixedTable のセルの
+ *   行の高さ。.pl-cell__content）
  */
+
+/**
+ * 固定行数の表のセルの行の高さ（文字の大きさに対する倍率）。定義では変えられず、描画が決める
+ * （paperloom.css の .pl-cell__content と、Java の FixedTableDrawer の CELL_LINE_HEIGHT）。
+ */
+const FIXED_TABLE_CELL_LINE_HEIGHT = 1.15;
 
 /** 文字の収め方。 */
 export type TextFit = NonNullable<TextComponent['fit']>;
@@ -71,7 +78,8 @@ function textComponentStyleOf(
 
 /**
  * 表全体の文字の設定。列ごとの収め方と揃えは列（ColumnSummary）に出すので、ここでは表全体の既定を出す。
- * 表は表全体の太字と行の高さを指定できない（太字は rowStyles で行ごとに変える）ので、太字にせず、行の高さは既定にする。
+ * 表は表全体の太字と行の高さを指定できない（太字は rowStyles で行ごとに変える）ので、太字にせず、行の高さは
+ * 描画が使う値（table は既定、fixedTable はセルの行の高さ）にする。
  */
 function tableStyleOf(
   component: TableComponent | FixedTableComponent,
@@ -86,7 +94,8 @@ function tableStyleOf(
     fit: component.type === 'fixedTable' ? DEFAULTS.fixedTableCellFit : 'wrap',
     minFontPt: Math.min(DEFAULTS.shrinkMinFontPt, fontPt),
     align: DEFAULTS.horizontalAlign,
-    lineHeight: DEFAULTS.lineHeight,
+    lineHeight:
+      component.type === 'fixedTable' ? FIXED_TABLE_CELL_LINE_HEIGHT : DEFAULTS.lineHeight,
     isVertical: false,
   };
 }

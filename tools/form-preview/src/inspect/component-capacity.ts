@@ -115,7 +115,9 @@ export function flowTableCapacitiesOf(
 
 /**
  * 固定行数の表（fixedTable）の列ごとの、1つのセルに入る目安。
- * 列の幅は定義の widthMm から、セルの内側の余白を除いて求める。1行に収める。バーコードの列は undefined。
+ * 列の幅は定義の widthMm から、セルの内側の余白を除いて求める。fit が wrapShrink の列は、text の wrapShrink と
+ * 同じく、セルの高さ（定義の行の高さから求めた cellHeightMm）で行数を数える。ほかの収め方の列は1行に収める。
+ * バーコードの列は undefined。
  */
 export function fixedTableCapacitiesOf(
   columns: readonly ColumnSummary[],
@@ -127,15 +129,21 @@ export function fixedTableCapacitiesOf(
   const paddingPx = DEFAULTS.tableCellPaddingMm * 2 * CSS_PX_PER_MM;
   return columns.map((column) => {
     if (column.widthMm === undefined || column.barcode !== undefined) return undefined;
+    // セルは上下の余白を持たない（paperloom.css の .pl-cell）ので、セルの高さがそのまま文字に使える高さになる。
+    const heightMm = column.fit === 'wrapShrink' ? column.cellHeightMm : undefined;
     return estimateCapacity({
       ...cell,
       widthPx: column.widthMm * CSS_PX_PER_MM - paddingPx,
-      isSingleLine: true,
+      heightPx: heightMm === undefined ? undefined : heightMm * CSS_PX_PER_MM,
+      isSingleLine: heightMm === undefined,
     });
   });
 }
 
-/** 表のセルの、幅と収め方を除いた値。表の文字は横書きで、セルの高さは数えない。 */
+/**
+ * 表のセルの、幅と収め方を除いた値。表の文字は横書き。セルの高さは、行数を数えるとき（fixedTable の
+ * wrapShrink の列）だけ呼び出し側で渡す。
+ */
 function cellMetricsOf(
   style: TextStyleSummary,
   measure: MeasureCharacterWidths,
