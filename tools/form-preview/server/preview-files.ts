@@ -18,6 +18,12 @@ import {
  * 開発用のツールなので、フォルダの外のファイルは返さないことだけを守り、認証などは持たない。
  * フォルダの外は、パスの形（..・別のドライブ）だけでなく、リンク（シンボリックリンク・ジャンクション）を
  * たどった実際の場所でも確かめる。
+ *
+ * 確認用のスクリプト（scripts/lib/static-server.mjs）と作例の開発サーバ（examples/business-app/frontend/forms-middleware.ts）
+ * にも、ファイルの種類の表とファイルを返す処理がある。まとめないのは、依存の向き（開発標準 2章）のため。tools は表で
+ * 下の段にある scripts に依存できず、作例（examples）も依存してよいものにない。作例も表で上の段なので tools に
+ * 依存できない。3つが依存できる共通の置き場もない（core は Node.js を使わない）。
+ * どれかを直すときは、ほかの2つにも同じ問題がないか確かめる。
  */
 
 const CONTENT_TYPES: Readonly<Record<string, string>> = {
