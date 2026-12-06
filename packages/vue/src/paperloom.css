@@ -165,8 +165,13 @@
   position: relative;
 }
 
-/* 枠線は子の上に重ねた SVG で描き、子の位置をずらさない。 */
-.pl-box__stroke {
+/*
+ * 子の上に重ねて線を描く SVG（box の枠線・桁枠の線・固定行数の表の罫線）。部品の枠いっぱいに重ねて、
+ * 子の位置をずらさない。操作は下の要素に通す。
+ */
+.pl-box__stroke,
+.pl-cells__lines,
+.pl-fixed-table__grid {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -212,10 +217,17 @@
 
 .pl-text__content {
   display: block;
-  /*
-   * 空白と改行文字は書いたとおりに残す（prefix・suffix の空白がまとめられて消えないように）。
-   * 禁則処理は厳しめにする。
-   */
+}
+
+/*
+ * 折り返す文字（text の部品、流し込み型の表の見出し・セル・emptyText、wrapShrink の固定行数の表のセル）。
+ * 空白と改行文字は書いたとおりに残す（Java の描画と同じ。prefix・suffix の空白や padStart で埋めた空白が
+ * まとめられて消えず、値の中の改行も残るように）。禁則処理は厳しめにする。
+ */
+.pl-text__content,
+.pl-table th,
+.pl-table td,
+.pl-cell--wrap-shrink > .pl-cell__content {
   white-space: pre-wrap;
   line-break: strict;
   overflow-wrap: anywhere;
@@ -234,15 +246,6 @@
 .pl-cells__cell {
   flex: none;
   text-align: center;
-}
-
-.pl-cells__lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
 }
 
 .pl-text--clip > .pl-text__content,
@@ -365,17 +368,11 @@
   table-layout: fixed;
 }
 
-/*
- * 見出し・セル・emptyText の文字は、text の部品と同じく空白と改行文字を書いたとおりに残して折り返す
- * （Java の描画と同じ。padStart で埋めた空白や、値の中の改行が消えないように）。
- */
+/* 見出し・セル・emptyText の文字は、text の部品と同じ規則で折り返す（「文字」の節）。 */
 .pl-table th,
 .pl-table td {
   padding: var(--pl-table-cell-padding);
   vertical-align: top;
-  white-space: pre-wrap;
-  line-break: strict;
-  overflow-wrap: anywhere;
 }
 
 /* 1次元バーコードの列は、隣の列の文字が読み取りの邪魔をしないよう左右を広く空ける。 */
@@ -456,15 +453,6 @@
   width: 100%;
 }
 
-.pl-fixed-table__grid {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-
 /* セルの左右の余白は、表の部品が CSS 変数で渡す（既定値は DEFAULTS.tableCellPaddingMm）。 */
 .pl-cell {
   position: absolute;
@@ -475,17 +463,14 @@
   overflow: hidden;
 }
 
+/*
+ * セルの文字は1行で描く（clip・shrink）。折り返してから縮小するセル（fit: wrapShrink）は、
+ * text の部品と同じ規則で折り返す（「文字」の節の .pl-cell--wrap-shrink）。
+ */
 .pl-cell__content {
   display: block;
   line-height: 1.15;
   white-space: pre;
-}
-
-/* 折り返してから縮小するセル（fit: wrapShrink）。折り返しの規則は text の部品と同じ。 */
-.pl-cell--wrap-shrink > .pl-cell__content {
-  white-space: pre-wrap;
-  line-break: strict;
-  overflow-wrap: anywhere;
 }
 
 /* ---- 利用側のアプリ用 ---- */
