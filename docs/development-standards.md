@@ -16,15 +16,17 @@ Paperloom の開発で守る決まりごとをまとめます。人もAIも、�
 
 ## 2. 全体構成と依存の向き
 
-| 場所                    | 役割                                                                                               | 依存してよいもの                                  |
-| ----------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `packages/core`         | 帳票定義の型・検証、値の解決と書式、ページ分割、バーコード生成、発行記録。画面や印刷を知らない     | zod、bwip-js                                      |
-| `packages/vue`          | 帳票定義をVueの画面部品に描画する。印刷用CSSの生成、印刷の呼び出し、画面上の診断                   | `@paperloom/core`、vue                            |
-| `packages/pdfbox`       | 帳票定義から Java（PDFBox）で PDF を作る。同じ形式の規則を Java で実装したもの。画面には依存しない | PDFBox、Jackson（JSON Schema は `schema` の写し） |
-| `examples/business-app` | 業務アプリの作例（Vue の画面と Spring Boot のサーバ）と、作例の帳票定義・印字データ（`forms`）     | 上の3つ                                           |
-| `tools/form-preview`    | 帳票定義を業務アプリなしでブラウザに描画して確かめる開発用のツール（`npm run form-preview`）       | `@paperloom/core`、`@paperloom/vue`、vue          |
-| `schema`                | coreから生成したJSON Schema。手で編集しない                                                        | なし                                              |
-| `docs`                  | 開発標準、構成、帳票定義の仕様、設計判断の記録                                                     | なし                                              |
+| 場所                    | 役割                                                                                                                                   | 依存してよいもの                                                 |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `packages/core`         | 帳票定義の型・検証、値の解決と書式、ページ分割、バーコード生成、発行記録。画面や印刷を知らない                                         | zod、bwip-js                                                     |
+| `packages/vue`          | 帳票定義をVueの画面部品に描画する。印刷用CSSの生成、印刷の呼び出し、画面上の診断                                                       | `@paperloom/core`、vue                                           |
+| `packages/pdfbox`       | 帳票定義から Java（PDFBox）で PDF を作る。同じ形式の規則を Java で実装したもの。画面には依存しない                                     | PDFBox、Jackson（JSON Schema は `schema` の写し）                |
+| `examples/business-app` | 業務アプリの作例（Vue の画面と Spring Boot のサーバ）と、作例の帳票定義・印字データ（`forms`）                                         | 上の3つ                                                          |
+| `tools/form-preview`    | 帳票定義を業務アプリなしでブラウザに描画して確かめる開発用のツール（`npm run form-preview`）                                           | `@paperloom/core`、`@paperloom/vue`、vue                         |
+| `scripts`               | 確認と生成のコマンド（`render-check`・`print-check`・`compare-renderers`・`npm run schema` など）。共通の処理は `scripts/lib` に置く   | ビルドした `@paperloom/core` と作例の画面、playwright-core、vite |
+| `test`                  | リポジトリ全体のテスト（スクリプト、生成物と写しの一致、ESLint の規則）と、core と Java のテストが同じ入力と期待値を読む `test/parity` | 上のすべて                                                       |
+| `schema`                | coreから生成したJSON Schema。手で編集しない                                                                                            | なし                                                             |
+| `docs`                  | 開発標準、構成、帳票定義の仕様、設計判断の記録                                                                                         | なし                                                             |
 
 - 依存は表の上から下への一方向だけにします。coreがvueや画面（DOM）に依存してはいけません。
 - 画面での表示と印刷はブラウザに任せます（[ADR 0001](adr/0001-delegate-printing-to-browser.md)）。サーバで PDF を作るときは、Java のライブラリ（`packages/pdfbox`）を使えます（[ADR 0004](adr/0004-java-renderer.md)）。

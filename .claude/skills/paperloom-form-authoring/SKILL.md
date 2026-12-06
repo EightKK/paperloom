@@ -30,6 +30,7 @@ If this skill and the Paperloom repo disagree, the repo wins: `schema/form-defin
    - `render-check` (when available) reports no errors and no unexplained warnings.
    - The page count is what you expect.
    - You have looked at the page images.
+   - Inside the Paperloom repo, for a form in the example catalog (`examples/business-app/forms/catalog.json`), `npm run compare-renderers -- --only <id>` reports that the browser and Java outputs match (needs Maven and `pdftoppm`).
 
 ## Workflow: new form
 
@@ -69,6 +70,7 @@ If this skill and the Paperloom repo disagree, the repo wins: `schema/form-defin
    - Image `src` paths resolve from the folder that holds `catalog.json`. Use `--assets <dir>` to override this.
    - Without the repo, skip this step. Size every box conservatively with `references/layout.md`, and tell the user that rendering was not checked.
 8. Register the form in `catalog.json`: `id`, `title`, `publishedVersion`, `versions[{version, file, note}]`, `datasets[{id, name, file}]`.
+9. Inside the Paperloom repo, when the form is in the example catalog, run `npm run compare-renderers -- --only <id>` and fix any mismatch between the browser and Java.
 
 ## Workflow: update
 

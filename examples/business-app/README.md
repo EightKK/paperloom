@@ -46,20 +46,20 @@
 
 ## サーバの API
 
-| API                                                                                      | 内容                                                                       |
-| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `GET /forms/…`                                                                           | 帳票の置き場のファイル                                                     |
-| `GET /api/status`                                                                        | サーバで PDF を作れるか（書体がそろっているか）                            |
-| `GET /api/samples/pdf?form=&version=&dataset=`                                           | 帳票の見本の PDF                                                           |
-| `GET /api/labels/shipments`、`GET /api/labels/shipments/{出荷}`                          | 出荷の一覧、出荷のラベル（帳票定義と印字データ）                           |
-| `GET /api/labels/shipments/{出荷}/labels.pdf`                                            | 出荷のすべての箱のラベルの PDF                                             |
-| `GET /api/labels/setup`、`POST /api/labels/setup/customer-e`・`broken`・`reset`          | ラベルの設定、得意先 E を足す・誤りのある帳票定義を置く・元に戻す          |
-| `GET /api/mes/state`                                                                     | 製造指図の一覧と進み具合                                                   |
-| `GET /api/mes/orders/{指図}/traveler`、`…/instruction?op=`                               | 工程管理票・作業指示書の印字データ                                         |
-| `GET /api/mes/orders/{指図}/traveler.pdf`・`instruction.pdf?op=`・`work-pack.pdf`        | 工程管理票・作業指示書・作業パック（工程管理票と全工程の作業指示書）の PDF |
-| `GET /api/mes/open-travelers.pdf`、`GET /api/mes/scan.pdf?code=OP:指図:工程`             | 未完了の指図の工程管理票（日次）、工程の QR を読んだときの作業指示書       |
-| `POST /api/mes/orders/{指図}/advance`、`POST /api/mes/simulation`、`POST /api/mes/reset` | 実績を進める・模擬を動かす（`{"running": true}`）・初期状態に戻す          |
-| `GET /api/mes/events`                                                                    | 実績の更新の配信（Server-Sent Events の `mes`）                            |
+| API                                                                                      | 内容                                                                         |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `GET /forms/…`                                                                           | 帳票の置き場のファイル                                                       |
+| `GET /api/status`                                                                        | サーバで PDF を作れるか（書体がそろっているか）                              |
+| `GET /api/samples/pdf?form=&version=&dataset=&labelSkip=`                                | 帳票の見本の PDF（`labelSkip` はラベル用紙の使用済みの面の数。省略すると 0） |
+| `GET /api/labels/shipments`、`GET /api/labels/shipments/{出荷}`                          | 出荷の一覧、出荷のラベル（帳票定義と印字データ）                             |
+| `GET /api/labels/shipments/{出荷}/labels.pdf`                                            | 出荷のすべての箱のラベルの PDF                                               |
+| `GET /api/labels/setup`、`POST /api/labels/setup/customer-e`・`broken`・`reset`          | ラベルの設定、得意先 E を足す・誤りのある帳票定義を置く・元に戻す            |
+| `GET /api/mes/state`                                                                     | 製造指図の一覧と進み具合                                                     |
+| `GET /api/mes/orders/{指図}/traveler`、`…/instruction?op=`                               | 工程管理票・作業指示書の印字データ                                           |
+| `GET /api/mes/orders/{指図}/traveler.pdf`・`instruction.pdf?op=`・`work-pack.pdf`        | 工程管理票・作業指示書・作業パック（工程管理票と全工程の作業指示書）の PDF   |
+| `GET /api/mes/open-travelers.pdf`、`GET /api/mes/scan.pdf?code=OP:指図:工程`             | 未完了の指図の工程管理票（日次）、工程の QR を読んだときの作業指示書         |
+| `POST /api/mes/orders/{指図}/advance`、`POST /api/mes/simulation`、`POST /api/mes/reset` | 実績を進める・模擬を動かす（`{"running": true}`）・初期状態に戻す            |
+| `GET /api/mes/events`                                                                    | 実績の更新の配信（Server-Sent Events の `mes`）                              |
 
 誤りは RFC 9457 の形（`detail` に画面に出せる文）で返します。
 

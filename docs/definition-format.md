@@ -590,6 +590,7 @@
 6. `npm run render-check -- <定義.json> <データ.json>` で描画し、出力されたページの画像で見た目を確かめる。`render.*` の診断が出ないようにする。
 7. `npm run sample-data -- <定義.json> <データ.json> --out <試験.json>` で、いちばん長い・大きい・多い印字データを作り、`render-check` で描いて、はみ出しや改ページを確かめる。
 8. 印刷するプリンタが決まっていれば、`npm run validate -- <定義.json> --lint --dpi <解像度>`（白黒なら `--monochrome`）で点検する。
+9. 作例の一覧（`examples/business-app/forms/catalog.json`）に加えた帳票は、`npm run compare-renderers -- --only <帳票の id>` で Java の結果とも突き合わせる。
 
 AI に作業させるときは、[帳票定義を書くための SKILL](../.claude/skills/paperloom-form-authoring/SKILL.md) を使います。この文書の内容を英語で短くまとめ、手順・寸法の目安・テンプレートを加えたものです。
 

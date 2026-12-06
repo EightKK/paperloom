@@ -6,6 +6,7 @@ schema/
 package-lock.json
 docs/definition-reference.md
 .claude/skills/paperloom-form-authoring/scripts/validate.mjs
-# Java のライブラリが jar に入れる JSON Schema（schema/ の写し。npm run schema が書き出す）
+# Java のライブラリが jar に入れる生成物（JSON Schema の写し・GS1 の AI の表・書体にある文字の表。
+# npm run schema・gs1-syntax・font-coverage が書き出す）
 packages/pdfbox/src/main/resources/
 target/
