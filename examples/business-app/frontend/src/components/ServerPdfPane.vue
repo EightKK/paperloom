@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue';
-import { ApiError } from '../api/http.js';
+import { getBlob, messageOf } from '../api/http.js';
 
 /**
  * サーバ（Java）が作った PDF を、画面の中に表示する。PDF を受け取ってから表示するので、サーバの誤り
@@ -25,19 +25,14 @@ async function load(): Promise<void> {
   loading.value = true;
   error.value = '';
   try {
-    const response = await fetch(props.url, { cache: 'no-store' });
-    if (!response.ok) {
-      const problem = (await response.json().catch(() => ({}))) as { detail?: string };
-      throw new ApiError(problem.detail ?? `HTTP ${response.status}`, response.status);
-    }
-    const blob = await response.blob();
+    const blob = await getBlob(props.url);
     if (current !== request) return;
     release();
     objectUrl.value = URL.createObjectURL(blob);
   } catch (cause) {
     if (current !== request) return;
     release();
-    error.value = cause instanceof Error ? cause.message : String(cause);
+    error.value = messageOf(cause);
   } finally {
     if (current === request) loading.value = false;
   }

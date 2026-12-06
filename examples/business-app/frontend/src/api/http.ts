@@ -18,7 +18,8 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+/** 要求を送り、成功した応答を返す。接続できないときと、サーバが誤りを返したときは ApiError にする。 */
+async function request(path: string, init?: RequestInit): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(apiUrl(path), { cache: 'no-store', ...init });
@@ -35,19 +36,25 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       response.status,
     );
   }
-  return (await response.json()) as T;
+  return response;
 }
 
-export function getJson<T>(path: string): Promise<T> {
-  return request<T>(path);
+export async function getJson<T>(path: string): Promise<T> {
+  return (await (await request(path)).json()) as T;
 }
 
-export function postJson<T>(path: string, body?: unknown): Promise<T> {
-  return request<T>(path, {
+export async function postJson<T>(path: string, body?: unknown): Promise<T> {
+  const response = await request(path, {
     method: 'POST',
     headers: body === undefined ? undefined : { 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  return (await response.json()) as T;
+}
+
+/** ファイル（サーバの PDF など）を受け取る。誤りは getJson と同じく ApiError にする。 */
+export async function getBlob(path: string): Promise<Blob> {
+  return (await request(path)).blob();
 }
 
 /** 誤りを画面に出す文にする。 */

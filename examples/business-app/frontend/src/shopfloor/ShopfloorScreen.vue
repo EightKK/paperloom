@@ -6,6 +6,8 @@ import type { FitMode } from '../components/fit-mode.js';
 import IssueSummary from '../components/IssueSummary.vue';
 import SheetViewer from '../components/SheetViewer.vue';
 import OrderList from './OrderList.vue';
+import { updatedAtText } from './order-text.js';
+import { documentPdfPath, OPEN_TRAVELERS_PDF_PATH, workPackPdfPath } from './pdf-paths.js';
 import { routeToSearch, type DocumentKind, type OperationChoice, type Route } from './route.js';
 import { useDocument } from './use-document.js';
 import { shopfloorPdfUrl, useShopfloor } from './use-shopfloor.js';
@@ -37,18 +39,17 @@ const order = computed(() =>
 const sheet = useDocument(orderNo, doc, op, revision);
 const issues = computed(() => [...sheet.issues.value, ...sheet.renderIssues.value]);
 const updatedAt = computed(() =>
-  (shopfloor.state.value?.updatedAt ?? '').replace(/^(\d{4})-(\d{2})-(\d{2})T/, '$1/$2/$3 '),
+  updatedAtText(shopfloor.state.value?.updatedAt, { withYear: true }),
 );
 const canPdf = computed(() => props.server?.pdf === true);
 const pdfTitle = computed(() => (canPdf.value ? undefined : props.server?.message));
 
 /** 今見ている帳票の、サーバで作る PDF。 */
-const documentPdfUrl = computed(() => {
-  const no = encodeURIComponent(orderNo.value ?? '');
-  return doc.value === 'traveler'
-    ? shopfloorPdfUrl(`orders/${no}/traveler.pdf`)
-    : shopfloorPdfUrl(`orders/${no}/instruction.pdf?op=${op.value}`);
-});
+const documentPdfUrl = computed(() =>
+  shopfloorPdfUrl(documentPdfPath(orderNo.value ?? '', doc.value, op.value)),
+);
+/** 今の製造指図の作業パック（工程管理票と全工程の作業指示書を1つにした PDF）。 */
+const workPackPdfUrl = computed(() => shopfloorPdfUrl(workPackPdfPath(orderNo.value ?? '')));
 
 function currentRoute(view: Route['view']): Route {
   return { ...props.route, view, orderNo: orderNo.value, doc: doc.value, op: op.value };
@@ -132,7 +133,7 @@ onMounted(() => {
         class="link-button"
         :disabled="!canPdf"
         :title="pdfTitle"
-        @click="openPdf(shopfloorPdfUrl('open-travelers.pdf'))"
+        @click="openPdf(shopfloorPdfUrl(OPEN_TRAVELERS_PDF_PATH))"
       >
         日次：未完了の指図の工程管理票（サーバ PDF）
       </button>
@@ -185,9 +186,7 @@ onMounted(() => {
           type="button"
           :disabled="!canPdf || orderNo === undefined"
           :title="pdfTitle ?? '工程管理票と全工程の作業指示書を1つの PDF に'"
-          @click="
-            openPdf(shopfloorPdfUrl(`orders/${encodeURIComponent(orderNo ?? '')}/work-pack.pdf`))
-          "
+          @click="openPdf(workPackPdfUrl)"
         >
           作業パック（PDF）
         </button>

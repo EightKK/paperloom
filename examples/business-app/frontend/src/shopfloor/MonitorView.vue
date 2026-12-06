@@ -4,6 +4,7 @@ import { printDocument } from '@paperloom/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue';
 import SheetViewer from '../components/SheetViewer.vue';
 import type { Route } from './route.js';
+import { orderHeadlineOf, updatedAtText } from './order-text.js';
 import { evenStarts, useAutoPaging } from './use-auto-paging.js';
 import { useClock } from './use-clock.js';
 import { useDocument } from './use-document.js';
@@ -59,21 +60,12 @@ const paging = useAutoPaging(scroller, intervalSec, (maxScroll) =>
     : evenStarts((scroller.value?.clientHeight ?? 0) * SCREEN_STEP_RATIO, maxScroll),
 );
 
-const summary = computed(() => {
-  const target = order.value;
-  if (target === undefined) return undefined;
-  return {
-    item: `${target.itemCode}　${target.itemName}`,
-    lot: `${target.lotNo}・${target.quantity} ${target.unit}`,
-    progress: `${target.completed}／${target.total} 工程`,
-    current:
-      target.current === null ? '全工程 完了' : `${target.current.seq} ${target.current.name}`,
-    isUrgent: target.priority === '特急',
-  };
-});
+const summary = computed(() =>
+  order.value === undefined ? undefined : orderHeadlineOf(order.value),
+);
 
 const updatedAt = computed(() =>
-  (shopfloor.state.value?.updatedAt ?? '').replace(/^\d{4}-(\d{2})-(\d{2})T/, '$1/$2 '),
+  updatedAtText(shopfloor.state.value?.updatedAt, { withYear: false }),
 );
 const clockText = computed(() =>
   now.value.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),

@@ -2,7 +2,7 @@
 import { createPrintRecord, type Catalog, type PrintRecord } from '@paperloom/core';
 import { PaperloomDocument, printDocument } from '@paperloom/vue';
 import { computed, onMounted, ref, shallowRef, type PropType } from 'vue';
-import { apiUrl } from '../api/http.js';
+import { apiUrl, messageOf } from '../api/http.js';
 import type { ServerStatus } from '../api/types.js';
 import IssueList from '../components/IssueList.vue';
 import ServerPdfPane from '../components/ServerPdfPane.vue';
@@ -22,6 +22,7 @@ import {
 } from '../forms-source.js';
 import { useLatestLoad } from '../use-latest-load.js';
 import { labelSkipOf } from './label-skip.js';
+import { previewZoomOf, samplesPdfPath } from './samples-view.js';
 
 /**
  * 帳票の見本。帳票の一覧（forms/catalog.json）の帳票を、版と試し刷りのデータを選んで画面に描き、
@@ -33,10 +34,6 @@ import { labelSkipOf } from './label-skip.js';
 const props = defineProps({
   server: { type: Object as PropType<ServerStatus>, default: undefined },
 });
-
-/** ラベルのような小さい用紙は、画面で見やすいように拡大して表示する（印刷には影響しない）。 */
-const SMALL_PAPER_WIDTH_MM = 120;
-const SMALL_PAPER_ZOOM = 2;
 
 const catalog = shallowRef<Catalog>();
 const selection = shallowRef<Selection>();
@@ -66,19 +63,10 @@ const compares = ref(new URLSearchParams(location.search).get('compare') === '1'
 const canServerPdf = computed(() => props.server?.pdf === true && !isDirect.value);
 /** 今の帳票・版・データで、サーバが作る PDF。 */
 const serverPdfUrl = computed(() => {
-  const current = selection.value;
-  if (current === undefined || current.datasetId === undefined) return undefined;
-  const params = new URLSearchParams({
-    form: current.form.id,
-    version: String(current.version),
-    dataset: current.datasetId,
-    labelSkip: String(labelSkip.value),
-  });
-  return apiUrl(`api/samples/pdf?${params.toString()}`);
+  const path = samplesPdfPath(selection.value, labelSkip.value);
+  return path === undefined ? undefined : apiUrl(path);
 });
-const previewZoom = computed(() =>
-  (definition.value?.paper.widthMm ?? Infinity) < SMALL_PAPER_WIDTH_MM ? SMALL_PAPER_ZOOM : 1,
-);
+const previewZoom = computed(() => previewZoomOf(definition.value?.paper.widthMm));
 
 async function select(next: Selection): Promise<void> {
   selection.value = next;
@@ -139,7 +127,7 @@ onMounted(async () => {
     catalog.value = await loadCatalog();
     await select(selectionFromUrl(catalog.value, params));
   } catch (error) {
-    catalogError.value = error instanceof Error ? error.message : String(error);
+    catalogError.value = messageOf(error);
   }
 });
 </script>
