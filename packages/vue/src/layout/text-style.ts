@@ -1,12 +1,13 @@
 import { DEFAULTS, type TextComponent } from '@paperloom/core';
 import type { CSSProperties } from 'vue';
 import { pt } from './css-units.js';
-import { fontFamilyStyle } from './font-style.js';
+import { fontFamilyStyle, fontWeightOf } from './font-style.js';
 
 type HorizontalAlign = NonNullable<TextComponent['align']>;
 type VerticalAlign = NonNullable<TextComponent['verticalAlign']>;
 
-const JUSTIFY_BY_VERTICAL_ALIGN: Readonly<Record<VerticalAlign, string>> = {
+/** 縦方向の揃えを、flex の並びの位置（justify-content・align-items の値）にする。row の子の揃えでも使う。 */
+export const FLEX_ALIGN_BY_VERTICAL_ALIGN: Readonly<Record<VerticalAlign, string>> = {
   top: 'flex-start',
   middle: 'center',
   bottom: 'flex-end',
@@ -30,7 +31,7 @@ export function hasShrinkStrut(component: TextComponent): boolean {
  * 支えを重ねる枠（hasShrinkStrut）は1つの升の grid なので、升の中の位置（align-items）で決める。
  */
 export function textBoxStyle(component: TextComponent): CSSProperties {
-  const alignment = JUSTIFY_BY_VERTICAL_ALIGN[component.verticalAlign ?? DEFAULTS.verticalAlign];
+  const alignment = FLEX_ALIGN_BY_VERTICAL_ALIGN[component.verticalAlign ?? DEFAULTS.verticalAlign];
   return {
     color: component.color ?? DEFAULTS.textColor,
     backgroundColor: component.backgroundColor,
@@ -58,7 +59,7 @@ function writingModeStyle(component: TextComponent): CSSProperties {
 export function textContentStyle(component: TextComponent, fontPt: number): CSSProperties {
   return {
     fontSize: pt(fontPt),
-    fontWeight: component.bold === true ? 700 : 400,
+    fontWeight: fontWeightOf(component.bold === true),
     lineHeight: component.lineHeight ?? DEFAULTS.lineHeight,
     ...horizontalAlignStyle(component.align ?? DEFAULTS.horizontalAlign),
   };

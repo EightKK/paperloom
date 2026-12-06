@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { bodyPlacement, type FormDefinition, type RenderScope } from '@paperloom/core';
+import {
+  bodyPlacement,
+  rowsPerPageOf,
+  type FormDefinition,
+  type RenderScope,
+} from '@paperloom/core';
 import { provide, type PropType } from 'vue';
 import { renderContextKey, type AssetResolver } from '../injection.js';
 import { BODY_PATH } from '../layout/flow-break.js';
@@ -25,8 +30,7 @@ provide(renderContextKey, {
     return props.resolveAsset;
   },
   get rowsPerPage() {
-    const { pagination } = props.definition;
-    return pagination.mode === 'fixedRows' ? pagination.rowsPerPage : 0;
+    return rowsPerPageOf(props.definition.pagination);
   },
   get formats() {
     return props.definition.formats ?? {};

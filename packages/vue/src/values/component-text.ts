@@ -1,4 +1,5 @@
 import {
+  evaluateCondition,
   formatValue,
   resolveFieldValue,
   resolveRowValue,
@@ -10,6 +11,7 @@ import {
   type Row,
   type TableColumn,
   type TextComponent,
+  type Watermark,
 } from '@paperloom/core';
 
 /**
@@ -31,13 +33,35 @@ export function textOf(
   return formatValue(resolveFieldValue(component.field, scope), component, formats);
 }
 
+/** 固定の文言（text）か参照（field）を持つもの。barcode 部品と透かし。 */
+interface PlainSource {
+  readonly text?: string | undefined;
+  readonly field?: string | undefined;
+}
+
+/** 固定の文言か、参照した値をそのまま文字にしたもの。書式は使わない。値がなければ空文字。 */
+function plainTextOf(source: PlainSource, scope: RenderScope): string {
+  if (source.text !== undefined) {
+    return source.text;
+  }
+  const value = source.field === undefined ? null : resolveFieldValue(source.field, scope);
+  return value === null ? '' : String(value);
+}
+
 /** バーコードにする値。表示用の書式は使わず、値をそのまま文字にする。 */
 export function barcodeValueOf(component: BarcodeComponent, scope: RenderScope): string {
-  if (component.text !== undefined) {
-    return component.text;
+  return plainTextOf(component, scope);
+}
+
+/**
+ * 透かしの文言。when を満たさないときと、値が空のときは空文字（透かしを描かない）。
+ * 書式は使わず、値をそのまま文字にする（「控」「再発行」などの文言を部ごとに出す）。
+ */
+export function watermarkTextOf(watermark: Watermark, scope: RenderScope): string {
+  if (watermark.when !== undefined && !evaluateCondition(watermark.when, scope)) {
+    return '';
   }
-  const value = component.field === undefined ? null : resolveFieldValue(component.field, scope);
-  return value === null ? '' : String(value);
+  return plainTextOf(watermark, scope);
 }
 
 /**

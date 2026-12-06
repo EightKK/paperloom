@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { DEFAULTS, type TextComponent } from '@paperloom/core';
-import { computed, type PropType } from 'vue';
-import type { Placement } from '@paperloom/core';
+import { computed } from 'vue';
+import { nodeProps } from '../../injection.js';
 import { mm } from '../../layout/css-units.js';
 import { placementStyle } from '../../layout/placement-style.js';
+import { insetRect, viewBoxOf } from '../../layout/stroke.js';
 import { cellCharacters, cellDividersMm } from '../../layout/text-cells.js';
 import { textBoxStyle, textContentStyle } from '../../layout/text-style.js';
 
 /** 1文字ずつ同じ幅の枠に入れて描く文字（text の cells）。 */
 const props = defineProps({
-  node: { type: Object as PropType<TextComponent>, required: true },
-  path: { type: String, required: true },
-  placement: { type: String as PropType<Placement>, required: true },
+  ...nodeProps<TextComponent>(),
+  /** 表示する文字（TextNode が値と書式から決めたもの）。 */
   text: { type: String, required: true },
 });
 
@@ -25,6 +25,8 @@ const cellWidth = computed(() => mm(widthMm.value / cells.value.count));
 const lineMm = computed(() => cells.value.lineMm);
 const lineColor = computed(() => cells.value.lineColor ?? DEFAULTS.lineColor);
 const dividers = computed(() => cellDividersMm(widthMm.value, cells.value.count));
+/** 外枠。枠線を枠の内側に収める。 */
+const frame = computed(() => insetRect(widthMm.value, heightMm.value, lineMm.value ?? 0));
 </script>
 
 <template>
@@ -46,15 +48,15 @@ const dividers = computed(() => cellDividersMm(widthMm.value, cells.value.count)
     <svg
       v-if="lineMm !== undefined"
       class="pl-cells__lines"
-      :viewBox="`0 0 ${widthMm} ${heightMm}`"
+      :viewBox="viewBoxOf(widthMm, heightMm)"
       preserveAspectRatio="none"
       aria-hidden="true"
     >
       <rect
-        :x="lineMm / 2"
-        :y="lineMm / 2"
-        :width="widthMm - lineMm"
-        :height="heightMm - lineMm"
+        :x="frame.xMm"
+        :y="frame.yMm"
+        :width="frame.widthMm"
+        :height="frame.heightMm"
         fill="none"
         :stroke="lineColor"
         :stroke-width="lineMm"

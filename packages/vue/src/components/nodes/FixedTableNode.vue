@@ -5,7 +5,11 @@ import { computed } from 'vue';
 import { nodeProps, useRenderContext } from '../../injection.js';
 import { mm, pt } from '../../layout/css-units.js';
 import { fixedTableBarcodes } from '../../layout/fixed-table-barcodes.js';
-import { fixedTableCells, fixedTableRowFills } from '../../layout/fixed-table-cells.js';
+import {
+  fixedTableBodyOf,
+  fixedTableCells,
+  fixedTableRowFills,
+} from '../../layout/fixed-table-cells.js';
 import { layoutFixedTable } from '../../layout/fixed-table-layout.js';
 import { viewBoxOf } from '../../layout/stroke.js';
 import BarcodeNode from './BarcodeNode.vue';
@@ -15,21 +19,11 @@ const props = defineProps(nodeProps<FixedTableComponent>());
 const context = useRenderContext();
 
 const layout = computed(() => layoutFixedTable(props.node, context.rowsPerPage));
-const cells = computed(() =>
-  fixedTableCells(
-    props.node,
-    layout.value,
-    context.scope.page?.rows ?? [],
-    context.formats,
-    context.texts,
-  ),
-);
-const rowFills = computed(() =>
-  fixedTableRowFills(props.node, layout.value, context.scope.page?.rows ?? []),
-);
-const barcodes = computed(() =>
-  fixedTableBarcodes(props.node, layout.value, context.scope.page?.rows ?? [], context.formats),
-);
+const rows = computed(() => context.scope.page?.rows ?? []);
+const body = computed(() => fixedTableBodyOf(props.node, rows.value, context.formats));
+const cells = computed(() => fixedTableCells(props.node, layout.value, body.value, context.texts));
+const rowFills = computed(() => fixedTableRowFills(props.node, layout.value, rows.value));
+const barcodes = computed(() => fixedTableBarcodes(props.node, layout.value, body.value));
 const lineMm = computed(() => props.node.lineMm ?? DEFAULTS.lineMm);
 const tableStyle = computed(() => ({
   left: mm(props.node.xMm),

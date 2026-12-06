@@ -12,6 +12,7 @@ import { barcodeModuleBox } from '../../layout/barcode-module.js';
 import { mm, pt } from '../../layout/css-units.js';
 import { placementStyle } from '../../layout/placement-style.js';
 import { barcodeValueOf } from '../../values/component-text.js';
+import ErrorPlaceholder from '../ErrorPlaceholder.vue';
 
 const props = defineProps(nodeProps<BarcodeComponent>());
 const context = useRenderContext();
@@ -62,13 +63,8 @@ const showsText = computed(
         {{ value }}
       </div>
     </template>
-    <div
-      v-else
-      class="pl-placeholder"
-      data-pl-error-code="render.barcode_invalid"
-      :data-pl-error-message="problem"
-    >
+    <ErrorPlaceholder v-else code="render.barcode_invalid" :message="problem ?? ''">
       {{ problem }}
-    </div>
+    </ErrorPlaceholder>
   </div>
 </template>

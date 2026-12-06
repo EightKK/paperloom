@@ -18,7 +18,7 @@ export interface FixedTableCell extends CellBox {
   readonly text: string;
   readonly fontPt: number;
   readonly align: NonNullable<TextComponent['align']>;
-  readonly fit: 'clip' | 'shrink' | 'wrapShrink';
+  readonly fit: NonNullable<FixedTableColumn['fit']>;
   readonly bold: boolean;
   /** 文字の色。省略すると既定の色。 */
   readonly color: string | undefined;
@@ -38,6 +38,16 @@ export interface ColumnTexts {
   readonly lower: string | undefined;
 }
 
+/**
+ * 表の本体の、行ごと・列ごとの表示の文字と、hideRepeated で表示しないセル。文字のセル（fixedTableCells）と
+ * バーコード（fixedTableBarcodes）が同じものを使い、どのセルを隠すかが2つの間でずれないようにする。
+ */
+export interface FixedTableBody {
+  readonly rows: readonly Row[];
+  readonly texts: readonly (readonly ColumnTexts[])[];
+  readonly hidden: readonly (readonly boolean[])[];
+}
+
 /** セルの文字の書式のうち、行で決まるもの（行の書式）。 */
 interface CellStyle {
   readonly fontPt: number;
@@ -45,21 +55,33 @@ interface CellStyle {
   readonly color: string | undefined;
 }
 
+/**
+ * 表の本体（データのある行）の表示の文字と、隠すセルを決める。
+ *
+ * @example fixedTableBodyOf(table, scope.page?.rows ?? [], definition.formats)
+ */
+export function fixedTableBodyOf(
+  table: FixedTableComponent,
+  rows: readonly Row[],
+  formats: NamedFormats = {},
+): FixedTableBody {
+  const texts = fixedTableTextsOf(table, rows, formats);
+  return { rows, texts, hidden: hiddenCellsOf(table, texts) };
+}
+
 /** 見出し行と、データのある行のセルを作る。データのない行は罫線だけを描く。 */
 export function fixedTableCells(
   table: FixedTableComponent,
   layout: FixedTableLayout,
-  rows: readonly Row[],
-  formats: NamedFormats = {},
+  body: FixedTableBody,
   texts: Readonly<Record<string, string>> = {},
 ): FixedTableCell[] {
   const fontPt = table.fontPt ?? DEFAULTS.tableFontPt;
   const headerFontPt = table.headerFontPt ?? fontPt;
   const headerCells =
     layout.headerHeightMm > 0 ? headerCellsOf(table, layout, headerFontPt, texts) : [];
-  const bodyTexts = fixedTableTextsOf(table, rows, formats);
-  const hidden = hiddenCellsOf(table, bodyTexts);
-  const bodyCells = rows.flatMap((row, rowIndex) => {
+  const { texts: bodyTexts, hidden } = body;
+  const bodyCells = body.rows.flatMap((row, rowIndex) => {
     const rowStyle = findRowStyle(table.rowStyles, row);
     const style: CellStyle = { fontPt, bold: rowStyle?.bold === true, color: rowStyle?.color };
     return table.columns.flatMap((column, columnIndex): FixedTableCell[] => {
@@ -111,7 +133,7 @@ function lowerCellsOf(
 }
 
 /** 行ごと・列ごとの表示の文字。バーコードの列の上段は、バーコードにする値（format だけを当てたもの）。 */
-export function fixedTableTextsOf(
+function fixedTableTextsOf(
   table: FixedTableComponent,
   rows: readonly Row[],
   formats: NamedFormats,
@@ -131,7 +153,7 @@ export function fixedTableTextsOf(
  * hideRepeated で表示しないセル（上段と下段をまとめて隠す）。hideRepeated の列がなければ計算しない。
  * 下段のある列は、上段と下段の組で前の行と比べる。
  */
-export function hiddenCellsOf(
+function hiddenCellsOf(
   table: FixedTableComponent,
   texts: readonly (readonly ColumnTexts[])[],
 ): boolean[][] {

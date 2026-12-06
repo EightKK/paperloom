@@ -7,9 +7,10 @@ import {
   type RenderLabel,
   type RenderPage,
 } from '@paperloom/core';
-import { computed, ref, watch, type CSSProperties, type PropType } from 'vue';
+import { computed, type CSSProperties, type PropType } from 'vue';
 import type { AssetResolver } from '../injection.js';
 import { mm } from '../layout/css-units.js';
+import AssetImage from './AssetImage.vue';
 import ScopedBody from './ScopedBody.vue';
 
 /** 1ページ（flow の帳票では1件分の流し込み、labelSheet では用紙1枚）を描く。 */
@@ -25,12 +26,6 @@ const background = computed(() => {
   if (spec === undefined) return undefined;
   return { ...spec, url: props.resolveAsset(spec.src) };
 });
-/** 下地の画像の読み込みに失敗したか。画像の部品（ImageNode）と同じく、失敗したら診断の印を付けた代わりの表示にする。 */
-const hasBackgroundFailed = ref(false);
-watch(
-  () => background.value?.url,
-  () => (hasBackgroundFailed.value = false),
-);
 const sheetStyle = computed(() => {
   const { paper } = props.definition;
   const area = contentAreaOf(props.definition);
@@ -77,20 +72,13 @@ function labelStyle(label: RenderLabel): CSSProperties {
       :style="{ opacity: background.opacity }"
       data-pl-path="/background"
     >
-      <img
-        v-if="background.url !== undefined && !hasBackgroundFailed"
+      <!-- 画像の部品（ImageNode）と同じく、読み込めなければ診断の印を付けた代わりの表示にする。 -->
+      <AssetImage
         :src="background.url"
         alt=""
-        @error="hasBackgroundFailed = true"
+        :missing-message="`下地の画像「${background.src}」を読み込めません`"
+        missing-label="下地の画像なし"
       />
-      <div
-        v-else
-        class="pl-placeholder"
-        data-pl-error-code="render.asset_missing"
-        :data-pl-error-message="`下地の画像「${background.src}」を読み込めません`"
-      >
-        下地の画像なし
-      </div>
     </div>
     <div class="pl-sheet__content">
       <template v-if="page.labels">

@@ -1,4 +1,5 @@
 import { DEFAULTS, fontFamilyOf, type FormDefinition, type PageNumber } from '@paperloom/core';
+import { mm, pt } from '../layout/css-units.js';
 
 /**
  * 印刷用の @page の CSS を作る。用紙の大きさと余白、flow の帳票ではページ番号を指定する。
@@ -17,7 +18,7 @@ export function buildPageCss(
   options: PageCssOptions = {},
 ): string {
   const { widthMm, heightMm, marginMm } = definition.paper;
-  const pageBox = `size: ${widthMm}mm ${heightMm}mm; margin: ${marginMm}mm;`;
+  const pageBox = `size: ${mm(widthMm)} ${mm(heightMm)}; margin: ${mm(marginMm)};`;
   const pageNumber =
     definition.pagination.mode === 'flow' ? definition.pagination.pageNumber : undefined;
   if (pageNumber === undefined) {
@@ -38,5 +39,5 @@ function pageNumberRule(pageNumber: PageNumber, fontFamily: string): string {
       : 'counter(page) " / " counter(pages)';
   const fontPt = pageNumber.fontPt ?? DEFAULTS.pageNumberFontPt;
   const color = pageNumber.color ?? DEFAULTS.pageNumberColor;
-  return `@${pageNumber.position} { content: ${content}; font-family: ${fontFamily}; font-size: ${fontPt}pt; color: ${color}; }`;
+  return `@${pageNumber.position} { content: ${content}; font-family: ${fontFamily}; font-size: ${pt(fontPt)}; color: ${color}; }`;
 }

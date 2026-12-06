@@ -1,4 +1,9 @@
-import { DEFAULTS, type FixedTableComponent } from '@paperloom/core';
+import {
+  DEFAULTS,
+  fixedTableHeightMm,
+  fixedTableWidthMm,
+  type FixedTableComponent,
+} from '@paperloom/core';
 
 /**
  * 固定行数の表の、セルと罫線の位置を計算する。表の左上を原点にした mm で返す。
@@ -46,12 +51,13 @@ export function layoutFixedTable(
 ): FixedTableLayout {
   const headerHeightMm = table.headerHeightMm ?? DEFAULTS.fixedTableHeaderHeightMm;
   const columns = columnBoxes(table);
-  const widthMm = columns.reduce((total, column) => total + column.widthMm, 0);
+  // 表の大きさは、配置の検証（core）と同じ計算にする。
+  const widthMm = fixedTableWidthMm(table);
+  const heightMm = fixedTableHeightMm(table, rowsPerPage);
   const rowTopsMm = Array.from(
     { length: rowsPerPage },
     (_, index) => headerHeightMm + index * table.rowHeightMm,
   );
-  const heightMm = headerHeightMm + rowsPerPage * table.rowHeightMm;
   const horizontalYs = [
     0,
     ...(headerHeightMm > 0 ? [headerHeightMm] : []),

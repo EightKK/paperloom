@@ -6,8 +6,10 @@
  * （SVG の線は指定どおりの太さで PDF に出ることを Chrome で確かめた）。
  * SVG の中の座標は mm を単位にする（viewBox を mm の数値で作る）。
  */
+import type { LineComponent } from '@paperloom/core';
 
-export type StrokeStyle = 'solid' | 'dashed' | 'dotted';
+/** 線の種類（line・rule の style）。 */
+export type StrokeStyle = NonNullable<LineComponent['style']>;
 
 export interface LineSpec {
   readonly fromXMm: number;
@@ -24,16 +26,21 @@ const MIN_DASH_MM = 1;
 const MIN_DASH_GAP_MM = 0.6;
 const MIN_DOT_GAP_MM = 0.5;
 
-/** stroke-dasharray の値。実線は undefined。点線は端を丸めた長さ0の線で点を描く。 */
-export function dashArrayOf(style: StrokeStyle, thicknessMm: number): string | undefined {
+/** 破線・点線の線と間の長さ（mm）。実線は undefined。点線は端を丸めた長さ0の線で点を描く。 */
+export function dashLengthsMmOf(style: StrokeStyle, thicknessMm: number): number[] | undefined {
   switch (style) {
     case 'dashed':
-      return `${Math.max(thicknessMm * 4, MIN_DASH_MM)} ${Math.max(thicknessMm * 2, MIN_DASH_GAP_MM)}`;
+      return [Math.max(thicknessMm * 4, MIN_DASH_MM), Math.max(thicknessMm * 2, MIN_DASH_GAP_MM)];
     case 'dotted':
-      return `0 ${Math.max(thicknessMm * 2, MIN_DOT_GAP_MM)}`;
+      return [0, Math.max(thicknessMm * 2, MIN_DOT_GAP_MM)];
     case 'solid':
       return undefined;
   }
+}
+
+/** mm を単位にした SVG（viewBox）の stroke-dasharray の値。実線は undefined。 */
+export function dashArrayOf(style: StrokeStyle, thicknessMm: number): string | undefined {
+  return dashLengthsMmOf(style, thicknessMm)?.join(' ');
 }
 
 export function lineCapOf(style: StrokeStyle): 'round' | 'butt' {

@@ -2,6 +2,7 @@ import { findFittingSize } from '@paperloom/core';
 import { inject, onMounted, ref, watch, type Ref } from 'vue';
 import { isOverflowing } from '../diagnostics/measure-overflow.js';
 import { layoutInputsKey } from '../injection.js';
+import { pt } from '../layout/css-units.js';
 
 /** 縮小するときの刻み（pt）。0.25pt の違いは印刷で見分けにくく、計測の回数も抑えられる。 */
 const STEP_PT = 0.25;
@@ -48,11 +49,11 @@ export function useShrinkToFit(options: ShrinkOptions): Ref<number> {
       minPt: Math.min(options.minPt(), options.maxPt()),
       stepPt: STEP_PT,
       fits: (sizePt) => {
-        element.style.fontSize = `${sizePt}pt`;
+        element.style.fontSize = pt(sizePt);
         return !isOverflowing(box, element);
       },
     });
-    element.style.fontSize = `${result.sizePt}pt`;
+    element.style.fontSize = pt(result.sizePt);
     fontPt.value = result.sizePt;
   }
 

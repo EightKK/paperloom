@@ -12,6 +12,7 @@ import {
 } from '@paperloom/core';
 import type { CSSProperties } from 'vue';
 import { cellBarcodeValueOf, cellTextOf } from '../values/component-text.js';
+import { columnBarcodeOf } from './column-barcode.js';
 import { horizontalAlignStyle } from './text-style.js';
 
 /**
@@ -156,18 +157,10 @@ function upperCellOf(
     return { text: cellTextOf(column, row, formats), barcode: undefined, linear: false };
   }
   const value = cellBarcodeValueOf(column, row, formats);
-  const barcode: BarcodeComponent = {
-    type: 'barcode',
-    symbology: spec.symbology,
-    text: value,
-    heightMm: spec.heightMm ?? DEFAULTS.tableBarcodeHeightMm,
-    showText: spec.showText,
-    textFontPt: spec.textFontPt,
-    errorCorrection: spec.errorCorrection,
-  };
+  const heightMm = spec.heightMm ?? DEFAULTS.tableBarcodeHeightMm;
   return {
     text: '',
-    barcode: value === '' ? undefined : barcode,
+    barcode: value === '' ? undefined : columnBarcodeOf(spec, value, { heightMm }),
     linear: !isTwoDimensional(spec.symbology),
   };
 }

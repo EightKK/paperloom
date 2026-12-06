@@ -10,13 +10,17 @@ import { isOverflowing, TOLERANCE_PX } from './measure-overflow.js';
  * 同じ部品の同じ問題は、ページやデータが違っても1件にまとめる。
  */
 
-export const PATH_ATTRIBUTE = 'data-pl-path';
-export const CHECK_ATTRIBUTE = 'data-pl-check';
-export const ERROR_CODE_ATTRIBUTE = 'data-pl-error-code';
-export const ERROR_MESSAGE_ATTRIBUTE = 'data-pl-error-message';
+/**
+ * 描画した要素に部品が付ける属性。部品の位置（JSON Pointer）は data-pl-path、はみ出しを確かめる要素は
+ * data-pl-check="overflow"、描けなかった部品は data-pl-error-code・data-pl-error-message（ErrorPlaceholder.vue）。
+ */
+const PATH_ATTRIBUTE = 'data-pl-path';
+const CHECK_ATTRIBUTE = 'data-pl-check';
+const ERROR_CODE_ATTRIBUTE = 'data-pl-error-code';
+const ERROR_MESSAGE_ATTRIBUTE = 'data-pl-error-message';
 
 /** 枠からのはみ出しを確かめる要素に付ける値。 */
-export const CHECK_OVERFLOW = 'overflow';
+const CHECK_OVERFLOW = 'overflow';
 
 /** はみ出した文字をメッセージに含めるときの最大の長さ。 */
 const PREVIEW_LENGTH = 20;

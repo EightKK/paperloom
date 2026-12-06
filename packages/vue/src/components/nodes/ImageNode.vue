@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { DEFAULTS, isAssetPath, resolveFieldValue, type ImageComponent } from '@paperloom/core';
-import { computed, ref, watch } from 'vue';
+import { computed } from 'vue';
 import { nodeProps, useRenderContext } from '../../injection.js';
 import { placementStyle } from '../../layout/placement-style.js';
+import AssetImage from '../AssetImage.vue';
 
 const props = defineProps(nodeProps<ImageComponent>());
 const context = useRenderContext();
@@ -19,28 +20,19 @@ const imagePath = computed(() => {
 const source = computed(() =>
   isAssetPath(imagePath.value) ? context.resolveAsset(imagePath.value) : undefined,
 );
-const hasFailed = ref(false);
-watch(source, () => (hasFailed.value = false));
 </script>
 
 <template>
   <div class="pl-image" :style="placementStyle(node, placement)" :data-pl-path="path">
     <template v-if="imagePath === ''"></template>
-    <img
-      v-else-if="source !== undefined && !hasFailed"
+    <AssetImage
+      v-else
       class="pl-image__content"
       :src="source"
       :alt="node.alt ?? ''"
       :style="{ objectFit: node.fit ?? DEFAULTS.imageFit }"
-      @error="hasFailed = true"
+      :missing-message="`画像「${imagePath}」を読み込めません`"
+      missing-label="画像なし"
     />
-    <div
-      v-else
-      class="pl-placeholder"
-      data-pl-error-code="render.asset_missing"
-      :data-pl-error-message="`画像「${imagePath}」を読み込めません`"
-    >
-      画像なし
-    </div>
   </div>
 </template>
