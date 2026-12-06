@@ -4,6 +4,7 @@ import {
   presentationShape,
   type FormDefinition,
 } from './form-definition.js';
+import { isJsonObject } from './unknown-value.js';
 
 /**
  * 派生定義：基の帳票定義の本体（用紙・ページ分け・入力・部品）をそのまま使い、
@@ -49,7 +50,7 @@ export type FormVariant = z.infer<typeof formVariantSchema>;
  * 形の検証の前に、どちらのスキーマで検証するかを決めるために使う。
  */
 export function isVariantInput(input: unknown): boolean {
-  return typeof input === 'object' && input !== null && !Array.isArray(input) && 'extends' in input;
+  return isJsonObject(input) && 'extends' in input;
 }
 
 /**

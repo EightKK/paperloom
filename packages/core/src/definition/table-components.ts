@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  barcodeOptionsShape,
   barcodeSymbologySchema,
   commonShape,
   fontShape,
@@ -29,7 +30,7 @@ const columnHeaderSchema = z
   );
 
 /** 列の値を、文字の代わりにバーコードで描く指定。 */
-export const columnBarcodeSchema = z
+const columnBarcodeSchema = z
   .object({
     symbology: barcodeSymbologySchema,
     heightMm: positiveLengthMmSchema
@@ -37,19 +38,18 @@ export const columnBarcodeSchema = z
       .describe(
         `バーコードの高さ（mm）。table で使い、省略すると ${DEFAULTS.tableBarcodeHeightMm}。fixedTable では行の高さに合わせる`,
       ),
-    showText: z.boolean().optional().describe('1次元バーコードの下に値を文字で表示するか'),
-    textFontPt: fontPtSchema
-      .optional()
-      .describe(`showText の文字の大きさ（pt）。省略すると ${DEFAULTS.barcodeTextFontPt}`),
-    errorCorrection: z
-      .enum(['L', 'M', 'Q', 'H'])
-      .optional()
-      .describe(`QRコードの誤り訂正レベル。省略すると ${DEFAULTS.qrErrorCorrection}`),
+    ...barcodeOptionsShape,
   })
   .strict()
   .describe(
     '列の値を、文字の代わりにバーコードで描く。値には format だけを当てる（prefix・suffix は付けない）。値が空の行には描かない',
   );
+
+/** 罫線の引き方。table と fixedTable で共通。 */
+const tableBordersSchema = z
+  .enum(['all', 'horizontal', 'outer', 'none'])
+  .optional()
+  .describe(`罫線の引き方。省略すると ${DEFAULTS.tableBorders}`);
 
 /** 1つの表に書ける行の書式の上限。条件の数がこれを超える表は、データの側で行の種類をまとめる。 */
 export const MAX_ROW_STYLES = 20;
@@ -137,10 +137,7 @@ export const tableComponentSchema = z
     cellPaddingMm: lengthMmSchema
       .optional()
       .describe(`セルの内側の余白（mm）。省略すると ${DEFAULTS.tableCellPaddingMm}`),
-    borders: z
-      .enum(['all', 'horizontal', 'outer', 'none'])
-      .optional()
-      .describe(`罫線の引き方。省略すると ${DEFAULTS.tableBorders}`),
+    borders: tableBordersSchema,
     lineColor: colorSchema.optional().describe('罫線の色'),
     lineMm: lineMmSchema
       .optional()
@@ -210,10 +207,7 @@ export const fixedTableComponentSchema = z
       .optional()
       .describe(`文字の大きさ（pt）。省略すると ${DEFAULTS.tableFontPt}`),
     headerFontPt: fontPtSchema.optional().describe('見出しの文字の大きさ（pt）'),
-    borders: z
-      .enum(['all', 'horizontal', 'outer', 'none'])
-      .optional()
-      .describe(`罫線の引き方。省略すると ${DEFAULTS.tableBorders}`),
+    borders: tableBordersSchema,
     lineColor: colorSchema.optional().describe('罫線の色'),
     lineMm: lineMmSchema.optional().describe('罫線の太さ（mm）'),
     headerFill: colorSchema.optional().describe('見出し行の背景の色'),

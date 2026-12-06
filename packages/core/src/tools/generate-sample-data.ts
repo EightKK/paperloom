@@ -2,11 +2,12 @@ import type { FormData, Row, ScalarValue } from '../definition/form-data.js';
 import type { FormDefinition } from '../definition/form-definition.js';
 import type { FieldSpec, ListSpec } from '../definition/inputs.js';
 import { tableCellsOf } from '../definition/table-columns.js';
-import { resolveFormat, type DateFormat, type FormatSpec } from '../definition/value-format.js';
+import type { DateFormat, FormatSpec } from '../definition/value-format.js';
+import { walkComponents } from '../definition/walk-components.js';
 import { parseFieldReference } from '../values/field-reference.js';
 import { ownValue } from '../values/own-value.js';
-import { contentTargetsOf } from '../validation/record-content.js';
-import { walkComponents } from '../validation/walk-components.js';
+import { resolveFormat } from '../values/resolve-format.js';
+import { contentTargetsOf, sourceKeyOf } from '../validation/content-targets.js';
 import { widestDateOf } from './widest-date.js';
 
 /**
@@ -38,7 +39,7 @@ export interface SampleDataOptions {
   readonly base?: FormData | undefined;
 }
 
-/** 項目の場所（values/項目名・lists/一覧名/項目名）ごとに、その項目に当てる日付の書式。 */
+/** 項目の場所（sourceKeyOf）ごとに、その項目に当てる日付の書式。 */
 type DateFormatsByField = ReadonlyMap<string, readonly DateFormat[]>;
 
 /** 値を作るのに使う、帳票定義から求めたもの。 */
@@ -62,7 +63,7 @@ export function generateSampleData(
   };
   const values = Object.fromEntries(
     Object.entries(definition.inputs.values ?? {}).map(([key, spec]) => {
-      const place = `values/${key}`;
+      const place = sourceKeyOf({ kind: 'value', key });
       return [
         key,
         context.kept.has(place)
@@ -86,7 +87,7 @@ function sampleRowsOf(context: SampleContext, name: string, spec: ListSpec): Row
   const count = spec.maxRows ?? defaultRowsOf(context.definition, name);
   // 作る値は行によらないので、項目ごとに1回だけ作る（日付は候補の日を書式で文字にして比べるので時間がかかる）。
   const fields = Object.entries(spec.fields).map(([field, fieldSpec]) => {
-    const place = `lists/${name}/${field}`;
+    const place = sourceKeyOf({ kind: 'list', list: name, field });
     const isKept = context.kept.has(place);
     return {
       field,
@@ -109,11 +110,7 @@ function sampleRowsOf(context: SampleContext, name: string, spec: ListSpec): Row
 function keptFieldsOf(definition: FormDefinition): ReadonlySet<string> {
   const targets = contentTargetsOf(definition);
   const sources = [...targets.images, ...targets.barcodes.map((barcode) => barcode.source)];
-  return new Set(
-    sources.map((source) =>
-      source.kind === 'value' ? `values/${source.key}` : `lists/${source.list}/${source.field}`,
-    ),
-  );
+  return new Set(sources.map(sourceKeyOf));
 }
 
 /** text の field と表の列（下段も）で、項目に当てている日付の書式（名前で参照した書式も）。 */
@@ -128,10 +125,12 @@ function dateFormatsByFieldOf(definition: FormDefinition): DateFormatsByField {
   for (const { component } of walkComponents(definition)) {
     if (component.type === 'text' && component.field !== undefined) {
       const reference = parseFieldReference(component.field);
-      if (reference?.kind === 'value') add(`values/${reference.key}`, component.format);
+      if (reference?.kind === 'value') {
+        add(sourceKeyOf({ kind: 'value', key: reference.key }), component.format);
+      }
     } else if (component.type === 'table' || component.type === 'fixedTable') {
       tableCellsOf(component).forEach(({ cell }) =>
-        add(`lists/${component.source}/${cell.field}`, cell.format),
+        add(sourceKeyOf({ kind: 'list', list: component.source, field: cell.field }), cell.format),
       );
     }
   }

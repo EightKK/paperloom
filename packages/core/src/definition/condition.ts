@@ -3,7 +3,7 @@ import { fieldReferenceSchema } from './primitives.js';
 
 /**
  * 部品を表示する条件（when）。値の比較を1つ書くか、all・any・not で条件を組み合わせる。
- * 式の文字列は使わず、JSON の形だけで書く（開発標準 11章：定義は振る舞いを持たない）。
+ * 式の文字列は使わず、JSON の形だけで書く（開発標準 6章：定義はデータであり、コードではない）。
  */
 
 const scalarSchema = z.union([z.string(), z.number(), z.boolean(), z.null()]);

@@ -13,6 +13,7 @@ import {
 } from './primitives.js';
 import { DEFAULTS } from './defaults.js';
 import {
+  barcodeOptionsShape,
   barcodeSymbologySchema,
   boxStyleShape,
   commonShape,
@@ -205,14 +206,7 @@ export const barcodeComponentSchema = z
     symbology: barcodeSymbologySchema,
     text: z.string().optional().describe('固定の値。field と同時には指定できない'),
     field: fieldReferenceSchema.optional().describe('バーコードにする値の参照'),
-    showText: z.boolean().optional().describe('1次元バーコードの下に値を文字で表示するか'),
-    textFontPt: fontPtSchema
-      .optional()
-      .describe(`showText の文字の大きさ（pt）。省略すると ${DEFAULTS.barcodeTextFontPt}`),
-    errorCorrection: z
-      .enum(['L', 'M', 'Q', 'H'])
-      .optional()
-      .describe(`QRコードの誤り訂正レベル。省略すると ${DEFAULTS.qrErrorCorrection}`),
+    ...barcodeOptionsShape,
     color: colorSchema.optional().describe('バーの色'),
     moduleMm: z
       .number()

@@ -4,6 +4,7 @@ import {
   type CatalogForm,
   type CatalogVersion,
 } from '../definition/catalog.js';
+import { findDuplicates } from '../validation/find-duplicates.js';
 import { createError, hasErrors, type Issue, type ValidationResult } from '../validation/issue.js';
 import { parseWithSchema } from '../validation/schema-issues.js';
 
@@ -34,37 +35,24 @@ export function findPublishedVersion(form: CatalogForm): CatalogVersion | undefi
 }
 
 function checkDuplicateForms(catalog: Catalog): Issue[] {
-  const seen = new Set<string>();
-  return catalog.forms.flatMap((form, index) => {
-    const isDuplicate = seen.has(form.id);
-    seen.add(form.id);
-    return isDuplicate
-      ? [
-          createError(
-            'catalog.duplicate_form',
-            `/forms/${index}/id`,
-            `帳票「${form.id}」が重複しています`,
-          ),
-        ]
-      : [];
-  });
+  return findDuplicates(catalog.forms, (form) => form.id).map(({ item, index }) =>
+    createError(
+      'catalog.duplicate_form',
+      `/forms/${index}/id`,
+      `帳票「${item.id}」が重複しています`,
+    ),
+  );
 }
 
 function checkVersions(form: CatalogForm, path: string): Issue[] {
-  const seen = new Set<number>();
-  const duplicates = form.versions.flatMap((entry, index) => {
-    const isDuplicate = seen.has(entry.version);
-    seen.add(entry.version);
-    return isDuplicate
-      ? [
-          createError(
-            'catalog.duplicate_version',
-            `${path}/versions/${index}/version`,
-            `帳票「${form.id}」の版 ${entry.version} が重複しています`,
-          ),
-        ]
-      : [];
-  });
+  const duplicates = findDuplicates(form.versions, (entry) => entry.version).map(
+    ({ item, index }) =>
+      createError(
+        'catalog.duplicate_version',
+        `${path}/versions/${index}/version`,
+        `帳票「${form.id}」の版 ${item.version} が重複しています`,
+      ),
+  );
   const published =
     findPublishedVersion(form) === undefined
       ? [
@@ -80,18 +68,11 @@ function checkVersions(form: CatalogForm, path: string): Issue[] {
 
 /** 試し刷り用の印字データの id は、選ぶときと描画を突き合わせるときの名前になるので、帳票の中で重ならないようにする。 */
 function checkDatasets(form: CatalogForm, path: string): Issue[] {
-  const seen = new Set<string>();
-  return (form.datasets ?? []).flatMap((dataset, index) => {
-    const isDuplicate = seen.has(dataset.id);
-    seen.add(dataset.id);
-    return isDuplicate
-      ? [
-          createError(
-            'catalog.duplicate_dataset',
-            `${path}/datasets/${index}/id`,
-            `帳票「${form.id}」の印字データ「${dataset.id}」が重複しています`,
-          ),
-        ]
-      : [];
-  });
+  return findDuplicates(form.datasets ?? [], (dataset) => dataset.id).map(({ item, index }) =>
+    createError(
+      'catalog.duplicate_dataset',
+      `${path}/datasets/${index}/id`,
+      `帳票「${form.id}」の印字データ「${item.id}」が重複しています`,
+    ),
+  );
 }

@@ -106,3 +106,14 @@ export type PageNumber = z.infer<typeof pageNumberSchema>;
 export type LabelSheetPagination = z.infer<typeof labelSheetPaginationSchema>;
 export type Pagination = z.infer<typeof paginationSchema>;
 export type PaginationMode = Pagination['mode'];
+
+/**
+ * 1ページの行数。決まった行数でページを分けるのは fixedRows の帳票だけで、それ以外は 0 にする
+ * （fixedTable は fixedRows の帳票にだけ置けるので、ほかの帳票では表の高さを見出し行だけで求める）。
+ *
+ * @example rowsPerPageOf({ mode: 'fixedRows', list: 'lines', rowsPerPage: 10 }) // 10
+ * @example rowsPerPageOf({ mode: 'single' }) // 0
+ */
+export function rowsPerPageOf(pagination: Pagination): number {
+  return pagination.mode === 'fixedRows' ? pagination.rowsPerPage : 0;
+}

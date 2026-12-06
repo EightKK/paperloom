@@ -1,7 +1,9 @@
 import type { FormDefinition } from '../../definition/form-definition.js';
+import { findDuplicates } from '../find-duplicates.js';
 import { createError, type Issue } from '../issue.js';
 import type { DefinitionRule } from './definition-rule.js';
-import { checkScopeReference } from './reference-rule.js';
+import { checkExactlyOneOf } from './exactly-one-of.js';
+import { checkScopeReference } from './reference-checks.js';
 
 /**
  * 用紙全体にかかわる設定（background・watermark・copies）を確かめる。
@@ -52,33 +54,23 @@ function checkWatermarkSource(definition: FormDefinition): Issue[] {
   if (watermark === undefined) {
     return [];
   }
-  const sourceCount = Number(watermark.text !== undefined) + Number(watermark.field !== undefined);
-  if (sourceCount !== 1) {
-    return [
-      createError(
-        'schema.exactly_one_of',
-        '/watermark',
-        'watermark には text か field のどちらか1つを指定してください',
-      ),
-    ];
+  const sourceIssues = checkExactlyOneOf(
+    [watermark.text, watermark.field],
+    '/watermark',
+    'watermark には text か field のどちらか1つを指定してください',
+  );
+  if (sourceIssues.length > 0) {
+    return sourceIssues;
   }
   return checkScopeReference(definition, watermark.field, '/watermark/field');
 }
 
 function checkCopyIds(definition: FormDefinition): Issue[] {
-  const seen = new Set<string>();
-  const issues: Issue[] = [];
-  (definition.copies ?? []).forEach((copy, index) => {
-    if (seen.has(copy.id)) {
-      issues.push(
-        createError(
-          'reference.duplicate_id',
-          `/copies/${index}/id`,
-          `部の id「${copy.id}」が重複しています`,
-        ),
-      );
-    }
-    seen.add(copy.id);
-  });
-  return issues;
+  return findDuplicates(definition.copies ?? [], (copy) => copy.id).map(({ item, index }) =>
+    createError(
+      'reference.duplicate_id',
+      `/copies/${index}/id`,
+      `部の id「${item.id}」が重複しています`,
+    ),
+  );
 }

@@ -22,7 +22,7 @@ const LINE_BREAKS = /\r\n|[\r\n\u2028\u2029]/gu;
  *
  * @example commentTextOf('C:\\users\n2行目') // 'C:\\\\users 2行目'（JavaScript の文字列の書き方）
  */
-export function commentTextOf(text: string): string {
+function commentTextOf(text: string): string {
   return text.replace(LINE_BREAKS, ' ').replaceAll('\\', '\\\\').replaceAll('*/', '*\\/');
 }
 

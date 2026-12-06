@@ -3,10 +3,10 @@ import { bodyAreaOf, hasDrawableArea } from '../../definition/geometry.js';
 import { DEFAULTS } from '../../definition/defaults.js';
 import { MM_PER_PT } from '../../definition/units.js';
 import { createError, createWarning, type Issue } from '../issue.js';
-import { BODY_PATH, type ComponentVisit } from '../walk-components.js';
+import { BODY_PATH, type ComponentVisit } from '../../definition/walk-components.js';
 import type { DefinitionRule } from './definition-rule.js';
 import { roundMm, TOLERANCE_MM } from './mm-tolerance.js';
-import { ownValue } from '../../values/own-value.js';
+import { checkListExists } from './reference-checks.js';
 
 /** ページ番号と本文の間に最低限あける距離（mm）。 */
 const PAGE_NUMBER_CLEARANCE_MM = 2;
@@ -97,17 +97,10 @@ function checkFixedTables(definition: FormDefinition, visits: readonly Component
 }
 
 function checkPaginationList(definition: FormDefinition): Issue[] {
-  const { pagination, inputs } = definition;
-  if (pagination.mode !== 'fixedRows' || ownValue(inputs.lists, pagination.list) !== undefined) {
-    return [];
-  }
-  return [
-    createError(
-      'reference.unknown_list',
-      '/pagination/list',
-      `一覧「${pagination.list}」が inputs.lists にありません`,
-    ),
-  ];
+  const { pagination } = definition;
+  return pagination.mode === 'fixedRows'
+    ? checkListExists(definition, pagination.list, '/pagination/list')
+    : [];
 }
 
 function checkPageNumberMargin(definition: FormDefinition): Issue[] {

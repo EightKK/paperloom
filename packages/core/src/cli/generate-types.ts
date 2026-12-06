@@ -11,10 +11,9 @@
  */
 import { generateJavaRecord } from '../tools/generate-java-record.js';
 import { generateTypeScriptTypes } from '../tools/generate-types.js';
-import { resolveDefinition } from '../validation/resolve-definition.js';
 import { formatIssueReport } from './format-issue-report.js';
 import { parseGenerateTypesArguments } from './generate-types-arguments.js';
-import { fileDefinitionLoader, readJson } from './read-json.js';
+import { loadDefinitionFile } from './read-json.js';
 import { writeOutputFile } from './write-output.js';
 
 const USAGE =
@@ -28,10 +27,7 @@ async function main(argv: readonly string[]): Promise<number> {
     return 2;
   }
   const { definitionFile, tsFile, javaFile, packageName } = parsed.value;
-  const input = await readJson(definitionFile);
-  const definition = input.ok
-    ? await resolveDefinition(input.value, fileDefinitionLoader(definitionFile))
-    : { ok: false as const, issues: [input.issue] };
+  const definition = await loadDefinitionFile(definitionFile);
   if (!definition.ok) {
     console.error(formatIssueReport([{ file: definitionFile, issues: definition.issues }], 1));
     return 1;

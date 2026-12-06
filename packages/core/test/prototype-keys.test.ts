@@ -12,19 +12,14 @@ import {
   type RenderScope,
 } from '../src/index.js';
 import { labelDefinition } from './fixtures.js';
+import { issueSummaryOf, validDefinitionOf } from './helpers.js';
 
 /**
  * toString・constructor・valueOf のような名前は、項目名・一覧名・文言の名前として書ける（英字で始まる名前）。
  * 辞書（オブジェクト）を引くときに Object.prototype の関数を値として拾わないことを確かめる。
  */
 function defineWith(patch: Record<string, unknown>): FormDefinition {
-  const result = validateDefinition({ ...structuredClone(labelDefinition), ...patch });
-  if (!result.ok) throw new Error(JSON.stringify(result.issues));
-  return result.value;
-}
-
-function summary(issues: readonly { code: string; path: string }[]): string[] {
-  return issues.map((issue) => `${issue.code} ${issue.path}`);
+  return validDefinitionOf({ ...structuredClone(labelDefinition), ...patch });
 }
 
 const scope: RenderScope = {
@@ -48,7 +43,7 @@ describe('Object.prototype の名前', () => {
       inputs: { values: {}, lists: { toString: { fields: { x: { type: 'string' } } } } },
       body: { type: 'box', children: [] },
     });
-    expect(summary(validateRecords(definition, { values: {} }).issues)).toEqual([]);
+    expect(issueSummaryOf(validateRecords(definition, { values: {} }).issues)).toEqual([]);
   });
 
   it('省略した必須の項目 constructor は missing_required になる', () => {
@@ -56,16 +51,16 @@ describe('Object.prototype の名前', () => {
       inputs: { values: { constructor: { type: 'string', required: true } } },
       body: { type: 'box', children: [] },
     });
-    expect(summary(validateRecords(definition, { values: {} }).issues)).toEqual([
+    expect(issueSummaryOf(validateRecords(definition, { values: {} }).issues)).toEqual([
       'data.missing_required /values/constructor',
     ]);
   });
 
   it('inputs にない項目 valueOf は unknown_field の警告になる', () => {
     const definition = defineWith({ inputs: { values: {} }, body: { type: 'box', children: [] } });
-    expect(summary(validateRecords(definition, { values: { valueOf: 'x' } }).issues)).toEqual([
-      'data.unknown_field /values/valueOf',
-    ]);
+    expect(
+      issueSummaryOf(validateRecords(definition, { values: { valueOf: 'x' } }).issues),
+    ).toEqual(['data.unknown_field /values/valueOf']);
   });
 
   it('対応表にない toString は fallback にする', () => {
@@ -85,7 +80,9 @@ describe('Object.prototype の名前', () => {
         ],
       },
     });
-    expect(summary(result.issues)).toContain('reference.unknown_text /body/children/0/field');
+    expect(issueSummaryOf(result.issues)).toContain(
+      'reference.unknown_text /body/children/0/field',
+    );
   });
 
   it('inputs にない項目 constructor は reference.unknown_field になる', () => {
@@ -99,7 +96,9 @@ describe('Object.prototype の名前', () => {
         ],
       },
     });
-    expect(summary(result.issues)).toContain('reference.unknown_field /body/children/0/field');
+    expect(issueSummaryOf(result.issues)).toContain(
+      'reference.unknown_field /body/children/0/field',
+    );
   });
 
   it('formats にない名前 toString の書式は見つからない', () => {

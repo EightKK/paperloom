@@ -1,8 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import type { FormData } from '../definition/form-data.js';
-import type { DefinitionLoader } from '../validation/resolve-definition.js';
-import type { Issue } from '../validation/issue.js';
+import type { FormDefinition } from '../definition/form-definition.js';
+import { errorReasonOf, isJsonObject } from '../definition/unknown-value.js';
+import { resolveDefinition, type DefinitionLoader } from '../validation/resolve-definition.js';
+import { createError, type Issue, type ValidationResult } from '../validation/issue.js';
 
 export type JsonRead =
   { readonly ok: true; readonly value: unknown } | { readonly ok: false; readonly issue: Issue };
@@ -14,17 +16,36 @@ export async function readJson(file: string): Promise<JsonRead> {
     // Windows のメモ帳などが付ける BOM を取り除く。
     return { ok: true, value: JSON.parse(text.replace(/^﻿/, '')) };
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
     return {
       ok: false,
-      issue: {
-        severity: 'error',
-        code: 'schema.invalid',
-        path: '',
-        message: `JSONとして読めません：${reason}`,
-      },
+      issue: createError('schema.invalid', '', `JSONとして読めません：${errorReasonOf(error)}`),
     };
   }
+}
+
+/**
+ * 帳票定義のファイルを読み、検証した結果。isReadable が false なら、ファイルを JSON として読めず、
+ * その理由が issues に1件だけ入る（検証はしていない）。
+ */
+export type DefinitionFileLoad = ValidationResult<FormDefinition> & {
+  readonly isReadable: boolean;
+};
+
+/**
+ * 帳票定義のファイルを読んで検証する。派生定義なら、基の帳票定義をこのファイルからの相対パスで読み込み、
+ * 重ねてから検証する（resolveDefinition）。コマンドが帳票定義を読むときは、すべてこの関数を通す。
+ *
+ * @example
+ * const definition = await loadDefinitionFile('forms/delivery-note-v2.json');
+ * if (!definition.ok) console.error(definition.issues);
+ */
+export async function loadDefinitionFile(file: string): Promise<DefinitionFileLoad> {
+  const input = await readJson(file);
+  if (!input.ok) {
+    return { ok: false, issues: [input.issue], isReadable: false };
+  }
+  const definition = await resolveDefinition(input.value, fileDefinitionLoader(file));
+  return { ...definition, isReadable: true };
 }
 
 export type FormDataRead =
@@ -44,7 +65,7 @@ export async function readFormDataFile(file: string): Promise<FormDataRead> {
     return { ok: false, message: `${file} を読めません。${input.issue.message}` };
   }
   const value: unknown = Array.isArray(input.value) ? input.value[0] : input.value;
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+  if (!isJsonObject(value)) {
     return {
       ok: false,
       message: `${file} は印字データ（{ "values": … } のオブジェクト）か、その配列にしてください`,
@@ -59,7 +80,7 @@ export async function readFormDataFile(file: string): Promise<FormDataRead> {
  *
  * @param definitionFile 派生定義のファイル
  */
-export function fileDefinitionLoader(definitionFile: string): DefinitionLoader {
+function fileDefinitionLoader(definitionFile: string): DefinitionLoader {
   return async (reference) => {
     const read = await readJson(resolve(dirname(definitionFile), reference));
     if (!read.ok) {

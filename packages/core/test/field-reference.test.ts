@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseFieldReference } from '../src/index.js';
+import { isCopyReference, parseFieldReference, type FieldReference } from '../src/index.js';
 
 describe('parseFieldReference', () => {
   it.each([
@@ -31,4 +31,20 @@ describe('parseFieldReference', () => {
   ])('%s は文法に合わない', (text) => {
     expect(parseFieldReference(text)).toBeUndefined();
   });
+});
+
+describe('isCopyReference', () => {
+  it.each(['$copy.label', '$copy.id', '$copy.number', '$copy.count'])(
+    '%s は部ごとに決まる値',
+    (text) => {
+      expect(isCopyReference(parseFieldReference(text) as FieldReference)).toBe(true);
+    },
+  );
+
+  it.each(['itemCode', '$page.number', '$record.number', '$text.copy', '$list.copy.count'])(
+    '%s は部によらない値',
+    (text) => {
+      expect(isCopyReference(parseFieldReference(text) as FieldReference)).toBe(false);
+    },
+  );
 });

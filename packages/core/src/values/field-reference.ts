@@ -1,3 +1,5 @@
+import { IDENTIFIER_PATTERN } from '../definition/primitives.js';
+
 /**
  * 部品の field に書く参照の文法。
  *
@@ -32,8 +34,6 @@ export type FieldReference =
   | { readonly kind: 'copyNumber' }
   | { readonly kind: 'copyCount' };
 
-const IDENTIFIER = /^[A-Za-z][A-Za-z0-9_]*$/;
-
 /**
  * 参照の文字列を解釈する。文法に合わないときは undefined を返す。
  *
@@ -41,7 +41,7 @@ const IDENTIFIER = /^[A-Za-z][A-Za-z0-9_]*$/;
  */
 export function parseFieldReference(reference: string): FieldReference | undefined {
   if (!reference.startsWith('$')) {
-    return IDENTIFIER.test(reference) ? { kind: 'value', key: reference } : undefined;
+    return isIdentifier(reference) ? { kind: 'value', key: reference } : undefined;
   }
   const [scope, ...rest] = reference.slice(1).split('.');
   switch (scope) {
@@ -54,7 +54,7 @@ export function parseFieldReference(reference: string): FieldReference | undefin
     case 'copy':
       return parseCopyReference(rest);
     case 'text':
-      return rest.length === 1 && rest[0] !== undefined && IDENTIFIER.test(rest[0])
+      return rest.length === 1 && isIdentifier(rest[0])
         ? { kind: 'text', name: rest[0] }
         : undefined;
     default:
@@ -62,12 +62,17 @@ export function parseFieldReference(reference: string): FieldReference | undefin
   }
 }
 
+/** 参照の中の名前（項目・一覧・文言の名前）か。帳票定義の名前（identifierSchema）と同じ形。 */
+function isIdentifier(part: string | undefined): part is string {
+  return part !== undefined && IDENTIFIER_PATTERN.test(part);
+}
+
 function parsePageReference(parts: readonly string[]): FieldReference | undefined {
   const [name, field] = parts;
   if (parts.length === 1 && name === 'number') return { kind: 'pageNumber' };
   if (parts.length === 1 && name === 'count') return { kind: 'pageCount' };
   if (parts.length === 1 && name === 'isLast') return { kind: 'pageIsLast' };
-  if (parts.length !== 2 || field === undefined || !IDENTIFIER.test(field)) return undefined;
+  if (parts.length !== 2 || !isIdentifier(field)) return undefined;
   if (name === 'sum') return { kind: 'pageSum', field };
   if (name === 'carriedSum') return { kind: 'pageCarriedSum', field };
   return undefined;
@@ -75,9 +80,9 @@ function parsePageReference(parts: readonly string[]): FieldReference | undefine
 
 function parseListReference(parts: readonly string[]): FieldReference | undefined {
   const [list, name, field] = parts;
-  if (list === undefined || !IDENTIFIER.test(list)) return undefined;
+  if (!isIdentifier(list)) return undefined;
   if (parts.length === 2 && name === 'count') return { kind: 'listCount', list };
-  if (parts.length === 3 && name === 'sum' && field !== undefined && IDENTIFIER.test(field)) {
+  if (parts.length === 3 && name === 'sum' && isIdentifier(field)) {
     return { kind: 'listSum', list, field };
   }
   return undefined;

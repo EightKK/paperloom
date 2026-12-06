@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { validateDefinition, type Issue } from '../src/index.js';
 import { copy, labelDefinition } from './fixtures.js';
+import { issueSummaryOf } from './helpers.js';
 
 /**
  * いくつかの形のどれか（union）に合わない値の知らせ方。以前は union の場所に「無効な入力」とだけ返していた。
@@ -12,10 +13,6 @@ function issuesOf(patch: object): readonly Issue[] {
   const definition = copy(labelDefinition) as Record<string, any>;
   Object.assign(definition.body.children[0], patch);
   return validateDefinition(definition).issues;
-}
-
-function summary(issues: readonly Issue[]): string[] {
-  return issues.map((issue) => `${issue.code} ${issue.path}`);
 }
 
 const TEXT = '/body/children/0';
@@ -33,7 +30,7 @@ describe('union の問題', () => {
     [{ when: { field: 'code', in: [{}] } }, `${TEXT}/when/in/0`],
   ])('%j は、合う形の問題の場所を知らせる', (patch, path) => {
     const issues = issuesOf(patch);
-    expect(summary(issues)).toEqual([`schema.invalid ${path}`]);
+    expect(issueSummaryOf(issues)).toEqual([`schema.invalid ${path}`]);
     expect(issues[0]?.message).not.toBe('無効な入力');
   });
 

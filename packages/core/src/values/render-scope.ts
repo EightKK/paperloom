@@ -11,7 +11,10 @@ export interface RenderScope {
   readonly texts: Readonly<Record<string, string>>;
   /** まとめて印刷するときの、何件目か（1から）と全件数。 */
   readonly record: { readonly number: number; readonly count: number };
-  /** ライブラリがページを分ける帳票（single・fixedRows）でだけ設定される。 */
+  /**
+   * ライブラリがページを分ける帳票（single・fixedRows・labelSheet）でだけ設定される。labelSheet では用紙の何枚目か。
+   * flow では改ページをブラウザが行うので undefined。
+   */
   readonly page: PageScope | undefined;
   /** 複写式（copies）の帳票で、いま描いている部。copies がなければ undefined。 */
   readonly copy?: CopyScope | undefined;

@@ -1,3 +1,4 @@
+import { parseFieldReference } from './field-reference.js';
 import { ownValue } from './own-value.js';
 
 /**
@@ -5,11 +6,16 @@ import { ownValue } from './own-value.js';
  * 「$text.名前」と書くと、帳票定義の texts の文言に置き換える。派生定義で言語を変えるときに使う。
  */
 
-const TEXT_LABEL = /^\$text\.([A-Za-z][A-Za-z0-9_]*)$/;
-
-/** 「$text.名前」と書かれていれば名前を返す。それ以外の文言なら undefined。 */
+/**
+ * 「$text.名前」と書かれていれば名前を返す。それ以外の文言なら undefined。
+ * 部品の field に書く $text.名前 と同じ文法で読む（field-reference.ts）。
+ *
+ * @example textNameOf('$text.colQuantity') // 'colQuantity'
+ * @example textNameOf('数量') // undefined
+ */
 export function textNameOf(label: string): string | undefined {
-  return TEXT_LABEL.exec(label)?.[1];
+  const reference = parseFieldReference(label);
+  return reference?.kind === 'text' ? reference.name : undefined;
 }
 
 /**

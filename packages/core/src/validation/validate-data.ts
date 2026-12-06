@@ -17,7 +17,8 @@ import {
 } from './issue.js';
 import { checkProtoKeyShapes } from './proto-keys.js';
 import { parseWithSchema } from './schema-issues.js';
-import { checkRecordContent, contentTargetsOf, type ContentTargets } from './record-content.js';
+import { contentTargetsOf, type ContentTargets } from './content-targets.js';
+import { checkRecordContent } from './record-content.js';
 import { ownValue } from '../values/own-value.js';
 
 const TYPE_NAMES: Readonly<Record<FieldType, string>> = {

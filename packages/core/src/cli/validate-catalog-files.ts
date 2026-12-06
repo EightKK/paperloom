@@ -5,10 +5,9 @@ import type { Catalog } from '../definition/catalog.js';
 import type { FormDefinition } from '../definition/form-definition.js';
 import type { Issue } from '../validation/issue.js';
 import { lintDefinition, type LintOptions } from '../tools/lint-definition.js';
-import { resolveDefinition } from '../validation/resolve-definition.js';
 import { validateRecords } from '../validation/validate-data.js';
 import type { FileIssues } from './format-issue-report.js';
-import { fileDefinitionLoader, readJson } from './read-json.js';
+import { loadDefinitionFile, readJson } from './read-json.js';
 
 /**
  * カタログと、そこに書かれたすべてのファイルを検証する。
@@ -57,17 +56,10 @@ async function validateForm(
   const definitions: { version: number; definition: FormDefinition }[] = [];
   for (const [versionIndex, entry] of form.versions.entries()) {
     const file = resolve(base, entry.file);
-    const input = await readJson(file);
-    const result = input.ok
-      ? await resolveDefinition(input.value, fileDefinitionLoader(file))
-      : undefined;
-    const lintIssues =
-      result?.ok === true && lint !== undefined ? lintDefinition(result.value, lint) : [];
-    reports.push({
-      file,
-      issues: [...(result?.issues ?? (input.ok ? [] : [input.issue])), ...lintIssues],
-    });
-    if (result?.ok !== true) continue;
+    const result = await loadDefinitionFile(file);
+    const lintIssues = result.ok && lint !== undefined ? lintDefinition(result.value, lint) : [];
+    reports.push({ file, issues: [...result.issues, ...lintIssues] });
+    if (!result.ok) continue;
     const path = `/forms/${formIndex}/versions/${versionIndex}/file`;
     matchIssues.push(...checkDefinitionMatchesCatalog(form, entry, result.value, path));
     definitions.push({ version: entry.version, definition: result.value });

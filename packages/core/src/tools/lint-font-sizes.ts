@@ -8,7 +8,7 @@ import type {
 import { DEFAULTS } from '../definition/defaults.js';
 import type { FormDefinition } from '../definition/form-definition.js';
 import { createWarning, type Issue } from '../validation/issue.js';
-import type { ComponentVisit } from '../validation/walk-components.js';
+import type { ComponentVisit } from '../definition/walk-components.js';
 
 /**
  * 点検（lint.small_font）：読める大きさの目安より小さい文字。部品の文字のほか、縮小したときの文字

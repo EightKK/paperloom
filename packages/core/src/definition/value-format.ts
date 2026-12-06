@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { DEFAULTS } from './defaults.js';
 import { identifierSchema } from './primitives.js';
-import { ownValue } from '../values/own-value.js';
 
 /**
  * 値を文字にするときの書式。
@@ -143,11 +142,3 @@ export type FormatSpec = z.infer<typeof formatSpecSchema>;
 
 /** 帳票定義の formats（名前付きの書式）。 */
 export type NamedFormats = Readonly<Record<string, ValueFormat>>;
-
-/** 部品の書式を、名前の参照なら formats から探して返す。見つからなければ undefined。 */
-export function resolveFormat(
-  spec: FormatSpec | undefined,
-  formats: NamedFormats = {},
-): ValueFormat | undefined {
-  return typeof spec === 'string' ? ownValue(formats, spec) : spec;
-}

@@ -41,7 +41,7 @@ function decodeRanges(encoded: string): Int32Array {
 }
 
 /** 書体に、その文字の字形があるか（二分探索）。 */
-export function hasGlyph(font: FontKey, codePoint: number): boolean {
+function hasGlyph(font: FontKey, codePoint: number): boolean {
   const ranges = rangesOf(font);
   let low = 0;
   let high = ranges.length / 2 - 1;

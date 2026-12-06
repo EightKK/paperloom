@@ -12,10 +12,9 @@
  */
 import type { FormData } from '../definition/form-data.js';
 import { generateSampleData } from '../tools/generate-sample-data.js';
-import { resolveDefinition } from '../validation/resolve-definition.js';
 import { validateRecords } from '../validation/validate-data.js';
 import { formatIssueReport } from './format-issue-report.js';
-import { fileDefinitionLoader, readFormDataFile, readJson } from './read-json.js';
+import { loadDefinitionFile, readFormDataFile } from './read-json.js';
 import { parseSampleDataArguments } from './sample-data-arguments.js';
 import { writeOutputFile } from './write-output.js';
 
@@ -30,10 +29,7 @@ async function main(argv: readonly string[]): Promise<number> {
     return 2;
   }
   const { definitionFile, baseFile, outFile } = parsed.value;
-  const input = await readJson(definitionFile);
-  const definition = input.ok
-    ? await resolveDefinition(input.value, fileDefinitionLoader(definitionFile))
-    : { ok: false as const, issues: [input.issue] };
+  const definition = await loadDefinitionFile(definitionFile);
   if (!definition.ok) {
     console.error(formatIssueReport([{ file: definitionFile, issues: definition.issues }], 1));
     return 1;

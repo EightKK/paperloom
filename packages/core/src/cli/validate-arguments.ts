@@ -15,13 +15,15 @@ export interface ValidateArguments {
 const VALUE_OPTIONS: ReadonlySet<string> = new Set(['--catalog', '--dpi', '--min-font-pt']);
 
 /**
- * 引数を解釈する。--catalog の次の値はカタログのファイル、--dpi・--min-font-pt の次の値は点検の設定、
- * それ以外の -- で始まらない値は帳票定義と印字データのファイルとして扱う。
+ * validate コマンドの引数を解釈する。--catalog の次の値はカタログのファイル、--dpi・--min-font-pt の
+ * 次の値は点検の設定、それ以外の -- で始まらない値は帳票定義と印字データのファイルとして扱う。
  *
  * @returns 値を取るオプションの値がない、--dpi・--min-font-pt が正の数でないときは ok: false と理由
- * @example parseArguments(['form.json', '--lint', '--dpi', '203']) // { ok: true, value: { files: ['form.json'], … } }
+ * @example parseValidateArguments(['form.json', '--lint', '--dpi', '203']) // { ok: true, value: { files: ['form.json'], … } }
  */
-export function parseArguments(argv: readonly string[]): ParsedArguments<ValidateArguments> {
+export function parseValidateArguments(
+  argv: readonly string[],
+): ParsedArguments<ValidateArguments> {
   const parsed = splitArguments(argv, VALUE_OPTIONS);
   if (!parsed.ok) {
     return parsed;

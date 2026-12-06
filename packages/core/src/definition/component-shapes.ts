@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { DEFAULTS } from './defaults.js';
 import {
   colorSchema,
+  fontPtSchema,
   identifierSchema,
   lengthMmSchema,
   lineMmSchema,
@@ -70,6 +71,21 @@ export const barcodeSymbologySchema = z
   .describe(
     'バーコードの種類。ean13 は JAN コード（標準）、ean8 は JAN コード（短縮）にも使う。codabar は NW-7 で、値の前後にスタート・ストップ文字（A〜D）を付ける（例：A123456A）。itf14 は段ボールの集合包装用（13桁か14桁）。gs1-datamatrix は gs1-128 と同じく (01)04912345678904 の形で書く。japanpost は郵便のカスタマバーコードで、郵便番号7桁と住所表示番号（例：1050011-3-2-1）',
   );
+
+/**
+ * バーコードの値の文字と誤り訂正。barcode 部品と表の列のバーコード（columnBarcodeSchema）で共通。
+ * どちらも symbology の後ろの同じ並びに置く（生成する JSON Schema の項目の順が変わらないように）。
+ */
+export const barcodeOptionsShape = {
+  showText: z.boolean().optional().describe('1次元バーコードの下に値を文字で表示するか'),
+  textFontPt: fontPtSchema
+    .optional()
+    .describe(`showText の文字の大きさ（pt）。省略すると ${DEFAULTS.barcodeTextFontPt}`),
+  errorCorrection: z
+    .enum(['L', 'M', 'Q', 'H'])
+    .optional()
+    .describe(`QRコードの誤り訂正レベル。省略すると ${DEFAULTS.qrErrorCorrection}`),
+};
 
 /**
  * 部品を回す角度。時計回りに 90 度単位。

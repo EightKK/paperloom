@@ -12,6 +12,7 @@ import {
   type RowStyle,
   type ValueFormat,
 } from '../src/index.js';
+import { issueSummaryOf } from './helpers.js';
 
 /**
  * Java のライブラリ（packages/pdfbox）と同じ入力・同じ期待値で確かめる。入力と期待値はリポジトリ最上位の
@@ -72,7 +73,7 @@ describe('印字データの検証（Java と同じ結果）', () => {
   it.each(parity.cases)('$name', ({ data, issues }) => {
     if (!definition.ok) throw new Error('突き合わせ用の帳票定義が正しくありません');
     const result = validateRecords(definition.value, data);
-    expect(result.issues.map((issue) => `${issue.code} ${issue.path}`)).toEqual(issues);
+    expect(issueSummaryOf(result.issues)).toEqual(issues);
   });
 });
 
@@ -87,7 +88,7 @@ describe('印字データの上限・下限（Java と同じ結果）', () => {
   it.each(parity.cases)('$name', ({ data, issues }) => {
     if (!definition.ok) throw new Error('突き合わせ用の帳票定義が正しくありません');
     const result = validateRecords(definition.value, data);
-    expect(result.issues.map((issue) => `${issue.code} ${issue.path}`)).toEqual(issues);
+    expect(issueSummaryOf(result.issues)).toEqual(issues);
   });
 });
 
@@ -98,7 +99,7 @@ describe('印字データの中身の検証（Java と同じ結果）', () => {
   it.each(parity.cases)('$name', ({ data, issues }) => {
     if (!definition.ok) throw new Error('突き合わせ用の帳票定義が正しくありません');
     const result = validateRecords(definition.value, data);
-    expect(result.issues.map((issue) => `${issue.code} ${issue.path}`)).toEqual(issues);
+    expect(issueSummaryOf(result.issues)).toEqual(issues);
   });
 });
 

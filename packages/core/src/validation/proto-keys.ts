@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import { listRowsSchema, scalarValueSchema } from '../definition/form-data.js';
+import { isJsonObject } from '../definition/unknown-value.js';
 import { ownValue } from '../values/own-value.js';
 import { appendPointer, type Issue } from './issue.js';
 import { parseWithSchema } from './schema-issues.js';
@@ -12,14 +13,12 @@ import { parseWithSchema } from './schema-issues.js';
  */
 const PROTO_KEY = '__proto__';
 
-type UnknownRecord = Readonly<Record<string, unknown>>;
-
 /**
  * 1件の印字データの __proto__ の値のうち、形に合わないもの（data.invalid）。
  * 場所は、1件の印字データの中の JSON Pointer。
  */
 export function checkProtoKeyShapes(input: unknown): Issue[] {
-  if (!isRecord(input)) {
+  if (!isJsonObject(input)) {
     return [];
   }
   const values = ownValue(input, 'values');
@@ -32,7 +31,7 @@ export function checkProtoKeyShapes(input: unknown): Issue[] {
 }
 
 function checkProtoValue(record: unknown, schema: z.ZodType, path: string): Issue[] {
-  if (!isRecord(record) || !Object.hasOwn(record, PROTO_KEY)) {
+  if (!isJsonObject(record) || !Object.hasOwn(record, PROTO_KEY)) {
     return [];
   }
   const result = parseWithSchema(schema, ownValue(record, PROTO_KEY), 'data.invalid');
@@ -42,7 +41,7 @@ function checkProtoValue(record: unknown, schema: z.ZodType, path: string): Issu
 
 /** すべての一覧（名前が __proto__ のものも含む）の行と、その場所。 */
 function rowsOf(lists: unknown): { readonly row: unknown; readonly path: string }[] {
-  if (!isRecord(lists)) {
+  if (!isJsonObject(lists)) {
     return [];
   }
   return Object.entries(lists).flatMap(([name, rows]) =>
@@ -50,8 +49,4 @@ function rowsOf(lists: unknown): { readonly row: unknown; readonly path: string 
       ? rows.map((row: unknown, index) => ({ row, path: appendPointer('/lists', name, index) }))
       : [],
   );
-}
-
-function isRecord(value: unknown): value is UnknownRecord {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

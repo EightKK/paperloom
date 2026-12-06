@@ -1,8 +1,7 @@
 import { lintDefinition, type LintOptions } from '../tools/lint-definition.js';
-import { resolveDefinition } from '../validation/resolve-definition.js';
 import { validateRecords } from '../validation/validate-data.js';
 import type { FileIssues } from './format-issue-report.js';
-import { fileDefinitionLoader, readJson } from './read-json.js';
+import { loadDefinitionFile, readJson } from './read-json.js';
 
 /**
  * 帳票定義と、あれば印字データを検証する。派生定義なら、基の定義を読み込んで重ねてから検証する。
@@ -13,14 +12,11 @@ export async function validateFiles(
   dataFile: string | undefined,
   lint?: LintOptions,
 ): Promise<FileIssues[]> {
-  const definitionInput = await readJson(definitionFile);
-  if (!definitionInput.ok) {
-    return [{ file: definitionFile, issues: [definitionInput.issue] }];
+  const definition = await loadDefinitionFile(definitionFile);
+  if (!definition.isReadable) {
+    // 読めない帳票定義では、印字データを検証しなかったことも知らせない（読めない理由だけを出す）。
+    return [{ file: definitionFile, issues: definition.issues }];
   }
-  const definition = await resolveDefinition(
-    definitionInput.value,
-    fileDefinitionLoader(definitionFile),
-  );
   const lintIssues =
     definition.ok && lint !== undefined ? lintDefinition(definition.value, lint) : [];
   const reports: FileIssues[] = [

@@ -11,6 +11,7 @@ import {
 } from '../src/index.js';
 import type { DeliveryNoteData } from './generated/delivery-note-data.js';
 import { copy, labelDefinition } from './fixtures.js';
+import { validDefinitionOf } from './helpers.js';
 
 /**
  * 印字データの型の生成。作り直したものが、置いてある型（test/generated と Java のテストの generated）と
@@ -63,9 +64,7 @@ const JAVA_NAMES_DEFINITION = {
 
 function loadDeliveryNote(): FormDefinition {
   const url = new URL('examples/business-app/forms/definitions/delivery-note-v1.json', root);
-  const result = validateDefinition(JSON.parse(readFileSync(url, 'utf8')));
-  if (!result.ok) throw new Error(JSON.stringify(result.issues));
-  return result.value;
+  return validDefinitionOf(JSON.parse(readFileSync(url, 'utf8')));
 }
 
 describe('印字データの型の生成', () => {

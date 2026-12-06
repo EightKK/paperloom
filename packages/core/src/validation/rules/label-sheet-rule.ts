@@ -7,12 +7,9 @@ import {
 import type { FormDefinition } from '../../definition/form-definition.js';
 import { createError, type Issue } from '../issue.js';
 import type { DefinitionRule } from './definition-rule.js';
-import { roundMm } from './mm-tolerance.js';
+import { LABEL_GRID_TOLERANCE_MM, roundMm } from './mm-tolerance.js';
 
 const PAGINATION_PATH = '/pagination';
-
-/** 寸法の比較で許す誤差（mm）。小数の足し算の誤差で誤検出しないようにする。 */
-const EPSILON_MM = 0.001;
 
 /**
  * ラベル用紙（labelSheet）の面の並びを確かめる。
@@ -30,8 +27,10 @@ function checkOverlap(definition: FormDefinition): Issue[] {
     return [];
   }
   const pitch = labelPitchOf(pagination);
-  const overlapsX = pagination.columns > 1 && pitch.xMm + EPSILON_MM < pagination.labelWidthMm;
-  const overlapsY = pagination.rows > 1 && pitch.yMm + EPSILON_MM < pagination.labelHeightMm;
+  const overlapsX =
+    pagination.columns > 1 && pitch.xMm + LABEL_GRID_TOLERANCE_MM < pagination.labelWidthMm;
+  const overlapsY =
+    pagination.rows > 1 && pitch.yMm + LABEL_GRID_TOLERANCE_MM < pagination.labelHeightMm;
   if (!overlapsX && !overlapsY) {
     return [];
   }
@@ -53,8 +52,8 @@ function checkGridInsidePaper(definition: FormDefinition): Issue[] {
   const area = contentAreaOf(definition);
   const extent = labelGridExtentOf(pagination);
   if (
-    extent.rightMm <= area.widthMm + EPSILON_MM &&
-    extent.bottomMm <= area.heightMm + EPSILON_MM
+    extent.rightMm <= area.widthMm + LABEL_GRID_TOLERANCE_MM &&
+    extent.bottomMm <= area.heightMm + LABEL_GRID_TOLERANCE_MM
   ) {
     return [];
   }

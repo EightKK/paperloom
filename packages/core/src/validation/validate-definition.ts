@@ -4,6 +4,7 @@ import { createError, hasErrors, type ValidationResult } from './issue.js';
 import { boundsRule } from './rules/bounds-rule.js';
 import type { DefinitionRule } from './rules/definition-rule.js';
 import { conditionRule } from './rules/condition-rule.js';
+import { duplicateIdRule } from './rules/duplicate-id-rule.js';
 import { formatRule } from './rules/format-rule.js';
 import { inputsRule } from './rules/inputs-rule.js';
 import { labelSheetRule } from './rules/label-sheet-rule.js';
@@ -14,7 +15,7 @@ import { placementRule } from './rules/placement-rule.js';
 import { referenceRule } from './rules/reference-rule.js';
 import { sheetOptionsRule } from './rules/sheet-options-rule.js';
 import { parseWithSchema } from './schema-issues.js';
-import { walkComponents } from './walk-components.js';
+import { walkComponents } from '../definition/walk-components.js';
 
 /** 意味の検証の一覧。新しい観点を加えるときは、ルールを1つ作ってここに足す。 */
 const DEFINITION_RULES: readonly DefinitionRule[] = [
@@ -25,6 +26,8 @@ const DEFINITION_RULES: readonly DefinitionRule[] = [
   placementRule,
   boundsRule,
   referenceRule,
+  // 検証結果の順は公開の振る舞い。id の重なりは、部品の参照（referenceRule）の結果の続きに知らせる。
+  duplicateIdRule,
   conditionRule,
   formatRule,
   sheetOptionsRule,

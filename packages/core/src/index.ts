@@ -58,6 +58,8 @@ export { findRepeatedCells, type RepeatedCellText } from './values/repeated-cell
 export { formatValue, type ValueTextOptions } from './values/format-value.js';
 export { resolveLabel, textNameOf } from './values/resolve-label.js';
 export { ownValue } from './values/own-value.js';
+export { resolveFormat } from './values/resolve-format.js';
+export { referenceTypeOf } from './values/reference-type.js';
 export type { RenderScope, PageScope, CopyScope } from './values/render-scope.js';
 
 // ページ分割・バーコード・枠に収める計算・発行記録
@@ -84,9 +86,9 @@ export {
   type PrintRecord,
 } from './record/create-print-record.js';
 export { buildJsonSchemas } from './definition/json-schemas.js';
-export { bodyPlacement, type Placement } from './validation/walk-components.js';
+export { bodyPlacement, type Placement } from './definition/walk-components.js';
 export { fontUsagesOf, type FontUsage } from './validation/font-usages.js';
-export { buildDefinitionReference } from './definition/reference-markdown.js';
+export { buildDefinitionReference } from './tools/reference-markdown.js';
 
 // 帳票定義を作る・直すための道具（試験データ・型の生成・点検）
 export {
@@ -99,6 +101,6 @@ export { generateJavaRecord, type JavaTypeOptions } from './tools/generate-java-
 export {
   lintDefinition,
   DEFAULT_LINT_MIN_FONT_PT,
-  QUIET_ZONE_MM,
   type LintOptions,
 } from './tools/lint-definition.js';
+export { QUIET_ZONE_MM } from './tools/lint-barcodes.js';

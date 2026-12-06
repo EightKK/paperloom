@@ -2,7 +2,7 @@ import type { Component } from '../definition/components.js';
 import { DEFAULTS } from '../definition/defaults.js';
 import type { FormDefinition } from '../definition/form-definition.js';
 import { createWarning, type Issue } from '../validation/issue.js';
-import type { ComponentVisit } from '../validation/walk-components.js';
+import type { ComponentVisit } from '../definition/walk-components.js';
 
 /**
  * 点検（lint.color_on_monochrome）：白黒のプリンタで、色のついた文字・線・塗りを使っている。

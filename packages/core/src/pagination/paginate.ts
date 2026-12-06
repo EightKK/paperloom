@@ -2,7 +2,7 @@ import type { Condition } from '../definition/condition.js';
 import type { FormData, Row } from '../definition/form-data.js';
 import type { FormDefinition } from '../definition/form-definition.js';
 import { labelPositionOf, type PositionMm } from '../definition/geometry.js';
-import type { LabelSheetPagination } from '../definition/pagination.js';
+import type { LabelSheetPagination, Pagination } from '../definition/pagination.js';
 import type { CopyScope, PageScope, RenderScope } from '../values/render-scope.js';
 import { ownValue } from '../values/own-value.js';
 
@@ -49,15 +49,44 @@ export function paginate(
   if (pagination.mode === 'labelSheet') {
     return labelSheetPages(definition, pagination, records, options.labelSkip ?? 0);
   }
+  const shared = sharedScopeOf(definition);
   const copies = copyScopesOf(definition);
   return records.flatMap((data, index) =>
-    copies.flatMap((copy) =>
-      paginateRecord(definition, data, { number: index + 1, count: records.length }, copy),
-    ),
+    copies.flatMap((copy) => {
+      const record = { number: index + 1, count: records.length };
+      return paginateRecord(pagination, baseScopeOf(shared, data, record, copy), copyKeyOf(copy));
+    }),
   );
 }
 
+/** ページの分け方のうち、1件の印字データごとにページを作るもの。labelSheet は labelSheetPages で用紙に並べる。 */
+type RecordPagination = Exclude<Pagination, LabelSheetPagination>;
+
 type BaseScope = Omit<RenderScope, 'page'>;
+
+/** 帳票定義だけで決まり、どの印字データ・ページでも同じ scope の値。帳票ごとに1回だけ作る。 */
+type SharedScope = Pick<BaseScope, 'texts' | 'detailWhen'>;
+
+function sharedScopeOf(definition: FormDefinition): SharedScope {
+  return { texts: definition.texts ?? {}, detailWhen: detailConditionsOf(definition) };
+}
+
+/** 1件の印字データ（複写式なら、その1部）を描くときの、ページによらない scope。 */
+function baseScopeOf(
+  shared: SharedScope,
+  data: FormData,
+  record: RenderScope['record'],
+  copy: CopyScope | undefined,
+): BaseScope {
+  return {
+    values: data.values ?? {},
+    lists: data.lists ?? {},
+    texts: shared.texts,
+    record,
+    copy,
+    detailWhen: shared.detailWhen,
+  };
+}
 
 /** 一覧ごとの明細の行の条件（inputs.lists の detailWhen）。条件のない一覧は含めない。 */
 function detailConditionsOf(definition: FormDefinition): Record<string, Condition> {
@@ -91,31 +120,17 @@ function copyKeyOf(copy: CopyScope | undefined): string {
 }
 
 function paginateRecord(
-  definition: FormDefinition,
-  data: FormData,
-  record: RenderScope['record'],
-  copy: CopyScope | undefined,
+  pagination: RecordPagination,
+  base: BaseScope,
+  prefix: string,
 ): RenderPage[] {
-  const base: BaseScope = {
-    values: data.values ?? {},
-    lists: data.lists ?? {},
-    texts: definition.texts ?? {},
-    record,
-    copy,
-    detailWhen: detailConditionsOf(definition),
-  };
-  const prefix = copyKeyOf(copy);
-  const { pagination } = definition;
   switch (pagination.mode) {
     case 'flow':
-      return [{ key: `${prefix}${record.number}`, scope: { ...base, page: undefined } }];
+      return [{ key: `${prefix}${base.record.number}`, scope: { ...base, page: undefined } }];
     case 'single':
       return [singlePage(base, prefix)];
     case 'fixedRows':
       return fixedRowsPages(base, pagination.list, pagination.rowsPerPage, prefix);
-    case 'labelSheet':
-      // paginate で先に扱うので、ここには来ない。
-      return [singlePage(base, prefix)];
   }
 }
 
@@ -132,21 +147,17 @@ function labelSheetPages(
   const perSheet = pagination.columns * pagination.rows;
   const skip = labelSkipOf(labelSkip, perSheet);
   const entries = labelEntriesOf(definition, records);
-  const detailWhen = detailConditionsOf(definition);
+  const shared = sharedScopeOf(definition);
   const sheetCount = Math.ceil((entries.length + skip) / perSheet);
   // 置くときに用紙ごとに振り分ける。用紙ごとに全件をたどると、件数×枚数の手間になり、数千件で遅くなる。
   const sheets: RenderLabel[][] = Array.from({ length: sheetCount }, () => []);
   entries.forEach(({ data, recordIndex, copy }, entryIndex) => {
     const slot = entryIndex + skip;
     const sheetIndex = Math.floor(slot / perSheet);
+    const record = { number: recordIndex + 1, count: records.length };
     const scope: RenderScope = {
-      values: data.values ?? {},
-      lists: data.lists ?? {},
-      texts: definition.texts ?? {},
-      record: { number: recordIndex + 1, count: records.length },
-      copy,
-      page: sheetPageScope(sheetIndex, sheetCount),
-      detailWhen,
+      ...baseScopeOf(shared, data, record, copy),
+      page: pageWithoutRowsOf(sheetIndex + 1, sheetCount),
     };
     const position = labelPositionOf(pagination, slot % perSheet);
     sheets[sheetIndex]?.push({ key: `${copyKeyOf(copy)}${recordIndex + 1}`, scope, ...position });
@@ -171,9 +182,12 @@ function labelSkipOf(labelSkip: number, perSheet: number): number {
   return Math.min(Math.max(Math.trunc(labelSkip), 0), perSheet - 1);
 }
 
-/** ラベル用紙の何枚目か。$page.number・$page.count に使う。 */
-function sheetPageScope(sheetIndex: number, sheetCount: number): PageScope {
-  return { number: sheetIndex + 1, count: sheetCount, list: undefined, rows: [], firstRowIndex: 0 };
+/**
+ * 一覧を行で分けないページ（single の1ページ、ラベル用紙の1枚）。$page.number・$page.count だけを持つ。
+ * ラベル用紙では、用紙の何枚目か・全部で何枚かを表す。
+ */
+function pageWithoutRowsOf(number: number, count: number): PageScope {
+  return { number, count, list: undefined, rows: [], firstRowIndex: 0 };
 }
 
 /** ラベル1面ずつに描く印字データ。複写式なら、1件を部の数だけ続けて並べる。 */
@@ -190,7 +204,7 @@ function labelEntriesOf(
 function singlePage(base: BaseScope, prefix: string): RenderPage {
   return {
     key: `${prefix}${base.record.number}-1`,
-    scope: { ...base, page: { number: 1, count: 1, list: undefined, rows: [], firstRowIndex: 0 } },
+    scope: { ...base, page: pageWithoutRowsOf(1, 1) },
   };
 }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { lintDefinition, validateDefinition, type LintOptions } from '../src/index.js';
+import { lintDefinition, type LintOptions } from '../src/index.js';
 import { copy, fixedRowsDefinition, flowDefinition, labelDefinition } from './fixtures.js';
+import { validDefinitionOf } from './helpers.js';
 
 /**
  * 点検（lint）。labelDefinition（70×40mm、text・code128・line）を書き換えて確かめる。
@@ -10,9 +11,10 @@ function lint(mutate: (definition: Record<string, any>) => void, options: LintOp
   const definition = copy(labelDefinition) as Record<string, any>;
   definition.body.children[1].xMm = 5;
   mutate(definition);
-  const validated = validateDefinition(definition);
-  if (!validated.ok) throw new Error(JSON.stringify(validated.issues));
-  return lintDefinition(validated.value, options).map(({ code, path }) => ({ code, path }));
+  return lintDefinition(validDefinitionOf(definition), options).map(({ code, path }) => ({
+    code,
+    path,
+  }));
 }
 
 describe('lintDefinition', () => {
@@ -174,9 +176,10 @@ describe('lintDefinition', () => {
 function lintFlow(mutate: (definition: Record<string, any>) => void, options: LintOptions = {}) {
   const definition = copy(flowDefinition) as Record<string, any>;
   mutate(definition);
-  const validated = validateDefinition(definition);
-  if (!validated.ok) throw new Error(JSON.stringify(validated.issues));
-  return lintDefinition(validated.value, options).map(({ code, path }) => ({ code, path }));
+  return lintDefinition(validDefinitionOf(definition), options).map(({ code, path }) => ({
+    code,
+    path,
+  }));
 }
 
 /** fixedRows の帳票の box に、2列の fixedTable を置いたもの。 */
@@ -186,7 +189,8 @@ function lintFixedRows(
 ) {
   const definition = copy(fixedRowsDefinition) as Record<string, any>;
   mutate(definition);
-  const validated = validateDefinition(definition);
-  if (!validated.ok) throw new Error(JSON.stringify(validated.issues));
-  return lintDefinition(validated.value, options).map(({ code, path }) => ({ code, path }));
+  return lintDefinition(validDefinitionOf(definition), options).map(({ code, path }) => ({
+    code,
+    path,
+  }));
 }

@@ -1,6 +1,7 @@
 import bwipjs from 'bwip-js';
 import type { BarcodeComponent } from '../definition/components.js';
 import { DEFAULTS } from '../definition/defaults.js';
+import { errorReasonOf } from '../definition/unknown-value.js';
 import { bwipInputOf } from './barcode-input.js';
 
 export type BarcodeSymbology = BarcodeComponent['symbology'];
@@ -89,8 +90,7 @@ export function renderBarcode(request: BarcodeRequest): BarcodeResult {
       ...modulesOf(svg, request.symbology),
     };
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    return { ok: false, message: `バーコードにできない値です（${reason}）` };
+    return { ok: false, message: `バーコードにできない値です（${errorReasonOf(error)}）` };
   }
 }
 
@@ -134,8 +134,7 @@ export function findBarcodeProblem(request: BarcodeRequest): string | undefined 
     bwipjs.raw({ bcid: input.bcid, text: input.text });
     return undefined;
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    return `バーコードにできない値です（${reason}）`;
+    return `バーコードにできない値です（${errorReasonOf(error)}）`;
   }
 }
 

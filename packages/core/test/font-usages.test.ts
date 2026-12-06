@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { fontUsagesOf, validateDefinition, type FormDefinition } from '../src/index.js';
+import { fontUsagesOf, type FormDefinition } from '../src/index.js';
 import { copy, labelDefinition } from './fixtures.js';
+import { validDefinitionOf } from './helpers.js';
 
 function definitionOf(patch: Record<string, unknown>): FormDefinition {
-  const result = validateDefinition({ ...copy(labelDefinition), ...patch });
-  if (!result.ok) throw new Error(JSON.stringify(result.issues));
-  return result.value;
+  return validDefinitionOf({ ...copy(labelDefinition), ...patch });
 }
 
 describe('fontUsagesOf', () => {

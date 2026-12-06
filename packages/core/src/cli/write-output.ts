@@ -1,4 +1,5 @@
 import { writeFile } from 'node:fs/promises';
+import { errorReasonOf } from '../definition/unknown-value.js';
 
 /**
  * コマンドの結果をファイルに書く。書けないとき（フォルダがない、書き込めないなど）は、例外とスタックトレースの
@@ -12,7 +13,6 @@ export async function writeOutputFile(file: string, text: string): Promise<strin
     await writeFile(file, text);
     return undefined;
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    return `${file} を書き出せません。書き出すフォルダがあるか、書き込めるかを確かめてください（${reason}）`;
+    return `${file} を書き出せません。書き出すフォルダがあるか、書き込めるかを確かめてください（${errorReasonOf(error)}）`;
   }
 }

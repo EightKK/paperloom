@@ -10,7 +10,7 @@ import { formatDate } from '../values/format-date.js';
  */
 
 /** 書式がない・どの日も同じ長さのときの日付。英語の月名（September）と曜日（Wednesday）がいちばん長い日。 */
-export const WIDEST_DATE = '2026-09-30';
+const WIDEST_DATE = '2026-09-30';
 
 /** 候補の年。2026 年（令和8年）と、元号の年が2桁になる 2028 年（令和10年）。 */
 const CANDIDATE_YEARS = [2026, 2028];

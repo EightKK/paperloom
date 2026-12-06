@@ -4,18 +4,12 @@ import {
   parseFieldReference,
   resolveFieldValue,
   validateDefinition,
-  type FormDefinition,
   type RenderScope,
 } from '../src/index.js';
 import { copy, fixedRowsDefinition, labelDefinition, labelSheetDefinition } from './fixtures.js';
+import { validDefinitionOf } from './helpers.js';
 
 /** 下地・透かし・部数（複写式）と、縦書き・回転の項目。 */
-
-function validated(input: object): FormDefinition {
-  const result = validateDefinition(input);
-  if (!result.ok) throw new Error(JSON.stringify(result.issues));
-  return result.value;
-}
 
 const COPIES = [
   { id: 'customer', label: '納品書（控）' },
@@ -24,7 +18,7 @@ const COPIES = [
 
 describe('copies（複写式）', () => {
   it('1件を部の数だけ続けて描き、部ごとに $copy の値が決まる', () => {
-    const definition = validated({ ...copy(labelDefinition), copies: COPIES });
+    const definition = validDefinitionOf({ ...copy(labelDefinition), copies: COPIES });
     const pages = paginate(definition, [{ values: { code: 'A' } }, { values: { code: 'B' } }]);
     expect(pages.map((page) => page.key)).toEqual(['c1-1-1', 'c2-1-1', 'c1-2-1', 'c2-2-1']);
     const second = pages[1]?.scope as RenderScope;
@@ -36,7 +30,7 @@ describe('copies（複写式）', () => {
   });
 
   it('fixedRows では部ごとに全ページを描き、ページ番号は部ごとに数える', () => {
-    const definition = validated({ ...copy(fixedRowsDefinition), copies: COPIES });
+    const definition = validDefinitionOf({ ...copy(fixedRowsDefinition), copies: COPIES });
     const rows = Array.from({ length: 7 }, (_, index) => ({ name: `行${index}`, amount: 1 }));
     const pages = paginate(definition, [{ values: { title: 'T' }, lists: { lines: rows } }]);
     const numbers = pages.map((page) => [page.scope.copy?.number, page.scope.page?.number]);
@@ -50,7 +44,7 @@ describe('copies（複写式）', () => {
   });
 
   it('labelSheet では部ごとに1面を使う', () => {
-    const definition = validated({ ...copy(labelSheetDefinition), copies: COPIES });
+    const definition = validDefinitionOf({ ...copy(labelSheetDefinition), copies: COPIES });
     const pages = paginate(definition, [{ values: { code: 'A' } }, { values: { code: 'B' } }]);
     const labels = pages.flatMap((page) => page.labels ?? []);
     expect(labels.map((label) => label.key)).toEqual(['c1-1', 'c2-1', 'c1-2', 'c2-2']);

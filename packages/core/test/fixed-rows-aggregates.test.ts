@@ -1,21 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import {
-  paginate,
-  resolveFieldValue,
-  validateDefinition,
-  validateRecords,
-  type FormDefinition,
-} from '../src/index.js';
+import { paginate, resolveFieldValue, validateDefinition, validateRecords } from '../src/index.js';
 import { copy, fixedRowsDefinition, flowDefinition, labelDefinition } from './fixtures.js';
+import { validDefinitionOf } from './helpers.js';
 
 function issuesOf(definition: unknown) {
   return validateDefinition(definition).issues.map(({ code, path }) => ({ code, path }));
-}
-
-function validDefinition(input: unknown): FormDefinition {
-  const result = validateDefinition(input);
-  if (!result.ok) throw new Error(JSON.stringify(result.issues));
-  return result.value;
 }
 
 describe('明細の行の条件（detailWhen）', () => {
@@ -27,7 +16,7 @@ describe('明細の行の条件（detailWhen）', () => {
   }
 
   it('満たす行だけを $list・$page の合計と件数に数え、表には全部の行を描く', () => {
-    const definition = validDefinition(withDetailWhen({ field: 'kind', isEmpty: true }));
+    const definition = validDefinitionOf(withDetailWhen({ field: 'kind', isEmpty: true }));
     const records = validateRecords(definition, {
       lists: {
         lines: [
@@ -66,7 +55,7 @@ describe('明細の行の条件（detailWhen）', () => {
 
 describe('最終ページか（$page.isLast）', () => {
   it('fixedRows では最後のページだけ true', () => {
-    const definition = validDefinition(copy(fixedRowsDefinition));
+    const definition = validDefinitionOf(copy(fixedRowsDefinition));
     const rows = Array.from({ length: 7 }, (_, index) => ({ name: `N${index}`, amount: 1 }));
     const pages = paginate(definition, [{ lists: { lines: rows } }]);
     expect(pages.map((page) => resolveFieldValue('$page.isLast', page.scope))).toEqual([

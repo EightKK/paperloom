@@ -1,4 +1,5 @@
 import type { FormDefinition } from '../definition/form-definition.js';
+import { errorReasonOf } from '../definition/unknown-value.js';
 import {
   applyVariant,
   formVariantSchema,
@@ -67,10 +68,9 @@ async function loadBaseDefinition(
   try {
     input = await loadBase(reference);
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
     return failure(
       'reference.extends_not_found',
-      `基の帳票定義「${reference}」を読み込めません：${reason}`,
+      `基の帳票定義「${reference}」を読み込めません：${errorReasonOf(error)}`,
     );
   }
   if (isVariantInput(input)) {

@@ -1,5 +1,6 @@
-import type { BarcodeComponent } from '../definition/components.js';
 import { encodeJapanPost } from './japan-post.js';
+// 型だけの読み込みなので、render-barcode.ts との間で実行時の循環にはならない。
+import type { BarcodeSymbology } from './render-barcode.js';
 
 /**
  * バーコードの値を、bwip-js に渡す種類と文字にする。bwip-js が受け付けてしまう値や、bwip-js の例外の理由が
@@ -7,14 +8,12 @@ import { encodeJapanPost } from './japan-post.js';
  * 中身の欠けたバーコードを描くのを防ぐ）。
  */
 
-type Symbology = BarcodeComponent['symbology'];
-
 export type BwipInput =
   | { readonly ok: true; readonly bcid: string; readonly text: string }
   | { readonly ok: false; readonly problem: string };
 
 /** 帳票定義の名前と bwip-js の名前が違うもの。NW-7 は bwip-js では rationalizedCodabar。 */
-const BWIP_NAMES: ReadonlyMap<Symbology, string> = new Map([
+const BWIP_NAMES: ReadonlyMap<BarcodeSymbology, string> = new Map([
   ['codabar', 'rationalizedCodabar'],
   ['gs1-datamatrix', 'gs1datamatrix'],
 ]);
@@ -32,14 +31,14 @@ interface DigitRule {
  * 数字だけで書く種類。チェックディジットを除いた桁数か、付けた桁数の数字だけを受け付ける。bwip-js は空白の後の
  * アドオン（4901234567894 12）も受け付けるが、Java は描かないので断る。
  */
-const DIGIT_SYMBOLOGIES: ReadonlyMap<Symbology, DigitRule> = new Map([
+const DIGIT_SYMBOLOGIES: ReadonlyMap<BarcodeSymbology, DigitRule> = new Map([
   ['ean13', { name: 'EAN-13', length: 12, pattern: /^[0-9]{12,13}$/ }],
   ['upca', { name: 'UPC-A', length: 11, pattern: /^[0-9]{11,12}$/ }],
   ['ean8', { name: 'EAN-8', length: 7, pattern: /^[0-9]{7,8}$/ }],
 ]);
 
 /** GS1 の AI で書く種類。bwip-js は A や ) の1文字だけの値を、データを捨てて描いてしまう。 */
-const GS1_SYMBOLOGIES: readonly Symbology[] = ['gs1-128', 'gs1-datamatrix'];
+const GS1_SYMBOLOGIES: readonly BarcodeSymbology[] = ['gs1-128', 'gs1-datamatrix'];
 
 /**
  * 対になっていないサロゲート（UTF-16 の片割れ）。文字化けや、文字の途中で切った値で起きる。bwip-js は
@@ -53,7 +52,7 @@ const LONE_SURROGATE = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[
  */
 const NON_ASCII = /[^\x00-\x7f]/u;
 
-type ValueRule = (symbology: Symbology, value: string) => string | undefined;
+type ValueRule = (symbology: BarcodeSymbology, value: string) => string | undefined;
 
 const VALUE_RULES: readonly ValueRule[] = [
   (_, value) =>
@@ -85,7 +84,7 @@ const VALUE_RULES: readonly ValueRule[] = [
  * @returns 値がその種類の決まりに合わないときは ok: false と理由
  * @example bwipInputOf('codabar', 'A123A') // { ok: true, bcid: 'rationalizedCodabar', text: 'A123A' }
  */
-export function bwipInputOf(symbology: Symbology, value: string): BwipInput {
+export function bwipInputOf(symbology: BarcodeSymbology, value: string): BwipInput {
   for (const rule of VALUE_RULES) {
     const problem = rule(symbology, value);
     if (problem !== undefined) {

@@ -1,6 +1,6 @@
 import type { Component, ComponentType } from '../../definition/components.js';
 import { createError, type Issue } from '../issue.js';
-import type { ComponentVisit, Placement } from '../walk-components.js';
+import type { ComponentVisit, Placement } from '../../definition/walk-components.js';
 import type { DefinitionRule } from './definition-rule.js';
 
 /**

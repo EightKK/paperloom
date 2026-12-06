@@ -2,11 +2,13 @@ import type { Component } from '../../definition/components.js';
 import type { FormDefinition } from '../../definition/form-definition.js';
 import type { FieldType } from '../../definition/inputs.js';
 import { tableCellsOf } from '../../definition/table-columns.js';
-import { resolveFormat, type FormatSpec } from '../../definition/value-format.js';
+import type { FormatSpec } from '../../definition/value-format.js';
 import { parseFieldReference } from '../../values/field-reference.js';
 import { createError, createWarning, type Issue } from '../issue.js';
 import type { DefinitionRule } from './definition-rule.js';
 import { ownValue } from '../../values/own-value.js';
+import { referenceTypeOf } from '../../values/reference-type.js';
+import { resolveFormat } from '../../values/resolve-format.js';
 
 /**
  * 部品の書式（format）を確かめる。
@@ -37,7 +39,7 @@ function formatTargetsOf(
         : [
             {
               format: component.format,
-              valueType: referenceTypeOf(definition, component.field),
+              valueType: valueTypeOf(definition, component.field),
               path: `${path}/format`,
             },
           ];
@@ -55,27 +57,10 @@ function formatTargetsOf(
   }
 }
 
-/**
- * 参照が指す値の型。$page.sum などの集計と番号・数は数値、$text と部の表示名・名前（$copy.label・$copy.id）は文字。
- * Java の検証（ReferenceRules.referenceType）と同じに決める。
- */
-function referenceTypeOf(definition: FormDefinition, field: string): FieldType | undefined {
+/** text の field の参照が指す値の型。参照の書き方の誤りは reference-rule.ts が知らせるので、ここでは比べない。 */
+function valueTypeOf(definition: FormDefinition, field: string): FieldType | undefined {
   const reference = parseFieldReference(field);
-  switch (reference?.kind) {
-    case undefined:
-      return undefined;
-    case 'value':
-      return ownValue(definition.inputs.values, reference.key)?.type;
-    case 'text':
-    case 'copyLabel':
-    case 'copyId':
-      return 'string';
-    case 'pageIsLast':
-      // 真偽値。数値・日付の書式は当たらず、型の決まった項目でもないので比べない。
-      return undefined;
-    default:
-      return 'number';
-  }
+  return reference === undefined ? undefined : referenceTypeOf(reference, definition.inputs);
 }
 
 function checkFormat(definition: FormDefinition, target: FormatTarget): Issue[] {

@@ -8,13 +8,12 @@ import {
   type LabelSheetPagination,
 } from '../src/index.js';
 import { copy, labelSheetDefinition } from './fixtures.js';
+import { validDefinitionOf } from './helpers.js';
 
 function definitionOf(mutate: (d: Record<string, any>) => void = () => {}): FormDefinition {
   const definition = copy(labelSheetDefinition) as Record<string, any>;
   mutate(definition);
-  const result = validateDefinition(definition);
-  if (!result.ok) throw new Error(JSON.stringify(result.issues));
-  return result.value;
+  return validDefinitionOf(definition);
 }
 
 const records = (count: number) =>

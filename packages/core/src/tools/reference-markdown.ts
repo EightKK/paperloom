@@ -1,4 +1,4 @@
-import { buildJsonSchemas } from './json-schemas.js';
+import { buildJsonSchemas } from '../definition/json-schemas.js';
 
 /**
  * 帳票定義の項目の一覧（Markdown）を、JSON Schema の説明から作る。

@@ -1,16 +1,16 @@
 import { DEFAULTS } from '../definition/defaults.js';
 import type { ScalarValue } from '../definition/form-data.js';
-import {
-  resolveFormat,
-  type FormatSpec,
-  type MapFormat,
-  type NamedFormats,
-  type NumberFormat,
-  type TextFormat,
-  type ValueFormat,
+import type {
+  FormatSpec,
+  MapFormat,
+  NamedFormats,
+  NumberFormat,
+  TextFormat,
+  ValueFormat,
 } from '../definition/value-format.js';
 import { formatDate } from './format-date.js';
 import { ownValue } from './own-value.js';
+import { resolveFormat } from './resolve-format.js';
 
 /** 書式で桁数を指定しないときに表示する、小数の最大桁数。 */
 const MAX_DISPLAY_FRACTION_DIGITS = 6;

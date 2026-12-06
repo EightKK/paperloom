@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildJsonSchemas, validateDefinition } from '../src/index.js';
 import { copy, labelDefinition } from './fixtures.js';
+import { issueSummaryOf } from './helpers.js';
 
 /**
  * 文字の書式の padStart.char は、ちょうど1文字。JavaScript は文字の長さを UTF-16 の単位で数え、
@@ -11,7 +12,7 @@ import { copy, labelDefinition } from './fixtures.js';
 function issuesWithChar(char: string): string[] {
   const definition = copy(labelDefinition) as Record<string, any>;
   definition.formats = { code: { type: 'text', padStart: { length: 8, char } } };
-  return validateDefinition(definition).issues.map((issue) => `${issue.code} ${issue.path}`);
+  return issueSummaryOf(validateDefinition(definition).issues);
 }
 
 /** 生成した JSON Schema の padStart.char の pattern。 */

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { validateDefinition, validateRecords, type FormDefinition } from '../src/index.js';
+import { validateRecords } from '../src/index.js';
 import { flowDefinition } from './fixtures.js';
+import { issueSummaryOf, validDefinitionOf } from './helpers.js';
 
 /**
  * 印字データのキー __proto__。JSON.parse は自分のキーとして読むが、zod の record は結果に写さずに黙って捨てるため、
@@ -8,19 +9,11 @@ import { flowDefinition } from './fixtures.js';
  * 「1abc」のような inputs に書けない名前のキーと同じ結果にする。
  */
 
-function definitionOf(input: unknown): FormDefinition {
-  const result = validateDefinition(input);
-  if (!result.ok) throw new Error(JSON.stringify(result.issues));
-  return result.value;
-}
-
-const definition = definitionOf(flowDefinition);
+const definition = validDefinitionOf(flowDefinition);
 
 /** JSON の文字列の印字データを検証する。__proto__ を自分のキーとして持たせるため、JSON.parse を通す。 */
 function summaryOf(json: string): string[] {
-  return validateRecords(definition, JSON.parse(json)).issues.map(
-    (issue) => `${issue.code} ${issue.path}`,
-  );
+  return issueSummaryOf(validateRecords(definition, JSON.parse(json)).issues);
 }
 
 /** 同じ印字データの、キー 1abc を __proto__ にしたもの。 */

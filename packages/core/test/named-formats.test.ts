@@ -3,6 +3,7 @@ import {
   paginate,
   resolveFieldValue,
   resolveLabel,
+  textNameOf,
   validateDefinition,
   type FormDefinition,
 } from '../src/index.js';
@@ -48,6 +49,22 @@ describe('表の列の見出しの $text', () => {
     expect(resolveLabel('$text.colQty', { colQty: 'Qty' })).toBe('Qty');
     expect(resolveLabel('$text.missing', {})).toBe('');
     expect(resolveLabel('数量', { colQty: 'Qty' })).toBe('数量');
+  });
+
+  it('textNameOf は $text.名前 の名前だけを返し、参照の文法に合わないものは文言として扱う', () => {
+    expect(textNameOf('$text.colQty')).toBe('colQty');
+    expect(textNameOf('$text.col_2')).toBe('col_2');
+    for (const label of [
+      '数量',
+      '$text',
+      '$text.',
+      '$text.a.b',
+      '$text.1a',
+      '$Text.a',
+      '$page.number',
+    ]) {
+      expect(textNameOf(label)).toBeUndefined();
+    }
   });
 
   it('見出しの $text が texts になければ reference.unknown_text', () => {

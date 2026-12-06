@@ -1,8 +1,9 @@
 import type { Component } from '../../definition/components.js';
 import type { FormDefinition } from '../../definition/form-definition.js';
 import { bodyAreaOf, extentInBox } from '../../definition/geometry.js';
+import { rowsPerPageOf } from '../../definition/pagination.js';
 import { createError, type Issue } from '../issue.js';
-import type { ComponentVisit } from '../walk-components.js';
+import type { ComponentVisit } from '../../definition/walk-components.js';
 import type { DefinitionRule } from './definition-rule.js';
 import { roundMm, TOLERANCE_MM } from './mm-tolerance.js';
 
@@ -16,9 +17,7 @@ export const boundsRule: DefinitionRule = (definition, visits) =>
     .flatMap((visit) => checkBounds(definition, visit));
 
 function checkBounds(definition: FormDefinition, visit: ComponentVisit): Issue[] {
-  const rowsPerPage =
-    definition.pagination.mode === 'fixedRows' ? definition.pagination.rowsPerPage : 0;
-  const extent = extentInBox(visit.component, rowsPerPage);
+  const extent = extentInBox(visit.component, rowsPerPageOf(definition.pagination));
   const container = containerSizeOf(definition, visit.parent);
   if (extent === undefined || container === undefined) {
     return [];

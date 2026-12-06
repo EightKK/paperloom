@@ -6,7 +6,7 @@
  *   paperloom-validate <帳票定義.json> [印字データ.json] [--json] [--quiet] [--lint …]
  *   paperloom-validate --catalog <catalog.json> [--json] [--quiet] [--lint …]
  * - --lint を付けると、帳票定義の点検（lint.*、警告）も行う。--min-font-pt <pt>（読める最も小さい文字。
- *   省略すると 6）、--dpi <dpi>（ラベルプリンタの解像度。バーコードのモジュールの幅を確かめる）、
+ *   省略すると DEFAULT_LINT_MIN_FONT_PT）、--dpi <dpi>（ラベルプリンタの解像度。バーコードのモジュールの幅を確かめる）、
  *   --monochrome（白黒のプリンタ。色を知らせる）で基準を決める
  * - --catalog を付けると、カタログと、そこに書かれたすべての版・印字データを検証する
  * - --json を付けると、結果をJSONで出力する
@@ -16,7 +16,7 @@
  */
 import { hasErrors } from '../validation/issue.js';
 import { formatIssueReport, reportsWithProblems, type FileIssues } from './format-issue-report.js';
-import { parseArguments } from './parse-arguments.js';
+import { parseValidateArguments } from './validate-arguments.js';
 import { validateCatalogFiles } from './validate-catalog-files.js';
 import { validateFiles } from './validate-files.js';
 
@@ -27,7 +27,7 @@ const USAGE = [
 ].join('\n');
 
 async function main(argv: readonly string[]): Promise<number> {
-  const parsed = parseArguments(argv);
+  const parsed = parseValidateArguments(argv);
   if (!parsed.ok) {
     console.error(parsed.message);
     console.error(USAGE);

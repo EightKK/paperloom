@@ -7,9 +7,10 @@ import {
   labelDefinition,
   labelSheetDefinition,
 } from './fixtures.js';
+import { issueSummaryOf } from './helpers.js';
 
 function summary(definition: unknown): string[] {
-  return validateDefinition(definition).issues.map((issue) => `${issue.code} ${issue.path}`);
+  return issueSummaryOf(validateDefinition(definition).issues);
 }
 
 describe('用紙の描ける領域（余白の内側）', () => {

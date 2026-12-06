@@ -4,13 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { afterAll, describe, expect, it } from 'vitest';
-import {
-  generateJavaRecord,
-  generateTypeScriptTypes,
-  validateDefinition,
-  type FormDefinition,
-} from '../src/index.js';
+import { generateJavaRecord, generateTypeScriptTypes, type FormDefinition } from '../src/index.js';
 import { copy, flowDefinition } from './fixtures.js';
+import { validDefinitionOf } from './helpers.js';
 
 /**
  * 帳票定義の自由な文（title・label・description）は、生成するコードのコメントに入る。
@@ -36,9 +32,7 @@ function hostileDefinition(): FormDefinition {
   };
   input.inputs.lists.lines.label = HOSTILE_TEXTS[3];
   input.inputs.lists.lines.fields.name.description = HOSTILE_TEXTS[0];
-  const result = validateDefinition(input);
-  if (!result.ok) throw new Error(JSON.stringify(result.issues));
-  return result.value;
+  return validDefinitionOf(input);
 }
 
 describe('生成するコードのコメント', () => {

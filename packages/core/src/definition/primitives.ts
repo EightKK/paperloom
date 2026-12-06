@@ -6,19 +6,25 @@ import { z } from 'zod';
  */
 
 /** 用紙1辺の上限。A3横（420mm）より少し大きい値にして、入力の誤りを早めに見つける。 */
-export const MAX_LENGTH_MM = 450;
+const MAX_LENGTH_MM = 450;
 
 /** 文字の大きさの範囲。4pt 未満は印刷で読めず、96pt を超える用途は想定しない。 */
-export const MIN_FONT_PT = 4;
-export const MAX_FONT_PT = 96;
+const MIN_FONT_PT = 4;
+const MAX_FONT_PT = 96;
 
 /** 線の太さの範囲。0.05mm 未満はプリンタで再現できない。 */
-export const MIN_LINE_MM = 0.05;
-export const MAX_LINE_MM = 5;
+const MIN_LINE_MM = 0.05;
+const MAX_LINE_MM = 5;
+
+/**
+ * 名前（項目・一覧・文言・書式・部品の id など）の形：英字で始まり、英数字と _ だけ。
+ * 参照の文法（field-reference.ts）も、$page.sum.項目名 などの名前の部分をこの形で読む。
+ */
+export const IDENTIFIER_PATTERN = /^[A-Za-z][A-Za-z0-9_]*$/;
 
 export const identifierSchema = z
   .string()
-  .regex(/^[A-Za-z][A-Za-z0-9_]*$/, '英字で始まり、英数字と _ だけを使う名前にしてください')
+  .regex(IDENTIFIER_PATTERN, '英字で始まり、英数字と _ だけを使う名前にしてください')
   .describe('英字で始まり、英数字と _ だけを使う名前');
 
 export const lengthMmSchema = z
@@ -56,15 +62,20 @@ export const colorSchema = z
  *
  * 拡張子の大文字・小文字は区別しない。正規表現のフラグ（i）は JSON Schema の pattern に写らず、
  * Java の検証だけが大文字を拒むことになるため、文字の組で書く。
+ * 印字データの値（image の field）も、同じ形だけを受け付ける（isAssetPath）。
  */
-/** 画像の相対パスの形。印字データの値（image の field）も、同じ形だけを受け付ける。 */
-export const ASSET_PATH_PATTERN =
+const ASSET_PATH_PATTERN =
   /^(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:[Pp][Nn][Gg]|[Jj][Pp][Ee]?[Gg]|[Ww][Ee][Bb][Pp]|[Ss][Vv][Gg])$/;
 
 export const ASSET_PATH_MESSAGE =
   'png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）';
 
-/** 画像の相対パスの形か。 */
+/**
+ * 画像の相対パスの形か。
+ *
+ * @example isAssetPath('logos/company.png') // true
+ * @example isAssetPath('../secret.png') // false
+ */
 export function isAssetPath(path: string): boolean {
   return ASSET_PATH_PATTERN.test(path);
 }

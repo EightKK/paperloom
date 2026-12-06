@@ -1,6 +1,6 @@
 import type { FontKey } from '../definition/fonts.js';
 import type { FormDefinition } from '../definition/form-definition.js';
-import { walkComponents } from './walk-components.js';
+import { walkComponents } from '../definition/walk-components.js';
 
 export interface FontUsage {
   readonly font: FontKey;
