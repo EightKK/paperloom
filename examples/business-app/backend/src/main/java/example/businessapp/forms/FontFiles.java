@@ -1,5 +1,6 @@
 package example.businessapp.forms;
 
+import dev.paperloom.pdf.text.FontLibrary;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
@@ -7,22 +8,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
-import java.util.stream.Stream;
 
 /**
  * サーバで PDF を作るのに要る書体のファイル。作例の帳票は6書体を使い分けるので、
- * packages/pdfbox/scripts/download-fonts.sh が取得する6書体の Regular と Bold（Google Fonts の配布物と同じ
- * ファイル名）がすべてそろっているときだけ、PDF を作れるものとする。
+ * packages/pdfbox/scripts/download-fonts.sh が取得する6書体の Regular と Bold（ライブラリの
+ * {@link FontLibrary#fileNames()}）がすべてそろっているときだけ、PDF を作れるものとする。
  */
 final class FontFiles {
-
-  /** 書体のファイル名の前半（Java のライブラリの FontLibrary が読む名前と同じ）。 */
-  private static final List<String> STEMS = List.of(
-      "BIZUDGothic", "BIZUDMincho", "BIZUDPGothic", "BIZUDPMincho", "ZenOldMincho", "ZenMaruGothic");
-
-  private static final List<String> REQUIRED = STEMS.stream()
-      .flatMap(stem -> Stream.of(stem + "-Regular.ttf", stem + "-Bold.ttf"))
-      .toList();
 
   /** 足りないファイルの名前を、画面に出す文に並べる数。多すぎると読めないので、残りは件数だけにする。 */
   private static final int LISTED_NAMES = 3;
@@ -37,7 +29,7 @@ final class FontFiles {
    * directory に足りない書体のファイル名。空のファイルや取得の途中で切れたファイルも、足りないものとする。
    */
   static List<String> missing(Path directory) {
-    return REQUIRED.stream().filter(name -> !isComplete(directory.resolve(name))).toList();
+    return FontLibrary.fileNames().stream().filter(name -> !isComplete(directory.resolve(name))).toList();
   }
 
   /** 書体が足りないことを、画面に出せる文にする。 */
@@ -50,7 +42,8 @@ final class FontFiles {
 
   /**
    * TTF の表の一覧（ファイルの先頭）を読み、どの表もファイルの中に収まっているか。取得が途中で切れた
-   * ファイルは、後ろの表がファイルからはみ出すので見分けられる（scripts/dev.ps1 の Test-FontFile と同じ）。
+   * ファイルは、後ろの表がファイルからはみ出すので見分けられる（scripts/dev.ps1 の Test-FontFile と同じ確かめ方。
+   * dev.ps1 はサーバを作る前に書体を取得するので、このクラスを使えない。直すときは両方を直す）。
    * 先頭だけを読むので、状態の問い合わせ（/api/status）のたびに呼んでも重くない。
    */
   private static boolean isComplete(Path file) {

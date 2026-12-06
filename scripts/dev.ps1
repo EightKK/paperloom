@@ -51,7 +51,8 @@ $Services = [ordered]@{
   frontend = @{ Port = 5173; ReadyUrl = 'http://localhost:5173/'; ProcessName = 'node' }
 }
 
-# 帳票の6書体（packages/pdfbox/scripts/download-fonts.sh と同じもの）
+# 帳票の6書体。ファイル名は Java の FontLibrary と packages/pdfbox/scripts/download-fonts.sh と同じ
+# （test/font-files.test.ts で一致を確かめる）
 $FontBaseUrl = 'https://raw.githubusercontent.com/google/fonts/main/ofl'
 $FontEntries = @(
   'bizudgothic/BIZUDGothic', 'bizudmincho/BIZUDMincho', 'bizudpgothic/BIZUDPGothic',
@@ -114,6 +115,7 @@ function Read-UInt32BigEndian([byte[]]$Bytes, [int]$Offset) {
 
 # TTF の表の一覧（ファイルの先頭）を読み、どの表もファイルの中に収まっているかを確かめる。
 # 取得が途中で切れたファイルは、後ろの表がファイルからはみ出すので見分けられる
+# （作例のサーバの FontFiles.isComplete と同じ確かめ方。サーバを作る前に書体を取得するので共有できない。直すときは両方を直す）
 function Test-FontFile([string]$Path) {
   if (-not (Test-Path -LiteralPath $Path)) { return $false }
   $stream = [System.IO.File]::OpenRead($Path)

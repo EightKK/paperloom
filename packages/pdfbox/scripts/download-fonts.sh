@@ -6,6 +6,7 @@ set -eu
 DEST="${1:-fonts}"
 BASE="https://raw.githubusercontent.com/google/fonts/main/ofl"
 mkdir -p "$DEST"
+# 書体のファイル名は Java の FontLibrary と同じ（test/font-files.test.ts で一致を確かめる）。
 for entry in \
   bizudgothic/BIZUDGothic \
   bizudmincho/BIZUDMincho \

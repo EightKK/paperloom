@@ -53,6 +53,8 @@ scripts/download-fonts.sh fonts
 
 帳票で使う書体の分だけあれば足ります。帳票定義に `font` がないときは `gothic` を使います。
 
+ファイル名の一覧（12 個）は `FontLibrary.fileNames()` で得られます。書体のファイルがそろっているかをアプリで確かめるときに使います（作例のサーバの `FontFiles` が使っています）。
+
 ## 使い方
 
 ### ビルド
@@ -367,6 +369,7 @@ java -cp "target/classes:target/test-classes:$(cat classpath.txt)" \
 | `dev.paperloom.pdf.barcode`    | バーコードの符号化（リード・ソロモン符号を含む）                                                                         |
 | `dev.paperloom.pdf.image`      | WebP の復号（可逆・非可逆・透明）                                                                                        |
 | `dev.paperloom.pdf.svg`        | SVG を PDF の図形にする                                                                                                  |
+| `dev.paperloom.pdf.geometry`   | 描画（draw）と SVG（svg）で同じ値を使う図形の計算（円弧のベジェ曲線での近似）                                            |
 | `dev.paperloom.pdf.json`       | JSON の読み込み（Jackson を使うのはここだけ）                                                                            |
 
 ## 確認
@@ -374,7 +377,7 @@ java -cp "target/classes:target/test-classes:$(cat classpath.txt)" \
 `mvn test` で確かめます（JUnit。テストのときだけ使い、ライブラリの依存には入りません）。
 
 - `LibraryCheck` で、書式・条件・ページ分け・複写式・検証・バーコード・WebP を確かめます。環境変数 `PAPERLOOM_FONTS` に書体のフォルダを指定すると、作例を PDF にする確認（複数の帳票のまとめ、分割、PDF/A、暗号化、縦書き、SVG の文字の書体の埋め込み、row の中の表）もします。
-- 印字データの検証・数値の書式などは、リポジトリ最上位の `test/parity` にある入力と期待値で確かめます。core（TypeScript）のテストも同じファイルを読むので、片方だけを直すともう片方のテストが失敗します。
+- 帳票定義と印字データの検証・数値の書式などは、リポジトリ最上位の `test/parity` にある入力と期待値で確かめます。core（TypeScript）のテストも同じファイルを読むので、片方だけを直すともう片方のテストが失敗します。
 
 ```sh
 PAPERLOOM_FONTS=../../fonts mvn test
