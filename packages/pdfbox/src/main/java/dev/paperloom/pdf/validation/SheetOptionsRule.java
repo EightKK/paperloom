@@ -53,7 +53,7 @@ final class SheetOptionsRule {
         Issue.error(
             "layout.background_margin",
             "/paper/marginMm",
-            "下地（background）を使う帳票では marginMm を 0 にしてください。下地は余白を含む用紙全体に敷くので、部品の位置も用紙の左上から測ります"));
+            "下地（background）を使う帳票では marginMm を 0 にしてください。下地は用紙全体に敷き、ブラウザは余白の領域に描けないためです。部品の位置は用紙の左上から測ります"));
   }
 
   private static List<Issue> watermarkSource(JsonObject definition) {

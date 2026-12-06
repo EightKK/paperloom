@@ -1,0 +1,2243 @@
+{
+  "description": "帳票定義の検証の結果を、core と Java で突き合わせる。各件の帳票定義は definition か、bases の base に with の項目を重ねたもの（最上位の項目ごとに置き換える）。files がなければ、core は validateDefinition、Java は PaperloomValidator.validateDefinitionJson で検証する。files があれば派生定義として、core は resolveDefinition、Java は DefinitionLoader.resolve で基の定義と重ねてから検証する（files は extends の参照ごとの基の定義で、書き方は各件と同じ。files にない参照は「ファイルがありません」で読み込めない）。issues は検証結果の並び（重さ・コード・場所・文）。形の誤り（schema.invalid）のうち JSON Schema で見つけるものは、core（zod）と Java（同梱の JSON Schema）が文を別々に作る。文の違うものは message を書かず、コードと場所だけを比べる。javaMessage は、使う関数の名前を案内する文のように、Java の文だけが違うときの Java の文",
+  "bases": {
+    "single": {
+      "formatVersion": 1,
+      "id": "parity",
+      "version": 1,
+      "title": "定義の突き合わせ",
+      "paper": { "widthMm": 100, "heightMm": 50, "marginMm": 5 },
+      "pagination": { "mode": "single" },
+      "texts": { "title": "題" },
+      "formats": { "yen": { "type": "number", "fractionDigits": 0 } },
+      "inputs": {
+        "values": {
+          "code": { "type": "string" },
+          "qty": { "type": "number" },
+          "issuedOn": { "type": "date" }
+        }
+      },
+      "body": { "type": "box", "children": [] }
+    },
+    "flow": {
+      "formatVersion": 1,
+      "id": "parityFlow",
+      "version": 1,
+      "title": "流し込みの突き合わせ",
+      "paper": { "widthMm": 210, "heightMm": 297, "marginMm": 10 },
+      "pagination": { "mode": "flow" },
+      "inputs": {
+        "values": { "title": { "type": "string" } },
+        "lists": {
+          "lines": { "fields": { "name": { "type": "string" }, "amount": { "type": "number" } } }
+        }
+      },
+      "body": { "type": "stack", "children": [] }
+    },
+    "fixedRows": {
+      "formatVersion": 1,
+      "id": "parityRows",
+      "version": 1,
+      "title": "固定行数の突き合わせ",
+      "paper": { "widthMm": 210, "heightMm": 148, "marginMm": 10 },
+      "pagination": { "mode": "fixedRows", "list": "lines", "rowsPerPage": 5 },
+      "inputs": {
+        "lists": {
+          "lines": {
+            "fields": {
+              "kind": { "type": "string" },
+              "name": { "type": "string" },
+              "amount": { "type": "number" }
+            }
+          }
+        }
+      },
+      "body": {
+        "type": "box",
+        "children": [
+          {
+            "type": "fixedTable",
+            "source": "lines",
+            "xMm": 0,
+            "yMm": 0,
+            "rowHeightMm": 8,
+            "columns": [{ "header": "品名", "field": "name", "widthMm": 40 }]
+          }
+        ]
+      }
+    },
+    "labelSheet": {
+      "formatVersion": 1,
+      "id": "paritySheet",
+      "version": 1,
+      "title": "ラベル用紙の突き合わせ",
+      "paper": { "widthMm": 210, "heightMm": 297, "marginMm": 0 },
+      "pagination": {
+        "mode": "labelSheet",
+        "labelWidthMm": 70,
+        "labelHeightMm": 40,
+        "columns": 3,
+        "rows": 7
+      },
+      "inputs": { "values": { "code": { "type": "string" } } },
+      "body": { "type": "box", "children": [] }
+    }
+  },
+  "cases": [
+    {
+      "name": "余白が用紙の高さの半分以上なら余白の誤りだけを知らせる",
+      "base": "flow",
+      "with": {
+        "paper": { "widthMm": 100, "heightMm": 50, "marginMm": 30 },
+        "body": { "type": "stack", "children": [{ "type": "text", "text": "A" }] }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.out_of_bounds",
+          "path": "/paper/marginMm",
+          "message": "余白（marginMm）が用紙の幅か高さの半分以上あり、描ける領域がありません（用紙 100×50mm、余白 30mm）。marginMm を小さくしてください"
+        }
+      ]
+    },
+    {
+      "name": "描ける領域がなければ body の子の下端は比べず、右端は比べる",
+      "base": "single",
+      "with": {
+        "paper": { "widthMm": 100, "heightMm": 50, "marginMm": 30 },
+        "body": {
+          "type": "box",
+          "children": [
+            { "type": "text", "text": "A", "xMm": 0, "yMm": 0, "widthMm": 50, "heightMm": 5 }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.out_of_bounds",
+          "path": "/paper/marginMm",
+          "message": "余白（marginMm）が用紙の幅か高さの半分以上あり、描ける領域がありません（用紙 100×50mm、余白 30mm）。marginMm を小さくしてください"
+        },
+        {
+          "severity": "error",
+          "code": "layout.out_of_bounds",
+          "path": "/body/children/0",
+          "message": "box からはみ出しています。右端 50mm が幅 40mm を超えています"
+        }
+      ]
+    },
+    {
+      "name": "描ける領域がなければ、大きさを書いた body と比べない",
+      "base": "single",
+      "with": {
+        "paper": { "widthMm": 100, "heightMm": 50, "marginMm": 30 },
+        "body": { "type": "box", "widthMm": 30, "heightMm": 30, "children": [] }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.out_of_bounds",
+          "path": "/paper/marginMm",
+          "message": "余白（marginMm）が用紙の幅か高さの半分以上あり、描ける領域がありません（用紙 100×50mm、余白 30mm）。marginMm を小さくしてください"
+        }
+      ]
+    },
+    {
+      "name": "描ける領域がなくても、ラベル1枚より大きい body は知らせる",
+      "base": "labelSheet",
+      "with": {
+        "paper": { "widthMm": 100, "heightMm": 50, "marginMm": 30 },
+        "pagination": {
+          "mode": "labelSheet",
+          "labelWidthMm": 20,
+          "labelHeightMm": 10,
+          "columns": 2,
+          "rows": 2
+        },
+        "body": { "type": "box", "widthMm": 30, "children": [] }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.out_of_bounds",
+          "path": "/paper/marginMm",
+          "message": "余白（marginMm）が用紙の幅か高さの半分以上あり、描ける領域がありません（用紙 100×50mm、余白 30mm）。marginMm を小さくしてください"
+        },
+        {
+          "severity": "error",
+          "code": "layout.out_of_bounds",
+          "path": "/body",
+          "message": "body の box が、ラベル1枚（20×10mm）より大きくなっています"
+        }
+      ]
+    },
+    {
+      "name": "余白を引いた領域の小数の誤差では body をはみ出しにしない（30.4 - 3.3 × 2）",
+      "base": "single",
+      "with": {
+        "paper": { "widthMm": 30.4, "heightMm": 30, "marginMm": 3.3 },
+        "body": { "type": "box", "widthMm": 23.8, "heightMm": 10, "children": [] }
+      },
+      "issues": []
+    },
+    {
+      "name": "body の box が用紙の描ける領域より大きい",
+      "base": "single",
+      "with": {
+        "paper": { "widthMm": 30.4, "heightMm": 30, "marginMm": 3.3 },
+        "body": { "type": "box", "widthMm": 23.82, "heightMm": 10, "children": [] }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.out_of_bounds",
+          "path": "/body",
+          "message": "body の box が、用紙の描ける領域（23.8×23.4mm）より大きくなっています"
+        }
+      ]
+    },
+    {
+      "name": "box からはみ出した部品",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [{ "type": "rect", "xMm": 80, "yMm": 30, "widthMm": 20, "heightMm": 20 }]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.out_of_bounds",
+          "path": "/body/children/0",
+          "message": "box からはみ出しています。右端 100mm が幅 90mm を超えています。下端 50mm が高さ 40mm を超えています"
+        }
+      ]
+    },
+    {
+      "name": "隣り合うラベルが重なる",
+      "base": "labelSheet",
+      "with": {
+        "pagination": {
+          "mode": "labelSheet",
+          "labelWidthMm": 70,
+          "labelHeightMm": 40,
+          "columns": 3,
+          "rows": 7,
+          "pitchXMm": 60
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.labels_overlap",
+          "path": "/pagination",
+          "message": "隣り合うラベルが重なります。pitchXMm・pitchYMm をラベルの大きさ（70×40mm）以上にしてください"
+        }
+      ]
+    },
+    {
+      "name": "ラベルの並びが用紙からはみ出す",
+      "base": "labelSheet",
+      "with": {
+        "pagination": {
+          "mode": "labelSheet",
+          "labelWidthMm": 70,
+          "labelHeightMm": 40,
+          "columns": 4,
+          "rows": 8
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.out_of_bounds",
+          "path": "/pagination",
+          "message": "ラベルの並びが用紙の描ける領域（210×297mm）からはみ出します（右端 280mm・下端 320mm）"
+        }
+      ]
+    },
+    {
+      "name": "single の帳票の body が box でない",
+      "base": "single",
+      "with": { "body": { "type": "stack", "children": [] } },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.body_must_be_box",
+          "path": "/body",
+          "message": "single の帳票では body を box にしてください"
+        }
+      ]
+    },
+    {
+      "name": "fixedRows でない帳票の fixedTable",
+      "base": "single",
+      "with": {
+        "inputs": { "lists": { "lines": { "fields": { "name": { "type": "string" } } } } },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "fixedTable",
+              "source": "lines",
+              "xMm": 0,
+              "yMm": 0,
+              "rowHeightMm": 8,
+              "columns": [{ "header": "品名", "field": "name", "widthMm": 40 }]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.fixed_table_count",
+          "path": "/body/children/0",
+          "message": "fixedTable は fixedRows の帳票でだけ使えます"
+        }
+      ]
+    },
+    {
+      "name": "fixedRows の帳票に fixedTable がない",
+      "base": "fixedRows",
+      "with": { "body": { "type": "box", "children": [] } },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.fixed_table_count",
+          "path": "/body",
+          "message": "fixedRows の帳票には fixedTable を1つだけ置いてください（現在 0 個）"
+        }
+      ]
+    },
+    {
+      "name": "fixedTable の source が pagination.list と違う",
+      "base": "fixedRows",
+      "with": {
+        "inputs": {
+          "lists": {
+            "lines": { "fields": { "name": { "type": "string" } } },
+            "others": { "fields": { "name": { "type": "string" } } }
+          }
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "fixedTable",
+              "source": "others",
+              "xMm": 0,
+              "yMm": 0,
+              "rowHeightMm": 8,
+              "columns": [{ "header": "品名", "field": "name", "widthMm": 40 }]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.fixed_table_source_mismatch",
+          "path": "/body/children/0/source",
+          "message": "fixedTable の source を pagination.list と同じ「lines」にしてください"
+        }
+      ]
+    },
+    {
+      "name": "pagination.list の一覧がない",
+      "base": "fixedRows",
+      "with": { "pagination": { "mode": "fixedRows", "list": "missing", "rowsPerPage": 5 } },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.fixed_table_source_mismatch",
+          "path": "/body/children/0/source",
+          "message": "fixedTable の source を pagination.list と同じ「missing」にしてください"
+        },
+        {
+          "severity": "error",
+          "code": "reference.unknown_list",
+          "path": "/pagination/list",
+          "message": "一覧「missing」が inputs.lists にありません"
+        }
+      ]
+    },
+    {
+      "name": "ページ番号を書くには余白が狭い（警告）",
+      "base": "flow",
+      "with": {
+        "paper": { "widthMm": 210, "heightMm": 297, "marginMm": 5 },
+        "pagination": { "mode": "flow", "pageNumber": { "position": "bottom-right" } }
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "layout.page_number_margin",
+          "path": "/paper/marginMm",
+          "message": "ページ番号を余白に表示するには marginMm を 6mm 以上にしてください"
+        }
+      ]
+    },
+    {
+      "name": "box の中の部品に xMm・yMm がない",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [{ "type": "text", "text": "A", "widthMm": 10, "heightMm": 5 }]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.position_required",
+          "path": "/body/children/0",
+          "message": "box の中では xMm と yMm が必要です"
+        }
+      ]
+    },
+    {
+      "name": "stack の中の部品に xMm がある",
+      "base": "flow",
+      "with": {
+        "body": { "type": "stack", "children": [{ "type": "text", "text": "A", "xMm": 0 }] }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.position_not_allowed",
+          "path": "/body/children/0",
+          "message": "xMm・yMm は box の中でだけ使えます。stack・row の中では並び順で位置が決まります"
+        }
+      ]
+    },
+    {
+      "name": "box の中の部品に大きさがない",
+      "base": "single",
+      "with": {
+        "body": { "type": "box", "children": [{ "type": "text", "text": "A", "xMm": 0, "yMm": 0 }] }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.size_required",
+          "path": "/body/children/0",
+          "message": "text には widthMm・heightMm が必要です"
+        }
+      ]
+    },
+    {
+      "name": "縦書きの文字に大きさがない",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [{ "type": "text", "text": "縦", "writingMode": "vertical" }]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.size_required",
+          "path": "/body/children/0",
+          "message": "text には widthMm・heightMm が必要です（縦書きの文字は、枠の大きさが決まっていないと行を並べられません）"
+        }
+      ]
+    },
+    {
+      "name": "回す文字に大きさがない",
+      "base": "flow",
+      "with": {
+        "body": { "type": "stack", "children": [{ "type": "text", "text": "A", "rotateDeg": 90 }] }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.size_required",
+          "path": "/body/children/0",
+          "message": "text には widthMm・heightMm が必要です（回す部品は、回した後の枠の大きさを指定します）"
+        }
+      ]
+    },
+    {
+      "name": "stack の中に line は置けない",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [{ "type": "line", "xMm": 0, "yMm": 0, "toXMm": 10, "toYMm": 0 }]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.not_allowed_here",
+          "path": "/body/children/0",
+          "message": "line はstack の中（flow の帳票の body を含む）に置けません。置ける場所：box の中"
+        }
+      ]
+    },
+    {
+      "name": "row の外の weight",
+      "base": "flow",
+      "with": {
+        "body": { "type": "stack", "children": [{ "type": "text", "text": "A", "weight": 1 }] }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.weight_outside_row",
+          "path": "/body/children/0",
+          "message": "weight は row の子でだけ使えます"
+        }
+      ]
+    },
+    {
+      "name": "縦書きの文字の cells",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "text",
+              "text": "縦",
+              "writingMode": "vertical",
+              "cells": { "count": 3 },
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 10,
+              "heightMm": 30
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.vertical_text_cells",
+          "path": "/body/children/0/cells",
+          "message": "cells は横書きの文字でだけ使えます。縦書き（writingMode: vertical）では使えません"
+        }
+      ]
+    },
+    {
+      "name": "moduleMm は japanpost には使えない（code128）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "barcode",
+              "symbology": "code128",
+              "text": "1050011-3-2-1",
+              "moduleMm": 0.5,
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 80,
+              "heightMm": 20
+            }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "moduleMm は japanpost には使えない（qrcode）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "barcode",
+              "symbology": "qrcode",
+              "text": "1050011-3-2-1",
+              "moduleMm": 0.5,
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 80,
+              "heightMm": 20
+            }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "moduleMm は japanpost には使えない（japanpost）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "barcode",
+              "symbology": "japanpost",
+              "text": "1050011-3-2-1",
+              "moduleMm": 0.5,
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 80,
+              "heightMm": 20
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.module_not_supported",
+          "path": "/body/children/0/moduleMm",
+          "message": "moduleMm は japanpost（カスタマバーコード）には使えません。バーと間隔の比が規格で決まっているため、枠の大きさで決めます"
+        }
+      ]
+    },
+    {
+      "name": "flow の帳票の下地と透かし",
+      "base": "flow",
+      "with": { "background": { "src": "images/base.svg" }, "watermark": { "text": "見本" } },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.flow_not_supported",
+          "path": "/background",
+          "message": "background は flow の帳票では使えません。改ページの位置が決まらず、ページごとに描けないためです"
+        },
+        {
+          "severity": "error",
+          "code": "layout.flow_not_supported",
+          "path": "/watermark",
+          "message": "watermark は flow の帳票では使えません。改ページの位置が決まらず、ページごとに描けないためです"
+        },
+        {
+          "severity": "error",
+          "code": "layout.background_margin",
+          "path": "/paper/marginMm",
+          "message": "下地（background）を使う帳票では marginMm を 0 にしてください。下地は用紙全体に敷き、ブラウザは余白の領域に描けないためです。部品の位置は用紙の左上から測ります"
+        }
+      ]
+    },
+    {
+      "name": "下地を使う帳票の余白",
+      "base": "single",
+      "with": { "background": { "src": "images/base.svg" } },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.background_margin",
+          "path": "/paper/marginMm",
+          "message": "下地（background）を使う帳票では marginMm を 0 にしてください。下地は用紙全体に敷き、ブラウザは余白の領域に描けないためです。部品の位置は用紙の左上から測ります"
+        }
+      ]
+    },
+    {
+      "name": "透かしに text と field の両方",
+      "base": "single",
+      "with": { "watermark": { "text": "見本", "field": "code" } },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.exactly_one_of",
+          "path": "/watermark",
+          "message": "watermark には text か field のどちらか1つを指定してください"
+        }
+      ]
+    },
+    {
+      "name": "透かしの field が inputs にない",
+      "base": "single",
+      "with": { "watermark": { "field": "missing" } },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_field",
+          "path": "/watermark/field",
+          "message": "項目「missing」が inputs.values にありません"
+        }
+      ]
+    },
+    {
+      "name": "部の id の重なり",
+      "base": "single",
+      "with": {
+        "copies": [
+          { "id": "a", "label": "納品書" },
+          { "id": "a", "label": "控" }
+        ]
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.duplicate_id",
+          "path": "/copies/1/id",
+          "message": "部の id「a」が重複しています"
+        }
+      ]
+    },
+    {
+      "name": "inputs にない項目",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            { "type": "text", "field": "missing", "xMm": 0, "yMm": 0, "widthMm": 10, "heightMm": 5 }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_field",
+          "path": "/body/children/0/field",
+          "message": "項目「missing」が inputs.values にありません"
+        }
+      ]
+    },
+    {
+      "name": "参照の書き方の誤り",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "text",
+              "field": "$page.unknown",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 10,
+              "heightMm": 5
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.invalid_syntax",
+          "path": "/body/children/0/field",
+          "message": "参照「$page.unknown」の書き方が正しくありません"
+        }
+      ]
+    },
+    {
+      "name": "text と field の両方",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "text",
+              "text": "A",
+              "field": "code",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 10,
+              "heightMm": 5
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.exactly_one_of",
+          "path": "/body/children/0",
+          "message": "text には text か field のどちらか1つを指定してください"
+        }
+      ]
+    },
+    {
+      "name": "image の field",
+      "base": "single",
+      "with": {
+        "texts": { "logo": "images/logo.png" },
+        "inputs": { "values": { "photo": { "type": "string" } } },
+        "body": {
+          "type": "box",
+          "children": [
+            { "type": "image", "field": "photo", "xMm": 0, "yMm": 0, "widthMm": 20, "heightMm": 20 }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "image の src と field の両方",
+      "base": "single",
+      "with": {
+        "texts": { "logo": "images/logo.png" },
+        "inputs": { "values": { "photo": { "type": "string" } } },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "image",
+              "field": "photo",
+              "src": "a.png",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 20,
+              "heightMm": 20
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.exactly_one_of",
+          "path": "/body/children/0",
+          "message": "image には src（帳票定義の画像）か field（印字データの値で選ぶ画像）のどちらか1つを指定してください"
+        }
+      ]
+    },
+    {
+      "name": "image の src も field もない",
+      "base": "single",
+      "with": {
+        "texts": { "logo": "images/logo.png" },
+        "inputs": { "values": { "photo": { "type": "string" } } },
+        "body": {
+          "type": "box",
+          "children": [
+            { "type": "image", "alt": "x", "xMm": 0, "yMm": 0, "widthMm": 20, "heightMm": 20 }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.exactly_one_of",
+          "path": "/body/children/0",
+          "message": "image には src（帳票定義の画像）か field（印字データの値で選ぶ画像）のどちらか1つを指定してください"
+        }
+      ]
+    },
+    {
+      "name": "image の field が inputs にない",
+      "base": "single",
+      "with": {
+        "texts": { "logo": "images/logo.png" },
+        "inputs": { "values": { "photo": { "type": "string" } } },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "image",
+              "field": "missing",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 20,
+              "heightMm": 20
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_field",
+          "path": "/body/children/0/field",
+          "message": "項目「missing」が inputs.values にありません"
+        }
+      ]
+    },
+    {
+      "name": "image の field に参照は書けない",
+      "base": "single",
+      "with": {
+        "texts": { "logo": "images/logo.png" },
+        "inputs": { "values": { "photo": { "type": "string" } } },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "image",
+              "field": "$text.logo",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 20,
+              "heightMm": 20
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.invalid_syntax",
+          "path": "/body/children/0/field",
+          "message": "image の field には inputs.values の項目名だけを指定できます"
+        }
+      ]
+    },
+    {
+      "name": "画像の拡張子の大文字と小文字を区別しない（logo.png）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "image",
+              "src": "logo.png",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 20,
+              "heightMm": 20
+            }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "画像の拡張子の大文字と小文字を区別しない（logo.PNG）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "image",
+              "src": "logo.PNG",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 20,
+              "heightMm": 20
+            }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "画像の拡張子の大文字と小文字を区別しない（images/photo.JpEg）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "image",
+              "src": "images/photo.JpEg",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 20,
+              "heightMm": 20
+            }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "画像の拡張子の大文字と小文字を区別しない（a.WEBP）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            { "type": "image", "src": "a.WEBP", "xMm": 0, "yMm": 0, "widthMm": 20, "heightMm": 20 }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "画像の拡張子の大文字と小文字を区別しない（b.Svg）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            { "type": "image", "src": "b.Svg", "xMm": 0, "yMm": 0, "widthMm": 20, "heightMm": 20 }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "表の一覧が inputs にない",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "missing",
+              "columns": [{ "header": "品名", "field": "name", "weight": 1 }]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_list",
+          "path": "/body/children/0/source",
+          "message": "一覧「missing」が inputs.lists にありません"
+        }
+      ]
+    },
+    {
+      "name": "表の列の項目が一覧にない",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [{ "header": "品名", "field": "missing", "weight": 1 }]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_list_field",
+          "path": "/body/children/0/columns/0/field",
+          "message": "項目「missing」が一覧「lines」の fields にありません"
+        }
+      ]
+    },
+    {
+      "name": "表の列の field に参照は書けない",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [{ "header": "頁", "field": "$page.number", "weight": 1 }]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.invalid_syntax",
+          "path": "/body/children/0/columns/0/field",
+          "message": "表の列の field と行の書式の条件の field には、一覧の項目名だけを指定できます"
+        }
+      ]
+    },
+    {
+      "name": "表の見出しの文言が texts にない",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [{ "header": "$text.missing", "field": "name", "weight": 1 }]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_text",
+          "path": "/body/children/0/columns/0/header",
+          "message": "文言「missing」が帳票定義の texts にありません"
+        }
+      ]
+    },
+    {
+      "name": "数値でない項目の頁計",
+      "base": "fixedRows",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "fixedTable",
+              "source": "lines",
+              "xMm": 0,
+              "yMm": 0,
+              "rowHeightMm": 8,
+              "columns": [{ "header": "品名", "field": "name", "widthMm": 40 }]
+            },
+            {
+              "type": "text",
+              "field": "$page.sum.name",
+              "xMm": 0,
+              "yMm": 60,
+              "widthMm": 40,
+              "heightMm": 6
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.not_a_number_field",
+          "path": "/body/children/1/field",
+          "message": "合計できるのは number の項目だけです。「lines.name」は string です"
+        }
+      ]
+    },
+    {
+      "name": "頁計の一覧が pagination.list と違う",
+      "base": "fixedRows",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "fixedTable",
+              "source": "lines",
+              "xMm": 0,
+              "yMm": 0,
+              "rowHeightMm": 8,
+              "columns": [{ "header": "品名", "field": "name", "widthMm": 40 }]
+            },
+            {
+              "type": "text",
+              "field": "$page.sum.missing",
+              "xMm": 0,
+              "yMm": 60,
+              "widthMm": 40,
+              "heightMm": 6
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_list_field",
+          "path": "/body/children/1/field",
+          "message": "項目「missing」が一覧「lines」の fields にありません"
+        }
+      ]
+    },
+    {
+      "name": "最終ページの参照は流し込みの帳票では使えない",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            { "type": "text", "text": "x", "when": { "field": "$page.isLast", "equals": true } }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.page_value_not_available",
+          "path": "/body/children/0/when/field",
+          "message": "「$page.isLast」は single・fixedRows・labelSheet の帳票でだけ使えます"
+        }
+      ]
+    },
+    {
+      "name": "部の参照は copies のない帳票では使えない",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "text",
+              "field": "$copy.label",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 50,
+              "heightMm": 10
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.copy_value_not_available",
+          "path": "/body/children/0/field",
+          "message": "「$copy.label」は copies（複写式の部数）を書いた帳票でだけ使えます"
+        }
+      ]
+    },
+    {
+      "name": "部品の id の重なり",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "box",
+              "id": "a",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 10,
+              "heightMm": 10,
+              "children": []
+            },
+            {
+              "type": "box",
+              "id": "a",
+              "xMm": 10,
+              "yMm": 0,
+              "widthMm": 10,
+              "heightMm": 10,
+              "children": []
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.duplicate_id",
+          "path": "/body/children/1/id",
+          "message": "id「a」が重複しています"
+        }
+      ]
+    },
+    {
+      "name": "formats にない書式",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "text",
+              "field": "qty",
+              "format": "money",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 40,
+              "heightMm": 6
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_format",
+          "path": "/body/children/0/format",
+          "message": "書式「money」が帳票定義の formats にありません"
+        }
+      ]
+    },
+    {
+      "name": "名前の書式と値の型が合わない（警告）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "text",
+              "field": "issuedOn",
+              "format": "yen",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 40,
+              "heightMm": 6
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "reference.format_type_mismatch",
+          "path": "/body/children/0/format",
+          "message": "number の書式を date の値に使っています。値がそのまま表示されることがあります"
+        }
+      ]
+    },
+    {
+      "name": "その場の書式と値の型が合わない（警告）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "text",
+              "field": "qty",
+              "format": { "type": "date", "pattern": "M/d" },
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 40,
+              "heightMm": 6
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "reference.format_type_mismatch",
+          "path": "/body/children/0/format",
+          "message": "date の書式を number の値に使っています。値がそのまま表示されることがあります"
+        }
+      ]
+    },
+    {
+      "name": "条件の equals に null を書ける",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "text",
+              "text": "A",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 5,
+              "heightMm": 5,
+              "when": { "field": "code", "equals": null }
+            },
+            {
+              "type": "text",
+              "text": "B",
+              "xMm": 0,
+              "yMm": 5,
+              "widthMm": 5,
+              "heightMm": 5,
+              "when": { "not": { "field": "code", "notEquals": null } }
+            },
+            {
+              "type": "text",
+              "text": "C",
+              "xMm": 0,
+              "yMm": 10,
+              "widthMm": 5,
+              "heightMm": 5,
+              "when": { "field": "code", "equals": null, "isEmpty": true }
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.exactly_one_of",
+          "path": "/body/children/2/when",
+          "message": "when には field と、比べ方（equals・notEquals・in・notIn・isEmpty・greaterThan・greaterOrEqual・lessThan・lessOrEqual）のどれか1つを書いてください"
+        }
+      ]
+    },
+    {
+      "name": "条件の組み合わせと field を一緒に書く",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "text",
+              "text": "A",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 5,
+              "heightMm": 5,
+              "when": { "all": [{ "field": "code", "isEmpty": false }], "field": "code" }
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.exactly_one_of",
+          "path": "/body/children/0/when",
+          "message": "all・any・not は1つだけを書き、field や比べ方と一緒には書けません"
+        }
+      ]
+    },
+    {
+      "name": "条件の field が inputs にない",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "text",
+              "text": "A",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 5,
+              "heightMm": 5,
+              "when": {
+                "any": [
+                  { "field": "code", "isEmpty": true },
+                  { "not": { "field": "missing", "equals": 1 } }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_field",
+          "path": "/body/children/0/when/any/1/not/field",
+          "message": "項目「missing」が inputs.values にありません"
+        }
+      ]
+    },
+    {
+      "name": "透かしの条件",
+      "base": "single",
+      "with": { "watermark": { "text": "見本", "when": { "field": "missing", "isEmpty": true } } },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_field",
+          "path": "/watermark/when/field",
+          "message": "項目「missing」が inputs.values にありません"
+        }
+      ]
+    },
+    {
+      "name": "table：行の書式の条件は一覧の項目だけを参照できる",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "rowStyles": [
+                {
+                  "when": { "field": "amount", "greaterThan": 0 },
+                  "fill": "#fff3c4",
+                  "bold": true
+                },
+                { "when": { "any": [{ "field": "missing", "equals": 1 }] }, "color": "#c62828" },
+                { "when": { "field": "$page.number", "equals": 1 }, "bold": true },
+                { "when": { "field": "name" }, "bold": true }
+              ],
+              "columns": [{ "header": "品名", "field": "name", "weight": 1 }]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_list_field",
+          "path": "/body/children/0/rowStyles/1/when/any/0/field",
+          "message": "項目「missing」が一覧「lines」の fields にありません"
+        },
+        {
+          "severity": "error",
+          "code": "reference.invalid_syntax",
+          "path": "/body/children/0/rowStyles/2/when/field",
+          "message": "表の列の field と行の書式の条件の field には、一覧の項目名だけを指定できます"
+        },
+        {
+          "severity": "error",
+          "code": "schema.exactly_one_of",
+          "path": "/body/children/0/rowStyles/3/when",
+          "message": "when には field と、比べ方（equals・notEquals・in・notIn・isEmpty・greaterThan・greaterOrEqual・lessThan・lessOrEqual）のどれか1つを書いてください"
+        }
+      ]
+    },
+    {
+      "name": "fixedTable：行の書式の条件は一覧の項目だけを参照できる",
+      "base": "fixedRows",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "fixedTable",
+              "source": "lines",
+              "xMm": 0,
+              "yMm": 0,
+              "rowHeightMm": 8,
+              "rowStyles": [
+                {
+                  "when": { "field": "amount", "greaterThan": 0 },
+                  "fill": "#fff3c4",
+                  "bold": true
+                },
+                { "when": { "any": [{ "field": "missing", "equals": 1 }] }, "color": "#c62828" },
+                { "when": { "field": "$page.number", "equals": 1 }, "bold": true },
+                { "when": { "field": "name" }, "bold": true }
+              ],
+              "columns": [{ "header": "品名", "field": "name", "widthMm": 40 }]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_list_field",
+          "path": "/body/children/0/rowStyles/1/when/any/0/field",
+          "message": "項目「missing」が一覧「lines」の fields にありません"
+        },
+        {
+          "severity": "error",
+          "code": "reference.invalid_syntax",
+          "path": "/body/children/0/rowStyles/2/when/field",
+          "message": "表の列の field と行の書式の条件の field には、一覧の項目名だけを指定できます"
+        },
+        {
+          "severity": "error",
+          "code": "schema.exactly_one_of",
+          "path": "/body/children/0/rowStyles/3/when",
+          "message": "when には field と、比べ方（equals・notEquals・in・notIn・isEmpty・greaterThan・greaterOrEqual・lessThan・lessOrEqual）のどれか1つを書いてください"
+        }
+      ]
+    },
+    {
+      "name": "明細の行の条件と最終ページの参照",
+      "base": "fixedRows",
+      "with": {
+        "inputs": {
+          "lists": {
+            "lines": {
+              "fields": { "kind": { "type": "string" }, "amount": { "type": "number" } },
+              "detailWhen": {
+                "all": [
+                  { "field": "kind", "equals": "detail" },
+                  { "field": "missing", "isEmpty": false }
+                ]
+              }
+            }
+          }
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "fixedTable",
+              "source": "lines",
+              "xMm": 0,
+              "yMm": 0,
+              "rowHeightMm": 8,
+              "columns": [
+                { "header": "種類", "field": "kind", "widthMm": 40, "hideRepeated": true }
+              ]
+            },
+            {
+              "type": "text",
+              "field": "$page.isLast",
+              "format": { "type": "date", "pattern": "yyyy" },
+              "when": { "field": "$page.isLast", "equals": true },
+              "xMm": 0,
+              "yMm": 60,
+              "widthMm": 40,
+              "heightMm": 6
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_list_field",
+          "path": "/inputs/lists/lines/detailWhen/all/1/field",
+          "message": "項目「missing」が一覧「lines」の fields にありません"
+        }
+      ]
+    },
+    {
+      "name": "table：下段の参照の誤りを下段の場所で知らせる",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "品名",
+                  "field": "name",
+                  "lower": { "header": "$text.missing", "field": "missing" },
+                  "weight": 1
+                },
+                {
+                  "header": "金額",
+                  "field": "amount",
+                  "lower": { "header": "金額", "field": "$page.number" },
+                  "weight": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_list_field",
+          "path": "/body/children/0/columns/0/lower/field",
+          "message": "項目「missing」が一覧「lines」の fields にありません"
+        },
+        {
+          "severity": "error",
+          "code": "reference.invalid_syntax",
+          "path": "/body/children/0/columns/1/lower/field",
+          "message": "表の列の field と行の書式の条件の field には、一覧の項目名だけを指定できます"
+        },
+        {
+          "severity": "error",
+          "code": "reference.unknown_text",
+          "path": "/body/children/0/columns/0/lower/header",
+          "message": "文言「missing」が帳票定義の texts にありません"
+        }
+      ]
+    },
+    {
+      "name": "table：下段の書式の名前と値の型",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "品名",
+                  "field": "name",
+                  "lower": { "header": "品名", "field": "name", "format": "yen" },
+                  "weight": 1
+                },
+                {
+                  "header": "金額",
+                  "field": "amount",
+                  "lower": {
+                    "header": "金額",
+                    "field": "amount",
+                    "format": { "type": "date", "pattern": "M/d" }
+                  },
+                  "weight": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_format",
+          "path": "/body/children/0/columns/0/lower/format",
+          "message": "書式「yen」が帳票定義の formats にありません"
+        },
+        {
+          "severity": "warning",
+          "code": "reference.format_type_mismatch",
+          "path": "/body/children/0/columns/1/lower/format",
+          "message": "date の書式を number の値に使っています。値がそのまま表示されることがあります"
+        }
+      ]
+    },
+    {
+      "name": "table：下段にはバーコードを書けない",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "品名",
+                  "field": "name",
+                  "lower": {
+                    "header": "品名",
+                    "field": "name",
+                    "barcode": { "symbology": "code128" }
+                  },
+                  "weight": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/body/children/0/columns/0/lower",
+          "message": "仕様にない項目です：barcode"
+        }
+      ]
+    },
+    {
+      "name": "fixedTable：下段の参照の誤りを下段の場所で知らせる",
+      "base": "fixedRows",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "fixedTable",
+              "source": "lines",
+              "xMm": 0,
+              "yMm": 0,
+              "rowHeightMm": 8,
+              "columns": [
+                {
+                  "header": "品名",
+                  "field": "name",
+                  "lower": { "header": "$text.missing", "field": "missing" },
+                  "widthMm": 40
+                },
+                {
+                  "header": "金額",
+                  "field": "amount",
+                  "lower": { "header": "金額", "field": "$page.number" },
+                  "widthMm": 40
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_list_field",
+          "path": "/body/children/0/columns/0/lower/field",
+          "message": "項目「missing」が一覧「lines」の fields にありません"
+        },
+        {
+          "severity": "error",
+          "code": "reference.invalid_syntax",
+          "path": "/body/children/0/columns/1/lower/field",
+          "message": "表の列の field と行の書式の条件の field には、一覧の項目名だけを指定できます"
+        },
+        {
+          "severity": "error",
+          "code": "reference.unknown_text",
+          "path": "/body/children/0/columns/0/lower/header",
+          "message": "文言「missing」が帳票定義の texts にありません"
+        }
+      ]
+    },
+    {
+      "name": "fixedTable：下段の書式の名前と値の型",
+      "base": "fixedRows",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "fixedTable",
+              "source": "lines",
+              "xMm": 0,
+              "yMm": 0,
+              "rowHeightMm": 8,
+              "columns": [
+                {
+                  "header": "品名",
+                  "field": "name",
+                  "lower": { "header": "品名", "field": "name", "format": "yen" },
+                  "widthMm": 40
+                },
+                {
+                  "header": "金額",
+                  "field": "amount",
+                  "lower": {
+                    "header": "金額",
+                    "field": "amount",
+                    "format": { "type": "date", "pattern": "M/d" }
+                  },
+                  "widthMm": 40
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_format",
+          "path": "/body/children/0/columns/0/lower/format",
+          "message": "書式「yen」が帳票定義の formats にありません"
+        },
+        {
+          "severity": "warning",
+          "code": "reference.format_type_mismatch",
+          "path": "/body/children/0/columns/1/lower/format",
+          "message": "date の書式を number の値に使っています。値がそのまま表示されることがあります"
+        }
+      ]
+    },
+    {
+      "name": "fixedTable：下段にはバーコードを書けない",
+      "base": "fixedRows",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "fixedTable",
+              "source": "lines",
+              "xMm": 0,
+              "yMm": 0,
+              "rowHeightMm": 8,
+              "columns": [
+                {
+                  "header": "品名",
+                  "field": "name",
+                  "lower": {
+                    "header": "品名",
+                    "field": "name",
+                    "barcode": { "symbology": "code128" }
+                  },
+                  "widthMm": 40
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/body/children/0/columns/0/lower",
+          "message": "仕様にない項目です：barcode"
+        }
+      ]
+    },
+    {
+      "name": "数値の項目の min が max より大きい",
+      "base": "flow",
+      "with": {
+        "inputs": {
+          "values": {
+            "qty": { "type": "number", "min": 10, "max": 1.5 },
+            "ok": { "type": "number", "min": 1, "max": 1 }
+          },
+          "lists": {
+            "lines": { "fields": { "amount": { "type": "number", "min": 0.5, "max": -1 } } }
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/inputs/values/qty/min",
+          "message": "min（10）が max（1.5）より大きくなっています。min は max 以下にしてください"
+        },
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/inputs/lists/lines/fields/amount/min",
+          "message": "min（0.5）が max（-1）より大きくなっています。min は max 以下にしてください"
+        }
+      ]
+    },
+    {
+      "name": "上限・下限は型に合うものだけ書ける（\"type\":\"string\",\"maxLength\":5）",
+      "base": "single",
+      "with": { "inputs": { "values": { "a": { "type": "string", "maxLength": 5 } } } },
+      "issues": []
+    },
+    {
+      "name": "上限・下限は型に合うものだけ書ける（\"type\":\"number\",\"min\":0,\"max\":9）",
+      "base": "single",
+      "with": { "inputs": { "values": { "a": { "type": "number", "min": 0, "max": 9 } } } },
+      "issues": []
+    },
+    {
+      "name": "上限・下限は型に合うものだけ書ける（\"type\":\"number\",\"maxLength\":5）",
+      "base": "single",
+      "with": { "inputs": { "values": { "a": { "type": "number", "maxLength": 5 } } } },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/inputs/values/a",
+          "message": "仕様にない項目です：maxLength"
+        }
+      ]
+    },
+    {
+      "name": "上限・下限は型に合うものだけ書ける（\"type\":\"date\",\"max\":5）",
+      "base": "single",
+      "with": { "inputs": { "values": { "a": { "type": "date", "max": 5 } } } },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/inputs/values/a",
+          "message": "仕様にない項目です：max"
+        }
+      ]
+    },
+    {
+      "name": "一覧の行の数の上限は 10000 行まで（10000）",
+      "base": "flow",
+      "with": {
+        "inputs": {
+          "lists": { "lines": { "fields": { "name": { "type": "string" } }, "maxRows": 10000 } }
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "一覧の行の数の上限は 10000 行まで（10001）",
+      "base": "flow",
+      "with": {
+        "inputs": {
+          "lists": { "lines": { "fields": { "name": { "type": "string" } }, "maxRows": 10001 } }
+        }
+      },
+      "issues": [
+        { "severity": "error", "code": "schema.invalid", "path": "/inputs/lists/lines/maxRows" }
+      ]
+    },
+    {
+      "name": "一覧の行の数の上限は 10000 行まで（2147483648）",
+      "base": "flow",
+      "with": {
+        "inputs": {
+          "lists": {
+            "lines": { "fields": { "name": { "type": "string" } }, "maxRows": 2147483648 }
+          }
+        }
+      },
+      "issues": [
+        { "severity": "error", "code": "schema.invalid", "path": "/inputs/lists/lines/maxRows" }
+      ]
+    },
+    {
+      "name": "終わりに改行のある値は形の誤り（色）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            { "type": "rect", "xMm": 0, "yMm": 0, "widthMm": 5, "heightMm": 5, "fill": "#000000\n" }
+          ]
+        }
+      },
+      "issues": [{ "severity": "error", "code": "schema.invalid", "path": "/body/children/0/fill" }]
+    },
+    {
+      "name": "終わりに改行のある値は形の誤り（id）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "box",
+              "id": "a\n",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 5,
+              "heightMm": 5,
+              "children": []
+            }
+          ]
+        }
+      },
+      "issues": [{ "severity": "error", "code": "schema.invalid", "path": "/body/children/0/id" }]
+    },
+    {
+      "name": "終わりに改行のある値は形の誤り（画像の src）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            { "type": "image", "src": "bg.png\n", "xMm": 0, "yMm": 0, "widthMm": 5, "heightMm": 5 }
+          ]
+        }
+      },
+      "issues": [{ "severity": "error", "code": "schema.invalid", "path": "/body/children/0/src" }]
+    },
+    {
+      "name": "終わりに改行のある値は形の誤り（field）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            { "type": "text", "field": "code\n", "xMm": 0, "yMm": 0, "widthMm": 5, "heightMm": 5 }
+          ]
+        }
+      },
+      "issues": [
+        { "severity": "error", "code": "schema.invalid", "path": "/body/children/0/field" }
+      ]
+    },
+    {
+      "name": "文言の名前の終わりに改行がある",
+      "base": "single",
+      "with": { "texts": { "title\n": "題" } },
+      "issues": [{ "severity": "error", "code": "schema.invalid", "path": "/texts/title\n" }]
+    },
+    {
+      "name": "形の誤った inputs（inputs が配列）",
+      "base": "single",
+      "with": { "inputs": [] },
+      "issues": [{ "severity": "error", "code": "schema.invalid", "path": "/inputs" }]
+    },
+    {
+      "name": "形の誤った inputs（一覧が数）",
+      "base": "single",
+      "with": { "inputs": { "lists": { "items": 5 } } },
+      "issues": [{ "severity": "error", "code": "schema.invalid", "path": "/inputs/lists/items" }]
+    },
+    {
+      "name": "形の誤った inputs（明細の行の条件が文字列）",
+      "base": "single",
+      "with": { "inputs": { "lists": { "items": { "fields": {}, "detailWhen": "x" } } } },
+      "issues": [
+        { "severity": "error", "code": "schema.invalid", "path": "/inputs/lists/items/detailWhen" }
+      ]
+    },
+    {
+      "name": "形の誤った inputs（一覧が配列）",
+      "base": "single",
+      "with": { "inputs": { "lists": [] } },
+      "issues": [{ "severity": "error", "code": "schema.invalid", "path": "/inputs/lists" }]
+    },
+    {
+      "name": "形の誤った inputs（明細の行の条件が null）",
+      "base": "single",
+      "with": { "inputs": { "lists": { "items": { "fields": {}, "detailWhen": null } } } },
+      "issues": [
+        { "severity": "error", "code": "schema.invalid", "path": "/inputs/lists/items/detailWhen" }
+      ]
+    },
+    {
+      "name": "オブジェクトでない帳票定義",
+      "definition": [],
+      "issues": [{ "severity": "error", "code": "schema.invalid", "path": "" }]
+    },
+    {
+      "name": "派生定義をそのまま検証すると、重ねてから検証するよう案内する",
+      "definition": {
+        "formatVersion": 1,
+        "extends": "base.json",
+        "id": "v",
+        "version": 1,
+        "title": "v"
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.extends_unresolved",
+          "path": "/extends",
+          "message": "extends を使う派生定義です。resolveDefinition で基の帳票定義と重ねてから検証してください",
+          "javaMessage": "extends を使う派生定義です。DefinitionLoader で基の帳票定義と重ねてから検証してください"
+        }
+      ]
+    },
+    {
+      "name": "派生定義：基の文言を置き換える",
+      "definition": {
+        "formatVersion": 1,
+        "extends": "./base-v1.json",
+        "id": "parityEn",
+        "version": 1,
+        "title": "Parity",
+        "texts": { "title": "Title" }
+      },
+      "files": { "./base-v1.json": { "base": "single" } },
+      "issues": []
+    },
+    {
+      "name": "派生定義：基の定義にない書式と文言（警告）",
+      "definition": {
+        "formatVersion": 1,
+        "extends": "./base-v1.json",
+        "id": "parityEn",
+        "version": 1,
+        "title": "Parity",
+        "formats": { "money": { "type": "number" } },
+        "texts": { "title": "Title", "subtitle": "Sub" }
+      },
+      "files": { "./base-v1.json": { "base": "single" } },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "reference.unused_override",
+          "path": "/formats/money",
+          "message": "書式「money」は基の帳票定義の formats にないため、使われません"
+        },
+        {
+          "severity": "warning",
+          "code": "reference.unused_override",
+          "path": "/texts/subtitle",
+          "message": "文言「subtitle」は基の帳票定義の texts にないため、使われません"
+        }
+      ]
+    },
+    {
+      "name": "派生定義：基の定義がない",
+      "definition": {
+        "formatVersion": 1,
+        "extends": "./base-v1.json",
+        "id": "parityEn",
+        "version": 1,
+        "title": "Parity"
+      },
+      "files": {},
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.extends_not_found",
+          "path": "/extends",
+          "message": "基の帳票定義「./base-v1.json」を読み込めません：ファイルがありません"
+        }
+      ]
+    },
+    {
+      "name": "派生定義：基の定義も派生定義",
+      "definition": {
+        "formatVersion": 1,
+        "extends": "./base-v1.json",
+        "id": "parityEn",
+        "version": 1,
+        "title": "Parity"
+      },
+      "files": {
+        "./base-v1.json": {
+          "definition": {
+            "formatVersion": 1,
+            "extends": "./root-v1.json",
+            "id": "parityEn",
+            "version": 1,
+            "title": "Parity"
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.extends_chain",
+          "path": "/extends",
+          "message": "基の帳票定義「./base-v1.json」も派生定義です。基にできるのは extends を使っていない帳票定義だけです"
+        }
+      ]
+    },
+    {
+      "name": "派生定義：基の定義にエラーがある",
+      "definition": {
+        "formatVersion": 1,
+        "extends": "./base-v1.json",
+        "id": "parityEn",
+        "version": 1,
+        "title": "Parity"
+      },
+      "files": {
+        "./base-v1.json": {
+          "base": "single",
+          "with": {
+            "body": { "type": "stack", "children": [] },
+            "paper": { "widthMm": 100, "heightMm": 50, "marginMm": 30 }
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.extends_base_invalid",
+          "path": "/extends",
+          "message": "基の帳票定義「./base-v1.json」にエラーが 2 件あります。先に基の定義を直してください"
+        }
+      ]
+    },
+    {
+      "name": "派生定義：extends の終わりに改行がある",
+      "definition": {
+        "formatVersion": 1,
+        "extends": "base.json\n",
+        "id": "parityEn",
+        "version": 1,
+        "title": "Parity"
+      },
+      "files": {},
+      "issues": [{ "severity": "error", "code": "schema.invalid", "path": "/extends" }]
+    },
+    {
+      "name": "派生定義：重ねた後の定義の問題は、基の定義にない名前の警告の後に並ぶ",
+      "definition": {
+        "formatVersion": 1,
+        "extends": "./base-v1.json",
+        "id": "parityEn",
+        "version": 1,
+        "title": "Parity",
+        "formats": { "yen": { "type": "date", "pattern": "M/d" } },
+        "texts": { "subtitle": "Sub" }
+      },
+      "files": {
+        "./base-v1.json": {
+          "base": "single",
+          "with": {
+            "body": {
+              "type": "box",
+              "children": [
+                {
+                  "type": "text",
+                  "field": "qty",
+                  "format": "yen",
+                  "xMm": 0,
+                  "yMm": 0,
+                  "widthMm": 40,
+                  "heightMm": 6
+                }
+              ]
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "reference.unused_override",
+          "path": "/texts/subtitle",
+          "message": "文言「subtitle」は基の帳票定義の texts にないため、使われません"
+        },
+        {
+          "severity": "warning",
+          "code": "reference.format_type_mismatch",
+          "path": "/body/children/0/format",
+          "message": "date の書式を number の値に使っています。値がそのまま表示されることがあります"
+        }
+      ]
+    }
+  ]
+}
