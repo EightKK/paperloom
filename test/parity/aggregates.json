@@ -1,0 +1,66 @@
+{
+  "description": "fixedRows のページ分けと集計の参照を、core（paginate・resolveFieldValue）と Java（Paginator・ValueResolver）で突き合わせる。detailWhen を満たす行（明細）だけを合計と件数に数える。pages はページごとの、references の順の値",
+  "definition": {
+    "formatVersion": 1,
+    "id": "parityAggregates",
+    "version": 1,
+    "title": "集計の突き合わせ",
+    "paper": { "widthMm": 210, "heightMm": 148, "marginMm": 10 },
+    "pagination": { "mode": "fixedRows", "list": "lines", "rowsPerPage": 3 },
+    "inputs": {
+      "lists": {
+        "lines": {
+          "fields": {
+            "kind": { "type": "string" },
+            "name": { "type": "string" },
+            "amount": { "type": "number" }
+          },
+          "detailWhen": { "field": "kind", "equals": "detail" }
+        }
+      }
+    },
+    "body": {
+      "type": "box",
+      "children": [
+        {
+          "type": "fixedTable",
+          "source": "lines",
+          "xMm": 0,
+          "yMm": 0,
+          "rowHeightMm": 8,
+          "columns": [
+            { "header": "品名", "field": "name", "widthMm": 100 },
+            { "header": "金額", "field": "amount", "widthMm": 40 }
+          ]
+        }
+      ]
+    }
+  },
+  "data": {
+    "lists": {
+      "lines": [
+        { "kind": "detail", "name": "A", "amount": 100 },
+        { "kind": "detail", "name": "B", "amount": 200 },
+        { "kind": "subtotal", "name": "小計", "amount": 300 },
+        { "kind": "detail", "name": "C", "amount": 50.5 },
+        { "kind": "detail", "name": "D", "amount": 25 },
+        { "kind": "subtotal", "name": "小計", "amount": 75.5 },
+        { "kind": "total", "name": "合計", "amount": 375.5 }
+      ]
+    }
+  },
+  "references": [
+    "$page.number",
+    "$page.count",
+    "$page.isLast",
+    "$page.sum.amount",
+    "$page.carriedSum.amount",
+    "$list.lines.count",
+    "$list.lines.sum.amount"
+  ],
+  "pages": [
+    [1, 3, false, 300, 0, 4, 375.5],
+    [2, 3, false, 75.5, 300, 4, 375.5],
+    [3, 3, true, 0, 375.5, 4, 375.5]
+  ]
+}

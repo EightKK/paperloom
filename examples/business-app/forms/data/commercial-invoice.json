@@ -1,0 +1,93 @@
+{
+  "values": {
+    "invoiceNo": "EX-2612-0042",
+    "invoiceDate": "2026-12-04",
+    "orderRef": "PO 4500812233",
+    "shipper": "AOBA ELECTRONIC COMPONENTS CO., LTD.\n9-9 Ichibancho, Aoba-ku, Sendai\nMiyagi 980-0811, JAPAN",
+    "consignee": "AOBA ELECTRONICS (THAILAND) CO., LTD.\n88/8 Moo 4, Amata City Chonburi\nChonburi 20000, THAILAND",
+    "notifyParty": "SAME AS CONSIGNEE",
+    "countryOfOrigin": "JAPAN",
+    "incoterms": "FCA Sendai",
+    "paymentTerms": "T/T 60 days after B/L",
+    "currency": "USD",
+    "vessel": "NH 8471 (Air)",
+    "sailingDate": "2026-12-08",
+    "portOfLoading": "Narita, Japan",
+    "portOfDischarge": "Bangkok, Thailand",
+    "shippingMarks": "AET\nBANGKOK\nC/NO. 1-12\nMADE IN JAPAN",
+    "amountInWords": "US DOLLARS TWENTY-THREE THOUSAND FORTY-SIX ONLY",
+    "packages": "12 CARTONS",
+    "netWeight": "86.4 KG",
+    "grossWeight": "102.7 KG",
+    "measurement": "0.84 M3",
+    "exporterName": "AOBA ELECTRONIC COMPONENTS CO., LTD.",
+    "signatory": "Ichiro Aoba, Export Manager"
+  },
+  "lists": {
+    "lines": [
+      {
+        "no": 1,
+        "description": "NTC thermistor chip 10k ohm, 1608 size, B3435",
+        "hsCode": "8533.40",
+        "quantity": 50000,
+        "unit": "PCS",
+        "unitPrice": 0.042,
+        "amount": 2100.0
+      },
+      {
+        "no": 2,
+        "description": "NTC thermistor chip 100k ohm, 1005 size, B4250",
+        "hsCode": "8533.40",
+        "quantity": 30000,
+        "unit": "PCS",
+        "unitPrice": 0.038,
+        "amount": 1140.0
+      },
+      {
+        "no": 3,
+        "description": "Waterproof temperature sensor, NTC 10k, 2 m cable",
+        "hsCode": "9025.19",
+        "quantity": 1200,
+        "unit": "PCS",
+        "unitPrice": 2.65,
+        "amount": 3180.0
+      },
+      {
+        "no": 4,
+        "description": "Temperature control PCB assembly TC-118 rev.B",
+        "hsCode": "8537.10",
+        "quantity": 240,
+        "unit": "PCS",
+        "unitPrice": 48.5,
+        "amount": 11640.0
+      },
+      {
+        "no": 5,
+        "description": "Wire harness, 12-pin waterproof connector, 300 mm",
+        "hsCode": "8544.42",
+        "quantity": 800,
+        "unit": "PCS",
+        "unitPrice": 3.12,
+        "amount": 2496.0
+      },
+      {
+        "no": 6,
+        "description": "Thermocouple probe type K, stainless sheath",
+        "hsCode": "9025.19",
+        "quantity": 150,
+        "unit": "PCS",
+        "unitPrice": 11.8,
+        "amount": 1770.0
+      },
+      {
+        "no": 7,
+        "description": "Calibration resistor kit (10 values)",
+        "hsCode": "8533.21",
+        "quantity": 20,
+        "unit": "SET",
+        "unitPrice": 36.0,
+        "amount": 720.0
+      }
+    ]
+  }
+}

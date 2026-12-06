@@ -1,0 +1,204 @@
+[
+  {
+    "values": {
+      "kanbanType": "WITHDRAWAL",
+      "kanbanId": "40310301",
+      "cardNo": "1",
+      "cardsTotal": 6,
+      "partNo": "TH-1608-103",
+      "partName": "NTC thermistor chip 10 kohm, 1608, B3435 (reel)",
+      "postLocation": "SMT3-F12",
+      "fromLocation": "WH-A-03-2",
+      "fromName": "Main store A-03",
+      "toLocation": "SMT3-F12",
+      "toName": "Line 3 feeder cart 12",
+      "qtyPerContainer": 4000,
+      "unit": "PCS",
+      "containerType": "RL7",
+      "route": "R2-60",
+      "kanbanQr": "KB|40310301|TH-1608-103|4000|SMT3-F12"
+    }
+  },
+  {
+    "values": {
+      "kanbanType": "WITHDRAWAL",
+      "kanbanId": "40310302",
+      "cardNo": "2",
+      "cardsTotal": 6,
+      "partNo": "TH-1608-103",
+      "partName": "NTC thermistor chip 10 kohm, 1608, B3435 (reel)",
+      "postLocation": "SMT3-F12",
+      "fromLocation": "WH-A-03-2",
+      "fromName": "Main store A-03",
+      "toLocation": "SMT3-F12",
+      "toName": "Line 3 feeder cart 12",
+      "qtyPerContainer": 4000,
+      "unit": "PCS",
+      "containerType": "RL7",
+      "route": "R2-60",
+      "kanbanQr": "KB|40310302|TH-1608-103|4000|SMT3-F12"
+    }
+  },
+  {
+    "values": {
+      "kanbanType": "WITHDRAWAL",
+      "kanbanId": "40310401",
+      "cardNo": "1",
+      "cardsTotal": 4,
+      "partNo": "TH-1005-104",
+      "partName": "NTC thermistor chip 100 kohm, 1005, B4250 (reel)",
+      "postLocation": "SMT3-F14",
+      "fromLocation": "WH-A-03-2",
+      "fromName": "Main store A-03",
+      "toLocation": "SMT3-F14",
+      "toName": "Line 3 feeder cart 14",
+      "qtyPerContainer": 10000,
+      "unit": "PCS",
+      "containerType": "RL7",
+      "route": "R2-60",
+      "kanbanQr": "KB|40310401|TH-1005-104|10000|SMT3-F14"
+    }
+  },
+  {
+    "values": {
+      "kanbanType": "WITHDRAWAL",
+      "kanbanId": "40320803",
+      "cardNo": "3",
+      "cardsTotal": 8,
+      "partNo": "WS-NTC10K-2M",
+      "partName": "Waterproof temperature sensor, NTC 10 kohm, 2 m cable",
+      "postLocation": "ASSY2-B05",
+      "fromLocation": "WH-B-11-1",
+      "fromName": "Main store B-11",
+      "toLocation": "ASSY2-B05",
+      "toName": "Assy line 2, bench 5",
+      "qtyPerContainer": 50,
+      "unit": "PCS",
+      "containerType": "TB40",
+      "route": "R4-120",
+      "kanbanQr": "KB|40320803|WS-NTC10K-2M|50|ASSY2-B05"
+    }
+  },
+  {
+    "values": {
+      "kanbanType": "PRODUCTION",
+      "kanbanId": "51180205",
+      "cardNo": "2",
+      "cardsTotal": 5,
+      "partNo": "TC-118B",
+      "partName": "Temperature control PCB assembly with CR2032 backup cell",
+      "postLocation": "SMT-LINE-3",
+      "fromLocation": "SMT-LINE-3",
+      "fromName": "SMT line 3",
+      "toLocation": "WIP-S2-07",
+      "toName": "WIP store S2, lane 7",
+      "qtyPerContainer": 30,
+      "unit": "PCS",
+      "containerType": "ESD40",
+      "lotSize": 120,
+      "kanbanQr": "KB|51180205|TC-118B|30|WIP-S2-07"
+    }
+  },
+  {
+    "values": {
+      "kanbanType": "PRODUCTION",
+      "kanbanId": "51200104",
+      "cardNo": "1",
+      "cardsTotal": 4,
+      "partNo": "TC-120A",
+      "partName": "Temperature control PCB assembly, 4-channel",
+      "postLocation": "SMT-LINE-3",
+      "fromLocation": "SMT-LINE-3",
+      "fromName": "SMT line 3",
+      "toLocation": "WIP-S2-08",
+      "toName": "WIP store S2, lane 8",
+      "qtyPerContainer": 24,
+      "unit": "PCS",
+      "containerType": "ESD40",
+      "lotSize": 96,
+      "kanbanQr": "KB|51200104|TC-120A|24|WIP-S2-08"
+    }
+  },
+  {
+    "values": {
+      "kanbanType": "PRODUCTION",
+      "kanbanId": "51120302",
+      "cardNo": "2",
+      "cardsTotal": 6,
+      "partNo": "WH-12P-300",
+      "partName": "Wire harness, 12-pin waterproof connector, 300 mm",
+      "postLocation": "HARNESS-C1",
+      "fromLocation": "HARNESS-C1",
+      "fromName": "Harness cell 1",
+      "toLocation": "WIP-H1-02",
+      "toName": "WIP store H1, lane 2",
+      "qtyPerContainer": 100,
+      "unit": "PCS",
+      "containerType": "CB",
+      "lotSize": 400,
+      "kanbanQr": "KB|51120302|WH-12P-300|100|WIP-H1-02"
+    }
+  },
+  {
+    "values": {
+      "kanbanType": "SUPPLIER",
+      "kanbanId": "62040412",
+      "cardNo": "4",
+      "cardsTotal": 12,
+      "partNo": "CBL-12C-AWG24",
+      "partName": "12-core cable AWG24, PVC jacket, 100 m drum",
+      "postLocation": "DOCK-2",
+      "fromLocation": "SPW-001",
+      "fromName": "Siam Precision Wire",
+      "toLocation": "DOCK-2",
+      "toName": "Receiving dock 2",
+      "qtyPerContainer": 2,
+      "unit": "PCS",
+      "containerType": "CB",
+      "deliveryCycle": "1-4-2",
+      "kanbanQr": "KB|62040412|CBL-12C-AWG24|2|DOCK-2"
+    }
+  },
+  {
+    "values": {
+      "kanbanType": "SUPPLIER",
+      "kanbanId": "62090103",
+      "cardNo": "1",
+      "cardsTotal": 3,
+      "partNo": "BAT-CR2032",
+      "partName": "Lithium coin cell CR2032, tabbed for PCB mounting",
+      "postLocation": "DOCK-2",
+      "fromLocation": "ECS-014",
+      "fromName": "Eastern Cell Supply",
+      "toLocation": "DOCK-2",
+      "toName": "Receiving dock 2",
+      "qtyPerContainer": 1000,
+      "unit": "PCS",
+      "containerType": "TB20",
+      "deliveryCycle": "1-2-1",
+      "kanbanQr": "KB|62090103|BAT-CR2032|1000|DOCK-2"
+    }
+  },
+  {
+    "values": {
+      "kanbanType": "WITHDRAWAL",
+      "kanbanId": "40310391",
+      "cardNo": "T1",
+      "cardsTotal": 6,
+      "partNo": "TH-1608-103",
+      "partName": "NTC thermistor chip 10 kohm, 1608, B3435 (reel)",
+      "postLocation": "SMT3-F12",
+      "fromLocation": "WH-A-03-2",
+      "fromName": "Main store A-03",
+      "toLocation": "SMT3-F12",
+      "toName": "Line 3 feeder cart 12",
+      "qtyPerContainer": 4000,
+      "unit": "PCS",
+      "containerType": "RL7",
+      "route": "R2-60",
+      "isTemporary": "true",
+      "validUntil": "2026-12-20",
+      "kanbanQr": "KB|40310391|TH-1608-103|4000|SMT3-F12"
+    }
+  }
+]

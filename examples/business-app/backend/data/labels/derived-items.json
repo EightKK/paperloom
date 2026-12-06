@@ -1,0 +1,20 @@
+{
+  "items": {
+    "jamaQr": {
+      "description": "東和自動車工業の現品票の QR（ISO/IEC 15434、書式 06）",
+      "template": "[)>\u001e06\u001dP{customerPartNo}\u001dQ{quantity}\u001d1T{lotNo}\u001d6D{deliveryDate:yyyyMMdd}\u001dK{customerOrderNo}\u001e\u0004"
+    },
+    "gs1FoodCase": {
+      "description": "食品のケースの GS1-128（GTIN-14・賞味期限・ロット）",
+      "template": "(01){gtin14}(17){expiresOn:yyMMdd}(10){lotNo}"
+    },
+    "ssccBarcode": {
+      "description": "外装の箱の GS1-128（SSCC）",
+      "template": "(00){sscc}"
+    },
+    "packageKey": {
+      "description": "箱を表す番号（出荷番号-箱の連番3桁）",
+      "template": "{shipmentNo}-{packageNumber:000}"
+    }
+  }
+}

@@ -1,0 +1,887 @@
+/* 業務アプリの作例の画面。帳票そのものの見た目は @paperloom/vue/style.css と帳票定義が決める。 */
+
+:root {
+  --ink: #1b2730;
+  --sub: #5a6973;
+  --line: #cfd8de;
+  --navy: #1d3b5a;
+  --accent: #1f5fae;
+  --urgent: #b3261e;
+  --running: #b86e00;
+  --done: #2e7d4f;
+  --surface: #f3f5f7;
+  --desk: #dde3e8;
+
+  color: var(--ink);
+  font-family: 'BIZ UDGothic', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+}
+
+button,
+select,
+input {
+  font: inherit;
+}
+
+button,
+.button {
+  display: inline-block;
+  padding: 0.35rem 0.8rem;
+  color: var(--ink);
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid #9fb0ba;
+  border-radius: 0.3rem;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled),
+.button:hover {
+  border-color: var(--accent);
+}
+
+button:disabled,
+.button--disabled {
+  cursor: default;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.button--primary,
+button.primary {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.button--quiet {
+  color: var(--sub);
+  background: transparent;
+}
+
+.link-button {
+  padding: 0;
+  color: var(--accent);
+  text-align: left;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+}
+
+select {
+  padding: 0.3rem 0.4rem;
+  border: 1px solid #9fb0ba;
+  border-radius: 0.3rem;
+}
+
+.load-error {
+  margin: 0;
+  color: var(--urgent);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0 0.45em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.6;
+  border-radius: 0.25rem;
+}
+
+.badge--urgent {
+  color: #fff;
+  background: var(--urgent);
+}
+
+.badge--planned {
+  color: var(--sub);
+  background: #e6ebee;
+}
+
+.badge--running {
+  color: #fff;
+  background: var(--running);
+}
+
+.badge--done {
+  color: #fff;
+  background: var(--done);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: 0 0.5em;
+  font-size: 0.75rem;
+  background: #eaf2fb;
+  border: 1px solid #c4d7ec;
+  border-radius: 1em;
+}
+
+.toggle {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+}
+
+.field {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  color: var(--sub);
+  font-size: 0.85rem;
+}
+
+.tabs {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid #9fb0ba;
+  border-radius: 0.3rem;
+}
+
+.tab {
+  border: 0;
+  border-radius: 0;
+}
+
+.tab + .tab {
+  border-left: 1px solid #9fb0ba;
+}
+
+.tab[aria-selected='true'] {
+  color: #fff;
+  background: var(--navy);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.8rem;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.toolbar__spacer {
+  flex: 1;
+}
+
+.screen-title {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  margin: 0;
+  padding: 0.5rem 1rem 0;
+  font-weight: 700;
+}
+
+.data-table {
+  width: 100%;
+  font-size: 0.8rem;
+  background: #fff;
+  border-collapse: collapse;
+}
+
+.data-table caption {
+  padding: 0.3rem 0;
+  color: var(--sub);
+  text-align: left;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+  border: 1px solid var(--line);
+}
+
+.data-table th {
+  background: #e9eef2;
+}
+
+/* ---- 業務アプリの枠 ---- */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  color: #fff;
+  background: var(--navy);
+}
+
+.app-header__brand {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+}
+
+.app-header__brand strong {
+  font-size: 1.15rem;
+}
+
+.app-nav {
+  display: flex;
+  flex: 1;
+  gap: 0.25rem;
+}
+
+.app-nav a {
+  padding: 0.3rem 0.8rem;
+  color: #c8d6e2;
+  text-decoration: none;
+  border-radius: 0.3rem;
+}
+
+.app-nav a:hover {
+  color: #fff;
+}
+
+.app-nav a[aria-current='page'] {
+  color: var(--navy);
+  font-weight: 700;
+  background: #fff;
+}
+
+.server-status {
+  padding: 0.1rem 0.6rem;
+  font-size: 0.78rem;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 1em;
+}
+
+.server-status--ok {
+  color: #0f1c26;
+  background: #7ee2a8;
+}
+
+.server-status--warn {
+  color: #0f1c26;
+  background: #ffd27a;
+}
+
+.server-status--off {
+  color: #fff;
+  background: #8a3a34;
+}
+
+/* ---- 帳票の見本 ---- */
+
+.samples {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  gap: 1rem;
+  min-height: 0;
+  padding: 1rem;
+}
+
+.controls {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: 1rem;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.controls label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.controls select {
+  width: 100%;
+  min-width: 0;
+}
+
+.controls .toggle {
+  display: flex;
+  font-weight: 400;
+}
+
+.actions {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.actions .button,
+.actions button {
+  text-align: center;
+}
+
+button.secondary {
+  justify-self: start;
+}
+
+.issue-list h3,
+.print-record h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.875rem;
+}
+
+.issue-list ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issue-list__empty {
+  margin: 0;
+  color: var(--sub);
+  font-size: 0.8rem;
+}
+
+.issue {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.8rem;
+  border-radius: 0.3rem;
+}
+
+.issue--error {
+  background: #fff2ef;
+  border: 1px solid #e6bab4;
+}
+
+.issue--warning {
+  background: #fff7e5;
+  border: 1px solid #e4c893;
+}
+
+.issue__badge {
+  font-weight: 700;
+}
+
+.issue__where {
+  color: var(--sub);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.print-record pre,
+.json-view {
+  max-height: 20rem;
+  margin: 0;
+  padding: 0.6rem;
+  overflow: auto;
+  font-size: 0.75rem;
+  background: #f4f8f8;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+}
+
+.number-input {
+  width: 6em;
+  padding: 0.3em 0.4em;
+}
+
+.preview {
+  min-width: 0;
+  overflow: auto;
+}
+
+.preview--compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  overflow: hidden;
+}
+
+.preview--compare > * {
+  min-height: 0;
+  overflow: auto;
+}
+
+.preview__browser,
+.preview__server {
+  display: flex;
+  flex-direction: column;
+}
+
+.preview--compare .preview__fit {
+  flex: 1;
+}
+
+.preview__label {
+  margin: 0 0 0.4rem;
+  color: var(--sub);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.preview__empty {
+  color: var(--sub);
+}
+
+@media screen {
+  .preview__zoom {
+    zoom: var(--preview-zoom, 1);
+  }
+}
+
+.server-pdf {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 24rem;
+}
+
+.server-pdf__frame {
+  flex: 1;
+  width: 100%;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+.server-pdf__loading {
+  color: var(--sub);
+}
+
+/* ---- 得意先ラベル ---- */
+
+.labels,
+.shopfloor {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 19rem minmax(0, 1fr);
+  min-height: 0;
+}
+
+.labels__list,
+.shopfloor__orders {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  overflow: auto;
+  background: #fff;
+  border-right: 1px solid var(--line);
+}
+
+.labels__list h2,
+.shopfloor__orders h2 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.labels__main {
+  min-height: 0;
+  overflow: auto;
+  background: var(--desk);
+}
+
+.label-preview .data-table {
+  width: auto;
+  margin: 0.5rem 1rem;
+}
+
+.label-preview__sheet {
+  padding: 0.5rem 1rem 1rem;
+}
+
+.setup-panel {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.5rem 1rem;
+  padding: 0.8rem 1rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.setup-panel h3 {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+}
+
+.setup-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.setup-panel__problems {
+  padding: 0.5rem 0.8rem;
+  font-size: 0.8rem;
+  background: #fff7e5;
+  border: 1px solid #e4c893;
+  border-radius: 0.3rem;
+}
+
+.setup-panel__problems ul {
+  margin: 0.3rem 0 0;
+  padding-left: 1.2rem;
+}
+
+/* ---- 製造現場 ---- */
+
+.shopfloor {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.simulator {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.8rem;
+  align-items: center;
+  padding: 0.45rem 1rem;
+  background: #e6edf3;
+  border-bottom: 1px solid var(--line);
+}
+
+.simulator__clock {
+  color: var(--sub);
+  font-size: 0.8rem;
+}
+
+.connection {
+  padding: 0 0.5rem;
+  color: #fff;
+  font-size: 0.75rem;
+  background: #8a3a34;
+  border-radius: 1em;
+}
+
+.connection--on {
+  color: #0f1c26;
+  background: #7ee2a8;
+}
+
+.order-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-card {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  text-align: left;
+  border-color: var(--line);
+}
+
+.order-card--selected {
+  background: #eaf2fb;
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.order-card__top {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.order-card__no {
+  font-size: 1rem;
+}
+
+.order-card__item {
+  font-size: 0.85rem;
+}
+
+.order-card__meta {
+  color: var(--sub);
+  font-size: 0.78rem;
+}
+
+.order-card__current {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.progress {
+  display: block;
+  height: 0.4rem;
+  overflow: hidden;
+  background: #e3e9ee;
+  border-radius: 0.2rem;
+}
+
+.progress__bar {
+  display: block;
+  height: 100%;
+  background: var(--done);
+  transition: width 0.4s ease;
+}
+
+.shopfloor__main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.shopfloor__main .screen-title {
+  background: var(--desk);
+}
+
+.shopfloor__sheet {
+  flex: 1;
+  background: var(--desk);
+}
+
+.issue-summary {
+  font-size: 0.8rem;
+}
+
+.issue-summary--ok {
+  color: var(--done);
+}
+
+.issue-summary--ok::before {
+  content: '● ';
+}
+
+.issue-summary--found {
+  position: relative;
+}
+
+.issue-summary--found summary {
+  color: var(--urgent);
+  cursor: pointer;
+}
+
+.issue-summary ul {
+  position: absolute;
+  z-index: 2;
+  max-width: 32rem;
+  margin: 0.3rem 0 0;
+  padding: 0.6rem 0.8rem 0.6rem 1.6rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+}
+
+/* ---- 帳票の表示枠（拡大・縮小は画面だけ） ---- */
+
+.sheet-viewer {
+  min-height: 0;
+  padding: var(--sheet-gutter, 16px);
+  overflow: auto;
+  /* 縦のスクロールバーの幅を、出ていないときも空けておく。拡大率で帳票の高さが変わってスクロールバーが
+     出入りすると枠の幅が変わり、幅に合わせた拡大率がまた変わる、と繰り返すため（SheetViewer.vue）。 */
+  scrollbar-gutter: stable;
+}
+
+@media screen {
+  .sheet-viewer__zoom {
+    zoom: var(--sheet-zoom, 1);
+  }
+}
+
+/* ---- モニタ表示 ---- */
+
+.monitor {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  color: #fff;
+  background: #22303a;
+}
+
+.monitor__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  background: #0f1c26;
+  border-bottom: 3px solid var(--accent);
+}
+
+.monitor__title {
+  display: grid;
+}
+
+.monitor__doc {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.monitor__order {
+  color: #9fc2e6;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.monitor__facts {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.4rem;
+  margin: 0;
+}
+
+.monitor__facts dt {
+  color: #8da1b0;
+  font-size: 0.72rem;
+}
+
+.monitor__facts dd {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.monitor__current {
+  color: #ffd27a;
+  font-weight: 700;
+}
+
+.monitor__status {
+  display: grid;
+  justify-items: end;
+}
+
+.monitor__clock {
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.monitor__update {
+  padding: 0 0.4rem;
+  color: #8da1b0;
+  font-size: 0.78rem;
+  border-radius: 0.2rem;
+  transition:
+    background 0.6s ease,
+    color 0.6s ease;
+}
+
+.monitor__update--flash {
+  color: #0f1c26;
+  background: #7ee2a8;
+}
+
+.monitor__update--offline {
+  color: #fff;
+  background: #8a3a34;
+}
+
+.monitor__controls {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.monitor__controls button {
+  color: #fff;
+  background: transparent;
+  border-color: #4d6474;
+}
+
+.monitor__controls button[aria-pressed='true'] {
+  border-color: #7ee2a8;
+}
+
+.monitor__page {
+  min-width: 3rem;
+  color: #8da1b0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.monitor__notice {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  color: #0f1c26;
+  font-size: 1.1rem;
+  font-weight: 700;
+  background: #ffd27a;
+  animation: notice-in 0.4s ease;
+}
+
+@keyframes notice-in {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+.monitor__missing {
+  margin: 2rem;
+}
+
+.monitor__sheet {
+  flex: 1;
+}
+
+/* ---- 印刷：帳票だけを出す ---- */
+
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
+
+  .app,
+  .samples,
+  .labels,
+  .shopfloor,
+  .shopfloor__main,
+  .labels__main,
+  .monitor,
+  .preview,
+  .preview__browser {
+    display: block;
+    height: auto;
+    padding: 0;
+    overflow: visible;
+    background: #fff;
+  }
+
+  .sheet-viewer,
+  .label-preview__sheet {
+    padding: 0;
+    overflow: visible;
+    background: none;
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "$schema": "../../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "itemLabel",
+  "version": 2,
+  "title": "現品票",
+  "description": "70×40mm のラベル。第2版で、現品票番号のQRコード、ロゴ、色付きの見出しを追加した。",
+  "paper": { "widthMm": 70, "heightMm": 40, "marginMm": 0 },
+  "pagination": { "mode": "single" },
+  "inputs": {
+    "values": {
+      "itemCode": { "type": "string", "label": "品目コード", "required": true },
+      "itemName": { "type": "string", "label": "品名", "required": true },
+      "tagNumber": {
+        "type": "string",
+        "label": "現品票番号",
+        "required": true,
+        "description": "QRコードにも使う"
+      },
+      "lotNumber": { "type": "string", "label": "製造ロット" },
+      "quantity": { "type": "number", "label": "数量", "required": true },
+      "processName": { "type": "string", "label": "工程" },
+      "issueDate": { "type": "date", "label": "発行日" }
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "rect",
+        "description": "見出しの帯",
+        "xMm": 3.5,
+        "yMm": 2,
+        "widthMm": 63,
+        "heightMm": 6.5,
+        "fill": "#e4f3ee"
+      },
+      {
+        "type": "text",
+        "text": "現品票",
+        "xMm": 4.5,
+        "yMm": 2.6,
+        "widthMm": 20,
+        "heightMm": 5.2,
+        "fontPt": 12,
+        "bold": true,
+        "color": "#164b40",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "青葉電子部品",
+        "xMm": 26,
+        "yMm": 3.2,
+        "widthMm": 28,
+        "heightMm": 4,
+        "fontPt": 7.4,
+        "align": "right",
+        "color": "#255950",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "image",
+        "src": "images/aoba-logo.png",
+        "alt": "AOBAのロゴ",
+        "xMm": 55.5,
+        "yMm": 2.6,
+        "widthMm": 10.2,
+        "heightMm": 5.2
+      },
+      {
+        "type": "line",
+        "xMm": 3.5,
+        "yMm": 8.65,
+        "toXMm": 66.5,
+        "toYMm": 8.65,
+        "thicknessMm": 0.28,
+        "color": "#287c6c"
+      },
+      {
+        "type": "text",
+        "text": "品目",
+        "xMm": 3.5,
+        "yMm": 10.5,
+        "widthMm": 11,
+        "heightMm": 4,
+        "fontPt": 6,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "id": "itemCode",
+        "type": "text",
+        "field": "itemCode",
+        "xMm": 17,
+        "yMm": 10,
+        "widthMm": 30,
+        "heightMm": 5,
+        "fontPt": 11,
+        "bold": true,
+        "fit": "shrink",
+        "color": "#12564a",
+        "verticalAlign": "middle"
+      },
+      {
+        "id": "itemName",
+        "type": "text",
+        "field": "itemName",
+        "xMm": 17,
+        "yMm": 15,
+        "widthMm": 30,
+        "heightMm": 4,
+        "fontPt": 7.5,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "現品票番号",
+        "xMm": 3.5,
+        "yMm": 19.6,
+        "widthMm": 11,
+        "heightMm": 4,
+        "fontPt": 6,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "tagNumber",
+        "xMm": 17,
+        "yMm": 19.4,
+        "widthMm": 30,
+        "heightMm": 4.4,
+        "fontPt": 8.8,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "ロット",
+        "xMm": 3.5,
+        "yMm": 24.1,
+        "widthMm": 11,
+        "heightMm": 4,
+        "fontPt": 6,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "lotNumber",
+        "xMm": 17,
+        "yMm": 24,
+        "widthMm": 30,
+        "heightMm": 4.4,
+        "fontPt": 8.5,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "数量",
+        "xMm": 3.5,
+        "yMm": 28.6,
+        "widthMm": 11,
+        "heightMm": 4,
+        "fontPt": 6,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      { "type": "rect", "xMm": 17, "yMm": 28.4, "widthMm": 30, "heightMm": 4.4, "fill": "#eaf5f1" },
+      {
+        "type": "text",
+        "field": "quantity",
+        "format": { "type": "number" },
+        "suffix": " 個",
+        "xMm": 17.8,
+        "yMm": 28.4,
+        "widthMm": 29,
+        "heightMm": 4.4,
+        "fontPt": 9,
+        "bold": true,
+        "color": "#12564a",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 15.5,
+        "yMm": 10,
+        "toXMm": 15.5,
+        "toYMm": 32.6,
+        "thicknessMm": 0.16,
+        "color": "#6aab9d"
+      },
+      {
+        "id": "tagQr",
+        "type": "barcode",
+        "symbology": "qrcode",
+        "field": "tagNumber",
+        "errorCorrection": "M",
+        "xMm": 49,
+        "yMm": 10.5,
+        "widthMm": 17.5,
+        "heightMm": 17.5
+      },
+      {
+        "type": "text",
+        "field": "$record.number",
+        "suffix": " /",
+        "xMm": 49,
+        "yMm": 28.8,
+        "widthMm": 9,
+        "heightMm": 3.6,
+        "fontPt": 6,
+        "align": "right",
+        "color": "#425259",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$record.count",
+        "prefix": " ",
+        "suffix": " 枚",
+        "xMm": 58,
+        "yMm": 28.8,
+        "widthMm": 8.5,
+        "heightMm": 3.6,
+        "fontPt": 6,
+        "color": "#425259",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 3.5,
+        "yMm": 33.2,
+        "toXMm": 66.5,
+        "toYMm": 33.2,
+        "thicknessMm": 0.18,
+        "color": "#287c6c"
+      },
+      {
+        "type": "text",
+        "field": "processName",
+        "xMm": 3.5,
+        "yMm": 34.2,
+        "widthMm": 31,
+        "heightMm": 4,
+        "fontPt": 7,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "issueDate",
+        "format": { "type": "date", "pattern": "yyyy/MM/dd" },
+        "prefix": "発行 ",
+        "xMm": 35,
+        "yMm": 34.2,
+        "widthMm": 31.5,
+        "heightMm": 4,
+        "fontPt": 7,
+        "align": "right",
+        "verticalAlign": "middle"
+      }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+import { z } from 'zod';
+
+/**
+ * 帳票定義の中で繰り返し使う、値の形の定義。
+ * 長さは mm、文字の大きさは pt で表し、名前の最後に単位を付ける（開発標準 4章）。
+ */
+
+/** 用紙1辺の上限。A3横（420mm）より少し大きい値にして、入力の誤りを早めに見つける。 */
+export const MAX_LENGTH_MM = 450;
+
+/** 文字の大きさの範囲。4pt 未満は印刷で読めず、96pt を超える用途は想定しない。 */
+export const MIN_FONT_PT = 4;
+export const MAX_FONT_PT = 96;
+
+/** 線の太さの範囲。0.05mm 未満はプリンタで再現できない。 */
+export const MIN_LINE_MM = 0.05;
+export const MAX_LINE_MM = 5;
+
+export const identifierSchema = z
+  .string()
+  .regex(/^[A-Za-z][A-Za-z0-9_]*$/, '英字で始まり、英数字と _ だけを使う名前にしてください')
+  .describe('英字で始まり、英数字と _ だけを使う名前');
+
+export const lengthMmSchema = z
+  .number()
+  .min(0)
+  .max(MAX_LENGTH_MM)
+  .describe(`長さ（mm）。0〜${MAX_LENGTH_MM}`);
+
+export const positiveLengthMmSchema = z
+  .number()
+  .gt(0)
+  .max(MAX_LENGTH_MM)
+  .describe(`長さ（mm）。0より大きく${MAX_LENGTH_MM}以下`);
+
+export const fontPtSchema = z
+  .number()
+  .min(MIN_FONT_PT)
+  .max(MAX_FONT_PT)
+  .describe(`文字の大きさ（pt）。${MIN_FONT_PT}〜${MAX_FONT_PT}`);
+
+export const lineMmSchema = z
+  .number()
+  .min(MIN_LINE_MM)
+  .max(MAX_LINE_MM)
+  .describe(`線の太さ（mm）。${MIN_LINE_MM}〜${MAX_LINE_MM}`);
+
+export const colorSchema = z
+  .string()
+  .regex(/^#[0-9A-Fa-f]{6}$/, '#RRGGBB の形で指定してください')
+  .describe('色。#RRGGBB の形');
+
+/**
+ * 画像などの参照先。利用側のアプリが解決するので、相対パスの形だけを許す。
+ * 「..」で上の階層をたどることや、URLの指定は認めない（開発標準 11章）。
+ *
+ * 拡張子の大文字・小文字は区別しない。正規表現のフラグ（i）は JSON Schema の pattern に写らず、
+ * Java の検証だけが大文字を拒むことになるため、文字の組で書く。
+ */
+/** 画像の相対パスの形。印字データの値（image の field）も、同じ形だけを受け付ける。 */
+export const ASSET_PATH_PATTERN =
+  /^(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:[Pp][Nn][Gg]|[Jj][Pp][Ee]?[Gg]|[Ww][Ee][Bb][Pp]|[Ss][Vv][Gg])$/;
+
+export const ASSET_PATH_MESSAGE =
+  'png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）';
+
+/** 画像の相対パスの形か。 */
+export function isAssetPath(path: string): boolean {
+  return ASSET_PATH_PATTERN.test(path);
+}
+
+export const assetPathSchema = z
+  .string()
+  .regex(ASSET_PATH_PATTERN, ASSET_PATH_MESSAGE)
+  .describe('画像の相対パス。png・jpg・webp・svg');
+
+/**
+ * 印字データの値への参照。文法は field-reference.ts を参照。
+ * ここでは文字の種類だけを確かめ、意味の検証は reference ルールで行う。
+ */
+export const fieldReferenceSchema = z
+  .string()
+  .regex(/^\$?[A-Za-z][A-Za-z0-9_.]*$/, '項目名か $page.number などの参照を指定してください')
+  .describe(
+    '印字データの項目名。$page.number・$page.count・$page.isLast・$page.sum.項目・$page.carriedSum.項目・$list.一覧.count・$list.一覧.sum.項目・$record.number・$record.count・$text.名前・$copy.label・$copy.id・$copy.number・$copy.count も使える',
+  );
+
+export const horizontalAlignSchema = z
+  .enum(['left', 'center', 'right', 'distribute'])
+  .describe('横方向の揃え。distribute は均等割付');
+
+export const verticalAlignSchema = z.enum(['top', 'middle', 'bottom']).describe('縦方向の揃え');
+
+export const lineStyleSchema = z.enum(['solid', 'dashed', 'dotted']).describe('線の種類');

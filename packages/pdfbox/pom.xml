@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!--
+    帳票定義（JSON）から PDF を作るライブラリ。
+    依存は PDFBox と Jackson だけ（Jackson は Spring Boot に同梱されている）。
+    バーコード（QR・DataMatrix を含む）は自前で実装している。
+  -->
+  <groupId>dev.paperloom</groupId>
+  <artifactId>paperloom-pdfbox</artifactId>
+  <version>0.1.0</version>
+  <packaging>jar</packaging>
+  <name>paperloom-pdfbox</name>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <pdfbox.version>3.0.8</pdfbox.version>
+    <jackson.version>2.23.0</jackson.version>
+    <!-- テストだけで使う。業務アプリのサーバ（Spring Boot）と同じ版にそろえる。 -->
+    <junit.version>6.1.3</junit.version>
+    <surefire.version>3.6.1</surefire.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>pdfbox</artifactId>
+      <version>${pdfbox.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${jackson.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- mvn test でライブラリの確認（LibraryCheck など）を動かす。 -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>${surefire.version}</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>

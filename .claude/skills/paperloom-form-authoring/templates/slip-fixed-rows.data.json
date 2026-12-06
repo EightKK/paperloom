@@ -1,0 +1,197 @@
+{
+  "values": {
+    "slipNo": "SS-261204-0042",
+    "slipDate": "2026-12-04",
+    "recipientName": "東都機材株式会社",
+    "recipientAddress": "東京都千代田区丸の内一丁目 1-1",
+    "issuerName": "青葉電子部品株式会社"
+  },
+  "lists": {
+    "lines": [
+      {
+        "line": 1,
+        "itemCode": "NTC-10K-3435",
+        "itemName": "NTC サーミスタ 10 kΩ",
+        "quantity": 1250,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 2,
+        "itemCode": "SA-0603-12V",
+        "itemName": "チップサージアブソーバ 12 V",
+        "quantity": 1500,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 3,
+        "itemCode": "NTC-100K-SMD",
+        "itemName": "表面実装型サーミスタ",
+        "quantity": 2400,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 4,
+        "itemCode": "NTC-5K-3470",
+        "itemName": "ラジアル型サーミスタ",
+        "quantity": 600,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 5,
+        "itemCode": "NTC-10K-3435",
+        "itemName": "NTC サーミスタ 10 kΩ",
+        "quantity": 1250,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 6,
+        "itemCode": "SA-0603-12V",
+        "itemName": "チップサージアブソーバ 12 V",
+        "quantity": 1500,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 7,
+        "itemCode": "NTC-100K-SMD",
+        "itemName": "表面実装型サーミスタ",
+        "quantity": 2400,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 8,
+        "itemCode": "NTC-5K-3470",
+        "itemName": "ラジアル型サーミスタ",
+        "quantity": 600,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 9,
+        "itemCode": "NTC-10K-3435",
+        "itemName": "NTC サーミスタ 10 kΩ",
+        "quantity": 1250,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 10,
+        "itemCode": "SA-0603-12V",
+        "itemName": "チップサージアブソーバ 12 V",
+        "quantity": 1500,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 11,
+        "itemCode": "NTC-100K-SMD",
+        "itemName": "表面実装型サーミスタ",
+        "quantity": 2400,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 12,
+        "itemCode": "NTC-5K-3470",
+        "itemName": "ラジアル型サーミスタ",
+        "quantity": 600,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 13,
+        "itemCode": "NTC-10K-3435",
+        "itemName": "NTC サーミスタ 10 kΩ",
+        "quantity": 1250,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 14,
+        "itemCode": "SA-0603-12V",
+        "itemName": "チップサージアブソーバ 12 V",
+        "quantity": 1500,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 15,
+        "itemCode": "NTC-100K-SMD",
+        "itemName": "表面実装型サーミスタ",
+        "quantity": 2400,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 16,
+        "itemCode": "NTC-5K-3470",
+        "itemName": "ラジアル型サーミスタ",
+        "quantity": 600,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 17,
+        "itemCode": "NTC-10K-3435",
+        "itemName": "NTC サーミスタ 10 kΩ",
+        "quantity": 1250,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 18,
+        "itemCode": "SA-0603-12V",
+        "itemName": "チップサージアブソーバ 12 V",
+        "quantity": 1500,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 19,
+        "itemCode": "NTC-100K-SMD",
+        "itemName": "表面実装型サーミスタ",
+        "quantity": 2400,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 20,
+        "itemCode": "NTC-5K-3470",
+        "itemName": "ラジアル型サーミスタ",
+        "quantity": 600,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 21,
+        "itemCode": "NTC-10K-3435",
+        "itemName": "NTC サーミスタ 10 kΩ",
+        "quantity": 1250,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 22,
+        "itemCode": "SA-0603-12V",
+        "itemName": "チップサージアブソーバ 12 V",
+        "quantity": 1500,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 23,
+        "itemCode": "NTC-100K-SMD",
+        "itemName": "表面実装型サーミスタ",
+        "quantity": 2400,
+        "unit": "個",
+        "remarks": ""
+      }
+    ]
+  }
+}

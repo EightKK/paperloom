@@ -1,0 +1,365 @@
+{
+  "$schema": "../../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "salesLedger",
+  "version": 1,
+  "title": "得意先別 売上明細表",
+  "description": "A4 縦、1ページ20行の固定行数。変換の側で得意先ごとの小計の行を一覧に入れ、detailWhen で明細の行だけを頁計・繰越・総合計と件数に数える。小計の行は rowStyles で太字と網掛けにし、得意先と売上日は hideRepeated で繰り返しを消す（ページの先頭では表示する）。総合計は最終ページだけ、ほかのページには「次頁へ続く」を出す。",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 12
+  },
+  "pagination": {
+    "mode": "fixedRows",
+    "list": "lines",
+    "rowsPerPage": 20
+  },
+  "formats": {
+    "amount": {
+      "type": "number"
+    },
+    "date": {
+      "type": "date",
+      "pattern": "M/d"
+    },
+    "issued": {
+      "type": "date",
+      "pattern": "yyyy年M月d日"
+    }
+  },
+  "inputs": {
+    "values": {
+      "periodFrom": {
+        "type": "date",
+        "label": "集計期間（開始）",
+        "required": true
+      },
+      "periodTo": {
+        "type": "date",
+        "label": "集計期間（終了）",
+        "required": true
+      },
+      "issuedOn": {
+        "type": "date",
+        "label": "発行日",
+        "required": true
+      },
+      "companyName": {
+        "type": "string",
+        "label": "自社名",
+        "required": true
+      }
+    },
+    "lists": {
+      "lines": {
+        "label": "売上明細",
+        "description": "得意先・売上日の順に並べ、得意先ごとの最後に小計の行（kind が subtotal）を入れる",
+        "fields": {
+          "kind": {
+            "type": "string",
+            "label": "行の種類",
+            "required": true,
+            "description": "detail（明細）・subtotal（得意先の小計）"
+          },
+          "customer": {
+            "type": "string",
+            "label": "得意先"
+          },
+          "salesDate": {
+            "type": "date",
+            "label": "売上日"
+          },
+          "slipNo": {
+            "type": "string",
+            "label": "伝票番号"
+          },
+          "itemName": {
+            "type": "string",
+            "label": "品名"
+          },
+          "quantity": {
+            "type": "number",
+            "label": "数量"
+          },
+          "amount": {
+            "type": "number",
+            "label": "金額",
+            "required": true
+          }
+        },
+        "detailWhen": {
+          "field": "kind",
+          "equals": "detail"
+        }
+      }
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "text",
+        "text": "得意先別 売上明細表",
+        "xMm": 0,
+        "yMm": 0,
+        "widthMm": 110,
+        "heightMm": 10,
+        "fontPt": 17,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "periodFrom",
+        "format": "issued",
+        "prefix": "集計期間　",
+        "suffix": " ～",
+        "xMm": 0,
+        "yMm": 11,
+        "widthMm": 44,
+        "heightMm": 5,
+        "fontPt": 9,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "periodTo",
+        "format": "issued",
+        "xMm": 44,
+        "yMm": 11,
+        "widthMm": 40,
+        "heightMm": 5,
+        "fontPt": 9,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "issuedOn",
+        "format": "issued",
+        "prefix": "発行日 ",
+        "xMm": 126,
+        "yMm": 0,
+        "widthMm": 60,
+        "heightMm": 5,
+        "fontPt": 9,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "companyName",
+        "xMm": 126,
+        "yMm": 5,
+        "widthMm": 60,
+        "heightMm": 5,
+        "fontPt": 9,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.number",
+        "prefix": "頁 ",
+        "suffix": " /",
+        "xMm": 160,
+        "yMm": 11,
+        "widthMm": 18,
+        "heightMm": 5,
+        "fontPt": 9,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.count",
+        "prefix": " ",
+        "xMm": 178,
+        "yMm": 11,
+        "widthMm": 8,
+        "heightMm": 5,
+        "fontPt": 9,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "fixedTable",
+        "source": "lines",
+        "xMm": 0,
+        "yMm": 19,
+        "rowHeightMm": 9,
+        "headerHeightMm": 7,
+        "fontPt": 9,
+        "headerFill": "#e3e9ee",
+        "lineColor": "#5f6b73",
+        "columns": [
+          {
+            "header": "得意先",
+            "field": "customer",
+            "widthMm": 44,
+            "hideRepeated": true
+          },
+          {
+            "header": "売上日",
+            "field": "salesDate",
+            "widthMm": 16,
+            "align": "center",
+            "format": "date",
+            "hideRepeated": true
+          },
+          {
+            "header": "伝票番号",
+            "field": "slipNo",
+            "widthMm": 24,
+            "align": "center"
+          },
+          {
+            "header": "品名",
+            "field": "itemName",
+            "widthMm": 50
+          },
+          {
+            "header": "数量",
+            "field": "quantity",
+            "widthMm": 20,
+            "align": "right",
+            "format": "amount"
+          },
+          {
+            "header": "金額",
+            "field": "amount",
+            "widthMm": 32,
+            "align": "right",
+            "format": "amount",
+            "prefix": "¥"
+          }
+        ],
+        "rowStyles": [
+          {
+            "when": {
+              "field": "kind",
+              "equals": "subtotal"
+            },
+            "fill": "#eef2f5",
+            "bold": true
+          }
+        ]
+      },
+      {
+        "type": "rect",
+        "description": "頁計・繰越の枠",
+        "xMm": 98,
+        "yMm": 209,
+        "widthMm": 88,
+        "heightMm": 20,
+        "stroke": "#5f6b73",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "頁計",
+        "xMm": 100,
+        "yMm": 210,
+        "widthMm": 40,
+        "heightMm": 9,
+        "fontPt": 9,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.sum.amount",
+        "format": "amount",
+        "prefix": "¥",
+        "xMm": 140,
+        "yMm": 210,
+        "widthMm": 44,
+        "heightMm": 9,
+        "fontPt": 10,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "前頁繰越",
+        "xMm": 100,
+        "yMm": 219,
+        "widthMm": 40,
+        "heightMm": 9,
+        "fontPt": 9,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.carriedSum.amount",
+        "format": "amount",
+        "prefix": "¥",
+        "xMm": 140,
+        "yMm": 219,
+        "widthMm": 44,
+        "heightMm": 9,
+        "fontPt": 10,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "box",
+        "description": "総合計（最終ページだけ）",
+        "xMm": 98,
+        "yMm": 232,
+        "widthMm": 88,
+        "heightMm": 20,
+        "stroke": "#1d3b5a",
+        "strokeWidthMm": 0.4,
+        "when": {
+          "field": "$page.isLast",
+          "equals": true
+        },
+        "children": [
+          {
+            "type": "text",
+            "field": "$list.lines.count",
+            "prefix": "総合計（明細 ",
+            "suffix": " 件）",
+            "xMm": 2,
+            "yMm": 1,
+            "widthMm": 46,
+            "heightMm": 8,
+            "fontPt": 9,
+            "verticalAlign": "middle"
+          },
+          {
+            "type": "text",
+            "field": "$list.lines.sum.amount",
+            "format": "amount",
+            "prefix": "¥",
+            "xMm": 40,
+            "yMm": 9,
+            "widthMm": 46,
+            "heightMm": 10,
+            "fontPt": 14,
+            "bold": true,
+            "align": "right",
+            "verticalAlign": "middle"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "text": "次頁へ続く",
+        "xMm": 98,
+        "yMm": 232,
+        "widthMm": 88,
+        "heightMm": 8,
+        "fontPt": 10,
+        "align": "right",
+        "verticalAlign": "middle",
+        "color": "#5f6b73",
+        "when": {
+          "not": {
+            "field": "$page.isLast",
+            "equals": true
+          }
+        }
+      }
+    ]
+  }
+}

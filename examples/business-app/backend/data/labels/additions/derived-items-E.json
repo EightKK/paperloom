@@ -1,0 +1,8 @@
+{
+  "items": {
+    "sakuraCode": {
+      "description": "さくら電機の部品受入票の DataMatrix",
+      "template": "SKR|{customerPartNo}|{quantity}|{deliveryDate:yyyyMMdd}|{customerOrderNo}"
+    }
+  }
+}

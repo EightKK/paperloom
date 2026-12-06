@@ -1,0 +1,46 @@
+// compare-renderers がブラウザと Java で比べる組（帳票の版と試し刷りのデータ）を、帳票の一覧（catalog.json）から作る。
+import { join } from 'node:path';
+
+/**
+ * 試し刷りのデータ（datasets）がある帳票の、すべての版とデータの組。
+ * 公開版（publishedVersion）だけでなく、すべての版を比べる。SKILL の手順で版を上げる（-v2 を作る）ときは
+ * 公開版を変えないので、公開版だけでは新しい版が Java と突き合わされないため（print-check も、すべての版を描く）。
+ * カタログの検証（validate --catalog）も、すべての版とすべてのデータの組を確かめている。
+ *
+ * @param {{ forms: readonly { id: string, versions: readonly { version: number, file: string }[], datasets?: readonly { id: string, file: string }[] }[] }} catalog 読み込んだ catalog.json
+ * @param {string} formsDirectory catalog.json のあるフォルダ（版とデータのファイルの起点）
+ * @param {readonly string[]} only 比べる帳票の id（--only）。空ならすべて
+ * @returns {{ name: string, query: string, definition: string, data: string }[]} 比べる組。query はサンプルアプリの URL の指定
+ * @throws {Error} only に比べられない帳票（ない id・データのない帳票）があるとき、または比べる組が1つもないとき
+ * @example listCompareCases(catalog, 'examples/business-app/forms', ['itemLabel'])
+ */
+export function listCompareCases(catalog, formsDirectory, only) {
+  const comparable = catalog.forms.filter((form) => (form.datasets ?? []).length > 0);
+  const ids = comparable.map((form) => form.id);
+  // 書き間違いやファイル名の指定で1件も比べずに「一致」と出さないよう、合わない指定は失敗にする。
+  const unknown = only.filter((id) => !ids.includes(id));
+  if (unknown.length > 0) {
+    throw new Error(
+      `--only に、比べられる帳票の id でないものがあります：${unknown.join('、')}` +
+        `（帳票の一覧にない、または試し刷りのデータ（datasets）がない。指定できる id：${ids.join('、')}）`,
+    );
+  }
+  const cases = comparable
+    .filter((form) => only.length === 0 || only.includes(form.id))
+    .flatMap((form) =>
+      form.versions.flatMap((version) =>
+        (form.datasets ?? []).map((dataset) => ({
+          name: `${form.id}-v${version.version}-${dataset.id}`,
+          query: `form=${form.id}&version=${version.version}&dataset=${dataset.id}`,
+          definition: join(formsDirectory, version.file),
+          data: join(formsDirectory, dataset.file),
+        })),
+      ),
+    );
+  if (cases.length === 0) {
+    throw new Error(
+      '比べる組がありません（帳票の一覧に、試し刷りのデータ（datasets）のある帳票がない）',
+    );
+  }
+  return cases;
+}

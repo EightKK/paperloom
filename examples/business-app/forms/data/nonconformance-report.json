@@ -1,0 +1,48 @@
+[
+  {
+    "values": {
+      "reportNo": "NCR-2612-007",
+      "reportedOn": "2026-12-05",
+      "orderNo": "MO-2612-0418",
+      "itemCode": "SH-4410-A",
+      "itemName": "ドライブシャフト（φ32 段付き）",
+      "lotNo": "L2612-0418",
+      "foundAt": "70 曲がり矯正・振れ確認",
+      "occurredOn": "2026-12-05",
+      "defectQty": 1,
+      "description": "φ32 の軸部に長さ約 6mm の線状の傷。振れ測定の前の外観検査で発見した。焼入れ後の搬送で、治具の角に当たった跡と見られる。",
+      "photo1": "images/ncr/MO-2612-0418-01.jpg",
+      "photo1Caption": "傷の位置（赤丸）",
+      "photo2": "images/ncr/MO-2612-0418-02.jpg",
+      "photo2Caption": "拡大。下の目盛りは 1mm",
+      "disposition": "手直し（再研磨のうえ、振れを全数測定）",
+      "countermeasure": "原因：焼入れ後の搬送で、台車の治具の角に軸部が当たった。\n対策：治具の角に樹脂のカバーを付け（12/6 済み）、搬送の手順書に「軸部を治具に当てない置き方」を追記する。",
+      "approverStamp": "images/stamps/takagi.png",
+      "checkerStamp": "images/stamps/sato.png",
+      "reporterStamp": "images/stamps/watanabe.png"
+    }
+  },
+  {
+    "values": {
+      "reportNo": "NCR-2612-008",
+      "reportedOn": "2026-12-06",
+      "orderNo": "MO-2612-0391",
+      "itemCode": "SH-4410-A",
+      "itemName": "ドライブシャフト（φ32 段付き）",
+      "lotNo": "L2612-0391",
+      "foundAt": "40 キー溝加工",
+      "occurredOn": "2026-12-06",
+      "defectQty": 3,
+      "description": "キー溝の幅が上限を 0.02mm 超えた（規格 10.000〜10.036、実測 10.056）。",
+      "photo1": "images/ncr/MO-2612-0391-01.jpg",
+      "photo1Caption": "キー溝の位置",
+      "photo2": "",
+      "photo2Caption": "",
+      "disposition": "保留（承認者の判断待ち）",
+      "countermeasure": "原因の調査中。エンドミルの摩耗を疑い、工具の交換記録を確認している。12/6 の段取りで交換したエンドミル（φ10、刃長 22mm）は、前回の交換から 1,850 本を加工しており、基準の 1,500 本を超えていた。\n暫定処置：同じロットの残り 117 本のキー溝の幅を全数測定し、上限を超えた 3 本を隔離した。測定はピンゲージ（10.036 止まり）で行い、記録を品質保証に提出した。\n恒久対策（案）：工具の寿命の管理を、加工本数の自己申告から、設備のカウンタによる自動の通知に切り替える。切り替えまでは、段取りのたびに工具の加工本数を作業指示書に記入する。\n承認者の判断を待って、手直し（キー溝の再加工は不可のため廃却）か特別採用かを決める。",
+      "approverStamp": "",
+      "checkerStamp": "images/stamps/sato.png",
+      "reporterStamp": "images/stamps/watanabe.png"
+    }
+  }
+]

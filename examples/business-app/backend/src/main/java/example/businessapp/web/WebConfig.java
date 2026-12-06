@@ -1,0 +1,29 @@
+package example.businessapp.web;
+
+import example.businessapp.AppProperties;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.CacheControl;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+/**
+ * 帳票の置き場（forms）を /forms/ で配信する。画面（ブラウザ）は、サーバが PDF に使うのと同じファイルを読む。
+ * 帳票定義は置き換えるとすぐに使われるよう、キャッシュさせない（変わっていなければ 304 を返す）。
+ */
+@Configuration
+public class WebConfig implements WebMvcConfigurer {
+
+  private final AppProperties properties;
+
+  public WebConfig(AppProperties properties) {
+    this.properties = properties;
+  }
+
+  @Override
+  public void addResourceHandlers(ResourceHandlerRegistry registry) {
+    registry
+        .addResourceHandler("/forms/**")
+        .addResourceLocations(properties.formsDir().toUri().toString())
+        .setCacheControl(CacheControl.noCache());
+  }
+}

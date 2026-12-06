@@ -1,0 +1,363 @@
+{
+  "$schema": "../../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "customerD_packingLabel",
+  "version": 1,
+  "title": "梱包明細ラベル（北辰商事向け）",
+  "description": "北辰商事に送る詰め合わせの箱に貼る梱包明細。100×100mm。中身は1ページ6行で、多い箱は複数枚になる。右上の Code 128 は派生項目 packageKey（出荷番号-箱の連番）。",
+  "paper": {
+    "widthMm": 100,
+    "heightMm": 100,
+    "marginMm": 0
+  },
+  "pagination": {
+    "mode": "fixedRows",
+    "list": "contents",
+    "rowsPerPage": 6
+  },
+  "inputs": {
+    "values": {
+      "shipToName": {
+        "type": "string",
+        "label": "納入先",
+        "required": true
+      },
+      "deliveryDate": {
+        "type": "date",
+        "label": "納入日",
+        "required": true
+      },
+      "customerOrderNo": {
+        "type": "string",
+        "label": "注文番号",
+        "required": true
+      },
+      "packageNo": {
+        "type": "string",
+        "label": "箱番号",
+        "required": true
+      },
+      "lineCount": {
+        "type": "number",
+        "label": "品目の行数",
+        "required": true
+      },
+      "packageKey": {
+        "type": "string",
+        "label": "箱のバーコード",
+        "required": true,
+        "description": "派生項目。出荷番号-箱の連番（3桁）"
+      }
+    },
+    "lists": {
+      "contents": {
+        "label": "箱の中身",
+        "fields": {
+          "lineNo": {
+            "type": "number",
+            "label": "行番号"
+          },
+          "customerPartNo": {
+            "type": "string",
+            "label": "得意先品番"
+          },
+          "itemName": {
+            "type": "string",
+            "label": "品名"
+          },
+          "lotNo": {
+            "type": "string",
+            "label": "ロット"
+          },
+          "quantity": {
+            "type": "number",
+            "label": "数量"
+          }
+        }
+      }
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "rect",
+        "xMm": 2,
+        "yMm": 2,
+        "widthMm": 96,
+        "heightMm": 96,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.4
+      },
+      {
+        "type": "text",
+        "text": "梱包明細",
+        "xMm": 4,
+        "yMm": 3,
+        "widthMm": 30,
+        "heightMm": 8,
+        "fontPt": 15,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "code128",
+        "xMm": 40,
+        "yMm": 3.2,
+        "widthMm": 51,
+        "heightMm": 11,
+        "field": "packageKey",
+        "showText": true,
+        "textFontPt": 6.5
+      },
+      {
+        "type": "line",
+        "xMm": 2,
+        "yMm": 15.5,
+        "toXMm": 98,
+        "toYMm": 15.5,
+        "thicknessMm": 0.4
+      },
+      {
+        "type": "rect",
+        "xMm": 4,
+        "yMm": 17,
+        "widthMm": 60,
+        "heightMm": 8.5,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "納入先",
+        "xMm": 4.8,
+        "yMm": 17.4,
+        "widthMm": 58.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "shipToName",
+        "xMm": 5,
+        "yMm": 19.8,
+        "widthMm": 58,
+        "heightMm": 5.4,
+        "fontPt": 9.5,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 65,
+        "yMm": 17,
+        "widthMm": 31,
+        "heightMm": 8.5,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "納入日",
+        "xMm": 65.8,
+        "yMm": 17.4,
+        "widthMm": 29.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "deliveryDate",
+        "xMm": 66,
+        "yMm": 19.8,
+        "widthMm": 29,
+        "heightMm": 5.4,
+        "fontPt": 9.5,
+        "format": {
+          "type": "date",
+          "pattern": "yyyy/MM/dd"
+        },
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 4,
+        "yMm": 26.5,
+        "widthMm": 36,
+        "heightMm": 8.5,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "注文番号",
+        "xMm": 4.8,
+        "yMm": 26.9,
+        "widthMm": 34.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "customerOrderNo",
+        "xMm": 5,
+        "yMm": 29.3,
+        "widthMm": 34,
+        "heightMm": 5.4,
+        "fontPt": 9.5,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 41,
+        "yMm": 26.5,
+        "widthMm": 30,
+        "heightMm": 8.5,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "箱番号",
+        "xMm": 41.8,
+        "yMm": 26.9,
+        "widthMm": 28.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "packageNo",
+        "xMm": 42,
+        "yMm": 29.3,
+        "widthMm": 28,
+        "heightMm": 5.4,
+        "fontPt": 9,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 72,
+        "yMm": 26.5,
+        "widthMm": 24,
+        "heightMm": 8.5,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "品目数・頁",
+        "xMm": 72.8,
+        "yMm": 26.9,
+        "widthMm": 22.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "lineCount",
+        "xMm": 73,
+        "yMm": 29.3,
+        "widthMm": 9,
+        "heightMm": 5.4,
+        "fontPt": 9.5,
+        "align": "right",
+        "format": {
+          "type": "number"
+        },
+        "suffix": " 品",
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.number",
+        "xMm": 83,
+        "yMm": 29.3,
+        "widthMm": 6,
+        "heightMm": 5.4,
+        "fontPt": 9,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.count",
+        "xMm": 89,
+        "yMm": 29.3,
+        "widthMm": 6.5,
+        "heightMm": 5.4,
+        "fontPt": 9,
+        "prefix": "/",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "fixedTable",
+        "source": "contents",
+        "xMm": 3,
+        "yMm": 37,
+        "headerHeightMm": 6,
+        "rowHeightMm": 9,
+        "fontPt": 8.5,
+        "headerFill": "#e6e6e6",
+        "lineMm": 0.25,
+        "lineColor": "#000000",
+        "columns": [
+          {
+            "header": "No.",
+            "field": "lineNo",
+            "widthMm": 7,
+            "align": "center",
+            "format": {
+              "type": "number"
+            }
+          },
+          {
+            "header": "得意先品番",
+            "field": "customerPartNo",
+            "widthMm": 22,
+            "emptyText": "（未登録）"
+          },
+          {
+            "header": "品名",
+            "field": "itemName",
+            "widthMm": 37
+          },
+          {
+            "header": "ロット",
+            "field": "lotNo",
+            "widthMm": 15
+          },
+          {
+            "header": "数量",
+            "field": "quantity",
+            "widthMm": 13,
+            "align": "right",
+            "format": {
+              "type": "number"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

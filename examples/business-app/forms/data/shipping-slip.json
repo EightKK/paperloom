@@ -1,0 +1,283 @@
+{
+  "values": {
+    "slipNo": "SS-261204-0042",
+    "shipDate": "2026-12-04",
+    "customerName": "東都機材株式会社",
+    "customerAddress": "東京都千代田区丸の内一丁目 1-1 東都ビル 12階 資材受入窓口",
+    "companyName": "青葉電子部品株式会社 日本工場"
+  },
+  "lists": {
+    "lines": [
+      {
+        "line": 1,
+        "itemCode": "NTC-10K-3435",
+        "itemName": "NTC サーミスタ 10 kΩ",
+        "lotNumber": "JP-261204-001",
+        "quantity": 1250,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 2,
+        "itemCode": "NTC-47K-3950",
+        "itemName": "NTC サーミスタ 47 kΩ",
+        "lotNumber": "JP-261204-002",
+        "quantity": 800,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 3,
+        "itemCode": "NTC-100K-SMD",
+        "itemName": "表面実装型サーミスタ",
+        "lotNumber": "JP-261204-003",
+        "quantity": 2400,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 4,
+        "itemCode": "SA-0603-12V",
+        "itemName": "チップサージアブソーバ 12 V",
+        "lotNumber": "JP-261204-004",
+        "quantity": 1500,
+        "unit": "個",
+        "remarks": "至急"
+      },
+      {
+        "line": 5,
+        "itemCode": "NTC-5K-3470",
+        "itemName": "ラジアル型サーミスタ",
+        "lotNumber": "JP-261204-005",
+        "quantity": 600,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 6,
+        "itemCode": "SA-0805-24V",
+        "itemName": "チップサージアブソーバ 24 V",
+        "lotNumber": "JP-261204-006",
+        "quantity": 2000,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 7,
+        "itemCode": "NTC-10K-3435",
+        "itemName": "NTC サーミスタ 10 kΩ",
+        "lotNumber": "JP-261204-007",
+        "quantity": 1250,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 8,
+        "itemCode": "NTC-47K-3950",
+        "itemName": "NTC サーミスタ 47 kΩ",
+        "lotNumber": "JP-261204-008",
+        "quantity": 800,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 9,
+        "itemCode": "NTC-100K-SMD",
+        "itemName": "表面実装型サーミスタ",
+        "lotNumber": "JP-261204-009",
+        "quantity": 2400,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 10,
+        "itemCode": "SA-0603-12V",
+        "itemName": "チップサージアブソーバ 12 V",
+        "lotNumber": "JP-261204-010",
+        "quantity": 1500,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 11,
+        "itemCode": "NTC-5K-3470",
+        "itemName": "ラジアル型サーミスタ",
+        "lotNumber": "JP-261204-011",
+        "quantity": 600,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 12,
+        "itemCode": "SA-0805-24V",
+        "itemName": "チップサージアブソーバ 24 V",
+        "lotNumber": "JP-261204-012",
+        "quantity": 2000,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 13,
+        "itemCode": "NTC-10K-3435",
+        "itemName": "NTC サーミスタ 10 kΩ",
+        "lotNumber": "JP-261204-013",
+        "quantity": 1250,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 14,
+        "itemCode": "NTC-47K-3950",
+        "itemName": "NTC サーミスタ 47 kΩ",
+        "lotNumber": "JP-261204-014",
+        "quantity": 800,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 15,
+        "itemCode": "NTC-100K-SMD",
+        "itemName": "表面実装型サーミスタ",
+        "lotNumber": "JP-261204-015",
+        "quantity": 2400,
+        "unit": "個",
+        "remarks": "至急"
+      },
+      {
+        "line": 16,
+        "itemCode": "SA-0603-12V",
+        "itemName": "チップサージアブソーバ 12 V",
+        "lotNumber": "JP-261204-016",
+        "quantity": 1500,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 17,
+        "itemCode": "NTC-5K-3470",
+        "itemName": "ラジアル型サーミスタ",
+        "lotNumber": "JP-261204-017",
+        "quantity": 600,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 18,
+        "itemCode": "SA-0805-24V",
+        "itemName": "チップサージアブソーバ 24 V",
+        "lotNumber": "JP-261204-018",
+        "quantity": 2000,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 19,
+        "itemCode": "NTC-10K-3435",
+        "itemName": "NTC サーミスタ 10 kΩ",
+        "lotNumber": "JP-261204-019",
+        "quantity": 1250,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 20,
+        "itemCode": "NTC-47K-3950",
+        "itemName": "NTC サーミスタ 47 kΩ",
+        "lotNumber": "JP-261204-020",
+        "quantity": 800,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 21,
+        "itemCode": "NTC-100K-SMD",
+        "itemName": "表面実装型サーミスタ",
+        "lotNumber": "JP-261204-021",
+        "quantity": 2400,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 22,
+        "itemCode": "SA-0603-12V",
+        "itemName": "チップサージアブソーバ 12 V",
+        "lotNumber": "JP-261204-022",
+        "quantity": 1500,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 23,
+        "itemCode": "NTC-5K-3470",
+        "itemName": "ラジアル型サーミスタ",
+        "lotNumber": "JP-261204-023",
+        "quantity": 600,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 24,
+        "itemCode": "SA-0805-24V",
+        "itemName": "チップサージアブソーバ 24 V",
+        "lotNumber": "JP-261204-024",
+        "quantity": 2000,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 25,
+        "itemCode": "NTC-10K-3435",
+        "itemName": "NTC サーミスタ 10 kΩ",
+        "lotNumber": "JP-261204-025",
+        "quantity": 1250,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 26,
+        "itemCode": "NTC-47K-3950",
+        "itemName": "NTC サーミスタ 47 kΩ",
+        "lotNumber": "JP-261204-026",
+        "quantity": 800,
+        "unit": "個",
+        "remarks": "至急"
+      },
+      {
+        "line": 27,
+        "itemCode": "NTC-100K-SMD",
+        "itemName": "表面実装型サーミスタ",
+        "lotNumber": "JP-261204-027",
+        "quantity": 2400,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 28,
+        "itemCode": "SA-0603-12V",
+        "itemName": "チップサージアブソーバ 12 V",
+        "lotNumber": "JP-261204-028",
+        "quantity": 1500,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 29,
+        "itemCode": "NTC-5K-3470",
+        "itemName": "ラジアル型サーミスタ",
+        "lotNumber": "JP-261204-029",
+        "quantity": 600,
+        "unit": "個",
+        "remarks": ""
+      },
+      {
+        "line": 30,
+        "itemCode": "SA-0805-24V",
+        "itemName": "チップサージアブソーバ 24 V",
+        "lotNumber": "JP-261204-030",
+        "quantity": 2000,
+        "unit": "個",
+        "remarks": ""
+      }
+    ]
+  }
+}

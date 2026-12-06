@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Paperloom 帳票の一覧",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "エディタ用の JSON Schema の場所。検証と描画には使わない",
+      "type": "string"
+    },
+    "forms": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "description": "帳票の識別子。帳票定義の id と同じにする"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "帳票の名前。一覧の画面に表示する"
+          },
+          "publishedVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "業務で使う版"
+          },
+          "versions": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991,
+                  "description": "帳票の版"
+                },
+                "file": {
+                  "type": "string",
+                  "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*\\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.json$",
+                  "description": "帳票定義のファイル"
+                },
+                "note": {
+                  "description": "変更内容のメモ",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "version",
+                "file"
+              ],
+              "additionalProperties": false
+            },
+            "description": "置いてある版。版の番号は帳票の中で重ならないようにする"
+          },
+          "datasets": {
+            "description": "試し刷り用の印字データ。id は帳票の中で重ならないようにする",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "description": "印字データの識別子。試し刷りでの選択と、描画の突き合わせ（compare-renderers）の名前に使うので、同じ帳票の中で重ならないようにする"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "印字データの名前。試し刷りの画面で選ぶときに表示する"
+                },
+                "file": {
+                  "type": "string",
+                  "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*\\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.json$",
+                  "description": "印字データのファイル。1件のデータか、データの配列"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "file"
+              ],
+              "additionalProperties": false,
+              "description": "試し刷り用の印字データ"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "publishedVersion",
+          "versions"
+        ],
+        "additionalProperties": false
+      },
+      "description": "帳票ごとの公開中の版と、置いてある版のファイル。id は重ならないようにする"
+    }
+  },
+  "required": [
+    "forms"
+  ],
+  "additionalProperties": false,
+  "description": "帳票の一覧"
+}

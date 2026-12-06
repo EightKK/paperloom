@@ -1,0 +1,696 @@
+/*
+ * 帳票プレビューの画面のスタイル。帳票そのもののスタイルは @paperloom/vue の paperloom.css が持つ。
+ * 枠の色は、差し込む値（青）・固定の文言（灰）・バーコード（紫）・画像（緑）・表（橙）で分ける。
+ */
+
+:root {
+  --ink: #1f2933;
+  --muted: #64748b;
+  --line: #d8dee6;
+  --surface: #ffffff;
+  --canvas: #eef1f5;
+  --accent: #2563eb;
+  --warning: #c2410c;
+  --error: #b91c1c;
+  --kind-field: #2563eb;
+  --kind-fixed: #64748b;
+  --kind-barcode: #7c3aed;
+  --kind-image: #059669;
+  --kind-table: #d97706;
+  --kind-structure: #94a3b8;
+  font-family: 'BIZ UDPGothic', system-ui, sans-serif;
+  font-size: 13px;
+  /* BIZ UDPGothic は行の高さ（normal）が詰まっていて、折り返した行が重なって見えるので明示する。 */
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+}
+
+code {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.92em;
+}
+
+/* ---- 画面全体 ---- */
+
+.app {
+  display: grid;
+  /* 一覧・境目・帳票・境目・詳しい情報。欄の幅は App.vue が CSS 変数で渡す（ドラッグで変わる）。 */
+  grid-template-columns:
+    var(--files-width, 280px) auto minmax(0, 1fr)
+    auto var(--inspector-width, 380px);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+}
+
+/* 一覧・詳しい情報の欄は閉じられる。帳票を広く見たいとき・横に並べたいときのため。 */
+
+.app--no-files > .app__files,
+.app--no-inspector > .app__inspector {
+  display: none;
+}
+
+.app__header {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 8px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.app__name {
+  margin: 0;
+  font-size: 15px;
+}
+
+.app__source {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+}
+
+.app__files,
+.app__inspector {
+  overflow: auto;
+  background: var(--surface);
+}
+
+.app__files {
+  grid-column: 1;
+}
+
+.app__cards {
+  grid-column: 3;
+}
+
+.app__inspector {
+  grid-column: 5;
+}
+
+/* ---- 欄の境目（ドラッグで幅を変える） ---- */
+
+.splitter {
+  position: relative;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+  background: var(--line);
+  border-right: 2px solid var(--surface);
+  border-left: 2px solid var(--surface);
+}
+
+.splitter--files {
+  grid-column: 2;
+}
+
+.splitter--inspector {
+  grid-column: 4;
+}
+
+.splitter:hover,
+.splitter:focus-visible,
+.app--resizing .splitter:active {
+  background: var(--accent);
+  outline: none;
+}
+
+/* ドラッグ中は文字が選ばれたり、帳票の枠がポインタを奪ったりしないようにする。 */
+.app--resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+.app--resizing .app__cards,
+.app--resizing .app__files,
+.app--resizing .app__inspector {
+  pointer-events: none;
+}
+
+.app__cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-content: flex-start;
+  align-items: flex-start;
+  padding: 16px;
+  overflow: auto;
+}
+
+.app__hint {
+  padding: 16px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.control {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.control__value {
+  width: 3em;
+  text-align: right;
+}
+
+.button {
+  padding: 4px 10px;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.button:hover {
+  border-color: var(--accent);
+}
+
+/* 開いている欄のボタン。.button の後に置いて背景を上書きする。 */
+.button--on {
+  color: var(--accent);
+  background: #dbeafe;
+  border-color: var(--accent);
+}
+
+.text-button,
+.icon-button {
+  padding: 2px 6px;
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+.text-button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.icon-button {
+  font-size: 18px;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0 6px;
+  margin-left: 4px;
+  font-size: 11px;
+  font-weight: normal;
+  color: var(--muted);
+  white-space: nowrap;
+  background: var(--canvas);
+  border-radius: 8px;
+}
+
+.badge--live {
+  color: #047857;
+  background: #d1fae5;
+}
+
+.badge--warning {
+  color: var(--warning);
+  background: #ffedd5;
+}
+
+/* ---- 帳票定義の一覧 ---- */
+
+.file-list__tools {
+  position: sticky;
+  top: 0;
+  display: flex;
+  gap: 6px;
+  padding: 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.file-list__filter {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.file-list__empty,
+.file-list__unreadable {
+  padding: 0 12px;
+  color: var(--muted);
+}
+
+.file-list__unreadable {
+  color: var(--error);
+  overflow-wrap: anywhere;
+}
+
+.file-list__folder {
+  padding: 10px 12px 4px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: normal;
+  color: var(--muted);
+}
+
+.file-list__item {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 6px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #f1f4f8;
+}
+
+.file-list__item:has(input:checked) {
+  background: #eff6ff;
+}
+
+.file-list__item > input {
+  flex: none;
+  margin: 3px 0 0;
+}
+
+.file-list__item:hover {
+  background: var(--canvas);
+}
+
+.file-list__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+/* 長い題名は2行までにし、全体は title（マウスを載せたとき）で見せる。 */
+.file-list__title {
+  display: -webkit-box;
+  overflow: hidden;
+  line-height: 1.4;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.file-list__id {
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- 帳票1つ分 ---- */
+
+.card {
+  min-width: 360px;
+  max-width: 100%;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.card__header {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.card__title {
+  margin: 0;
+  font-size: 15px;
+}
+
+.card__meta,
+.card__summary {
+  font-size: 11px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.card__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.card__data select {
+  max-width: 280px;
+  margin-left: 4px;
+  font: inherit;
+}
+
+.card__error,
+.card__note {
+  padding: 6px 8px;
+  margin: 6px 0;
+  border-radius: 4px;
+}
+
+.card__error {
+  color: var(--error);
+  background: #fee2e2;
+}
+
+.card__note {
+  color: var(--warning);
+  background: #ffedd5;
+}
+
+/* 帳票は等倍で描いて transform で拡大・縮小する。外側の枠は、縮めた後の大きさにする。 */
+.card__sheet {
+  position: relative;
+  margin-top: 8px;
+  background: var(--canvas);
+}
+
+.card__scaled {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  transform-origin: top left;
+}
+
+.card__components {
+  margin-top: 10px;
+}
+
+.card__components > summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+/* ---- 検証結果・診断 ---- */
+
+.issues {
+  margin: 6px 0;
+}
+
+.issues__title {
+  font-weight: bold;
+}
+
+.issues__list {
+  max-height: 160px;
+  padding: 0;
+  margin: 4px 0 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.issues__item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  padding: 3px 6px;
+  border-left: 3px solid var(--warning);
+}
+
+.issues__item--error {
+  border-left-color: var(--error);
+}
+
+.issues__severity {
+  font-weight: bold;
+}
+
+.issues__item--error .issues__severity {
+  color: var(--error);
+}
+
+.issues__item--warning .issues__severity {
+  color: var(--warning);
+}
+
+.issues__path {
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+/* ---- 帳票に重ねる枠 ---- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.overlay__box {
+  --kind: var(--kind-structure);
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  background: transparent;
+  border: 0;
+  outline: calc(1px / var(--overlay-zoom)) solid color-mix(in srgb, var(--kind) 75%, transparent);
+  outline-offset: 0;
+}
+
+.overlay__box:hover {
+  background: color-mix(in srgb, var(--kind) 12%, transparent);
+}
+
+.overlay__box--field {
+  --kind: var(--kind-field);
+}
+
+.overlay__box--fixed {
+  --kind: var(--kind-fixed);
+}
+
+.overlay__box--barcode {
+  --kind: var(--kind-barcode);
+}
+
+.overlay__box--image {
+  --kind: var(--kind-image);
+}
+
+.overlay__box--table {
+  --kind: var(--kind-table);
+}
+
+.overlay__box--container,
+.overlay__box--shape {
+  outline-style: dashed;
+}
+
+.overlay__box--overflow {
+  --kind: var(--warning);
+  background: color-mix(in srgb, var(--warning) 14%, transparent);
+}
+
+.overlay__box--selected {
+  z-index: 1;
+  background: color-mix(in srgb, var(--kind) 18%, transparent);
+  outline-width: calc(2px / var(--overlay-zoom));
+}
+
+/* 札は拡大率で割って、どの拡大率でも同じ大きさで読めるようにする。 */
+.overlay__label {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  max-width: calc(240px / var(--overlay-zoom));
+  padding: 0 calc(3px / var(--overlay-zoom));
+  overflow: hidden;
+  font-family: 'BIZ UDPGothic', sans-serif;
+  font-size: calc(10px / var(--overlay-zoom));
+  line-height: 1.35;
+  color: #fff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--kind) 88%, transparent);
+  border-radius: calc(2px / var(--overlay-zoom)) calc(2px / var(--overlay-zoom)) 0 0;
+  opacity: 0.85;
+}
+
+/* 固定の文言・画像・表の札は、マウスを載せたときと選んだときだけ出す。 */
+.overlay__label--on-hover {
+  display: none;
+}
+
+.overlay__box:hover > .overlay__label--on-hover,
+.overlay__box--selected > .overlay__label--on-hover {
+  display: block;
+}
+
+.overlay__box:hover > .overlay__label,
+.overlay__box--selected > .overlay__label {
+  z-index: 2;
+  max-width: none;
+  opacity: 1;
+}
+
+/* ---- 部品の一覧 ---- */
+
+.component-table {
+  width: 100%;
+  margin-top: 6px;
+  font-size: 12px;
+  border-collapse: collapse;
+}
+
+.component-table th,
+.component-table td {
+  padding: 4px 6px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+.component-table th {
+  font-weight: normal;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.component-table tbody tr {
+  cursor: pointer;
+}
+
+.component-table tbody tr:hover {
+  background: var(--canvas);
+}
+
+.component-table__row--selected {
+  background: #dbeafe;
+}
+
+.component-table__row--overflow td:first-child {
+  box-shadow: inset 3px 0 var(--warning);
+}
+
+.component-table__ref {
+  color: var(--muted);
+}
+
+.component-table__number {
+  white-space: nowrap;
+}
+
+/* ---- 選んだ部品の情報 ---- */
+
+.inspector {
+  padding: 14px;
+}
+
+.inspector__empty {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.inspector__form {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.inspector__title {
+  margin: 2px 0 8px;
+  font-size: 16px;
+}
+
+.inspector__id {
+  font-weight: normal;
+  color: var(--muted);
+}
+
+.inspector__description {
+  color: var(--muted);
+}
+
+/* 欄が狭くても値が切れないよう、項目名の下に値を置く。 */
+.inspector__list {
+  margin: 0;
+}
+
+.inspector__list dt {
+  padding-top: 8px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+
+.inspector__list dt:first-child {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: none;
+}
+
+.inspector__list dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.inspector__list strong {
+  font-size: 14px;
+}
+
+.inspector__muted {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.inspector__columns {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 16px;
+  margin: 0;
+}
+
+.inspector__json pre {
+  max-height: 320px;
+  padding: 8px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  background: var(--canvas);
+  border-radius: 4px;
+}
+
+.inspector__json > summary {
+  margin-top: 12px;
+  color: var(--accent);
+  cursor: pointer;
+}

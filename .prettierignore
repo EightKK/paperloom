@@ -1,0 +1,11 @@
+dist/
+coverage/
+output/
+node_modules/
+schema/
+package-lock.json
+docs/definition-reference.md
+.claude/skills/paperloom-form-authoring/scripts/validate.mjs
+# Java のライブラリが jar に入れる JSON Schema（schema/ の写し。npm run schema が書き出す）
+packages/pdfbox/src/main/resources/
+target/

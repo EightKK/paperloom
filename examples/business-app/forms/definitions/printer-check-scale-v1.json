@@ -1,0 +1,1192 @@
+{
+  "$schema": "../../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "printerCheckScale",
+  "version": 1,
+  "title": "プリンタ確認：寸法・線・文字",
+  "description": "ラベルプリンタの確認用（70×40mm）。目盛りで倍率と位置、線の太さ・文字の大きさ・塗りの再現を確かめる。手順は docs/printer-check.md。",
+  "paper": {
+    "widthMm": 70,
+    "heightMm": 40,
+    "marginMm": 0
+  },
+  "pagination": {
+    "mode": "single"
+  },
+  "inputs": {
+    "values": {
+      "printerName": {
+        "type": "string",
+        "label": "プリンタ",
+        "description": "機種と解像度。例：SATO CL4NX Plus 203dpi"
+      },
+      "checkDate": {
+        "type": "date",
+        "label": "確認日"
+      }
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "rect",
+        "description": "用紙の端から1mm内側の枠。4辺すべてが見えれば、位置のずれは1mm未満",
+        "xMm": 1,
+        "yMm": 1,
+        "widthMm": 68,
+        "heightMm": 38,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 7,
+        "toXMm": 65,
+        "toYMm": 7,
+        "thicknessMm": 0.15,
+        "description": "横の目盛りの基線。0〜60mm"
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 4.5,
+        "toXMm": 5,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 6,
+        "yMm": 6.0,
+        "toXMm": 6,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 7,
+        "yMm": 6.0,
+        "toXMm": 7,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 8,
+        "yMm": 6.0,
+        "toXMm": 8,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 9,
+        "yMm": 6.0,
+        "toXMm": 9,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 10,
+        "yMm": 5.4,
+        "toXMm": 10,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 11,
+        "yMm": 6.0,
+        "toXMm": 11,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 12,
+        "yMm": 6.0,
+        "toXMm": 12,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 13,
+        "yMm": 6.0,
+        "toXMm": 13,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 14,
+        "yMm": 6.0,
+        "toXMm": 14,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 15,
+        "yMm": 4.5,
+        "toXMm": 15,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 16,
+        "yMm": 6.0,
+        "toXMm": 16,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 17,
+        "yMm": 6.0,
+        "toXMm": 17,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 18,
+        "yMm": 6.0,
+        "toXMm": 18,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 19,
+        "yMm": 6.0,
+        "toXMm": 19,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 20,
+        "yMm": 5.4,
+        "toXMm": 20,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 21,
+        "yMm": 6.0,
+        "toXMm": 21,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 22,
+        "yMm": 6.0,
+        "toXMm": 22,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 23,
+        "yMm": 6.0,
+        "toXMm": 23,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 24,
+        "yMm": 6.0,
+        "toXMm": 24,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 25,
+        "yMm": 4.5,
+        "toXMm": 25,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 26,
+        "yMm": 6.0,
+        "toXMm": 26,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 27,
+        "yMm": 6.0,
+        "toXMm": 27,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 28,
+        "yMm": 6.0,
+        "toXMm": 28,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 29,
+        "yMm": 6.0,
+        "toXMm": 29,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 30,
+        "yMm": 5.4,
+        "toXMm": 30,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 31,
+        "yMm": 6.0,
+        "toXMm": 31,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 32,
+        "yMm": 6.0,
+        "toXMm": 32,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 33,
+        "yMm": 6.0,
+        "toXMm": 33,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 34,
+        "yMm": 6.0,
+        "toXMm": 34,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 35,
+        "yMm": 4.5,
+        "toXMm": 35,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 36,
+        "yMm": 6.0,
+        "toXMm": 36,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 37,
+        "yMm": 6.0,
+        "toXMm": 37,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 38,
+        "yMm": 6.0,
+        "toXMm": 38,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 39,
+        "yMm": 6.0,
+        "toXMm": 39,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 40,
+        "yMm": 5.4,
+        "toXMm": 40,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 41,
+        "yMm": 6.0,
+        "toXMm": 41,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 42,
+        "yMm": 6.0,
+        "toXMm": 42,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 43,
+        "yMm": 6.0,
+        "toXMm": 43,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 44,
+        "yMm": 6.0,
+        "toXMm": 44,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 45,
+        "yMm": 4.5,
+        "toXMm": 45,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 46,
+        "yMm": 6.0,
+        "toXMm": 46,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 47,
+        "yMm": 6.0,
+        "toXMm": 47,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 48,
+        "yMm": 6.0,
+        "toXMm": 48,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 49,
+        "yMm": 6.0,
+        "toXMm": 49,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 50,
+        "yMm": 5.4,
+        "toXMm": 50,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 51,
+        "yMm": 6.0,
+        "toXMm": 51,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 52,
+        "yMm": 6.0,
+        "toXMm": 52,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 53,
+        "yMm": 6.0,
+        "toXMm": 53,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 54,
+        "yMm": 6.0,
+        "toXMm": 54,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 55,
+        "yMm": 4.5,
+        "toXMm": 55,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 56,
+        "yMm": 6.0,
+        "toXMm": 56,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 57,
+        "yMm": 6.0,
+        "toXMm": 57,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 58,
+        "yMm": 6.0,
+        "toXMm": 58,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 59,
+        "yMm": 6.0,
+        "toXMm": 59,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 60,
+        "yMm": 5.4,
+        "toXMm": 60,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 61,
+        "yMm": 6.0,
+        "toXMm": 61,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 62,
+        "yMm": 6.0,
+        "toXMm": 62,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 63,
+        "yMm": 6.0,
+        "toXMm": 63,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 64,
+        "yMm": 6.0,
+        "toXMm": 64,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 65,
+        "yMm": 4.5,
+        "toXMm": 65,
+        "toYMm": 7,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "0",
+        "xMm": 3,
+        "yMm": 1.8,
+        "widthMm": 4,
+        "heightMm": 2.4,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "center"
+      },
+      {
+        "type": "text",
+        "text": "10",
+        "xMm": 13,
+        "yMm": 1.8,
+        "widthMm": 4,
+        "heightMm": 2.4,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "center"
+      },
+      {
+        "type": "text",
+        "text": "20",
+        "xMm": 23,
+        "yMm": 1.8,
+        "widthMm": 4,
+        "heightMm": 2.4,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "center"
+      },
+      {
+        "type": "text",
+        "text": "30",
+        "xMm": 33,
+        "yMm": 1.8,
+        "widthMm": 4,
+        "heightMm": 2.4,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "center"
+      },
+      {
+        "type": "text",
+        "text": "40",
+        "xMm": 43,
+        "yMm": 1.8,
+        "widthMm": 4,
+        "heightMm": 2.4,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "center"
+      },
+      {
+        "type": "text",
+        "text": "50",
+        "xMm": 53,
+        "yMm": 1.8,
+        "widthMm": 4,
+        "heightMm": 2.4,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "center"
+      },
+      {
+        "type": "text",
+        "text": "60",
+        "xMm": 63,
+        "yMm": 1.8,
+        "widthMm": 4,
+        "heightMm": 2.4,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "center"
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 7,
+        "toXMm": 5,
+        "toYMm": 37,
+        "thicknessMm": 0.15,
+        "description": "縦の目盛りの基線。0〜30mm"
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 8,
+        "toXMm": 6.0,
+        "toYMm": 8,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 9,
+        "toXMm": 6.0,
+        "toYMm": 9,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 10,
+        "toXMm": 6.0,
+        "toYMm": 10,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 11,
+        "toXMm": 6.0,
+        "toYMm": 11,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 12,
+        "toXMm": 6.6,
+        "toYMm": 12,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 13,
+        "toXMm": 6.0,
+        "toYMm": 13,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 14,
+        "toXMm": 6.0,
+        "toYMm": 14,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 15,
+        "toXMm": 6.0,
+        "toYMm": 15,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 16,
+        "toXMm": 6.0,
+        "toYMm": 16,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 17,
+        "toXMm": 7.5,
+        "toYMm": 17,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 18,
+        "toXMm": 6.0,
+        "toYMm": 18,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 19,
+        "toXMm": 6.0,
+        "toYMm": 19,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 20,
+        "toXMm": 6.0,
+        "toYMm": 20,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 21,
+        "toXMm": 6.0,
+        "toYMm": 21,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 22,
+        "toXMm": 6.6,
+        "toYMm": 22,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 23,
+        "toXMm": 6.0,
+        "toYMm": 23,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 24,
+        "toXMm": 6.0,
+        "toYMm": 24,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 25,
+        "toXMm": 6.0,
+        "toYMm": 25,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 26,
+        "toXMm": 6.0,
+        "toYMm": 26,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 27,
+        "toXMm": 7.5,
+        "toYMm": 27,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 28,
+        "toXMm": 6.0,
+        "toYMm": 28,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 29,
+        "toXMm": 6.0,
+        "toYMm": 29,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 30,
+        "toXMm": 6.0,
+        "toYMm": 30,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 31,
+        "toXMm": 6.0,
+        "toYMm": 31,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 32,
+        "toXMm": 6.6,
+        "toYMm": 32,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 33,
+        "toXMm": 6.0,
+        "toYMm": 33,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 34,
+        "toXMm": 6.0,
+        "toYMm": 34,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 35,
+        "toXMm": 6.0,
+        "toYMm": 35,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 36,
+        "toXMm": 6.0,
+        "toYMm": 36,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "line",
+        "xMm": 5,
+        "yMm": 37,
+        "toXMm": 7.5,
+        "toYMm": 37,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "10",
+        "xMm": 1.3,
+        "yMm": 15.8,
+        "widthMm": 3.4,
+        "heightMm": 2.4,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "right"
+      },
+      {
+        "type": "text",
+        "text": "20",
+        "xMm": 1.3,
+        "yMm": 25.8,
+        "widthMm": 3.4,
+        "heightMm": 2.4,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "right"
+      },
+      {
+        "type": "text",
+        "text": "30",
+        "xMm": 1.3,
+        "yMm": 35.8,
+        "widthMm": 3.4,
+        "heightMm": 2.4,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "right"
+      },
+      {
+        "type": "line",
+        "xMm": 10,
+        "yMm": 11,
+        "toXMm": 24,
+        "toYMm": 11,
+        "thicknessMm": 0.1,
+        "description": "線の太さ 0.1mm"
+      },
+      {
+        "type": "text",
+        "text": "0.1mm",
+        "xMm": 25,
+        "yMm": 9.8,
+        "widthMm": 9,
+        "heightMm": 2.4,
+        "fontPt": 5,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 10,
+        "yMm": 13.5,
+        "toXMm": 24,
+        "toYMm": 13.5,
+        "thicknessMm": 0.125
+      },
+      {
+        "type": "text",
+        "text": "0.125mm",
+        "xMm": 25,
+        "yMm": 12.3,
+        "widthMm": 9,
+        "heightMm": 2.4,
+        "fontPt": 5,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 10,
+        "yMm": 16,
+        "toXMm": 24,
+        "toYMm": 16,
+        "thicknessMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "0.15mm",
+        "xMm": 25,
+        "yMm": 14.8,
+        "widthMm": 9,
+        "heightMm": 2.4,
+        "fontPt": 5,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 10,
+        "yMm": 18.5,
+        "toXMm": 24,
+        "toYMm": 18.5,
+        "thicknessMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "0.2mm",
+        "xMm": 25,
+        "yMm": 17.3,
+        "widthMm": 9,
+        "heightMm": 2.4,
+        "fontPt": 5,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 10,
+        "yMm": 21,
+        "toXMm": 24,
+        "toYMm": 21,
+        "thicknessMm": 0.3
+      },
+      {
+        "type": "text",
+        "text": "0.3mm",
+        "xMm": 25,
+        "yMm": 19.8,
+        "widthMm": 9,
+        "heightMm": 2.4,
+        "fontPt": 5,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 10,
+        "yMm": 23.5,
+        "toXMm": 24,
+        "toYMm": 23.5,
+        "thicknessMm": 0.5
+      },
+      {
+        "type": "text",
+        "text": "0.5mm",
+        "xMm": 25,
+        "yMm": 22.3,
+        "widthMm": 9,
+        "heightMm": 2.4,
+        "fontPt": 5,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "5pt 現品票AB12",
+        "xMm": 36,
+        "yMm": 9,
+        "widthMm": 31,
+        "heightMm": 2.5,
+        "fontPt": 5,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "6pt 現品票AB12",
+        "xMm": 36,
+        "yMm": 11.8,
+        "widthMm": 31,
+        "heightMm": 2.9,
+        "fontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "7pt 現品票AB12",
+        "xMm": 36,
+        "yMm": 15.0,
+        "widthMm": 31,
+        "heightMm": 3.3,
+        "fontPt": 7,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "8pt 現品票AB12",
+        "xMm": 36,
+        "yMm": 18.6,
+        "widthMm": 31,
+        "heightMm": 3.7,
+        "fontPt": 8,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "10pt 現品票AB12",
+        "xMm": 36,
+        "yMm": 22.6,
+        "widthMm": 31,
+        "heightMm": 4.6,
+        "fontPt": 10,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 36,
+        "yMm": 29,
+        "widthMm": 5,
+        "heightMm": 5,
+        "fill": "#000000"
+      },
+      {
+        "type": "text",
+        "text": "黒",
+        "xMm": 35.5,
+        "yMm": 35.3,
+        "widthMm": 6,
+        "heightMm": 2.5,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "center"
+      },
+      {
+        "type": "rect",
+        "xMm": 42,
+        "yMm": 29,
+        "widthMm": 5,
+        "heightMm": 5,
+        "fill": "#808080"
+      },
+      {
+        "type": "text",
+        "text": "灰",
+        "xMm": 41.5,
+        "yMm": 35.3,
+        "widthMm": 6,
+        "heightMm": 2.5,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "center"
+      },
+      {
+        "type": "rect",
+        "xMm": 48,
+        "yMm": 29,
+        "widthMm": 5,
+        "heightMm": 5,
+        "fill": "#c0c0c0"
+      },
+      {
+        "type": "text",
+        "text": "淡灰",
+        "xMm": 47.5,
+        "yMm": 35.3,
+        "widthMm": 6,
+        "heightMm": 2.5,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "center"
+      },
+      {
+        "type": "rect",
+        "xMm": 54,
+        "yMm": 29,
+        "widthMm": 5,
+        "heightMm": 5,
+        "fill": "#e4f3ee"
+      },
+      {
+        "type": "text",
+        "text": "淡緑",
+        "xMm": 53.5,
+        "yMm": 35.3,
+        "widthMm": 6,
+        "heightMm": 2.5,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "center"
+      },
+      {
+        "type": "rect",
+        "xMm": 60,
+        "yMm": 29,
+        "widthMm": 5,
+        "heightMm": 5,
+        "fill": "#d03030"
+      },
+      {
+        "type": "text",
+        "text": "赤",
+        "xMm": 59.5,
+        "yMm": 35.3,
+        "widthMm": 6,
+        "heightMm": 2.5,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "center"
+      },
+      {
+        "type": "text",
+        "field": "printerName",
+        "emptyText": "プリンタ：",
+        "xMm": 10,
+        "yMm": 28.3,
+        "widthMm": 24,
+        "heightMm": 3,
+        "fontPt": 6,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "checkDate",
+        "format": {
+          "type": "date",
+          "pattern": "yyyy/MM/dd"
+        },
+        "prefix": "確認日 ",
+        "xMm": 10,
+        "yMm": 31.6,
+        "widthMm": 24,
+        "heightMm": 3,
+        "fontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "寸法・線・文字の確認",
+        "xMm": 10,
+        "yMm": 34.9,
+        "widthMm": 24,
+        "heightMm": 3,
+        "fontPt": 6,
+        "verticalAlign": "middle",
+        "bold": true
+      }
+    ]
+  }
+}

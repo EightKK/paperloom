@@ -1,0 +1,67 @@
+import { formDefinitionSchema, type FormDefinition } from '../definition/form-definition.js';
+import { isVariantInput } from '../definition/form-variant.js';
+import { createError, hasErrors, type ValidationResult } from './issue.js';
+import { boundsRule } from './rules/bounds-rule.js';
+import type { DefinitionRule } from './rules/definition-rule.js';
+import { conditionRule } from './rules/condition-rule.js';
+import { formatRule } from './rules/format-rule.js';
+import { inputsRule } from './rules/inputs-rule.js';
+import { labelSheetRule } from './rules/label-sheet-rule.js';
+import { findTooDeepNesting } from './nesting-depth.js';
+import { paginationRule } from './rules/pagination-rule.js';
+import { paperRule } from './rules/paper-rule.js';
+import { placementRule } from './rules/placement-rule.js';
+import { referenceRule } from './rules/reference-rule.js';
+import { sheetOptionsRule } from './rules/sheet-options-rule.js';
+import { parseWithSchema } from './schema-issues.js';
+import { walkComponents } from './walk-components.js';
+
+/** 意味の検証の一覧。新しい観点を加えるときは、ルールを1つ作ってここに足す。 */
+const DEFINITION_RULES: readonly DefinitionRule[] = [
+  paperRule,
+  inputsRule,
+  paginationRule,
+  labelSheetRule,
+  placementRule,
+  boundsRule,
+  referenceRule,
+  conditionRule,
+  formatRule,
+  sheetOptionsRule,
+];
+
+/**
+ * 帳票定義を検証する。形の検証（スキーマ）に通ったものだけ、意味の検証を行う。
+ * 入れ子が深すぎる入力（MAX_NESTING_DEPTH 段を超える）は、形を確かめる前に schema.invalid を1件だけ返す。
+ * 派生定義（extends あり）は検証できないので、resolveDefinition を使う。
+ *
+ * @param input JSON を読み込んだだけの、型の付いていない値
+ * @returns エラーがなければ ok: true と型の付いた帳票定義。警告は issues に入る
+ *
+ * @example
+ * const result = validateDefinition(JSON.parse(text));
+ * if (!result.ok) console.error(result.issues);
+ */
+export function validateDefinition(input: unknown): ValidationResult<FormDefinition> {
+  const tooDeep = findTooDeepNesting(input);
+  if (tooDeep !== undefined) {
+    return { ok: false, issues: [tooDeep] };
+  }
+  if (isVariantInput(input)) {
+    // 派生定義は基の定義を読み込まないと検証できない。そのまま渡されたときは、使う関数を案内する。
+    const message =
+      'extends を使う派生定義です。resolveDefinition で基の帳票定義と重ねてから検証してください';
+    return {
+      ok: false,
+      issues: [createError('reference.extends_unresolved', '/extends', message)],
+    };
+  }
+  const parsed = parseWithSchema(formDefinitionSchema, input, 'schema.invalid');
+  if (!parsed.ok) {
+    return parsed;
+  }
+  const definition = parsed.value;
+  const visits = walkComponents(definition);
+  const issues = DEFINITION_RULES.flatMap((rule) => rule(definition, visits));
+  return hasErrors(issues) ? { ok: false, issues } : { ok: true, value: definition, issues };
+}

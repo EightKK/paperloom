@@ -1,0 +1,415 @@
+{
+  "values": {
+    "invoiceNo": "INV-2611-0158",
+    "invoiceDate": "2026-11-30",
+    "dueDate": "2026-12-31",
+    "registrationNo": "T1234567890123",
+    "customerName": "東都機材株式会社",
+    "subject": "2026年11月分 事務用品・消耗品",
+    "issuerName": "株式会社みやぎ商事",
+    "issuerAddress": "宮城県仙台市宮城野区榴岡 5-1-23",
+    "issuerPhone": "022-000-0000",
+    "contactPerson": "営業部 宮城",
+    "subtotal": 270590,
+    "taxTotal": 25690,
+    "totalAmount": 296280,
+    "bankAccount": "青葉銀行 本店営業部（店番 001）\n普通預金 1234567\n口座名義 カ）ミヤギシヨウジ",
+    "remarks": "11月4日〜11月27日納品分を合算しています。"
+  },
+  "lists": {
+    "lines": [
+      {
+        "date": "2026-11-04",
+        "itemCode": "OF-A4-2500",
+        "itemName": "コピー用紙 A4 2,500枚",
+        "quantity": 5,
+        "unit": "箱",
+        "unitPrice": 2980,
+        "amount": 14900,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-04",
+        "itemCode": "OF-TN-K01",
+        "itemName": "トナーカートリッジ 黒",
+        "quantity": 2,
+        "unit": "本",
+        "unitPrice": 12800,
+        "amount": 25600,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-05",
+        "itemCode": "OF-PEN-10",
+        "itemName": "ゲルインクボールペン 黒 10本",
+        "quantity": 6,
+        "unit": "箱",
+        "unitPrice": 980,
+        "amount": 5880,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-05",
+        "itemCode": "FD-WTR-2L",
+        "itemName": "ミネラルウォーター 2L×6本",
+        "quantity": 1,
+        "unit": "箱",
+        "unitPrice": 580,
+        "amount": 580,
+        "taxRate": 8
+      },
+      {
+        "date": "2026-11-06",
+        "itemCode": "FD-TEA-500",
+        "itemName": "緑茶 500mL×24本",
+        "quantity": 2,
+        "unit": "箱",
+        "unitPrice": 2160,
+        "amount": 4320,
+        "taxRate": 8
+      },
+      {
+        "date": "2026-11-07",
+        "itemCode": "OF-FL-A4",
+        "itemName": "クリアファイル A4 100枚",
+        "quantity": 2,
+        "unit": "袋",
+        "unitPrice": 1450,
+        "amount": 2900,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-07",
+        "itemCode": "FD-CF-1KG",
+        "itemName": "コーヒー豆 1kg（業務用）",
+        "quantity": 5,
+        "unit": "袋",
+        "unitPrice": 2600,
+        "amount": 13000,
+        "taxRate": 8
+      },
+      {
+        "date": "2026-11-08",
+        "itemCode": "OF-TP-CL",
+        "itemName": "セロハンテープ 18mm 10巻",
+        "quantity": 1,
+        "unit": "箱",
+        "unitPrice": 1120,
+        "amount": 1120,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-09",
+        "itemCode": "SF-GLV-M",
+        "itemName": "作業用手袋 M 10双",
+        "quantity": 3,
+        "unit": "袋",
+        "unitPrice": 890,
+        "amount": 2670,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-09",
+        "itemCode": "FD-SNK-30",
+        "itemName": "個包装クッキー 30個",
+        "quantity": 1,
+        "unit": "箱",
+        "unitPrice": 1300,
+        "amount": 1300,
+        "taxRate": 8
+      },
+      {
+        "date": "2026-11-10",
+        "itemCode": "SF-MSK-50",
+        "itemName": "不織布マスク 50枚",
+        "quantity": 2,
+        "unit": "箱",
+        "unitPrice": 450,
+        "amount": 900,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-10",
+        "itemCode": "OF-LB-A4",
+        "itemName": "ラベル用紙 A4 24面 100枚",
+        "quantity": 6,
+        "unit": "箱",
+        "unitPrice": 3200,
+        "amount": 19200,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-11",
+        "itemCode": "OF-A4-2500",
+        "itemName": "コピー用紙 A4 2,500枚",
+        "quantity": 6,
+        "unit": "箱",
+        "unitPrice": 2980,
+        "amount": 17880,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-12",
+        "itemCode": "OF-TN-K01",
+        "itemName": "トナーカートリッジ 黒",
+        "quantity": 2,
+        "unit": "本",
+        "unitPrice": 12800,
+        "amount": 25600,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-12",
+        "itemCode": "OF-PEN-10",
+        "itemName": "ゲルインクボールペン 黒 10本",
+        "quantity": 3,
+        "unit": "箱",
+        "unitPrice": 980,
+        "amount": 2940,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-13",
+        "itemCode": "FD-WTR-2L",
+        "itemName": "ミネラルウォーター 2L×6本",
+        "quantity": 2,
+        "unit": "箱",
+        "unitPrice": 580,
+        "amount": 1160,
+        "taxRate": 8
+      },
+      {
+        "date": "2026-11-14",
+        "itemCode": "FD-TEA-500",
+        "itemName": "緑茶 500mL×24本",
+        "quantity": 6,
+        "unit": "箱",
+        "unitPrice": 2160,
+        "amount": 12960,
+        "taxRate": 8
+      },
+      {
+        "date": "2026-11-14",
+        "itemCode": "OF-FL-A4",
+        "itemName": "クリアファイル A4 100枚",
+        "quantity": 1,
+        "unit": "袋",
+        "unitPrice": 1450,
+        "amount": 1450,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-15",
+        "itemCode": "FD-CF-1KG",
+        "itemName": "コーヒー豆 1kg（業務用）",
+        "quantity": 2,
+        "unit": "袋",
+        "unitPrice": 2600,
+        "amount": 5200,
+        "taxRate": 8
+      },
+      {
+        "date": "2026-11-16",
+        "itemCode": "OF-TP-CL",
+        "itemName": "セロハンテープ 18mm 10巻",
+        "quantity": 3,
+        "unit": "箱",
+        "unitPrice": 1120,
+        "amount": 3360,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-16",
+        "itemCode": "SF-GLV-M",
+        "itemName": "作業用手袋 M 10双",
+        "quantity": 1,
+        "unit": "袋",
+        "unitPrice": 890,
+        "amount": 890,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-17",
+        "itemCode": "FD-SNK-30",
+        "itemName": "個包装クッキー 30個",
+        "quantity": 6,
+        "unit": "箱",
+        "unitPrice": 1300,
+        "amount": 7800,
+        "taxRate": 8
+      },
+      {
+        "date": "2026-11-17",
+        "itemCode": "SF-MSK-50",
+        "itemName": "不織布マスク 50枚",
+        "quantity": 1,
+        "unit": "箱",
+        "unitPrice": 450,
+        "amount": 450,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-18",
+        "itemCode": "OF-LB-A4",
+        "itemName": "ラベル用紙 A4 24面 100枚",
+        "quantity": 3,
+        "unit": "箱",
+        "unitPrice": 3200,
+        "amount": 9600,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-19",
+        "itemCode": "OF-A4-2500",
+        "itemName": "コピー用紙 A4 2,500枚",
+        "quantity": 1,
+        "unit": "箱",
+        "unitPrice": 2980,
+        "amount": 2980,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-19",
+        "itemCode": "OF-TN-K01",
+        "itemName": "トナーカートリッジ 黒",
+        "quantity": 2,
+        "unit": "本",
+        "unitPrice": 12800,
+        "amount": 25600,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-20",
+        "itemCode": "OF-PEN-10",
+        "itemName": "ゲルインクボールペン 黒 10本",
+        "quantity": 4,
+        "unit": "箱",
+        "unitPrice": 980,
+        "amount": 3920,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-21",
+        "itemCode": "FD-WTR-2L",
+        "itemName": "ミネラルウォーター 2L×6本",
+        "quantity": 6,
+        "unit": "箱",
+        "unitPrice": 580,
+        "amount": 3480,
+        "taxRate": 8
+      },
+      {
+        "date": "2026-11-21",
+        "itemCode": "FD-TEA-500",
+        "itemName": "緑茶 500mL×24本",
+        "quantity": 2,
+        "unit": "箱",
+        "unitPrice": 2160,
+        "amount": 4320,
+        "taxRate": 8
+      },
+      {
+        "date": "2026-11-22",
+        "itemCode": "OF-FL-A4",
+        "itemName": "クリアファイル A4 100枚",
+        "quantity": 2,
+        "unit": "袋",
+        "unitPrice": 1450,
+        "amount": 2900,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-22",
+        "itemCode": "FD-CF-1KG",
+        "itemName": "コーヒー豆 1kg（業務用）",
+        "quantity": 4,
+        "unit": "袋",
+        "unitPrice": 2600,
+        "amount": 10400,
+        "taxRate": 8
+      },
+      {
+        "date": "2026-11-23",
+        "itemCode": "OF-TP-CL",
+        "itemName": "セロハンテープ 18mm 10巻",
+        "quantity": 2,
+        "unit": "箱",
+        "unitPrice": 1120,
+        "amount": 2240,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-24",
+        "itemCode": "SF-GLV-M",
+        "itemName": "作業用手袋 M 10双",
+        "quantity": 2,
+        "unit": "袋",
+        "unitPrice": 890,
+        "amount": 1780,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-24",
+        "itemCode": "FD-SNK-30",
+        "itemName": "個包装クッキー 30個",
+        "quantity": 3,
+        "unit": "箱",
+        "unitPrice": 1300,
+        "amount": 3900,
+        "taxRate": 8
+      },
+      {
+        "date": "2026-11-25",
+        "itemCode": "SF-MSK-50",
+        "itemName": "不織布マスク 50枚",
+        "quantity": 5,
+        "unit": "箱",
+        "unitPrice": 450,
+        "amount": 2250,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-26",
+        "itemCode": "OF-LB-A4",
+        "itemName": "ラベル用紙 A4 24面 100枚",
+        "quantity": 2,
+        "unit": "箱",
+        "unitPrice": 3200,
+        "amount": 6400,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-26",
+        "itemCode": "OF-A4-2500",
+        "itemName": "コピー用紙 A4 2,500枚",
+        "quantity": 2,
+        "unit": "箱",
+        "unitPrice": 2980,
+        "amount": 5960,
+        "taxRate": 10
+      },
+      {
+        "date": "2026-11-27",
+        "itemCode": "OF-TN-K01",
+        "itemName": "トナーカートリッジ 黒",
+        "quantity": 1,
+        "unit": "本",
+        "unitPrice": 12800,
+        "amount": 12800,
+        "taxRate": 10
+      }
+    ],
+    "taxSummary": [
+      {
+        "label": "10%対象",
+        "base": 202170,
+        "tax": 20217
+      },
+      {
+        "label": "※8%対象（軽減）",
+        "base": 68420,
+        "tax": 5473
+      }
+    ]
+  }
+}

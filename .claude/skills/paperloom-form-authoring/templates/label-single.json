@@ -1,0 +1,240 @@
+{
+  "formatVersion": 1,
+  "id": "templateLabel",
+  "version": 1,
+  "title": "現品票",
+  "description": "Template: 75x50mm monochrome thermal label. Heading column + values, QR and Code128 of the tag number, N / M counter for batch printing.",
+  "paper": {
+    "widthMm": 75,
+    "heightMm": 50,
+    "marginMm": 0
+  },
+  "pagination": {
+    "mode": "single"
+  },
+  "inputs": {
+    "values": {
+      "itemCode": {
+        "type": "string",
+        "label": "品目コード",
+        "required": true
+      },
+      "itemName": {
+        "type": "string",
+        "label": "品名",
+        "required": true
+      },
+      "tagNumber": {
+        "type": "string",
+        "label": "現品票番号",
+        "required": true
+      },
+      "lotNumber": {
+        "type": "string",
+        "label": "ロット"
+      },
+      "quantity": {
+        "type": "number",
+        "label": "数量",
+        "required": true
+      },
+      "issueDate": {
+        "type": "date",
+        "label": "発行日"
+      }
+    }
+  },
+  "formats": {
+    "date": {
+      "type": "date",
+      "pattern": "yyyy/MM/dd"
+    },
+    "quantity": {
+      "type": "number"
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "text",
+        "text": "現品票",
+        "xMm": 2,
+        "yMm": 2,
+        "widthMm": 30,
+        "heightMm": 6,
+        "fontPt": 12,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "issueDate",
+        "format": "date",
+        "prefix": "発行 ",
+        "xMm": 40,
+        "yMm": 2,
+        "widthMm": 33,
+        "heightMm": 6,
+        "fontPt": 7,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 2,
+        "yMm": 8.5,
+        "toXMm": 73,
+        "toYMm": 8.5,
+        "thicknessMm": 0.3
+      },
+      {
+        "type": "text",
+        "text": "品目",
+        "xMm": 2,
+        "yMm": 10,
+        "widthMm": 11,
+        "heightMm": 5,
+        "fontPt": 6.5,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "id": "itemCode",
+        "type": "text",
+        "field": "itemCode",
+        "xMm": 16,
+        "yMm": 10,
+        "widthMm": 37,
+        "heightMm": 5,
+        "fontPt": 10,
+        "bold": true,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "id": "itemName",
+        "type": "text",
+        "field": "itemName",
+        "xMm": 16,
+        "yMm": 15,
+        "widthMm": 37,
+        "heightMm": 6.2,
+        "fontPt": 6.5,
+        "fit": "wrap",
+        "verticalAlign": "middle",
+        "lineHeight": 1.15,
+        "description": "Two lines so that long names wrap instead of shrinking below 6pt"
+      },
+      {
+        "type": "text",
+        "text": "ロット",
+        "xMm": 2,
+        "yMm": 21.5,
+        "widthMm": 11,
+        "heightMm": 4.5,
+        "fontPt": 6.5,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "lotNumber",
+        "emptyText": "—",
+        "xMm": 16,
+        "yMm": 21.5,
+        "widthMm": 37,
+        "heightMm": 4.5,
+        "fontPt": 8.5,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "数量",
+        "xMm": 2,
+        "yMm": 26.5,
+        "widthMm": 11,
+        "heightMm": 5,
+        "fontPt": 6.5,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "quantity",
+        "format": "quantity",
+        "suffix": " 個",
+        "xMm": 16,
+        "yMm": 26.5,
+        "widthMm": 37,
+        "heightMm": 5,
+        "fontPt": 10,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 14,
+        "yMm": 10,
+        "toXMm": 14,
+        "toYMm": 31.5,
+        "thicknessMm": 0.15
+      },
+      {
+        "id": "tagQr",
+        "type": "barcode",
+        "symbology": "qrcode",
+        "field": "tagNumber",
+        "xMm": 55,
+        "yMm": 10.5,
+        "widthMm": 18,
+        "heightMm": 18
+      },
+      {
+        "type": "line",
+        "xMm": 2,
+        "yMm": 33,
+        "toXMm": 73,
+        "toYMm": 33,
+        "thicknessMm": 0.2
+      },
+      {
+        "id": "tagCode128",
+        "type": "barcode",
+        "symbology": "code128",
+        "field": "tagNumber",
+        "showText": true,
+        "xMm": 4.5,
+        "yMm": 34.5,
+        "widthMm": 48,
+        "heightMm": 12
+      },
+      {
+        "type": "text",
+        "field": "$record.number",
+        "suffix": " /",
+        "xMm": 56,
+        "yMm": 42.5,
+        "widthMm": 8,
+        "heightMm": 4,
+        "fontPt": 7,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$record.count",
+        "prefix": " ",
+        "xMm": 64,
+        "yMm": 42.5,
+        "widthMm": 9,
+        "heightMm": 4,
+        "fontPt": 7,
+        "verticalAlign": "middle"
+      }
+    ]
+  }
+}

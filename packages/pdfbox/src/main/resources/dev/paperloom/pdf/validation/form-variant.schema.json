@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Paperloom 派生定義（extends）",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "エディタ用の JSON Schema の場所。描画には使わない",
+      "type": "string"
+    },
+    "formatVersion": {
+      "type": "number",
+      "const": 1,
+      "description": "帳票定義の形式の版"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+      "description": "帳票の識別子。版をまたいで同じにする"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "帳票の版。公開した版は変更せず、修正は新しい版にする"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "帳票の名前"
+    },
+    "description": {
+      "description": "人やAIのための説明",
+      "type": "string"
+    },
+    "extends": {
+      "type": "string",
+      "pattern": "^(?:\\.\\/)?(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*\\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.json$",
+      "description": "基にする帳票定義のファイル。このファイルからの相対パス（例：./delivery-note-v1.json）。基にできるのは extends を使っていない帳票定義だけ"
+    },
+    "font": {
+      "description": "帳票全体の書体を変えるときに書く。部品ごとの font は基の定義のまま",
+      "type": "string",
+      "enum": [
+        "gothic",
+        "mincho",
+        "pgothic",
+        "pmincho",
+        "oldmincho",
+        "rounded"
+      ]
+    },
+    "formats": {
+      "description": "基の定義の formats のうち、変えたい書式だけを書く。名前ごとに置き換わり、書かなかった名前は基の定義のまま",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+        "description": "英字で始まり、英数字と _ だけを使う名前"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/PaperloomValueFormat"
+      }
+    },
+    "texts": {
+      "description": "基の定義の texts のうち、変えたい文言だけを書く。名前ごとに置き換わり、書かなかった名前は基の定義のまま",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+        "description": "英字で始まり、英数字と _ だけを使う名前"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "id",
+    "version",
+    "title",
+    "extends"
+  ],
+  "additionalProperties": false,
+  "description": "派生定義。基の帳票定義の本体を使い、書式・文言・帳票全体の書体だけを変える",
+  "$defs": {
+    "PaperloomValueFormat": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "number"
+            },
+            "fractionDigits": {
+              "description": "小数の桁数。省略すると値のまま",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "grouping": {
+              "description": "3桁ごとの区切りを入れるか。省略すると true",
+              "type": "boolean"
+            },
+            "minIntegerDigits": {
+              "description": "整数部の最小桁数。足りない桁を 0 で埋める（123 を 5 桁で 00123）",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 21
+            },
+            "negative": {
+              "description": "負の数の表し方。minus は -100、triangle は △100、blackTriangle は ▲100、parentheses は (100)。省略すると minus",
+              "type": "string",
+              "enum": [
+                "minus",
+                "triangle",
+                "blackTriangle",
+                "parentheses"
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "数値の書式"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "date"
+            },
+            "pattern": {
+              "type": "string",
+              "minLength": 1,
+              "description": "日付の形。yyyy・yy（年）、MMMM・MMM（月の名前）、MM・M（月）、dd・d（日）、EEEE・EEE（曜日）を置き換える。例：yyyy/MM/dd、yyyy年M月d日（EEE）、MMM d, yyyy"
+            },
+            "locale": {
+              "description": "月の名前と曜日の言語。ja は「12月」「金」、en は「Dec」「Fri」。省略すると ja",
+              "type": "string",
+              "enum": [
+                "ja",
+                "en"
+              ]
+            },
+            "calendar": {
+              "description": "暦。japanese にすると yyyy が「令和8」のような元号と年になる（最初の年は「令和元」。1873-01-01 より前は西暦）。省略すると gregorian",
+              "type": "string",
+              "enum": [
+                "gregorian",
+                "japanese"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "pattern"
+          ],
+          "additionalProperties": false,
+          "description": "日付の書式。入力は YYYY-MM-DD の文字列"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "text"
+            },
+            "padStart": {
+              "description": "左側を埋めて桁をそろえる（123 を 8 桁で 00000123）。桁数より長い値はそのまま",
+              "type": "object",
+              "properties": {
+                "length": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 50,
+                  "description": "そろえる桁数"
+                },
+                "char": {
+                  "description": "埋める文字。1文字で、𠮷 や絵文字のような4バイトの文字（サロゲートペア）は使えない。省略すると 0",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1,
+                  "pattern": "^[\\u0000-\\uD7FF\\uE000-\\uFFFF]$"
+                }
+              },
+              "required": [
+                "length"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "文字の書式。品番などの桁そろえに使う"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "map"
+            },
+            "entries": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "値と表示する文字の対応表。値は文字にしてから照らす（数値の 1 は \"1\"）"
+            },
+            "fallback": {
+              "description": "対応表にない値のときに表示する文字。省略すると値をそのまま表示する",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "entries"
+          ],
+          "additionalProperties": false,
+          "description": "コード値を表示名に変える書式（\"1\" を「出荷済」に、など）"
+        }
+      ],
+      "description": "値の書式"
+    }
+  }
+}

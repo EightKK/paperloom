@@ -1,0 +1,311 @@
+{
+  "$schema": "../../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "customerB_foodCase",
+  "version": 1,
+  "title": "ケースラベル・食品（みどりマート向け）",
+  "description": "みどりマートの物流センターに納める食品のケースに貼る。100×70mm。賞味期限を大きく出し、GS1-128 に GTIN-14・賞味期限・ロットを入れる（派生項目 gs1FoodCase）。",
+  "paper": {
+    "widthMm": 100,
+    "heightMm": 70,
+    "marginMm": 0
+  },
+  "pagination": {
+    "mode": "single"
+  },
+  "inputs": {
+    "values": {
+      "shipToName": {
+        "type": "string",
+        "label": "納品先のセンター",
+        "required": true
+      },
+      "deliveryDate": {
+        "type": "date",
+        "label": "納品日",
+        "required": true
+      },
+      "customerPartNo": {
+        "type": "string",
+        "label": "商品コード（みどりマート）",
+        "required": true
+      },
+      "itemName": {
+        "type": "string",
+        "label": "商品名",
+        "required": true
+      },
+      "quantity": {
+        "type": "number",
+        "label": "入数",
+        "required": true
+      },
+      "expiresOn": {
+        "type": "date",
+        "label": "賞味期限",
+        "required": true
+      },
+      "lotNo": {
+        "type": "string",
+        "label": "ロット",
+        "required": true
+      },
+      "gs1FoodCase": {
+        "type": "string",
+        "label": "GS1-128 の中身",
+        "required": true,
+        "description": "派生項目。(01)GTIN-14 (17)賞味期限 (10)ロット"
+      }
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "rect",
+        "xMm": 2,
+        "yMm": 2,
+        "widthMm": 96,
+        "heightMm": 66,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.4
+      },
+      {
+        "type": "text",
+        "text": "ケースラベル（食品）",
+        "xMm": 4,
+        "yMm": 3,
+        "widthMm": 44,
+        "heightMm": 7,
+        "fontPt": 12,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "shipToName",
+        "xMm": 48,
+        "yMm": 3,
+        "widthMm": 48,
+        "heightMm": 7,
+        "fontPt": 8,
+        "align": "right",
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 2,
+        "yMm": 10.5,
+        "toXMm": 98,
+        "toYMm": 10.5,
+        "thicknessMm": 0.4
+      },
+      {
+        "type": "text",
+        "text": "商品コード",
+        "xMm": 4,
+        "yMm": 11.3,
+        "widthMm": 30,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "customerPartNo",
+        "xMm": 4,
+        "yMm": 14.2,
+        "widthMm": 34,
+        "heightMm": 6,
+        "fontPt": 12,
+        "bold": true,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "商品名",
+        "xMm": 40,
+        "yMm": 11.3,
+        "widthMm": 30,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "itemName",
+        "xMm": 40,
+        "yMm": 14.2,
+        "widthMm": 56,
+        "heightMm": 6,
+        "fontPt": 11,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 4,
+        "yMm": 21.5,
+        "widthMm": 20,
+        "heightMm": 11,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "入数",
+        "xMm": 4.8,
+        "yMm": 21.9,
+        "widthMm": 18.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "quantity",
+        "xMm": 5,
+        "yMm": 25,
+        "widthMm": 18,
+        "heightMm": 7,
+        "fontPt": 14,
+        "bold": true,
+        "align": "right",
+        "format": {
+          "type": "number"
+        },
+        "suffix": " 個",
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 25,
+        "yMm": 21.5,
+        "widthMm": 27,
+        "heightMm": 11,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "納品日",
+        "xMm": 25.8,
+        "yMm": 21.9,
+        "widthMm": 25.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "deliveryDate",
+        "xMm": 26,
+        "yMm": 25,
+        "widthMm": 25,
+        "heightMm": 7,
+        "fontPt": 11,
+        "format": {
+          "type": "date",
+          "pattern": "yyyy/MM/dd"
+        },
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 53,
+        "yMm": 21.5,
+        "widthMm": 43,
+        "heightMm": 11,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "ロット",
+        "xMm": 53.8,
+        "yMm": 21.9,
+        "widthMm": 41.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "lotNo",
+        "xMm": 54,
+        "yMm": 25,
+        "widthMm": 41,
+        "heightMm": 7,
+        "fontPt": 11,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 4,
+        "yMm": 33.5,
+        "widthMm": 92,
+        "heightMm": 12,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.6
+      },
+      {
+        "type": "text",
+        "text": "賞味期限",
+        "xMm": 6,
+        "yMm": 34,
+        "widthMm": 22,
+        "heightMm": 11,
+        "fontPt": 11,
+        "bold": true,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "expiresOn",
+        "xMm": 30,
+        "yMm": 34,
+        "widthMm": 64,
+        "heightMm": 11,
+        "fontPt": 18,
+        "bold": true,
+        "align": "center",
+        "format": {
+          "type": "date",
+          "pattern": "yyyy年M月d日"
+        },
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "gs1-128",
+        "xMm": 8,
+        "yMm": 47.5,
+        "widthMm": 84,
+        "heightMm": 19.5,
+        "field": "gs1FoodCase",
+        "showText": true,
+        "textFontPt": 7
+      }
+    ]
+  }
+}

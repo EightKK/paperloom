@@ -1,0 +1,66 @@
+{
+  "description": "印字データの上限・下限（inputs の maxLength・min・max・maxRows）の検証を、core（validateRecords）と Java（PaperloomValidator.validateRecordsJson）で突き合わせる。issues は「コード 場所」の並び",
+  "definition": {
+    "formatVersion": 1,
+    "id": "parityLimits",
+    "version": 1,
+    "title": "上限・下限の突き合わせ",
+    "paper": { "widthMm": 210, "heightMm": 297, "marginMm": 10 },
+    "pagination": { "mode": "flow" },
+    "inputs": {
+      "values": {
+        "name": { "type": "string", "maxLength": 5 },
+        "qty": { "type": "number", "min": 0, "max": 999 },
+        "rate": { "type": "number", "min": -0.5 },
+        "issuedOn": { "type": "date" }
+      },
+      "lists": {
+        "lines": { "fields": { "item": { "type": "string", "maxLength": 3 } }, "maxRows": 2 }
+      }
+    },
+    "body": { "type": "stack", "children": [] }
+  },
+  "cases": [
+    {
+      "name": "上限・下限の内側",
+      "data": {
+        "values": { "name": "ABCDE", "qty": 999, "rate": -0.5 },
+        "lists": { "lines": [{ "item": "abc" }, { "item": "" }] }
+      },
+      "issues": []
+    },
+    {
+      "name": "文字数はコードポイントで数える（𠮷 は1文字）",
+      "data": { "values": { "name": "𠮷𠮷𠮷𠮷𠮷" } },
+      "issues": []
+    },
+    {
+      "name": "長すぎる文字",
+      "data": { "values": { "name": "ABCDEF" } },
+      "issues": ["data.too_long /values/name"]
+    },
+    {
+      "name": "上限を超える数",
+      "data": { "values": { "qty": 1000 } },
+      "issues": ["data.out_of_range /values/qty"]
+    },
+    {
+      "name": "下限を下回る数",
+      "data": { "values": { "qty": -1, "rate": -0.6 } },
+      "issues": ["data.out_of_range /values/qty", "data.out_of_range /values/rate"]
+    },
+    {
+      "name": "一覧の行が多すぎる（行の中も確かめる）",
+      "data": {
+        "values": {},
+        "lists": { "lines": [{ "item": "a" }, { "item": "abcd" }, { "item": "b" }] }
+      },
+      "issues": ["data.too_many_rows /lists/lines", "data.too_long /lists/lines/1/item"]
+    },
+    {
+      "name": "型の違う値は、上限・下限を確かめない",
+      "data": { "values": { "name": 123456, "qty": "1000" } },
+      "issues": ["data.type_mismatch /values/name", "data.type_mismatch /values/qty"]
+    }
+  ]
+}

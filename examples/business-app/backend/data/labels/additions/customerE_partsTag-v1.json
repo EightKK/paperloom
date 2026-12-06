@@ -1,0 +1,257 @@
+{
+  "$schema": "../../../src/main/resources/dev/paperloom/pdf/validation/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "customerE_partsTag",
+  "version": 1,
+  "title": "部品受入票（さくら電機向け）",
+  "description": "さくら電機に納める部品の箱に貼る。80×50mm。DataMatrix の中身は派生項目 sakuraCode。2026年12月に、帳票定義・割り当てのマスタ・派生項目を足すだけで追加した。",
+  "paper": {
+    "widthMm": 80,
+    "heightMm": 50,
+    "marginMm": 0
+  },
+  "pagination": {
+    "mode": "single"
+  },
+  "inputs": {
+    "values": {
+      "customerPartNo": {
+        "type": "string",
+        "label": "得意先品番",
+        "required": true
+      },
+      "itemName": {
+        "type": "string",
+        "label": "品名",
+        "required": true
+      },
+      "quantity": {
+        "type": "number",
+        "label": "数量",
+        "required": true
+      },
+      "deliveryDate": {
+        "type": "date",
+        "label": "納入日",
+        "required": true
+      },
+      "deliveryDock": {
+        "type": "string",
+        "label": "受入場所"
+      },
+      "sakuraCode": {
+        "type": "string",
+        "label": "DataMatrix の中身",
+        "required": true,
+        "description": "派生項目。SKR|得意先品番|数量|納入日|注文番号"
+      }
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "rect",
+        "xMm": 1.5,
+        "yMm": 1.5,
+        "widthMm": 77,
+        "heightMm": 47,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "text",
+        "text": "部品受入票",
+        "xMm": 3,
+        "yMm": 2.2,
+        "widthMm": 36,
+        "heightMm": 6,
+        "fontPt": 12,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "さくら電機 御中",
+        "xMm": 39,
+        "yMm": 2.2,
+        "widthMm": 38,
+        "heightMm": 6,
+        "fontPt": 8,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 1.5,
+        "yMm": 8.8,
+        "toXMm": 78.5,
+        "toYMm": 8.8,
+        "thicknessMm": 0.35
+      },
+      {
+        "type": "text",
+        "text": "得意先品番",
+        "xMm": 3,
+        "yMm": 9.5,
+        "widthMm": 30,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "customerPartNo",
+        "xMm": 3,
+        "yMm": 12.4,
+        "widthMm": 50,
+        "heightMm": 7,
+        "fontPt": 15,
+        "bold": true,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "itemName",
+        "xMm": 3,
+        "yMm": 19.6,
+        "widthMm": 50,
+        "heightMm": 5,
+        "fontPt": 8.5,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 3,
+        "yMm": 25.5,
+        "widthMm": 24,
+        "heightMm": 10.5,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "数量",
+        "xMm": 3.8,
+        "yMm": 25.9,
+        "widthMm": 22.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "quantity",
+        "xMm": 4,
+        "yMm": 28.8,
+        "widthMm": 22,
+        "heightMm": 6.6,
+        "fontPt": 13,
+        "bold": true,
+        "align": "right",
+        "format": {
+          "type": "number"
+        },
+        "suffix": " 個",
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 28,
+        "yMm": 25.5,
+        "widthMm": 25,
+        "heightMm": 10.5,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "納入日",
+        "xMm": 28.8,
+        "yMm": 25.9,
+        "widthMm": 23.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "deliveryDate",
+        "xMm": 29,
+        "yMm": 28.8,
+        "widthMm": 23,
+        "heightMm": 6.6,
+        "fontPt": 10,
+        "format": {
+          "type": "date",
+          "pattern": "yyyy/MM/dd"
+        },
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 3,
+        "yMm": 37,
+        "widthMm": 50,
+        "heightMm": 10,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "受入場所",
+        "xMm": 3.8,
+        "yMm": 37.4,
+        "widthMm": 48.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "deliveryDock",
+        "xMm": 4,
+        "yMm": 40.2,
+        "widthMm": 48,
+        "heightMm": 6,
+        "fontPt": 10,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "datamatrix",
+        "xMm": 56,
+        "yMm": 12,
+        "widthMm": 20,
+        "heightMm": 20,
+        "field": "sakuraCode"
+      },
+      {
+        "type": "text",
+        "text": "DataMatrix",
+        "xMm": 54.5,
+        "yMm": 33,
+        "widthMm": 23,
+        "heightMm": 3,
+        "fontPt": 5.5,
+        "color": "#555555",
+        "align": "center",
+        "verticalAlign": "middle"
+      }
+    ]
+  }
+}

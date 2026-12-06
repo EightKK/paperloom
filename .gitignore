@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+output/
+*.log
+.DS_Store
+target/
+/fonts/

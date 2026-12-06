@@ -1,0 +1,320 @@
+{
+  "$schema": "../../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "passCertificate",
+  "version": 1,
+  "title": "検査合格証",
+  "description": "A6 縦の検査合格証。飾り枠・地紋・印影の円は SVG の下地（background）で描き、そのまま印刷する。検査員名は縦書き、再発行の件は透かしを重ねる。",
+  "paper": {
+    "widthMm": 105,
+    "heightMm": 148,
+    "marginMm": 0
+  },
+  "pagination": {
+    "mode": "single"
+  },
+  "inputs": {
+    "values": {
+      "itemName": {
+        "type": "string",
+        "label": "品名",
+        "required": true
+      },
+      "model": {
+        "type": "string",
+        "label": "型式"
+      },
+      "lotNo": {
+        "type": "string",
+        "label": "製造ロット",
+        "required": true
+      },
+      "quantity": {
+        "type": "number",
+        "label": "数量"
+      },
+      "inspectedOn": {
+        "type": "date",
+        "label": "検査日",
+        "required": true
+      },
+      "judgement": {
+        "type": "string",
+        "label": "判定",
+        "required": true
+      },
+      "inspector": {
+        "type": "string",
+        "label": "検査員",
+        "required": true
+      },
+      "certificateNo": {
+        "type": "string",
+        "label": "証明書番号",
+        "required": true
+      },
+      "reissued": {
+        "type": "string",
+        "label": "再発行（true のとき透かしを出す）"
+      }
+    }
+  },
+  "font": "mincho",
+  "background": {
+    "src": "images/pass-certificate-frame.svg"
+  },
+  "watermark": {
+    "text": "再発行",
+    "when": {
+      "field": "reissued",
+      "equals": true
+    },
+    "fontPt": 40
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "text",
+        "text": "検 査 合 格 証",
+        "xMm": 10,
+        "yMm": 16,
+        "widthMm": 85,
+        "heightMm": 13,
+        "fontPt": 22,
+        "bold": true,
+        "align": "center",
+        "color": "#2e6b4f",
+        "font": "oldmincho",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "INSPECTION CERTIFICATE",
+        "xMm": 10,
+        "yMm": 29,
+        "widthMm": 85,
+        "heightMm": 5,
+        "fontPt": 7.5,
+        "align": "center",
+        "color": "#2e6b4f",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "下記の製品は当社の検査基準に適合したことを証明します。",
+        "xMm": 10,
+        "yMm": 37,
+        "widthMm": 85,
+        "heightMm": 10,
+        "fontPt": 8.5,
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "品名",
+        "xMm": 14,
+        "yMm": 47,
+        "widthMm": 22,
+        "heightMm": 7,
+        "fontPt": 8,
+        "color": "#2e6b4f",
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "itemName",
+        "xMm": 40,
+        "yMm": 47,
+        "widthMm": 51,
+        "heightMm": 7,
+        "fontPt": 10.5,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "型式",
+        "xMm": 14,
+        "yMm": 57,
+        "widthMm": 22,
+        "heightMm": 7,
+        "fontPt": 8,
+        "color": "#2e6b4f",
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "model",
+        "xMm": 40,
+        "yMm": 57,
+        "widthMm": 51,
+        "heightMm": 7,
+        "fontPt": 10.5,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "製造ロット",
+        "xMm": 14,
+        "yMm": 67,
+        "widthMm": 22,
+        "heightMm": 7,
+        "fontPt": 8,
+        "color": "#2e6b4f",
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "lotNo",
+        "xMm": 40,
+        "yMm": 67,
+        "widthMm": 51,
+        "heightMm": 7,
+        "fontPt": 10.5,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "数量",
+        "xMm": 14,
+        "yMm": 77,
+        "widthMm": 22,
+        "heightMm": 7,
+        "fontPt": 8,
+        "color": "#2e6b4f",
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "quantity",
+        "xMm": 40,
+        "yMm": 77,
+        "widthMm": 51,
+        "heightMm": 7,
+        "fontPt": 10.5,
+        "bold": true,
+        "fit": "shrink",
+        "format": {
+          "type": "number"
+        },
+        "suffix": " 個",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "検査日",
+        "xMm": 14,
+        "yMm": 87,
+        "widthMm": 22,
+        "heightMm": 7,
+        "fontPt": 8,
+        "color": "#2e6b4f",
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "inspectedOn",
+        "xMm": 40,
+        "yMm": 87,
+        "widthMm": 51,
+        "heightMm": 7,
+        "fontPt": 10.5,
+        "bold": true,
+        "fit": "shrink",
+        "format": {
+          "type": "date",
+          "pattern": "yyyy年M月d日"
+        },
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 16,
+        "yMm": 104,
+        "widthMm": 36,
+        "heightMm": 22,
+        "stroke": "#c62828",
+        "strokeWidthMm": 0.8,
+        "radiusMm": 3
+      },
+      {
+        "type": "text",
+        "field": "judgement",
+        "xMm": 16,
+        "yMm": 104,
+        "widthMm": 36,
+        "heightMm": 15,
+        "fontPt": 24,
+        "bold": true,
+        "color": "#c62828",
+        "align": "center",
+        "font": "oldmincho",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "判定",
+        "xMm": 16,
+        "yMm": 118,
+        "widthMm": 36,
+        "heightMm": 6,
+        "fontPt": 7,
+        "color": "#c62828",
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "inspector",
+        "xMm": 75.5,
+        "yMm": 111,
+        "widthMm": 9,
+        "heightMm": 18,
+        "fontPt": 11,
+        "bold": true,
+        "color": "#c62828",
+        "align": "center",
+        "verticalAlign": "middle",
+        "font": "oldmincho",
+        "description": "検査員の名前を印影の円の中に縦書きで",
+        "writingMode": "vertical"
+      },
+      {
+        "type": "text",
+        "field": "certificateNo",
+        "xMm": 60,
+        "yMm": 133,
+        "widthMm": 38,
+        "heightMm": 4,
+        "fontPt": 6.5,
+        "prefix": "No. ",
+        "color": "#4f5f66",
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "青葉電子部品株式会社 品質保証部",
+        "xMm": 10,
+        "yMm": 133,
+        "widthMm": 50,
+        "heightMm": 4,
+        "fontPt": 6.5,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      }
+    ]
+  }
+}

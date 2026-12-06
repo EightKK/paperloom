@@ -1,0 +1,64 @@
+{
+  "values": {
+    "customerName": "東都機材株式会社 御中",
+    "companyName": "青葉電子部品株式会社",
+    "department": "製造管理部 出荷担当",
+    "companyLocation": "日本工場",
+    "deliveryNo": "DN-261204-006",
+    "deliveryDate": "2026-12-04",
+    "shippingSite": "日本工場",
+    "note": "梱包ごとの製造ロット番号は、現品票でも確認できます。"
+  },
+  "lists": {
+    "lines": [
+      {
+        "line": 1,
+        "itemCode": "NTC-10K-3435",
+        "itemName": "NTC サーミスタ 10 kΩ",
+        "lotNumber": "JP-261204-001",
+        "quantity": 1250,
+        "unit": "個"
+      },
+      {
+        "line": 2,
+        "itemCode": "NTC-47K-3950",
+        "itemName": "NTC サーミスタ 47 kΩ",
+        "lotNumber": "JP-261204-002",
+        "quantity": 800,
+        "unit": "個"
+      },
+      {
+        "line": 3,
+        "itemCode": "NTC-100K-SMD",
+        "itemName": "表面実装型サーミスタ",
+        "lotNumber": "JP-261204-003",
+        "quantity": 2400,
+        "unit": "個"
+      },
+      {
+        "line": 4,
+        "itemCode": "SA-0603-12V",
+        "itemName": "チップサージアブソーバ 12 V",
+        "lotNumber": "JP-261204-004",
+        "quantity": 1500,
+        "unit": "個"
+      },
+      {
+        "line": 5,
+        "itemCode": "NTC-5K-3470",
+        "itemName": "ラジアル型サーミスタ",
+        "lotNumber": "JP-261204-005",
+        "quantity": 600,
+        "unit": "個"
+      },
+      {
+        "line": 6,
+        "itemCode": "SA-0805-24V",
+        "itemName": "チップサージアブソーバ 24 V",
+        "lotNumber": "JP-261204-006",
+        "quantity": 2000,
+        "unit": "個"
+      }
+    ]
+  }
+}

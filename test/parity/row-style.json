@@ -1,0 +1,49 @@
+{
+  "description": "表の行の書式（rowStyles）の選び方を、core（findRowStyle）と Java（RowStyles.find）で突き合わせる。expected は使う書式の番号（0から）。どれも満たさなければ null",
+  "rowStyles": [
+    { "when": { "field": "kind", "equals": "total" }, "fill": "#dddddd", "bold": true },
+    { "when": { "field": "kind", "equals": "subtotal" }, "bold": true },
+    { "when": { "field": "ngQty", "greaterThan": 0 }, "color": "#c62828" },
+    {
+      "when": {
+        "all": [
+          { "field": "status", "in": ["RUNNING", "HOLD"] },
+          { "not": { "field": "operator", "isEmpty": true } }
+        ]
+      },
+      "fill": "#fff3c4"
+    },
+    { "when": { "field": "urgent", "equals": true }, "color": "#1f6fb2" },
+    { "when": { "field": "toString", "isEmpty": false }, "color": "#000000" }
+  ],
+  "cases": [
+    {
+      "name": "合計の行（後の条件も満たすが、最初のものだけを使う）",
+      "row": { "kind": "total", "ngQty": 3 },
+      "expected": 0
+    },
+    { "name": "小計の行", "row": { "kind": "subtotal" }, "expected": 1 },
+    { "name": "不良のある明細", "row": { "kind": "detail", "ngQty": 1 }, "expected": 2 },
+    { "name": "数の文字列は文字として比べる", "row": { "ngQty": "1" }, "expected": 2 },
+    { "name": "不良が0", "row": { "ngQty": 0 }, "expected": null },
+    {
+      "name": "作業中で作業者あり",
+      "row": { "status": "RUNNING", "operator": "鈴木", "ngQty": 0 },
+      "expected": 3
+    },
+    {
+      "name": "作業中で作業者が空",
+      "row": { "status": "RUNNING", "operator": "" },
+      "expected": null
+    },
+    { "name": "空の値は大小の比較を満たさない", "row": { "ngQty": null }, "expected": null },
+    { "name": "真偽値は文字として比べる", "row": { "urgent": true }, "expected": 4 },
+    { "name": "真偽値の文字列", "row": { "urgent": "true" }, "expected": 4 },
+    {
+      "name": "行にない項目は空として扱う（toString なども行の項目だけを見る）",
+      "row": {},
+      "expected": null
+    },
+    { "name": "toString という名前の項目", "row": { "toString": "x" }, "expected": 5 }
+  ]
+}

@@ -1,0 +1,95 @@
+[
+  {
+    "values": {
+      "deliveryNo": "DN-261205-0042",
+      "deliveryDate": "2026-12-05",
+      "customerName": "東都計測機器株式会社",
+      "note": "納入場所：本社工場 第2倉庫（受入口B）\n検査成績書は別送いたします。"
+    },
+    "lists": {
+      "lines": [
+        {
+          "itemCode": "RES-1005-10K",
+          "itemName": "チップ抵抗 1005 10kΩ ±1%",
+          "quantity": 5000,
+          "unit": "個",
+          "unitPrice": 1.2,
+          "amount": 6000,
+          "remarks": ""
+        },
+        {
+          "itemCode": "CAP-1608-1U",
+          "itemName": "積層セラミックコンデンサ 1608 1µF",
+          "quantity": 4000,
+          "unit": "個",
+          "unitPrice": 2.8,
+          "amount": 11200,
+          "remarks": ""
+        },
+        {
+          "itemCode": "NTC-10K-3435",
+          "itemName": "NTC サーミスタ 10 kΩ",
+          "quantity": 1250,
+          "unit": "個",
+          "unitPrice": 18,
+          "amount": 22500,
+          "remarks": "検査成績書添付"
+        },
+        {
+          "itemCode": "DIO-SOD123-1A",
+          "itemName": "ショットキーダイオード 1A 40V",
+          "quantity": 1500,
+          "unit": "個",
+          "unitPrice": 9.5,
+          "amount": 14250,
+          "remarks": ""
+        },
+        {
+          "itemCode": "CON-HDR-2x10",
+          "itemName": "ピンヘッダ 2×10 2.54mm",
+          "quantity": 300,
+          "unit": "個",
+          "unitPrice": 46,
+          "amount": 13800,
+          "remarks": ""
+        },
+        {
+          "itemCode": "IC-LDO-3V3",
+          "itemName": "LDO レギュレータ 3.3V 500mA",
+          "quantity": 800,
+          "unit": "個",
+          "unitPrice": 64,
+          "amount": 51200,
+          "remarks": "代替品"
+        },
+        {
+          "itemCode": "FUS-1206-2A",
+          "itemName": "チップヒューズ 1206 2A",
+          "quantity": 1000,
+          "unit": "個",
+          "unitPrice": 22,
+          "amount": 22000,
+          "remarks": ""
+        },
+        {
+          "itemCode": "LED-0603-GRN",
+          "itemName": "チップLED 0603 緑",
+          "quantity": 2000,
+          "unit": "個",
+          "unitPrice": 6.4,
+          "amount": 12800,
+          "remarks": ""
+        },
+        {
+          "itemCode": "TRM-BLK-5P",
+          "itemName": "端子台 5極 5.08mm",
+          "quantity": 120,
+          "unit": "個",
+          "unitPrice": 210,
+          "amount": 25200,
+          "remarks": ""
+        }
+      ]
+    }
+  }
+]

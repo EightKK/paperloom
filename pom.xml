@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!--
+    Java の部分をまとめてビルドする（TypeScript の部分は package.json）。
+    リポジトリの最上位で mvn install すると、ライブラリ（packages/pdfbox）を作ってから、
+    それを使う業務アプリのサーバ（examples/business-app/backend）を作る。
+  -->
+  <groupId>dev.paperloom</groupId>
+  <artifactId>paperloom-build</artifactId>
+  <version>0.1.0</version>
+  <packaging>pom</packaging>
+  <name>paperloom-build</name>
+
+  <modules>
+    <module>packages/pdfbox</module>
+    <module>examples/business-app/backend</module>
+  </modules>
+</project>

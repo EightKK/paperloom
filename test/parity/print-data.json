@@ -1,0 +1,97 @@
+{
+  "description": "印字データの検証の結果を、core（validateRecords）と Java（PaperloomValidator.validateRecordsJson）で突き合わせる。issues は「コード 場所」の並び",
+  "definition": {
+    "formatVersion": 1,
+    "id": "parity",
+    "version": 1,
+    "title": "検証の突き合わせ",
+    "paper": { "widthMm": 210, "heightMm": 297, "marginMm": 10 },
+    "pagination": { "mode": "flow" },
+    "inputs": {
+      "values": { "a": { "type": "string" }, "n": { "type": "number" }, "d": { "type": "date" } },
+      "lists": { "lines": { "fields": { "x": { "type": "string" } } } }
+    },
+    "body": { "type": "stack", "children": [] }
+  },
+  "cases": [
+    { "name": "正しいデータ", "data": [{ "values": { "a": "x", "n": 1 } }], "issues": [] },
+    {
+      "name": "明細が配列でない",
+      "data": [{ "values": {}, "lists": { "lines": 5 } }],
+      "issues": ["data.invalid /0/lists/lines"]
+    },
+    {
+      "name": "values が null",
+      "data": [{ "values": null }],
+      "issues": ["data.invalid /0/values"]
+    },
+    {
+      "name": "仕様にない最上位の項目",
+      "data": [{ "values": {}, "unknown": 1 }],
+      "issues": ["data.invalid /0"]
+    },
+    {
+      "name": "明細の行がオブジェクトでない",
+      "data": [{ "values": {}, "lists": { "lines": [1] } }],
+      "issues": ["data.invalid /0/lists/lines/0"]
+    },
+    {
+      "name": "値がオブジェクト",
+      "data": [{ "values": { "a": { "nested": true } } }],
+      "issues": ["data.invalid /0/values/a"]
+    },
+    {
+      "name": "1件のオブジェクトの場所には件の番号を付けない",
+      "data": { "values": { "a": 1 } },
+      "issues": ["data.type_mismatch /values/a"]
+    },
+    {
+      "name": "明細の値の型",
+      "data": [{ "values": {}, "lists": { "lines": [{ "x": 2 }] } }],
+      "issues": ["data.type_mismatch /0/lists/lines/0/x"]
+    },
+    {
+      "name": "安全に扱える整数の上限",
+      "data": [{ "values": { "n": 9007199254740991 } }],
+      "issues": []
+    },
+    {
+      "name": "安全に扱える整数の範囲を超える数（ブラウザでは末尾の桁が変わる）",
+      "data": [{ "values": { "n": 9007199254740993 } }],
+      "issues": ["data.invalid /0/values/n"]
+    },
+    {
+      "name": "安全に扱える整数の範囲を超える負の数",
+      "data": [{ "values": {}, "lists": { "lines": [{ "x": -9007199254740993 }] } }],
+      "issues": ["data.invalid /0/lists/lines/0/x"]
+    },
+    {
+      "name": "仕様にない項目と一覧の名前は、JSON Pointer の規則で場所に書く（~ は ~0、/ は ~1）",
+      "data": [
+        {
+          "values": { "part/no~": "x" },
+          "lists": { "a/b": [], "lines": [{ "x": "1", "y/z~": "2" }] }
+        }
+      ],
+      "issues": [
+        "data.unknown_field /0/values/part~1no~0",
+        "data.unknown_list /0/lists/a~1b",
+        "data.unknown_field /0/lists/lines/0/y~1z~0"
+      ]
+    },
+    {
+      "name": "0100年より前の日付も、存在する日付なら受け付ける（0年・4年はうるう年）",
+      "data": [
+        { "values": { "d": "0099-01-01" } },
+        { "values": { "d": "0004-02-29" } },
+        { "values": { "d": "0000-02-29" } }
+      ],
+      "issues": []
+    },
+    {
+      "name": "0100年より前の存在しない日付（1年・100年はうるう年でない）",
+      "data": [{ "values": { "d": "0001-02-29" } }, { "values": { "d": "0100-02-29" } }],
+      "issues": ["data.type_mismatch /0/values/d", "data.type_mismatch /1/values/d"]
+    }
+  ]
+}

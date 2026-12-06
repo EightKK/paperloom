@@ -1,0 +1,290 @@
+{
+  "formatVersion": 1,
+  "id": "templateReport",
+  "version": 1,
+  "title": "一覧表",
+  "description": "Template: A4 portrait report. Title, recipient/issuer block, meta line, flowing table with repeated header, totals and page numbers.",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 15
+  },
+  "pagination": {
+    "mode": "flow",
+    "pageNumber": {
+      "position": "bottom-center",
+      "format": "current-total",
+      "fontPt": 9
+    }
+  },
+  "inputs": {
+    "values": {
+      "documentNo": {
+        "type": "string",
+        "label": "文書番号",
+        "required": true
+      },
+      "issueDate": {
+        "type": "date",
+        "label": "発行日",
+        "required": true
+      },
+      "recipientName": {
+        "type": "string",
+        "label": "宛先",
+        "required": true
+      },
+      "issuerName": {
+        "type": "string",
+        "label": "発行元",
+        "required": true
+      },
+      "issuerDepartment": {
+        "type": "string",
+        "label": "部署"
+      },
+      "note": {
+        "type": "string",
+        "label": "備考"
+      }
+    },
+    "lists": {
+      "lines": {
+        "label": "明細",
+        "fields": {
+          "itemCode": {
+            "type": "string",
+            "label": "品目コード",
+            "required": true
+          },
+          "itemName": {
+            "type": "string",
+            "label": "品名"
+          },
+          "quantity": {
+            "type": "number",
+            "label": "数量",
+            "required": true
+          },
+          "unit": {
+            "type": "string",
+            "label": "単位"
+          }
+        }
+      }
+    }
+  },
+  "formats": {
+    "date": {
+      "type": "date",
+      "pattern": "yyyy年M月d日"
+    },
+    "quantity": {
+      "type": "number"
+    }
+  },
+  "texts": {
+    "honorific": "御中"
+  },
+  "body": {
+    "type": "stack",
+    "children": [
+      {
+        "type": "text",
+        "text": "一 覧 表",
+        "fontPt": 18,
+        "bold": true,
+        "align": "center"
+      },
+      {
+        "type": "spacer",
+        "heightMm": 6
+      },
+      {
+        "type": "row",
+        "gapMm": 8,
+        "children": [
+          {
+            "type": "stack",
+            "weight": 1.3,
+            "gapMm": 1.5,
+            "children": [
+              {
+                "type": "row",
+                "gapMm": 2,
+                "children": [
+                  {
+                    "type": "text",
+                    "field": "recipientName",
+                    "fontPt": 12,
+                    "bold": true
+                  },
+                  {
+                    "type": "text",
+                    "field": "$text.honorific",
+                    "fontPt": 12,
+                    "bold": true
+                  }
+                ]
+              },
+              {
+                "type": "rule",
+                "thicknessMm": 0.3
+              }
+            ]
+          },
+          {
+            "type": "stack",
+            "weight": 1,
+            "gapMm": 0.5,
+            "children": [
+              {
+                "type": "text",
+                "field": "issuerName",
+                "fontPt": 10.5,
+                "bold": true,
+                "align": "right"
+              },
+              {
+                "type": "text",
+                "field": "issuerDepartment",
+                "fontPt": 9,
+                "align": "right"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "spacer",
+        "heightMm": 5
+      },
+      {
+        "type": "row",
+        "gapMm": 2,
+        "children": [
+          {
+            "type": "text",
+            "text": "文書番号",
+            "widthMm": 16,
+            "fontPt": 9
+          },
+          {
+            "type": "text",
+            "field": "documentNo",
+            "widthMm": 40,
+            "fontPt": 9.5,
+            "bold": true
+          },
+          {
+            "type": "text",
+            "text": "発行日",
+            "widthMm": 12,
+            "fontPt": 9
+          },
+          {
+            "type": "text",
+            "field": "issueDate",
+            "format": "date",
+            "weight": 1,
+            "fontPt": 9.5,
+            "bold": true
+          }
+        ]
+      },
+      {
+        "type": "spacer",
+        "heightMm": 4
+      },
+      {
+        "id": "lineTable",
+        "type": "table",
+        "source": "lines",
+        "fontPt": 9,
+        "borders": "horizontal",
+        "headerFill": "#e9eff1",
+        "emptyText": "明細はありません。",
+        "columns": [
+          {
+            "header": "品目コード",
+            "field": "itemCode",
+            "weight": 25
+          },
+          {
+            "header": "品名",
+            "field": "itemName",
+            "weight": 45
+          },
+          {
+            "header": "数量",
+            "field": "quantity",
+            "weight": 15,
+            "align": "right",
+            "format": "quantity"
+          },
+          {
+            "header": "単位",
+            "field": "unit",
+            "weight": 8,
+            "align": "center"
+          }
+        ]
+      },
+      {
+        "type": "spacer",
+        "heightMm": 3
+      },
+      {
+        "type": "row",
+        "gapMm": 4,
+        "children": [
+          {
+            "type": "spacer",
+            "weight": 1
+          },
+          {
+            "type": "text",
+            "text": "件数",
+            "widthMm": 10,
+            "fontPt": 9,
+            "align": "right"
+          },
+          {
+            "type": "text",
+            "field": "$list.lines.count",
+            "suffix": " 件",
+            "widthMm": 16,
+            "fontPt": 9.5,
+            "bold": true,
+            "align": "right"
+          },
+          {
+            "type": "text",
+            "text": "数量合計",
+            "widthMm": 16,
+            "fontPt": 9,
+            "align": "right"
+          },
+          {
+            "type": "text",
+            "field": "$list.lines.sum.quantity",
+            "format": "quantity",
+            "widthMm": 26,
+            "fontPt": 9.5,
+            "bold": true,
+            "align": "right"
+          }
+        ]
+      },
+      {
+        "type": "spacer",
+        "heightMm": 5
+      },
+      {
+        "type": "text",
+        "field": "note",
+        "fontPt": 9
+      }
+    ]
+  }
+}

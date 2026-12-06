@@ -1,0 +1,152 @@
+[
+  {
+    "values": {
+      "postalCode": "980-0811",
+      "address": "宮城県仙台市青葉区一番町 9-9",
+      "company": "青葉電子部品株式会社",
+      "department": "品質保証部 部長",
+      "name": "青葉 一郎",
+      "customerCode": "C-01001"
+    }
+  },
+  {
+    "values": {
+      "postalCode": "210-0869",
+      "address": "神奈川県川崎市川崎区東扇島 1-2",
+      "company": "東都機材株式会社",
+      "department": "資材課",
+      "name": "東都 次郎",
+      "customerCode": "C-01002"
+    }
+  },
+  {
+    "values": {
+      "postalCode": "100-0005",
+      "address": "東京都千代田区丸の内 1-1-1\nサンプルビル 12階",
+      "company": "株式会社みやぎ商事 東京支店",
+      "department": "営業部",
+      "name": "宮城 花子",
+      "customerCode": "C-01003"
+    }
+  },
+  {
+    "values": {
+      "postalCode": "460-0008",
+      "address": "愛知県名古屋市中区栄 3-4-5",
+      "company": "中部計装株式会社",
+      "department": "技術課 課長",
+      "name": "名古屋 三郎",
+      "customerCode": "C-01004"
+    }
+  },
+  {
+    "values": {
+      "postalCode": "530-0001",
+      "address": "大阪府大阪市北区梅田 2-2-2\n梅田テクノビル 5階",
+      "company": "関西センサー販売株式会社",
+      "department": "購買部",
+      "name": "大阪 四郎",
+      "customerCode": "C-01005"
+    }
+  },
+  {
+    "values": {
+      "postalCode": "812-0011",
+      "address": "福岡県福岡市博多区博多駅前 6-7-8",
+      "company": "九州電装株式会社",
+      "department": "生産管理課",
+      "name": "博多 五郎",
+      "customerCode": "C-01006"
+    }
+  },
+  {
+    "values": {
+      "postalCode": "060-0001",
+      "address": "北海道札幌市中央区北一条西 9-9",
+      "company": "北海計測サービス株式会社",
+      "department": "",
+      "name": "札幌 六子",
+      "customerCode": "C-01007"
+    }
+  },
+  {
+    "values": {
+      "postalCode": "730-0011",
+      "address": "広島県広島市中区基町 1-2-3",
+      "company": "瀬戸内機器株式会社",
+      "department": "品質管理課",
+      "name": "広島 七郎",
+      "customerCode": "C-01008"
+    }
+  },
+  {
+    "values": {
+      "postalCode": "920-0961",
+      "address": "石川県金沢市香林坊 2-1-1",
+      "company": "北陸工業株式会社",
+      "department": "設計部",
+      "name": "金沢 八重",
+      "customerCode": "C-01009"
+    }
+  },
+  {
+    "values": {
+      "postalCode": "900-0015",
+      "address": "沖縄県那覇市久茂地 3-3-3",
+      "company": "琉球エレクトロニクス株式会社",
+      "department": "総務課",
+      "name": "那覇 九郎",
+      "customerCode": "C-01010"
+    }
+  },
+  {
+    "values": {
+      "postalCode": "370-0841",
+      "address": "群馬県高崎市栄町 4-4",
+      "company": "上州モーター株式会社",
+      "department": "調達課",
+      "name": "高崎 十和子",
+      "customerCode": "C-01011"
+    }
+  },
+  {
+    "values": {
+      "postalCode": "950-0087",
+      "address": "新潟県新潟市中央区東大通 1-1",
+      "company": "越後精機株式会社",
+      "department": "技術部 主任",
+      "name": "新潟 十一",
+      "customerCode": "C-01012"
+    }
+  },
+  {
+    "values": {
+      "postalCode": "380-0823",
+      "address": "長野県長野市南千歳 1-2-3",
+      "company": "信州計装株式会社",
+      "department": "製造課",
+      "name": "長野 誠",
+      "customerCode": "C-01013"
+    }
+  },
+  {
+    "values": {
+      "postalCode": "700-0024",
+      "address": "岡山県岡山市北区駅元町 5-5",
+      "company": "吉備電子工業株式会社",
+      "department": "",
+      "name": "岡山 晴美",
+      "customerCode": "C-01014"
+    }
+  },
+  {
+    "values": {
+      "postalCode": "890-0053",
+      "address": "鹿児島県鹿児島市中央町 7-7",
+      "company": "南九州システム株式会社",
+      "department": "情報システム課",
+      "name": "鹿児島 健",
+      "customerCode": "C-01015"
+    }
+  }
+]

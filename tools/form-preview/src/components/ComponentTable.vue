@@ -1,0 +1,77 @@
+<script setup lang="ts">
+import { computed, type PropType } from 'vue';
+import { componentRowsOf } from '../inspect/component-rows.js';
+import type { OverlayItem } from '../inspect/measure-sheet.js';
+import { contentNameOf } from '../inspect/overlay-label.js';
+
+/** 帳票の中身（文字・バーコード・画像・表）の一覧。どこに・何を・何文字ぐらい描くかを表で見せる。 */
+const props = defineProps({
+  items: { type: Array as PropType<readonly OverlayItem[]>, required: true },
+  overflowPaths: { type: Object as PropType<ReadonlySet<string>>, required: true },
+  selectedPath: { type: String, default: undefined },
+});
+
+const emit = defineEmits<{ select: [item: OverlayItem] }>();
+
+const rows = computed(() => componentRowsOf(props.items));
+
+function placeOf(item: OverlayItem): string {
+  const { x, y, width, height } = item.boxMm;
+  return `${x.toFixed(1)}, ${y.toFixed(1)} / ${width.toFixed(1)}×${height.toFixed(1)}`;
+}
+
+function referenceOf(item: OverlayItem): string {
+  const content = item.summary.content;
+  return content.kind === 'field' ? content.reference : '';
+}
+</script>
+
+<template>
+  <table class="component-table">
+    <thead>
+      <tr>
+        <th>種類</th>
+        <th>表示するもの</th>
+        <th>位置・大きさ（mm）</th>
+        <th>文字</th>
+        <th>入る目安</th>
+        <th>描いた最長</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr
+        v-for="row in rows"
+        :key="row.item.path"
+        :class="{
+          'component-table__row--selected': row.item.path === selectedPath,
+          'component-table__row--overflow': overflowPaths.has(row.item.path),
+        }"
+        @click="emit('select', row.item)"
+      >
+        <td>{{ row.item.summary.typeLabel }}</td>
+        <td>
+          <div>{{ contentNameOf(row.item.summary) }}</div>
+          <code v-if="referenceOf(row.item) !== ''" class="component-table__ref">{{
+            referenceOf(row.item)
+          }}</code>
+        </td>
+        <td class="component-table__number">{{ placeOf(row.item) }}</td>
+        <td>
+          <template v-if="row.item.summary.textStyle">
+            {{ row.item.summary.textStyle.fontPt }}pt
+            <span v-if="row.item.summary.textStyle.fit !== 'wrap'">
+              · {{ row.item.summary.textStyle.fit }}</span
+            >
+          </template>
+        </td>
+        <td>
+          <div v-for="line in row.capacityLines" :key="line">{{ line }}</div>
+        </td>
+        <td>
+          {{ row.longestText ?? '' }}
+          <span v-if="overflowPaths.has(row.item.path)" class="badge badge--warning">はみ出し</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</template>

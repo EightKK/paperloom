@@ -1,0 +1,117 @@
+{
+  "values": {
+    "orderNo": "MO-2612-00481",
+    "itemCode": "PCB-TC-118B",
+    "itemName": "温度制御基板 ASSY（TC-118 第2版）",
+    "drawingNo": "D-118-02 / B",
+    "quantity": 240,
+    "lotNo": "JP-261207-118",
+    "startDate": "2026-12-07",
+    "dueDate": "2026-12-11",
+    "shipDate": "2026-12-14",
+    "priority": "1",
+    "cautions": "リフロー後 30 分は基板が高温です。素手で触れないこと。ESD リストストラップを必ず着用。",
+    "materials": "プリント基板 PCB-118-02 ×240 ／ NTC サーミスタ 10kΩ ×480 ／ MCU STM-G071 ×240 ／ コネクタ 12極 ×240\nはんだペースト SAC305（ロット S-2611-07）／ コーティング剤 HumiSeal 1B31",
+    "issuedBy": "生産管理課 宮城（2026/12/05 08:10）"
+  },
+  "lists": {
+    "operations": [
+      {
+        "step": 10,
+        "operation": "SMT はんだ印刷",
+        "workCenter": "実装1課",
+        "equipment": "印刷機 SP-03",
+        "standardMinutes": 12.0,
+        "opBarcode": "26120048100010"
+      },
+      {
+        "step": 20,
+        "operation": "部品マウント",
+        "workCenter": "実装1課",
+        "equipment": "マウンタ MT-21",
+        "standardMinutes": 35.5,
+        "opBarcode": "26120048100020"
+      },
+      {
+        "step": 30,
+        "operation": "リフロー",
+        "workCenter": "実装1課",
+        "equipment": "リフロー炉 RF-02",
+        "standardMinutes": 18.0,
+        "opBarcode": "26120048100030"
+      },
+      {
+        "step": 40,
+        "operation": "AOI 外観検査",
+        "workCenter": "実装1課",
+        "equipment": "AOI-05",
+        "standardMinutes": 15.0,
+        "opBarcode": "26120048100040"
+      },
+      {
+        "step": 50,
+        "operation": "リード部品 手挿入",
+        "workCenter": "実装2課",
+        "equipment": "挿入治具 J-2207",
+        "standardMinutes": 42.0,
+        "opBarcode": "26120048100050"
+      },
+      {
+        "step": 60,
+        "operation": "フローはんだ",
+        "workCenter": "実装2課",
+        "equipment": "噴流槽 FL-01",
+        "standardMinutes": 20.0,
+        "opBarcode": "26120048100060"
+      },
+      {
+        "step": 70,
+        "operation": "修正・目視検査",
+        "workCenter": "実装2課",
+        "equipment": "拡大鏡・こて",
+        "standardMinutes": 30.0,
+        "opBarcode": "26120048100070"
+      },
+      {
+        "step": 80,
+        "operation": "ICT 回路検査",
+        "workCenter": "検査課",
+        "equipment": "ICT-03",
+        "standardMinutes": 16.5,
+        "opBarcode": "26120048100080"
+      },
+      {
+        "step": 90,
+        "operation": "ファームウェア書込",
+        "workCenter": "検査課",
+        "equipment": "書込機 PG-04",
+        "standardMinutes": 9.0,
+        "opBarcode": "26120048100090"
+      },
+      {
+        "step": 100,
+        "operation": "機能検査",
+        "workCenter": "検査課",
+        "equipment": "検査治具 FT-118",
+        "standardMinutes": 24.0,
+        "opBarcode": "26120048100100"
+      },
+      {
+        "step": 110,
+        "operation": "防湿コーティング",
+        "workCenter": "仕上課",
+        "equipment": "塗布機 CT-01",
+        "standardMinutes": 22.0,
+        "opBarcode": "26120048100110"
+      },
+      {
+        "step": 120,
+        "operation": "最終外観・梱包",
+        "workCenter": "仕上課",
+        "equipment": "梱包台 3",
+        "standardMinutes": 14.0,
+        "opBarcode": "26120048100120"
+      }
+    ]
+  }
+}

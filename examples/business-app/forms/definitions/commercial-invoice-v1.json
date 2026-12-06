@@ -1,0 +1,1044 @@
+{
+  "$schema": "../../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "commercialInvoice",
+  "version": 1,
+  "title": "Commercial Invoice（英文・紺）",
+  "description": "輸出用の英文インボイス（A4 縦・流し込み型）。書体は Pゴシック（font: pgothic）、色は紺。当事者と取引条件を枠で区切り、明細に HS コード、合計に英字の金額を出す。",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 14
+  },
+  "pagination": {
+    "mode": "flow",
+    "pageNumber": {
+      "position": "bottom-right",
+      "fontPt": 8,
+      "color": "#5a6475"
+    }
+  },
+  "inputs": {
+    "values": {
+      "invoiceNo": {
+        "type": "string",
+        "label": "Invoice No.",
+        "required": true
+      },
+      "invoiceDate": {
+        "type": "date",
+        "label": "Date",
+        "required": true
+      },
+      "orderRef": {
+        "type": "string",
+        "label": "Order Ref."
+      },
+      "shipper": {
+        "type": "string",
+        "label": "Shipper",
+        "required": true
+      },
+      "consignee": {
+        "type": "string",
+        "label": "Consignee",
+        "required": true
+      },
+      "notifyParty": {
+        "type": "string",
+        "label": "Notify party"
+      },
+      "countryOfOrigin": {
+        "type": "string",
+        "label": "Country of origin"
+      },
+      "incoterms": {
+        "type": "string",
+        "label": "Incoterms"
+      },
+      "paymentTerms": {
+        "type": "string",
+        "label": "Payment terms"
+      },
+      "currency": {
+        "type": "string",
+        "label": "Currency",
+        "required": true
+      },
+      "vessel": {
+        "type": "string",
+        "label": "Vessel / flight"
+      },
+      "sailingDate": {
+        "type": "date",
+        "label": "Sailing date"
+      },
+      "portOfLoading": {
+        "type": "string",
+        "label": "Port of loading"
+      },
+      "portOfDischarge": {
+        "type": "string",
+        "label": "Port of discharge"
+      },
+      "shippingMarks": {
+        "type": "string",
+        "label": "Shipping marks"
+      },
+      "amountInWords": {
+        "type": "string",
+        "label": "Total amount in words"
+      },
+      "packages": {
+        "type": "string",
+        "label": "Packages"
+      },
+      "netWeight": {
+        "type": "string",
+        "label": "Net weight"
+      },
+      "grossWeight": {
+        "type": "string",
+        "label": "Gross weight"
+      },
+      "measurement": {
+        "type": "string",
+        "label": "Measurement"
+      },
+      "exporterName": {
+        "type": "string",
+        "label": "Exporter name"
+      },
+      "signatory": {
+        "type": "string",
+        "label": "Signatory"
+      }
+    },
+    "lists": {
+      "lines": {
+        "label": "Lines",
+        "fields": {
+          "no": {
+            "type": "number",
+            "label": "No."
+          },
+          "description": {
+            "type": "string",
+            "label": "Description",
+            "required": true
+          },
+          "hsCode": {
+            "type": "string",
+            "label": "HS code"
+          },
+          "quantity": {
+            "type": "number",
+            "label": "Quantity",
+            "required": true
+          },
+          "unit": {
+            "type": "string",
+            "label": "Unit"
+          },
+          "unitPrice": {
+            "type": "number",
+            "label": "Unit price"
+          },
+          "amount": {
+            "type": "number",
+            "label": "Amount",
+            "required": true
+          }
+        }
+      }
+    }
+  },
+  "font": "pgothic",
+  "formats": {
+    "money": {
+      "type": "number",
+      "fractionDigits": 2
+    },
+    "unitPrice": {
+      "type": "number",
+      "fractionDigits": 3
+    },
+    "quantity": {
+      "type": "number"
+    },
+    "date": {
+      "type": "date",
+      "pattern": "MMM d, yyyy",
+      "locale": "en"
+    }
+  },
+  "body": {
+    "type": "stack",
+    "children": [
+      {
+        "type": "row",
+        "verticalAlign": "bottom",
+        "children": [
+          {
+            "type": "text",
+            "text": "COMMERCIAL INVOICE",
+            "weight": 1,
+            "fontPt": 20,
+            "bold": true,
+            "color": "#1b2a4a"
+          },
+          {
+            "type": "stack",
+            "widthMm": 62,
+            "gapMm": 0.6,
+            "children": [
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Invoice No.",
+                    "widthMm": 24,
+                    "fontPt": 8,
+                    "color": "#5a6475"
+                  },
+                  {
+                    "type": "text",
+                    "field": "invoiceNo",
+                    "weight": 1,
+                    "fontPt": 9.5,
+                    "bold": true,
+                    "align": "right"
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date",
+                    "widthMm": 24,
+                    "fontPt": 8,
+                    "color": "#5a6475"
+                  },
+                  {
+                    "type": "text",
+                    "field": "invoiceDate",
+                    "format": "date",
+                    "weight": 1,
+                    "fontPt": 9.5,
+                    "align": "right"
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Order Ref.",
+                    "widthMm": 24,
+                    "fontPt": 8,
+                    "color": "#5a6475"
+                  },
+                  {
+                    "type": "text",
+                    "field": "orderRef",
+                    "weight": 1,
+                    "fontPt": 9.5,
+                    "align": "right"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "rule",
+        "thicknessMm": 0.8,
+        "color": "#1b2a4a"
+      },
+      {
+        "type": "spacer",
+        "heightMm": 3
+      },
+      {
+        "type": "row",
+        "gapMm": 3,
+        "children": [
+          {
+            "type": "stack",
+            "widthMm": 89.5,
+            "children": [
+              {
+                "type": "box",
+                "widthMm": 89.5,
+                "heightMm": 25,
+                "stroke": "#1b2a4a",
+                "strokeWidthMm": 0.25,
+                "children": [
+                  {
+                    "type": "rect",
+                    "xMm": 0,
+                    "yMm": 0,
+                    "widthMm": 89.5,
+                    "heightMm": 4.5,
+                    "fill": "#e9edf4",
+                    "stroke": "#e9edf4"
+                  },
+                  {
+                    "type": "text",
+                    "text": "SHIPPER / EXPORTER",
+                    "xMm": 1.5,
+                    "yMm": 0,
+                    "widthMm": 86.5,
+                    "heightMm": 4.5,
+                    "fontPt": 7,
+                    "bold": true,
+                    "color": "#1b2a4a",
+                    "verticalAlign": "middle"
+                  },
+                  {
+                    "type": "text",
+                    "field": "shipper",
+                    "xMm": 1.5,
+                    "yMm": 5,
+                    "widthMm": 86.5,
+                    "heightMm": 19.5,
+                    "fontPt": 8.5,
+                    "verticalAlign": "top",
+                    "lineHeight": 1.3
+                  }
+                ]
+              },
+              {
+                "type": "box",
+                "widthMm": 89.5,
+                "heightMm": 25,
+                "stroke": "#1b2a4a",
+                "strokeWidthMm": 0.25,
+                "children": [
+                  {
+                    "type": "rect",
+                    "xMm": 0,
+                    "yMm": 0,
+                    "widthMm": 89.5,
+                    "heightMm": 4.5,
+                    "fill": "#e9edf4",
+                    "stroke": "#e9edf4"
+                  },
+                  {
+                    "type": "text",
+                    "text": "CONSIGNEE",
+                    "xMm": 1.5,
+                    "yMm": 0,
+                    "widthMm": 86.5,
+                    "heightMm": 4.5,
+                    "fontPt": 7,
+                    "bold": true,
+                    "color": "#1b2a4a",
+                    "verticalAlign": "middle"
+                  },
+                  {
+                    "type": "text",
+                    "field": "consignee",
+                    "xMm": 1.5,
+                    "yMm": 5,
+                    "widthMm": 86.5,
+                    "heightMm": 19.5,
+                    "fontPt": 8.5,
+                    "verticalAlign": "top",
+                    "lineHeight": 1.3
+                  }
+                ]
+              },
+              {
+                "type": "box",
+                "widthMm": 89.5,
+                "heightMm": 21,
+                "stroke": "#1b2a4a",
+                "strokeWidthMm": 0.25,
+                "children": [
+                  {
+                    "type": "rect",
+                    "xMm": 0,
+                    "yMm": 0,
+                    "widthMm": 89.5,
+                    "heightMm": 4.5,
+                    "fill": "#e9edf4",
+                    "stroke": "#e9edf4"
+                  },
+                  {
+                    "type": "text",
+                    "text": "NOTIFY PARTY",
+                    "xMm": 1.5,
+                    "yMm": 0,
+                    "widthMm": 86.5,
+                    "heightMm": 4.5,
+                    "fontPt": 7,
+                    "bold": true,
+                    "color": "#1b2a4a",
+                    "verticalAlign": "middle"
+                  },
+                  {
+                    "type": "text",
+                    "field": "notifyParty",
+                    "xMm": 1.5,
+                    "yMm": 5,
+                    "widthMm": 86.5,
+                    "heightMm": 15.5,
+                    "fontPt": 8.5,
+                    "verticalAlign": "top",
+                    "lineHeight": 1.3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "stack",
+            "widthMm": 89.5,
+            "children": [
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "box",
+                    "widthMm": 44.75,
+                    "heightMm": 10,
+                    "stroke": "#1b2a4a",
+                    "strokeWidthMm": 0.25,
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "COUNTRY OF ORIGIN",
+                        "xMm": 1.5,
+                        "yMm": 0.3,
+                        "widthMm": 41.75,
+                        "heightMm": 3.8,
+                        "fontPt": 6.5,
+                        "bold": true,
+                        "color": "#5a6475",
+                        "verticalAlign": "middle"
+                      },
+                      {
+                        "type": "text",
+                        "field": "countryOfOrigin",
+                        "xMm": 1.5,
+                        "yMm": 4.2,
+                        "widthMm": 41.75,
+                        "heightMm": 5.5,
+                        "fontPt": 9,
+                        "fit": "shrink",
+                        "verticalAlign": "middle"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "box",
+                    "widthMm": 44.75,
+                    "heightMm": 10,
+                    "stroke": "#1b2a4a",
+                    "strokeWidthMm": 0.25,
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "TERMS OF DELIVERY",
+                        "xMm": 1.5,
+                        "yMm": 0.3,
+                        "widthMm": 41.75,
+                        "heightMm": 3.8,
+                        "fontPt": 6.5,
+                        "bold": true,
+                        "color": "#5a6475",
+                        "verticalAlign": "middle"
+                      },
+                      {
+                        "type": "text",
+                        "field": "incoterms",
+                        "xMm": 1.5,
+                        "yMm": 4.2,
+                        "widthMm": 41.75,
+                        "heightMm": 5.5,
+                        "fontPt": 9,
+                        "fit": "shrink",
+                        "verticalAlign": "middle"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "box",
+                    "widthMm": 44.75,
+                    "heightMm": 10,
+                    "stroke": "#1b2a4a",
+                    "strokeWidthMm": 0.25,
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "PAYMENT TERMS",
+                        "xMm": 1.5,
+                        "yMm": 0.3,
+                        "widthMm": 41.75,
+                        "heightMm": 3.8,
+                        "fontPt": 6.5,
+                        "bold": true,
+                        "color": "#5a6475",
+                        "verticalAlign": "middle"
+                      },
+                      {
+                        "type": "text",
+                        "field": "paymentTerms",
+                        "xMm": 1.5,
+                        "yMm": 4.2,
+                        "widthMm": 41.75,
+                        "heightMm": 5.5,
+                        "fontPt": 9,
+                        "fit": "shrink",
+                        "verticalAlign": "middle"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "box",
+                    "widthMm": 44.75,
+                    "heightMm": 10,
+                    "stroke": "#1b2a4a",
+                    "strokeWidthMm": 0.25,
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "CURRENCY",
+                        "xMm": 1.5,
+                        "yMm": 0.3,
+                        "widthMm": 41.75,
+                        "heightMm": 3.8,
+                        "fontPt": 6.5,
+                        "bold": true,
+                        "color": "#5a6475",
+                        "verticalAlign": "middle"
+                      },
+                      {
+                        "type": "text",
+                        "field": "currency",
+                        "xMm": 1.5,
+                        "yMm": 4.2,
+                        "widthMm": 41.75,
+                        "heightMm": 5.5,
+                        "fontPt": 9,
+                        "fit": "shrink",
+                        "verticalAlign": "middle"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "box",
+                    "widthMm": 44.75,
+                    "heightMm": 10,
+                    "stroke": "#1b2a4a",
+                    "strokeWidthMm": 0.25,
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "VESSEL / FLIGHT",
+                        "xMm": 1.5,
+                        "yMm": 0.3,
+                        "widthMm": 41.75,
+                        "heightMm": 3.8,
+                        "fontPt": 6.5,
+                        "bold": true,
+                        "color": "#5a6475",
+                        "verticalAlign": "middle"
+                      },
+                      {
+                        "type": "text",
+                        "field": "vessel",
+                        "xMm": 1.5,
+                        "yMm": 4.2,
+                        "widthMm": 41.75,
+                        "heightMm": 5.5,
+                        "fontPt": 9,
+                        "fit": "shrink",
+                        "verticalAlign": "middle"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "box",
+                    "widthMm": 44.75,
+                    "heightMm": 10,
+                    "stroke": "#1b2a4a",
+                    "strokeWidthMm": 0.25,
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "SAILING ON / ABOUT",
+                        "xMm": 1.5,
+                        "yMm": 0.3,
+                        "widthMm": 41.75,
+                        "heightMm": 3.8,
+                        "fontPt": 6.5,
+                        "bold": true,
+                        "color": "#5a6475",
+                        "verticalAlign": "middle"
+                      },
+                      {
+                        "type": "text",
+                        "field": "sailingDate",
+                        "xMm": 1.5,
+                        "yMm": 4.2,
+                        "widthMm": 41.75,
+                        "heightMm": 5.5,
+                        "fontPt": 9,
+                        "fit": "shrink",
+                        "format": "date",
+                        "verticalAlign": "middle"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "box",
+                    "widthMm": 44.75,
+                    "heightMm": 10,
+                    "stroke": "#1b2a4a",
+                    "strokeWidthMm": 0.25,
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "PORT OF LOADING",
+                        "xMm": 1.5,
+                        "yMm": 0.3,
+                        "widthMm": 41.75,
+                        "heightMm": 3.8,
+                        "fontPt": 6.5,
+                        "bold": true,
+                        "color": "#5a6475",
+                        "verticalAlign": "middle"
+                      },
+                      {
+                        "type": "text",
+                        "field": "portOfLoading",
+                        "xMm": 1.5,
+                        "yMm": 4.2,
+                        "widthMm": 41.75,
+                        "heightMm": 5.5,
+                        "fontPt": 9,
+                        "fit": "shrink",
+                        "verticalAlign": "middle"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "box",
+                    "widthMm": 44.75,
+                    "heightMm": 10,
+                    "stroke": "#1b2a4a",
+                    "strokeWidthMm": 0.25,
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "PORT OF DISCHARGE",
+                        "xMm": 1.5,
+                        "yMm": 0.3,
+                        "widthMm": 41.75,
+                        "heightMm": 3.8,
+                        "fontPt": 6.5,
+                        "bold": true,
+                        "color": "#5a6475",
+                        "verticalAlign": "middle"
+                      },
+                      {
+                        "type": "text",
+                        "field": "portOfDischarge",
+                        "xMm": 1.5,
+                        "yMm": 4.2,
+                        "widthMm": 41.75,
+                        "heightMm": 5.5,
+                        "fontPt": 9,
+                        "fit": "shrink",
+                        "verticalAlign": "middle"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "box",
+                "widthMm": 89.5,
+                "heightMm": 31,
+                "stroke": "#1b2a4a",
+                "strokeWidthMm": 0.25,
+                "children": [
+                  {
+                    "type": "rect",
+                    "xMm": 0,
+                    "yMm": 0,
+                    "widthMm": 89.5,
+                    "heightMm": 4.5,
+                    "fill": "#e9edf4",
+                    "stroke": "#e9edf4"
+                  },
+                  {
+                    "type": "text",
+                    "text": "SHIPPING MARKS",
+                    "xMm": 1.5,
+                    "yMm": 0,
+                    "widthMm": 86.5,
+                    "heightMm": 4.5,
+                    "fontPt": 7,
+                    "bold": true,
+                    "color": "#1b2a4a",
+                    "verticalAlign": "middle"
+                  },
+                  {
+                    "type": "text",
+                    "field": "shippingMarks",
+                    "xMm": 1.5,
+                    "yMm": 5,
+                    "widthMm": 86.5,
+                    "heightMm": 25.5,
+                    "fontPt": 8,
+                    "verticalAlign": "top",
+                    "lineHeight": 1.3
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "spacer",
+        "heightMm": 4
+      },
+      {
+        "type": "table",
+        "source": "lines",
+        "fontPt": 8.5,
+        "headerFontPt": 7.5,
+        "headerFill": "#1b2a4a",
+        "headerColor": "#ffffff",
+        "lineColor": "#9aa6bb",
+        "stripeFill": "#f4f6fa",
+        "borders": "horizontal",
+        "columns": [
+          {
+            "header": "No.",
+            "field": "no",
+            "weight": 5,
+            "align": "center"
+          },
+          {
+            "header": "DESCRIPTION OF GOODS",
+            "field": "description",
+            "weight": 42
+          },
+          {
+            "header": "HS CODE",
+            "field": "hsCode",
+            "weight": 13,
+            "align": "center"
+          },
+          {
+            "header": "Q'TY",
+            "field": "quantity",
+            "weight": 10,
+            "align": "right",
+            "format": "quantity"
+          },
+          {
+            "header": "UNIT",
+            "field": "unit",
+            "weight": 7,
+            "align": "center"
+          },
+          {
+            "header": "UNIT PRICE",
+            "field": "unitPrice",
+            "weight": 12,
+            "align": "right",
+            "format": "unitPrice"
+          },
+          {
+            "header": "AMOUNT",
+            "field": "amount",
+            "weight": 14,
+            "align": "right",
+            "format": "money"
+          }
+        ]
+      },
+      {
+        "type": "rule",
+        "thicknessMm": 0.5,
+        "color": "#1b2a4a"
+      },
+      {
+        "type": "row",
+        "gapMm": 2,
+        "children": [
+          {
+            "type": "text",
+            "text": "TOTAL",
+            "weight": 1,
+            "fontPt": 9,
+            "bold": true,
+            "color": "#1b2a4a"
+          },
+          {
+            "type": "text",
+            "field": "$list.lines.sum.quantity",
+            "format": "quantity",
+            "widthMm": 30,
+            "fontPt": 9.5,
+            "bold": true,
+            "align": "right",
+            "suffix": " PCS"
+          },
+          {
+            "type": "text",
+            "field": "currency",
+            "widthMm": 18,
+            "fontPt": 9.5,
+            "bold": true,
+            "align": "right"
+          },
+          {
+            "type": "text",
+            "field": "$list.lines.sum.amount",
+            "format": "money",
+            "widthMm": 30,
+            "fontPt": 11,
+            "bold": true,
+            "align": "right"
+          }
+        ]
+      },
+      {
+        "type": "rule",
+        "thicknessMm": 0.2,
+        "color": "#1b2a4a"
+      },
+      {
+        "type": "spacer",
+        "heightMm": 1.5
+      },
+      {
+        "type": "text",
+        "field": "amountInWords",
+        "prefix": "SAY: ",
+        "fontPt": 8.5,
+        "bold": true,
+        "color": "#1b2a4a"
+      },
+      {
+        "type": "spacer",
+        "heightMm": 4
+      },
+      {
+        "type": "row",
+        "gapMm": 3,
+        "children": [
+          {
+            "type": "box",
+            "widthMm": 43.25,
+            "heightMm": 10,
+            "stroke": "#1b2a4a",
+            "strokeWidthMm": 0.25,
+            "children": [
+              {
+                "type": "text",
+                "text": "PACKAGES",
+                "xMm": 1.5,
+                "yMm": 0.3,
+                "widthMm": 40.25,
+                "heightMm": 3.8,
+                "fontPt": 6.5,
+                "bold": true,
+                "color": "#5a6475",
+                "verticalAlign": "middle"
+              },
+              {
+                "type": "text",
+                "field": "packages",
+                "xMm": 1.5,
+                "yMm": 4.2,
+                "widthMm": 40.25,
+                "heightMm": 5.5,
+                "fontPt": 9,
+                "fit": "shrink",
+                "verticalAlign": "middle"
+              }
+            ]
+          },
+          {
+            "type": "box",
+            "widthMm": 43.25,
+            "heightMm": 10,
+            "stroke": "#1b2a4a",
+            "strokeWidthMm": 0.25,
+            "children": [
+              {
+                "type": "text",
+                "text": "NET WEIGHT",
+                "xMm": 1.5,
+                "yMm": 0.3,
+                "widthMm": 40.25,
+                "heightMm": 3.8,
+                "fontPt": 6.5,
+                "bold": true,
+                "color": "#5a6475",
+                "verticalAlign": "middle"
+              },
+              {
+                "type": "text",
+                "field": "netWeight",
+                "xMm": 1.5,
+                "yMm": 4.2,
+                "widthMm": 40.25,
+                "heightMm": 5.5,
+                "fontPt": 9,
+                "fit": "shrink",
+                "verticalAlign": "middle"
+              }
+            ]
+          },
+          {
+            "type": "box",
+            "widthMm": 43.25,
+            "heightMm": 10,
+            "stroke": "#1b2a4a",
+            "strokeWidthMm": 0.25,
+            "children": [
+              {
+                "type": "text",
+                "text": "GROSS WEIGHT",
+                "xMm": 1.5,
+                "yMm": 0.3,
+                "widthMm": 40.25,
+                "heightMm": 3.8,
+                "fontPt": 6.5,
+                "bold": true,
+                "color": "#5a6475",
+                "verticalAlign": "middle"
+              },
+              {
+                "type": "text",
+                "field": "grossWeight",
+                "xMm": 1.5,
+                "yMm": 4.2,
+                "widthMm": 40.25,
+                "heightMm": 5.5,
+                "fontPt": 9,
+                "fit": "shrink",
+                "verticalAlign": "middle"
+              }
+            ]
+          },
+          {
+            "type": "box",
+            "widthMm": 43.25,
+            "heightMm": 10,
+            "stroke": "#1b2a4a",
+            "strokeWidthMm": 0.25,
+            "children": [
+              {
+                "type": "text",
+                "text": "MEASUREMENT",
+                "xMm": 1.5,
+                "yMm": 0.3,
+                "widthMm": 40.25,
+                "heightMm": 3.8,
+                "fontPt": 6.5,
+                "bold": true,
+                "color": "#5a6475",
+                "verticalAlign": "middle"
+              },
+              {
+                "type": "text",
+                "field": "measurement",
+                "xMm": 1.5,
+                "yMm": 4.2,
+                "widthMm": 40.25,
+                "heightMm": 5.5,
+                "fontPt": 9,
+                "fit": "shrink",
+                "verticalAlign": "middle"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "spacer",
+        "heightMm": 5
+      },
+      {
+        "type": "row",
+        "gapMm": 8,
+        "children": [
+          {
+            "type": "text",
+            "text": "We hereby certify that this invoice shows the actual price of the goods described, that all particulars are true and correct, and that the goods originate in the country stated above.",
+            "weight": 1,
+            "fontPt": 7.5,
+            "color": "#5a6475",
+            "lineHeight": 1.35
+          },
+          {
+            "type": "stack",
+            "widthMm": 70,
+            "gapMm": 1,
+            "children": [
+              {
+                "type": "text",
+                "field": "exporterName",
+                "fontPt": 9,
+                "bold": true,
+                "align": "center"
+              },
+              {
+                "type": "spacer",
+                "heightMm": 12
+              },
+              {
+                "type": "rule",
+                "thicknessMm": 0.25,
+                "color": "#1b2a4a"
+              },
+              {
+                "type": "text",
+                "field": "signatory",
+                "fontPt": 8,
+                "align": "center"
+              },
+              {
+                "type": "text",
+                "text": "Authorized Signature",
+                "fontPt": 7,
+                "color": "#5a6475",
+                "align": "center"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

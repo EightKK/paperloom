@@ -1,0 +1,498 @@
+/*
+ * Paperloom の描画用スタイル。
+ * 長さはすべて mm・pt で指定し、画面と印刷で同じ大きさになるようにする。
+ * 部品ごとの値（色・太さなど）は、要素のスタイルか CSS 変数で渡す。
+ */
+
+.pl-document {
+  font-family: var(--pl-font-family);
+  color: #000;
+  line-height: 1.2;
+  /* 塗りや背景色を、印刷設定の「背景のグラフィック」に関係なく印刷する。 */
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.pl-document *,
+.pl-document *::before,
+.pl-document *::after {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* ---- ページ ---- */
+
+.pl-sheet {
+  position: relative;
+  /* 帳票定義の font は、用紙ごとに --pl-font-family を上書きして指定する。
+     font-family は親で解決された値が引き継がれるので、用紙でもう一度参照する。 */
+  font-family: var(--pl-font-family);
+  width: var(--pl-paper-width);
+  padding: var(--pl-paper-margin);
+  background: #fff;
+}
+
+.pl-sheet--paged {
+  height: var(--pl-paper-height);
+  overflow: hidden;
+}
+
+.pl-sheet--paged > .pl-sheet__content {
+  position: relative;
+  width: var(--pl-content-width);
+  height: var(--pl-content-height);
+  overflow: hidden;
+}
+
+.pl-sheet--flow {
+  min-height: var(--pl-paper-height);
+}
+
+@media screen {
+  .pl-sheet {
+    margin: 0 auto 6mm;
+    box-shadow:
+      0 0.3mm 1.2mm rgb(0 0 0 / 0.18),
+      0 0 0 0.1mm rgb(0 0 0 / 0.12);
+  }
+
+  .pl-sheet:last-child {
+    margin-bottom: 0;
+  }
+}
+
+@media print {
+  /* 用紙の大きさと余白は @page で指定するので、ページの要素は余白を持たない。 */
+  .pl-sheet {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .pl-sheet--paged {
+    height: auto;
+    overflow: visible;
+    break-after: page;
+  }
+
+  /*
+   * 描ける領域ちょうどの高さだと、mm から画面の点への丸めで1ページに収まらず、
+   * 白紙のページが挟まることがある。わずかに低くして防ぐ（Chrome で確認した値）。
+   * 低くした分で下端の部品（罫線・ラベルの枠など）が欠けないよう、切り抜く範囲は描ける領域の全体にする。
+   * overflow: hidden だと箱の高さで切れるので、はみ出しは見せたうえで clip-path で切る。
+   */
+  .pl-sheet--paged > .pl-sheet__content {
+    height: calc(var(--pl-content-height) - var(--pl-print-safety, 0.3mm));
+    overflow: visible;
+    clip-path: inset(0 0 calc(-1 * var(--pl-print-safety, 0.3mm)) 0);
+  }
+
+  .pl-sheet--paged:last-child {
+    break-after: auto;
+  }
+
+  .pl-sheet--flow + .pl-sheet--flow {
+    break-before: page;
+  }
+}
+
+/* ---- 下地・透かし・位置の補正 ---- */
+
+/* 下地は用紙全体に敷く。下地を使う帳票は余白が 0 なので、用紙の要素の左上が用紙の左上になる。 */
+.pl-sheet__background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--pl-paper-width);
+  height: var(--pl-paper-height);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pl-sheet__background > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+/* 透かしは本体（ラベルは1面）の中央に、内容の上へ重ねる。 */
+.pl-watermark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pl-watermark__text {
+  flex: none;
+  line-height: 1.2;
+  white-space: pre;
+}
+
+@media print {
+  .pl-sheet__background--screen-only {
+    display: none;
+  }
+
+  /* プリンタごとの印字位置のずれを補正する（PaperloomDocument の printOffset）。下地は動かさない。 */
+  .pl-sheet__content {
+    translate: var(--pl-print-offset-x, 0) var(--pl-print-offset-y, 0);
+  }
+}
+
+/* ---- 領域 ---- */
+
+.pl-label {
+  position: absolute;
+  overflow: hidden;
+}
+
+/* 画面では、ラベルの面の境目を薄く示す（印刷しない）。 */
+@media screen {
+  .pl-label {
+    outline: 0.1mm dashed #c5d0d3;
+  }
+}
+
+.pl-box {
+  position: relative;
+}
+
+/* 枠線は子の上に重ねた SVG で描き、子の位置をずらさない。 */
+.pl-box__stroke {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pl-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.pl-row {
+  display: flex;
+  flex-direction: row;
+}
+
+/*
+ * flow の帳票の改ページ。Java の描画（FlowLayout）と同じく、途中で分けない部品（layout/flow-break.ts：
+ * 文字・box・row・画像・バーコード・高さを決めた stack など）は、ページに入らなければ次のページへ送る。
+ * 高さを決めない stack・table・spacer は印を持たず、途中で改ページできる（表は行の間。.pl-table tr）。
+ * 1ページより高い部品は、ブラウザが次のページの先頭から描き、ページの境で切って続ける。
+ */
+.pl-sheet--flow .pl-keep-together {
+  break-inside: avoid;
+}
+
+/* 回す部品。外側は用紙の上の枠で、中身をその中央で回す。 */
+.pl-rotated {
+  position: relative;
+  overflow: visible;
+}
+
+/* ---- 文字 ---- */
+
+.pl-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pl-text__content {
+  display: block;
+  /*
+   * 空白と改行文字は書いたとおりに残す（prefix・suffix の空白がまとめられて消えないように）。
+   * 禁則処理は厳しめにする。
+   */
+  white-space: pre-wrap;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+
+.pl-text--cells {
+  position: relative;
+}
+
+.pl-cells {
+  display: flex;
+  flex-wrap: nowrap;
+  white-space: pre;
+}
+
+.pl-cells__cell {
+  flex: none;
+  text-align: center;
+}
+
+.pl-cells__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pl-text--clip > .pl-text__content,
+.pl-text--shrink > .pl-text__content {
+  white-space: pre;
+}
+
+/*
+ * 高さを決めない shrink の文字（layout/text-style.ts の hasShrinkStrut）。枠の高さを、縮める前の大きさの
+ * 行の高さにする（Java の描画と同じ。高さが印字データの長さで変わらないように）。縮める前の大きさの
+ * 見えない文字（支え）を文字と同じ升に重ね、升の高さを支えで決める。縮めた文字の縦の位置は、
+ * 枠の align-items（verticalAlign）で決める。
+ */
+.pl-text--strut {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pl-text--strut > * {
+  grid-area: 1 / 1;
+}
+
+.pl-text__strut {
+  display: block;
+  overflow: hidden;
+  white-space: pre;
+  visibility: hidden;
+}
+
+/* ---- 線・四角形・画像・バーコード ---- */
+
+/*
+ * 線は SVG で描く。CSS の枠線や背景は、印刷すると 1/96 インチ（約 0.265mm）単位に丸められ、
+ * 指定した太さにならないため（layout/stroke.ts）。
+ */
+.pl-shape {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pl-rule {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.pl-rect > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pl-image {
+  overflow: hidden;
+}
+
+.pl-image__content {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pl-barcode {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 1次元バーコードは枠いっぱいに引き伸ばし、2次元バーコードは縦横の比を保つ。 */
+.pl-barcode__image {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  object-fit: fill;
+}
+
+.pl-barcode__image--square {
+  object-fit: contain;
+}
+
+/*
+ * 値の文字は、置き場所（表の列の書体・色・行の太字）に関係なく、帳票全体の書体の黒・標準の太さで描く
+ * （Java の描画と同じ）。空白と改行文字は書いたとおりに残し、折り返さない。
+ */
+.pl-barcode__text {
+  flex: 0 0 auto;
+  font-family: var(--pl-font-family);
+  font-weight: 400;
+  color: #000;
+  line-height: 1.1;
+  text-align: center;
+  white-space: pre;
+  letter-spacing: 0.05em;
+}
+
+/* 描けなかった部品。画面と印刷の両方で、誤りが分かるように目立たせる。 */
+.pl-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0.5mm;
+  overflow: hidden;
+  color: #b00020;
+  font-size: 6pt;
+  background: repeating-linear-gradient(45deg, #fde8e8 0 1mm, #fff 1mm 2mm);
+  outline: 0.2mm dashed #b00020;
+  outline-offset: -0.2mm;
+}
+
+/* ---- 流し込み型の表 ---- */
+
+.pl-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/*
+ * 見出し・セル・emptyText の文字は、text の部品と同じく空白と改行文字を書いたとおりに残して折り返す
+ * （Java の描画と同じ。padStart で埋めた空白や、値の中の改行が消えないように）。
+ */
+.pl-table th,
+.pl-table td {
+  padding: var(--pl-table-cell-padding);
+  vertical-align: top;
+  white-space: pre-wrap;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+
+/* 1次元バーコードの列は、隣の列の文字が読み取りの邪魔をしないよう左右を広く空ける。 */
+.pl-table td.pl-table__linear-barcode {
+  padding-left: calc(var(--pl-table-cell-padding) + 1mm);
+  padding-right: calc(var(--pl-table-cell-padding) + 1mm);
+}
+
+.pl-table th {
+  font-size: var(--pl-table-header-font-size, inherit);
+  font-weight: 700;
+  color: var(--pl-table-header-color, inherit);
+  background: var(--pl-table-header-fill, transparent);
+}
+
+/* 偶数件目の行。2段の明細では1件が2つの tr になるので、tr の順番ではなく件ごとの印で敷く。 */
+.pl-table tr.pl-table__stripe > td {
+  background-color: var(--pl-table-stripe-fill, transparent);
+}
+
+/* 見出しをページごとに繰り返し、行の途中で改ページしない。 */
+.pl-table thead {
+  display: table-header-group;
+}
+
+.pl-table tr {
+  break-inside: avoid;
+}
+
+/*
+ * 2段の明細の上段の後では改ページしない（1件の上段と下段を同じページに置く）。
+ * rowspan のセルがあれば Chrome は分けないが、すべての列に下段がある表には rowspan のセルがないため。
+ */
+.pl-table tr.pl-table__upper {
+  break-after: avoid;
+}
+
+.pl-table--all th,
+.pl-table--all td {
+  border: var(--pl-table-line);
+}
+
+.pl-table--horizontal th,
+.pl-table--horizontal td {
+  border-bottom: var(--pl-table-line);
+}
+
+.pl-table--horizontal thead th {
+  border-top: var(--pl-table-line);
+}
+
+.pl-table--outer {
+  border: var(--pl-table-line);
+}
+
+/* 見出しの下の線。2段の見出しでは、下段の行と、上下2段をつないだセルの下にだけ引く。 */
+.pl-table--outer thead tr:last-child th,
+.pl-table--outer thead th[rowspan] {
+  border-bottom: var(--pl-table-line);
+}
+
+/* ---- 固定行数の表 ---- */
+
+.pl-fixed-table {
+  position: absolute;
+}
+
+.pl-fixed-table__header-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+.pl-fixed-table__row-fill {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+
+.pl-fixed-table__grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* セルの左右の余白は、表の部品が CSS 変数で渡す（既定値は DEFAULTS.tableCellPaddingMm）。 */
+.pl-cell {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 var(--pl-table-cell-padding);
+  overflow: hidden;
+}
+
+.pl-cell__content {
+  display: block;
+  line-height: 1.15;
+  white-space: pre;
+}
+
+/* 折り返してから縮小するセル（fit: wrapShrink）。折り返しの規則は text の部品と同じ。 */
+.pl-cell--wrap-shrink > .pl-cell__content {
+  white-space: pre-wrap;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+
+/* ---- 利用側のアプリ用 ---- */
+
+/* 印刷しない画面の部品に付ける。 */
+@media print {
+  .pl-screen-only {
+    display: none !important;
+  }
+}

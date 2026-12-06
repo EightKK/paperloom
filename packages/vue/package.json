@@ -1,0 +1,30 @@
+{
+  "name": "@paperloom/vue",
+  "version": "0.1.0",
+  "description": "帳票定義をVueの画面部品として描画し、ブラウザの印刷機能で出力するパッケージ",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": "./dist/paperloom.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build && vue-tsc -p tsconfig.build.json",
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@paperloom/core": "0.1.0"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  }
+}

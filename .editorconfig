@@ -1,0 +1,17 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Windows PowerShell 5.1 は BOM のない UTF-8 を読み違えるため、BOM を付ける
+[*.ps1]
+charset = utf-8-bom
+
+# cmd.exe は LF だけの改行で誤動作することがある
+[*.cmd]
+end_of_line = crlf

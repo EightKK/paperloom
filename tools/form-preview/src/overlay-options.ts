@@ -1,0 +1,28 @@
+import type { OverlayItem } from './inspect/measure-sheet.js';
+
+/** 帳票に重ねて表示するものの切り替え。 */
+export interface OverlayOptions {
+  /** 文字・バーコード・画像・表の枠。 */
+  readonly outlines: boolean;
+  /** 枠の札（項目名）。 */
+  readonly labels: boolean;
+  /** 札に入る文字数の目安を付けるか。 */
+  readonly capacity: boolean;
+  /** box・stack・row と線・四角形の枠。 */
+  readonly structure: boolean;
+}
+
+export const DEFAULT_OVERLAY_OPTIONS: OverlayOptions = {
+  outlines: true,
+  labels: true,
+  capacity: true,
+  structure: false,
+};
+
+/** 画面で選んだ部品。どの帳票のどの描画結果かを持つ。 */
+export interface SelectedComponent {
+  readonly formTitle: string;
+  readonly cardKey: string;
+  readonly item: OverlayItem;
+  readonly isOverflowing: boolean;
+}

@@ -1,0 +1,49 @@
+{
+  "description": "郵便のカスタマバーコード（japanpost）の67本のバーの形を、core と Java（packages/pdfbox）で突き合わせる。F は上下に伸びるバー、A は上だけ、D は下だけ、T はタイミングバー（短いバー）。bars は Java の JapanPost の出力。チェックディジットは「合計が19の倍数になる数」で、合計がもともと19の倍数なら 0（300）。bwip-js（BWIPP）はこの場合にスタートコードを描くので、core は bwip-js の結果をそのまま使わない。1050011-3-5-8 と 1050011 がその場合",
+  "cases": [
+    {
+      "value": "1050011-3-5-8",
+      "bars": "FDFFTFTTFTFFTTFTTFFTFFTTFTDFATFTFTFTFTADFTDATDATDATDATDATDATDAFTTDF"
+    },
+    {
+      "value": "1050011",
+      "bars": "FDFFTFTTFTFFTTFTTFFTFFTTDATDATDATDATDATDATDATDATDATDATDATDATDAFTTDF"
+    },
+    {
+      "value": "2630023-2-5-503",
+      "bars": "FDFDADAFDFAFTTFTTFDADFATFTFDATFTFTFTFTFTFFTTDFATDATDATDATDATDAFDADF"
+    },
+    {
+      "value": "0640941-3-0-2",
+      "bars": "FDFTTDAFFADFTTTFFFADFFTTFTDFATFTFTTTFTFDATDATDATDATDATDATDATDATDADF"
+    },
+    {
+      "value": "9810001-13-1",
+      "bars": "FDTFFADFFFTFTTFTTFTTFFTTFTFFTDFATFTFFTTDATDATDATDATDATDATDATDAATDDF"
+    },
+    {
+      "value": "1000013-1-3-1",
+      "bars": "FDFFTFTTFTTFTTFTTFFTDFATFTFFTTFTDFATFTFFTTDATDATDATDATDATDATDATDADF"
+    },
+    {
+      "value": "0150113-3-3",
+      "bars": "FDFTTFFTFTFFTTFFTFFTDFATFTDFATFTDFATDATDATDATDATDATDATDATDATDAADFDF"
+    },
+    {
+      "value": "4910001-1-A3",
+      "bars": "FDFADTFFFFTFTTFTTFTTFFTTFTFFTTFTDATFTTDFATDATDATDATDATDATDATDAFADDF"
+    },
+    {
+      "value": "1060032-3-2-11-2F",
+      "bars": "FDFFTFTTDAFFTTFTTDFAFDATFTDFATFTFDATFTFFTFFTTFTFDADATFTFTDATDATFFDF"
+    },
+    {
+      "value": "1830001",
+      "bars": "FDFFTADFDFAFTTFTTFTTFFTTDATDATDATDATDATDATDATDATDATDATDATDATDATDADF"
+    },
+    {
+      "value": "2",
+      "bars": "FDFDATDATDATDATDATDATDATDATDATDATDATDATDATDATDATDATDATDATDATDATTFDF"
+    }
+  ]
+}

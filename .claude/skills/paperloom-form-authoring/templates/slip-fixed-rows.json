@@ -1,0 +1,369 @@
+{
+  "formatVersion": 1,
+  "id": "templateSlip",
+  "version": 1,
+  "title": "伝票",
+  "description": "Template: A5 landscape slip. 10 rows per page, page sum (頁計), carried sum (繰越), grand total, page N / M.",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 148,
+    "marginMm": 8
+  },
+  "pagination": {
+    "mode": "fixedRows",
+    "list": "lines",
+    "rowsPerPage": 10
+  },
+  "inputs": {
+    "values": {
+      "slipNo": {
+        "type": "string",
+        "label": "伝票番号",
+        "required": true
+      },
+      "slipDate": {
+        "type": "date",
+        "label": "日付",
+        "required": true
+      },
+      "recipientName": {
+        "type": "string",
+        "label": "宛先",
+        "required": true
+      },
+      "recipientAddress": {
+        "type": "string",
+        "label": "住所"
+      },
+      "issuerName": {
+        "type": "string",
+        "label": "発行元",
+        "required": true
+      }
+    },
+    "lists": {
+      "lines": {
+        "label": "明細",
+        "fields": {
+          "line": {
+            "type": "number",
+            "label": "行"
+          },
+          "itemCode": {
+            "type": "string",
+            "label": "品目コード",
+            "required": true
+          },
+          "itemName": {
+            "type": "string",
+            "label": "品名"
+          },
+          "quantity": {
+            "type": "number",
+            "label": "数量",
+            "required": true
+          },
+          "unit": {
+            "type": "string",
+            "label": "単位"
+          },
+          "remarks": {
+            "type": "string",
+            "label": "備考"
+          }
+        }
+      }
+    }
+  },
+  "formats": {
+    "date": {
+      "type": "date",
+      "pattern": "yyyy年M月d日"
+    },
+    "quantity": {
+      "type": "number"
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "text",
+        "text": "伝　票",
+        "xMm": 0,
+        "yMm": 0,
+        "widthMm": 50,
+        "heightMm": 8,
+        "fontPt": 16,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "伝票番号",
+        "xMm": 120,
+        "yMm": 0,
+        "widthMm": 16,
+        "heightMm": 4,
+        "fontPt": 7.5,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "slipNo",
+        "xMm": 138,
+        "yMm": 0,
+        "widthMm": 36,
+        "heightMm": 4,
+        "fontPt": 9,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "日付",
+        "xMm": 120,
+        "yMm": 4.5,
+        "widthMm": 16,
+        "heightMm": 4,
+        "fontPt": 7.5,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "slipDate",
+        "format": "date",
+        "xMm": 138,
+        "yMm": 4.5,
+        "widthMm": 36,
+        "heightMm": 4,
+        "fontPt": 9,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.number",
+        "suffix": " /",
+        "xMm": 176,
+        "yMm": 0,
+        "widthMm": 10,
+        "heightMm": 4,
+        "fontPt": 8,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.count",
+        "prefix": " ",
+        "xMm": 186,
+        "yMm": 0,
+        "widthMm": 8,
+        "heightMm": 4,
+        "fontPt": 8,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 10,
+        "widthMm": 110,
+        "heightMm": 11,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.3
+      },
+      {
+        "type": "text",
+        "field": "recipientName",
+        "suffix": " 御中",
+        "xMm": 2,
+        "yMm": 10.5,
+        "widthMm": 106,
+        "heightMm": 5.5,
+        "fontPt": 11,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "recipientAddress",
+        "xMm": 2,
+        "yMm": 16,
+        "widthMm": 106,
+        "heightMm": 4.5,
+        "fontPt": 8,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "issuerName",
+        "xMm": 120,
+        "yMm": 12,
+        "widthMm": 74,
+        "heightMm": 6,
+        "fontPt": 10,
+        "bold": true,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "id": "lineTable",
+        "type": "fixedTable",
+        "source": "lines",
+        "xMm": 0,
+        "yMm": 24,
+        "headerHeightMm": 6,
+        "rowHeightMm": 7,
+        "fontPt": 9,
+        "headerFill": "#e9eff1",
+        "lineColor": "#000000",
+        "columns": [
+          {
+            "header": "No.",
+            "field": "line",
+            "widthMm": 10,
+            "align": "center",
+            "format": {
+              "type": "number"
+            }
+          },
+          {
+            "header": "品目コード",
+            "field": "itemCode",
+            "widthMm": 36
+          },
+          {
+            "header": "品名",
+            "field": "itemName",
+            "widthMm": 76
+          },
+          {
+            "header": "数量",
+            "field": "quantity",
+            "widthMm": 26,
+            "align": "right",
+            "format": "quantity"
+          },
+          {
+            "header": "単位",
+            "field": "unit",
+            "widthMm": 12,
+            "align": "center"
+          },
+          {
+            "header": "備考",
+            "field": "remarks",
+            "widthMm": 34
+          }
+        ]
+      },
+      {
+        "type": "rect",
+        "xMm": 114,
+        "yMm": 104,
+        "widthMm": 80,
+        "heightMm": 24,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.3
+      },
+      {
+        "type": "line",
+        "xMm": 114,
+        "yMm": 112,
+        "toXMm": 194,
+        "toYMm": 112
+      },
+      {
+        "type": "line",
+        "xMm": 114,
+        "yMm": 120,
+        "toXMm": 194,
+        "toYMm": 120
+      },
+      {
+        "type": "line",
+        "xMm": 144,
+        "yMm": 104,
+        "toXMm": 144,
+        "toYMm": 128
+      },
+      {
+        "type": "text",
+        "text": "前頁より繰越",
+        "xMm": 116,
+        "yMm": 104,
+        "widthMm": 26,
+        "heightMm": 8,
+        "fontPt": 8,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.carriedSum.quantity",
+        "format": "quantity",
+        "xMm": 146,
+        "yMm": 104,
+        "widthMm": 46,
+        "heightMm": 8,
+        "fontPt": 9.5,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "頁計",
+        "xMm": 116,
+        "yMm": 112,
+        "widthMm": 26,
+        "heightMm": 8,
+        "fontPt": 8,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.sum.quantity",
+        "format": "quantity",
+        "xMm": 146,
+        "yMm": 112,
+        "widthMm": 46,
+        "heightMm": 8,
+        "fontPt": 9.5,
+        "bold": true,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "合計",
+        "xMm": 116,
+        "yMm": 120,
+        "widthMm": 26,
+        "heightMm": 8,
+        "fontPt": 8,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$list.lines.sum.quantity",
+        "format": "quantity",
+        "xMm": 146,
+        "yMm": 120,
+        "widthMm": 46,
+        "heightMm": 8,
+        "fontPt": 9.5,
+        "bold": true,
+        "align": "right",
+        "verticalAlign": "middle"
+      }
+    ]
+  }
+}

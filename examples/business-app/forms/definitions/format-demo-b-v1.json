@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../schema/form-variant.schema.json",
+  "formatVersion": 1,
+  "id": "formatDemoB",
+  "version": 1,
+  "title": "書式の例：設定B（海外向け）",
+  "description": "設定A（format-demo-a-v1.json）の本体をそのまま使い、書式と文言だけを海外向けに変えた派生定義。",
+  "extends": "./format-demo-a-v1.json",
+  "formats": {
+    "date": {
+      "type": "date",
+      "pattern": "yyyy-MM-dd"
+    },
+    "quantity": {
+      "type": "number",
+      "grouping": false
+    },
+    "signed": {
+      "type": "number",
+      "negative": "parentheses"
+    },
+    "itemCode": {
+      "type": "text",
+      "padStart": {
+        "length": 10
+      }
+    },
+    "status": {
+      "type": "map",
+      "entries": {
+        "1": "Received",
+        "2": "Shipped",
+        "3": "On hold"
+      },
+      "fallback": "Unknown"
+    }
+  },
+  "texts": {
+    "title": "Shipping notice",
+    "honorific": "",
+    "labelDate": "Date",
+    "labelQuantity": "Quantity",
+    "labelAdjustment": "Adjustment",
+    "labelItemCode": "Item code",
+    "labelStatus": "Status",
+    "unitPieces": "pcs",
+    "note": "Formats and wording come from formats and texts at the top of the form definition."
+  }
+}

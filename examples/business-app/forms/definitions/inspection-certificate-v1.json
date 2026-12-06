@@ -1,0 +1,1231 @@
+{
+  "$schema": "../../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "inspectionCertificate",
+  "version": 1,
+  "title": "検査成績書",
+  "description": "検査成績書（A4 縦）。検査の条件・検査結果（1ページ16行）・総合判定・承認欄。文言・表の見出し・日付と判定の書式はすべて texts・formats に置き、英語版は派生定義（inspection-certificate-en-v1.json）で作る。",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 12
+  },
+  "pagination": {
+    "mode": "fixedRows",
+    "list": "items",
+    "rowsPerPage": 16
+  },
+  "inputs": {
+    "values": {
+      "certificateNo": {
+        "type": "string",
+        "label": "発行番号",
+        "required": true
+      },
+      "issueDate": {
+        "type": "date",
+        "label": "発行日",
+        "required": true
+      },
+      "customerName": {
+        "type": "string",
+        "label": "宛先",
+        "required": true
+      },
+      "issuerName": {
+        "type": "string",
+        "label": "発行者",
+        "required": true
+      },
+      "issuerDepartment": {
+        "type": "string",
+        "label": "発行部署"
+      },
+      "issuerAddress": {
+        "type": "string",
+        "label": "発行者住所"
+      },
+      "productName": {
+        "type": "string",
+        "label": "製品名",
+        "required": true
+      },
+      "modelNo": {
+        "type": "string",
+        "label": "型式",
+        "required": true
+      },
+      "lotNo": {
+        "type": "string",
+        "label": "製造ロット",
+        "required": true
+      },
+      "quantity": {
+        "type": "number",
+        "label": "数量"
+      },
+      "inspectionDate": {
+        "type": "date",
+        "label": "検査年月日",
+        "required": true
+      },
+      "inspectionPlace": {
+        "type": "string",
+        "label": "検査場所"
+      },
+      "specDocument": {
+        "type": "string",
+        "label": "検査規格"
+      },
+      "sampleSize": {
+        "type": "number",
+        "label": "抜取数"
+      },
+      "environment": {
+        "type": "string",
+        "label": "検査環境"
+      },
+      "inspectorName": {
+        "type": "string",
+        "label": "検査員"
+      },
+      "instruments": {
+        "type": "string",
+        "label": "使用検査装置（改行で区切る）"
+      },
+      "overallResult": {
+        "type": "string",
+        "label": "総合判定（PASS・FAIL）",
+        "required": true
+      },
+      "remarks": {
+        "type": "string",
+        "label": "特記事項"
+      },
+      "approvedBy": {
+        "type": "string",
+        "label": "承認者"
+      },
+      "checkedBy": {
+        "type": "string",
+        "label": "確認者"
+      },
+      "preparedBy": {
+        "type": "string",
+        "label": "作成者"
+      }
+    },
+    "lists": {
+      "items": {
+        "label": "検査項目",
+        "fields": {
+          "no": {
+            "type": "number",
+            "label": "No."
+          },
+          "itemName": {
+            "type": "string",
+            "label": "検査項目",
+            "required": true
+          },
+          "method": {
+            "type": "string",
+            "label": "検査方法"
+          },
+          "specification": {
+            "type": "string",
+            "label": "規格値"
+          },
+          "minValue": {
+            "type": "string",
+            "label": "測定値 最小（桁数は項目ごとにアプリがそろえる）"
+          },
+          "maxValue": {
+            "type": "string",
+            "label": "測定値 最大"
+          },
+          "n": {
+            "type": "number",
+            "label": "測定数"
+          },
+          "judgement": {
+            "type": "string",
+            "label": "判定（OK・NG）",
+            "required": true
+          },
+          "note": {
+            "type": "string",
+            "label": "備考"
+          }
+        }
+      }
+    }
+  },
+  "formats": {
+    "date": {
+      "type": "date",
+      "pattern": "yyyy年M月d日"
+    },
+    "quantity": {
+      "type": "number"
+    },
+    "judgement": {
+      "type": "map",
+      "entries": {
+        "OK": "合格",
+        "NG": "不合格"
+      },
+      "fallback": "－"
+    },
+    "overall": {
+      "type": "map",
+      "entries": {
+        "PASS": "合 格",
+        "FAIL": "不合格"
+      },
+      "fallback": "保 留"
+    }
+  },
+  "texts": {
+    "title": "検 査 成 績 書",
+    "honorific": "御中",
+    "statement": "下記のとおり検査を行い、その結果を報告いたします。",
+    "labelIssueNo": "発行番号",
+    "labelIssueDate": "発行日",
+    "labelProduct": "製品名",
+    "labelModel": "型式",
+    "labelLot": "製造ロット",
+    "labelQuantity": "数量",
+    "labelInspectionDate": "検査年月日",
+    "labelPlace": "検査場所",
+    "labelSpec": "検査規格",
+    "labelSample": "抜取数",
+    "labelEnvironment": "検査環境",
+    "labelInspector": "検査員",
+    "labelInstruments": "使用検査装置",
+    "unitPieces": "個",
+    "sectionResults": "検査結果",
+    "colNo": "No.",
+    "colItem": "検査項目",
+    "colMethod": "検査方法",
+    "colSpec": "規格値",
+    "colMin": "測定値 最小",
+    "colMax": "測定値 最大",
+    "colN": "n",
+    "colJudge": "判定",
+    "colNote": "備考",
+    "labelOverall": "総合判定",
+    "labelRemarks": "特記事項",
+    "labelApproved": "承認",
+    "labelChecked": "確認",
+    "labelPrepared": "作成",
+    "footerNote": "本成績書の一部のみを複製することを禁じます。",
+    "formNo": "様式 QF-0123-01"
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "image",
+        "src": "images/aoba-logo.png",
+        "alt": "AOBA",
+        "xMm": 0,
+        "yMm": 0,
+        "widthMm": 26,
+        "heightMm": 9.5
+      },
+      {
+        "type": "text",
+        "field": "$text.title",
+        "xMm": 30,
+        "yMm": 0,
+        "widthMm": 126,
+        "heightMm": 10,
+        "fontPt": 19,
+        "bold": true,
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.number",
+        "xMm": 156,
+        "yMm": 0,
+        "widthMm": 22.5,
+        "heightMm": 5,
+        "fontPt": 8,
+        "suffix": " /",
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.count",
+        "xMm": 178.5,
+        "yMm": 0,
+        "widthMm": 7.5,
+        "heightMm": 5,
+        "fontPt": 8,
+        "prefix": " ",
+        "align": "left",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "row",
+        "description": "宛先と敬称",
+        "xMm": 0,
+        "yMm": 14,
+        "widthMm": 110,
+        "heightMm": 7,
+        "gapMm": 2,
+        "verticalAlign": "bottom",
+        "children": [
+          {
+            "type": "text",
+            "field": "customerName",
+            "fontPt": 13,
+            "bold": true
+          },
+          {
+            "type": "text",
+            "field": "$text.honorific",
+            "fontPt": 11
+          }
+        ]
+      },
+      {
+        "type": "line",
+        "xMm": 0,
+        "yMm": 22,
+        "toXMm": 110,
+        "toYMm": 22,
+        "thicknessMm": 0.35
+      },
+      {
+        "type": "text",
+        "field": "$text.statement",
+        "xMm": 0,
+        "yMm": 24,
+        "widthMm": 110,
+        "heightMm": 10,
+        "fontPt": 8.5,
+        "verticalAlign": "top"
+      },
+      {
+        "type": "text",
+        "field": "$text.labelIssueNo",
+        "xMm": 118,
+        "yMm": 13.0,
+        "widthMm": 24,
+        "heightMm": 5,
+        "fontPt": 7.5,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "certificateNo",
+        "xMm": 142,
+        "yMm": 13.0,
+        "widthMm": 44,
+        "heightMm": 5,
+        "fontPt": 9,
+        "bold": true,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$text.labelIssueDate",
+        "xMm": 118,
+        "yMm": 18.5,
+        "widthMm": 24,
+        "heightMm": 5,
+        "fontPt": 7.5,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "issueDate",
+        "xMm": 142,
+        "yMm": 18.5,
+        "widthMm": 44,
+        "heightMm": 5,
+        "fontPt": 9,
+        "bold": true,
+        "align": "right",
+        "format": "date",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "issuerName",
+        "xMm": 118,
+        "yMm": 25,
+        "widthMm": 68,
+        "heightMm": 5,
+        "fontPt": 10,
+        "bold": true,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "issuerDepartment",
+        "xMm": 118,
+        "yMm": 30,
+        "widthMm": 68,
+        "heightMm": 4.5,
+        "fontPt": 8,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "issuerAddress",
+        "xMm": 118,
+        "yMm": 34.5,
+        "widthMm": 68,
+        "heightMm": 4.5,
+        "fontPt": 7.5,
+        "align": "right",
+        "fit": "shrink",
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 43,
+        "widthMm": 24,
+        "heightMm": 7,
+        "fill": "#eef2f2",
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "$text.labelProduct",
+        "xMm": 1,
+        "yMm": 43,
+        "widthMm": 22,
+        "heightMm": 7,
+        "fontPt": 7.5,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 24,
+        "yMm": 43,
+        "widthMm": 69,
+        "heightMm": 7,
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "productName",
+        "xMm": 25.2,
+        "yMm": 43,
+        "widthMm": 67,
+        "heightMm": 7,
+        "fontPt": 9,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 93,
+        "yMm": 43,
+        "widthMm": 24,
+        "heightMm": 7,
+        "fill": "#eef2f2",
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "$text.labelModel",
+        "xMm": 94,
+        "yMm": 43,
+        "widthMm": 22,
+        "heightMm": 7,
+        "fontPt": 7.5,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 117,
+        "yMm": 43,
+        "widthMm": 69,
+        "heightMm": 7,
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "modelNo",
+        "xMm": 118.2,
+        "yMm": 43,
+        "widthMm": 67,
+        "heightMm": 7,
+        "fontPt": 9,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 50,
+        "widthMm": 24,
+        "heightMm": 7,
+        "fill": "#eef2f2",
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "$text.labelLot",
+        "xMm": 1,
+        "yMm": 50,
+        "widthMm": 22,
+        "heightMm": 7,
+        "fontPt": 7.5,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 24,
+        "yMm": 50,
+        "widthMm": 69,
+        "heightMm": 7,
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "lotNo",
+        "xMm": 25.2,
+        "yMm": 50,
+        "widthMm": 67,
+        "heightMm": 7,
+        "fontPt": 9,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 93,
+        "yMm": 50,
+        "widthMm": 24,
+        "heightMm": 7,
+        "fill": "#eef2f2",
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "$text.labelQuantity",
+        "xMm": 94,
+        "yMm": 50,
+        "widthMm": 22,
+        "heightMm": 7,
+        "fontPt": 7.5,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 117,
+        "yMm": 50,
+        "widthMm": 69,
+        "heightMm": 7,
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "quantity",
+        "xMm": 118.2,
+        "yMm": 50,
+        "widthMm": 57,
+        "heightMm": 7,
+        "fontPt": 9,
+        "fit": "shrink",
+        "format": "quantity",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$text.unitPieces",
+        "xMm": 175.2,
+        "yMm": 50,
+        "widthMm": 9,
+        "heightMm": 7,
+        "fontPt": 8,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 57,
+        "widthMm": 24,
+        "heightMm": 7,
+        "fill": "#eef2f2",
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "$text.labelInspectionDate",
+        "xMm": 1,
+        "yMm": 57,
+        "widthMm": 22,
+        "heightMm": 7,
+        "fontPt": 7.5,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 24,
+        "yMm": 57,
+        "widthMm": 69,
+        "heightMm": 7,
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "inspectionDate",
+        "xMm": 25.2,
+        "yMm": 57,
+        "widthMm": 67,
+        "heightMm": 7,
+        "fontPt": 9,
+        "fit": "shrink",
+        "format": "date",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 93,
+        "yMm": 57,
+        "widthMm": 24,
+        "heightMm": 7,
+        "fill": "#eef2f2",
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "$text.labelPlace",
+        "xMm": 94,
+        "yMm": 57,
+        "widthMm": 22,
+        "heightMm": 7,
+        "fontPt": 7.5,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 117,
+        "yMm": 57,
+        "widthMm": 69,
+        "heightMm": 7,
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "inspectionPlace",
+        "xMm": 118.2,
+        "yMm": 57,
+        "widthMm": 67,
+        "heightMm": 7,
+        "fontPt": 9,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 64,
+        "widthMm": 24,
+        "heightMm": 7,
+        "fill": "#eef2f2",
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "$text.labelSpec",
+        "xMm": 1,
+        "yMm": 64,
+        "widthMm": 22,
+        "heightMm": 7,
+        "fontPt": 7.5,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 24,
+        "yMm": 64,
+        "widthMm": 69,
+        "heightMm": 7,
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "specDocument",
+        "xMm": 25.2,
+        "yMm": 64,
+        "widthMm": 67,
+        "heightMm": 7,
+        "fontPt": 9,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 93,
+        "yMm": 64,
+        "widthMm": 24,
+        "heightMm": 7,
+        "fill": "#eef2f2",
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "$text.labelSample",
+        "xMm": 94,
+        "yMm": 64,
+        "widthMm": 22,
+        "heightMm": 7,
+        "fontPt": 7.5,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 117,
+        "yMm": 64,
+        "widthMm": 69,
+        "heightMm": 7,
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "sampleSize",
+        "xMm": 118.2,
+        "yMm": 64,
+        "widthMm": 57,
+        "heightMm": 7,
+        "fontPt": 9,
+        "fit": "shrink",
+        "format": "quantity",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$text.unitPieces",
+        "xMm": 175.2,
+        "yMm": 64,
+        "widthMm": 9,
+        "heightMm": 7,
+        "fontPt": 8,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 71,
+        "widthMm": 24,
+        "heightMm": 7,
+        "fill": "#eef2f2",
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "$text.labelEnvironment",
+        "xMm": 1,
+        "yMm": 71,
+        "widthMm": 22,
+        "heightMm": 7,
+        "fontPt": 7.5,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 24,
+        "yMm": 71,
+        "widthMm": 69,
+        "heightMm": 7,
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "environment",
+        "xMm": 25.2,
+        "yMm": 71,
+        "widthMm": 67,
+        "heightMm": 7,
+        "fontPt": 9,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 93,
+        "yMm": 71,
+        "widthMm": 24,
+        "heightMm": 7,
+        "fill": "#eef2f2",
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "$text.labelInspector",
+        "xMm": 94,
+        "yMm": 71,
+        "widthMm": 22,
+        "heightMm": 7,
+        "fontPt": 7.5,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 117,
+        "yMm": 71,
+        "widthMm": 69,
+        "heightMm": 7,
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "inspectorName",
+        "xMm": 118.2,
+        "yMm": 71,
+        "widthMm": 67,
+        "heightMm": 7,
+        "fontPt": 9,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 78,
+        "widthMm": 24,
+        "heightMm": 13,
+        "fill": "#eef2f2",
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "$text.labelInstruments",
+        "xMm": 1,
+        "yMm": 78,
+        "widthMm": 22,
+        "heightMm": 13,
+        "fontPt": 7.5,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 24,
+        "yMm": 78,
+        "widthMm": 162,
+        "heightMm": 13,
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "instruments",
+        "xMm": 25.2,
+        "yMm": 78.6,
+        "widthMm": 159.6,
+        "heightMm": 12,
+        "fontPt": 7.5,
+        "verticalAlign": "top",
+        "lineHeight": 1.3
+      },
+      {
+        "type": "text",
+        "field": "$text.sectionResults",
+        "xMm": 0,
+        "yMm": 94,
+        "widthMm": 80,
+        "heightMm": 6,
+        "fontPt": 10,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "fixedTable",
+        "description": "検査項目。1ページ16行で、17行目からは次のページになる",
+        "xMm": 0,
+        "yMm": 100.5,
+        "source": "items",
+        "rowHeightMm": 7.5,
+        "headerHeightMm": 7.5,
+        "fontPt": 8,
+        "headerFontPt": 7.5,
+        "lineMm": 0.2,
+        "headerFill": "#eef2f2",
+        "columns": [
+          {
+            "header": "$text.colNo",
+            "field": "no",
+            "widthMm": 8,
+            "align": "center"
+          },
+          {
+            "header": "$text.colItem",
+            "field": "itemName",
+            "widthMm": 40,
+            "align": "left"
+          },
+          {
+            "header": "$text.colMethod",
+            "field": "method",
+            "widthMm": 24,
+            "align": "left"
+          },
+          {
+            "header": "$text.colSpec",
+            "field": "specification",
+            "widthMm": 32,
+            "align": "center"
+          },
+          {
+            "header": "$text.colMin",
+            "field": "minValue",
+            "widthMm": 18,
+            "align": "right"
+          },
+          {
+            "header": "$text.colMax",
+            "field": "maxValue",
+            "widthMm": 18,
+            "align": "right"
+          },
+          {
+            "header": "$text.colN",
+            "field": "n",
+            "widthMm": 8,
+            "align": "right"
+          },
+          {
+            "header": "$text.colJudge",
+            "field": "judgement",
+            "widthMm": 16,
+            "align": "center",
+            "format": "judgement"
+          },
+          {
+            "header": "$text.colNote",
+            "field": "note",
+            "widthMm": 22,
+            "align": "left"
+          }
+        ]
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 232.0,
+        "widthMm": 58,
+        "heightMm": 6,
+        "fill": "#eef2f2",
+        "strokeWidthMm": 0.25,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "$text.labelOverall",
+        "xMm": 1,
+        "yMm": 232.0,
+        "widthMm": 56,
+        "heightMm": 6,
+        "fontPt": 8,
+        "bold": true,
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 238.0,
+        "widthMm": 58,
+        "heightMm": 22,
+        "strokeWidthMm": 0.5,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "overallResult",
+        "xMm": 1,
+        "yMm": 238.0,
+        "widthMm": 56,
+        "heightMm": 22,
+        "fontPt": 22,
+        "format": "overall",
+        "bold": true,
+        "align": "center",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 61,
+        "yMm": 232.0,
+        "widthMm": 58,
+        "heightMm": 6,
+        "fill": "#eef2f2",
+        "strokeWidthMm": 0.25,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "$text.labelRemarks",
+        "xMm": 62,
+        "yMm": 232.0,
+        "widthMm": 56,
+        "heightMm": 6,
+        "fontPt": 8,
+        "bold": true,
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 61,
+        "yMm": 238.0,
+        "widthMm": 58,
+        "heightMm": 22,
+        "strokeWidthMm": 0.25,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "remarks",
+        "xMm": 62.2,
+        "yMm": 239.0,
+        "widthMm": 55.6,
+        "heightMm": 20.5,
+        "fontPt": 7.5,
+        "verticalAlign": "top",
+        "lineHeight": 1.3
+      },
+      {
+        "type": "rect",
+        "xMm": 122.0,
+        "yMm": 232.0,
+        "widthMm": 21.33,
+        "heightMm": 6,
+        "fill": "#eef2f2",
+        "strokeWidthMm": 0.25,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "$text.labelApproved",
+        "xMm": 122.0,
+        "yMm": 232.0,
+        "widthMm": 21.33,
+        "heightMm": 6,
+        "fontPt": 8,
+        "bold": true,
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 122.0,
+        "yMm": 238.0,
+        "widthMm": 21.33,
+        "heightMm": 16,
+        "strokeWidthMm": 0.25,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "rect",
+        "xMm": 122.0,
+        "yMm": 254.0,
+        "widthMm": 21.33,
+        "heightMm": 6,
+        "strokeWidthMm": 0.25,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "approvedBy",
+        "xMm": 122.5,
+        "yMm": 254.0,
+        "widthMm": 20.33,
+        "heightMm": 6,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 143.33,
+        "yMm": 232.0,
+        "widthMm": 21.33,
+        "heightMm": 6,
+        "fill": "#eef2f2",
+        "strokeWidthMm": 0.25,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "$text.labelChecked",
+        "xMm": 143.33,
+        "yMm": 232.0,
+        "widthMm": 21.33,
+        "heightMm": 6,
+        "fontPt": 8,
+        "bold": true,
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 143.33,
+        "yMm": 238.0,
+        "widthMm": 21.33,
+        "heightMm": 16,
+        "strokeWidthMm": 0.25,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "rect",
+        "xMm": 143.33,
+        "yMm": 254.0,
+        "widthMm": 21.33,
+        "heightMm": 6,
+        "strokeWidthMm": 0.25,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "checkedBy",
+        "xMm": 143.83,
+        "yMm": 254.0,
+        "widthMm": 20.33,
+        "heightMm": 6,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 164.67,
+        "yMm": 232.0,
+        "widthMm": 21.33,
+        "heightMm": 6,
+        "fill": "#eef2f2",
+        "strokeWidthMm": 0.25,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "$text.labelPrepared",
+        "xMm": 164.67,
+        "yMm": 232.0,
+        "widthMm": 21.33,
+        "heightMm": 6,
+        "fontPt": 8,
+        "bold": true,
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 164.67,
+        "yMm": 238.0,
+        "widthMm": 21.33,
+        "heightMm": 16,
+        "strokeWidthMm": 0.25,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "rect",
+        "xMm": 164.67,
+        "yMm": 254.0,
+        "widthMm": 21.33,
+        "heightMm": 6,
+        "strokeWidthMm": 0.25,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "field": "preparedBy",
+        "xMm": 165.17,
+        "yMm": 254.0,
+        "widthMm": 20.33,
+        "heightMm": 6,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 0,
+        "yMm": 266,
+        "toXMm": 186,
+        "toYMm": 266,
+        "thicknessMm": 0.2,
+        "color": "#a4bcb7"
+      },
+      {
+        "type": "text",
+        "field": "$text.footerNote",
+        "xMm": 0,
+        "yMm": 267,
+        "widthMm": 140,
+        "heightMm": 5,
+        "fontPt": 6.5,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$text.formNo",
+        "xMm": 140,
+        "yMm": 267,
+        "widthMm": 46,
+        "heightMm": 5,
+        "fontPt": 6.5,
+        "color": "#4f5f66",
+        "align": "right",
+        "verticalAlign": "middle"
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "assignments": [
+    {
+      "customer": "A001",
+      "form": "customerA_partsTag",
+      "printer": "LBL-01",
+      "note": "東和自動車工業：現品票"
+    },
+    {
+      "customer": "A001",
+      "shipTo": "A001-P2",
+      "form": "customerA_partsTag_plant2",
+      "printer": "LBL-01",
+      "note": "東和自動車工業 第2工場：文言と日付の形だけ違う"
+    },
+    {
+      "customer": "B002",
+      "itemCategory": "FOOD",
+      "form": "customerB_foodCase",
+      "printer": "LBL-02",
+      "note": "みどりマート：食品のケース（賞味期限と GS1-128）"
+    },
+    {
+      "customer": "B002",
+      "form": "customerB_case",
+      "printer": "LBL-02",
+      "note": "みどりマート：食品以外のケース"
+    },
+    {
+      "customer": "C003",
+      "form": "customerC_exportCarton",
+      "version": 1,
+      "printer": "LBL-03",
+      "note": "Pacific Machinery：輸出の外装ラベル（版を固定）"
+    },
+    {
+      "customer": "D004",
+      "form": "customerD_packingLabel",
+      "printer": "LBL-01",
+      "note": "北辰商事：梱包明細"
+    },
+    {
+      "customer": "*",
+      "form": "standard_label",
+      "printer": "LBL-01",
+      "note": "割り当てのない得意先"
+    }
+  ]
+}

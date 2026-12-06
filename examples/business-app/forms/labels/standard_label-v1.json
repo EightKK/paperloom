@@ -1,0 +1,225 @@
+{
+  "$schema": "../../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "standard_label",
+  "version": 1,
+  "title": "出荷ラベル（既定）",
+  "description": "ラベルの割り当てのない得意先に使う既定のラベル。70×40mm。箱番号を Code 128 にする。",
+  "paper": {
+    "widthMm": 70,
+    "heightMm": 40,
+    "marginMm": 0
+  },
+  "pagination": {
+    "mode": "single"
+  },
+  "inputs": {
+    "values": {
+      "shipToName": {
+        "type": "string",
+        "label": "納入先",
+        "required": true
+      },
+      "itemCode": {
+        "type": "string",
+        "label": "自社品番",
+        "required": true
+      },
+      "itemName": {
+        "type": "string",
+        "label": "品名",
+        "required": true
+      },
+      "quantity": {
+        "type": "number",
+        "label": "数量",
+        "required": true
+      },
+      "lotNo": {
+        "type": "string",
+        "label": "ロット"
+      },
+      "deliveryDate": {
+        "type": "date",
+        "label": "納入日",
+        "required": true
+      },
+      "packageNo": {
+        "type": "string",
+        "label": "箱番号",
+        "required": true
+      }
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "rect",
+        "xMm": 1.5,
+        "yMm": 1.5,
+        "widthMm": 67,
+        "heightMm": 37,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.3
+      },
+      {
+        "type": "text",
+        "text": "出荷ラベル",
+        "xMm": 3,
+        "yMm": 2,
+        "widthMm": 22,
+        "heightMm": 5,
+        "fontPt": 9,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "shipToName",
+        "xMm": 25,
+        "yMm": 2,
+        "widthMm": 42,
+        "heightMm": 5,
+        "fontPt": 6.5,
+        "align": "right",
+        "fit": "shrink",
+        "minFontPt": 5,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 1.5,
+        "yMm": 7.2,
+        "toXMm": 68.5,
+        "toYMm": 7.2,
+        "thicknessMm": 0.3
+      },
+      {
+        "type": "text",
+        "text": "品番",
+        "xMm": 3,
+        "yMm": 7.8,
+        "widthMm": 12,
+        "heightMm": 3.6,
+        "fontPt": 5.5,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "itemCode",
+        "xMm": 14,
+        "yMm": 7.6,
+        "widthMm": 53,
+        "heightMm": 4.4,
+        "fontPt": 10,
+        "bold": true,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "itemName",
+        "xMm": 14,
+        "yMm": 12,
+        "widthMm": 53,
+        "heightMm": 3.6,
+        "fontPt": 7,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "数量",
+        "xMm": 3,
+        "yMm": 16.3,
+        "widthMm": 12,
+        "heightMm": 3.6,
+        "fontPt": 5.5,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "quantity",
+        "xMm": 14,
+        "yMm": 16,
+        "widthMm": 18,
+        "heightMm": 4.4,
+        "fontPt": 9,
+        "bold": true,
+        "format": {
+          "type": "number"
+        },
+        "suffix": " 個",
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "ロット",
+        "xMm": 33,
+        "yMm": 16.3,
+        "widthMm": 9,
+        "heightMm": 3.6,
+        "fontPt": 5.5,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "lotNo",
+        "xMm": 42,
+        "yMm": 16,
+        "widthMm": 25,
+        "heightMm": 4.4,
+        "fontPt": 8,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "納入日",
+        "xMm": 3,
+        "yMm": 20.8,
+        "widthMm": 12,
+        "heightMm": 3.6,
+        "fontPt": 5.5,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "deliveryDate",
+        "xMm": 14,
+        "yMm": 20.5,
+        "widthMm": 25,
+        "heightMm": 4.4,
+        "fontPt": 8,
+        "format": {
+          "type": "date",
+          "pattern": "yyyy/MM/dd"
+        },
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "code128",
+        "xMm": 5,
+        "yMm": 26,
+        "widthMm": 60,
+        "heightMm": 11.5,
+        "field": "packageNo",
+        "showText": true,
+        "textFontPt": 6
+      }
+    ]
+  }
+}

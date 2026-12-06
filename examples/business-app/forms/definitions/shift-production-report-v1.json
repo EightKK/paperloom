@@ -1,0 +1,2093 @@
+{
+  "$schema": "../../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "shiftProductionReport",
+  "version": 1,
+  "title": "Shift Production Report（直の生産日報・A4 横）",
+  "description": "海外工場の SMT ラインの直（シフト）ごとの生産日報（A4 横・固定行 10行）。時間帯ごとに計画・実績・良品・不良・停止時間を並べ、頁計・前頁繰越を毎ページ、直の合計を最終ページに出す。休憩の行（kind: break）は灰色にし、detailWhen で件数から外す。停止 15 分以上の行は黄色、達成率 85% 未満は赤の太字、両方なら両方。KPI（OEE・稼働率・性能・品質）は目標以上で緑、未満で赤。事故があれば安全の帯を赤にする。承認者が空のときは DRAFT の透かし。不良と停止の理由はコードで受け取り、map の書式で英語の名前にする。書体はゴシック（等幅、数字の桁がそろう）。",
+  "paper": {
+    "widthMm": 297,
+    "heightMm": 210,
+    "marginMm": 10
+  },
+  "pagination": {
+    "mode": "fixedRows",
+    "list": "runs",
+    "rowsPerPage": 10
+  },
+  "inputs": {
+    "values": {
+      "reportNo": {
+        "type": "string",
+        "label": "Report No.",
+        "required": true,
+        "maxLength": 24
+      },
+      "reportQr": {
+        "type": "string",
+        "label": "QR code content (report link)",
+        "required": true,
+        "maxLength": 120
+      },
+      "plantName": {
+        "type": "string",
+        "label": "Company and plant",
+        "required": true,
+        "maxLength": 80
+      },
+      "line": {
+        "type": "string",
+        "label": "Production line",
+        "required": true,
+        "maxLength": 16
+      },
+      "shift": {
+        "type": "string",
+        "label": "Shift code",
+        "required": true,
+        "description": "D（日勤）・N（夜勤）"
+      },
+      "shiftDate": {
+        "type": "date",
+        "label": "Shift date (start)",
+        "required": true
+      },
+      "supervisor": {
+        "type": "string",
+        "label": "Shift supervisor",
+        "maxLength": 24
+      },
+      "headcountPlan": {
+        "type": "number",
+        "label": "Planned headcount",
+        "min": 0,
+        "max": 99
+      },
+      "headcountActual": {
+        "type": "number",
+        "label": "Actual headcount",
+        "min": 0,
+        "max": 99
+      },
+      "plannedMin": {
+        "type": "number",
+        "label": "Planned production time (min)",
+        "min": 0,
+        "max": 1440
+      },
+      "outputTarget": {
+        "type": "number",
+        "label": "Output target (pcs)",
+        "min": 0
+      },
+      "idealCycleSec": {
+        "type": "number",
+        "label": "Ideal cycle time (sec)",
+        "min": 0
+      },
+      "oee": {
+        "type": "number",
+        "label": "OEE (%)",
+        "min": 0,
+        "max": 100,
+        "description": "目標 85% 以上で緑"
+      },
+      "availability": {
+        "type": "number",
+        "label": "Availability (%)",
+        "min": 0,
+        "max": 100,
+        "description": "目標 90% 以上で緑"
+      },
+      "performance": {
+        "type": "number",
+        "label": "Performance (%)",
+        "min": 0,
+        "max": 150,
+        "description": "目標 95% 以上で緑"
+      },
+      "quality": {
+        "type": "number",
+        "label": "Quality (%)",
+        "min": 0,
+        "max": 100,
+        "description": "目標 99% 以上で緑"
+      },
+      "shiftAchPct": {
+        "type": "number",
+        "label": "Shift attainment (%)",
+        "min": 0,
+        "max": 999.9
+      },
+      "safetyIncidents": {
+        "type": "number",
+        "label": "Safety incidents in the shift",
+        "min": 0,
+        "description": "1 以上で安全の帯を赤にする"
+      },
+      "safetyNote": {
+        "type": "string",
+        "label": "Safety incident note",
+        "maxLength": 150
+      },
+      "daysWithoutInjury": {
+        "type": "number",
+        "label": "Days without lost-time injury",
+        "min": 0
+      },
+      "handoverNotes": {
+        "type": "string",
+        "label": "Handover notes",
+        "maxLength": 600
+      },
+      "preparedBy": {
+        "type": "string",
+        "label": "Prepared by",
+        "maxLength": 24
+      },
+      "preparedAt": {
+        "type": "string",
+        "label": "Prepared at",
+        "maxLength": 20
+      },
+      "checkedBy": {
+        "type": "string",
+        "label": "Checked by",
+        "maxLength": 24
+      },
+      "checkedAt": {
+        "type": "string",
+        "label": "Checked at",
+        "maxLength": 20
+      },
+      "approvedBy": {
+        "type": "string",
+        "label": "Approved by",
+        "maxLength": 24,
+        "description": "空のとき DRAFT の透かしを出す"
+      },
+      "approvedAt": {
+        "type": "string",
+        "label": "Approved at",
+        "maxLength": 20
+      }
+    },
+    "lists": {
+      "runs": {
+        "label": "Production slots",
+        "description": "時間帯の順に並べる。休憩は kind: break の行にする",
+        "maxRows": 60,
+        "detailWhen": {
+          "field": "kind",
+          "equals": "run"
+        },
+        "fields": {
+          "kind": {
+            "type": "string",
+            "label": "Row kind",
+            "required": true,
+            "description": "run・break"
+          },
+          "slot": {
+            "type": "string",
+            "label": "Time slot",
+            "required": true,
+            "maxLength": 11
+          },
+          "workOrder": {
+            "type": "string",
+            "label": "Work order",
+            "maxLength": 14
+          },
+          "partNo": {
+            "type": "string",
+            "label": "Part No.",
+            "maxLength": 14
+          },
+          "plan": {
+            "type": "number",
+            "label": "Planned quantity",
+            "min": 0
+          },
+          "actual": {
+            "type": "number",
+            "label": "Actual quantity",
+            "min": 0
+          },
+          "good": {
+            "type": "number",
+            "label": "Good quantity",
+            "min": 0
+          },
+          "scrap": {
+            "type": "number",
+            "label": "Scrap quantity",
+            "min": 0
+          },
+          "achPct": {
+            "type": "number",
+            "label": "Attainment (%)",
+            "min": 0,
+            "max": 999.9
+          },
+          "scrapReason": {
+            "type": "string",
+            "label": "Main scrap reason code",
+            "description": "S01〜S05（formats の scrapReason）"
+          },
+          "downMin": {
+            "type": "number",
+            "label": "Downtime (min)",
+            "min": 0
+          },
+          "downReason": {
+            "type": "string",
+            "label": "Main downtime reason code",
+            "description": "D01〜D06（formats の downReason）"
+          },
+          "operator": {
+            "type": "string",
+            "label": "Operator",
+            "maxLength": 16
+          },
+          "remarks": {
+            "type": "string",
+            "label": "Remarks",
+            "maxLength": 80
+          }
+        }
+      }
+    }
+  },
+  "font": "gothic",
+  "formats": {
+    "qty": {
+      "type": "number"
+    },
+    "pct": {
+      "type": "number",
+      "fractionDigits": 1
+    },
+    "sec": {
+      "type": "number",
+      "fractionDigits": 1
+    },
+    "date": {
+      "type": "date",
+      "pattern": "EEE, d MMM yyyy",
+      "locale": "en"
+    },
+    "shift": {
+      "type": "map",
+      "entries": {
+        "D": "DAY  06:00-18:00",
+        "N": "NIGHT  18:00-06:00"
+      }
+    },
+    "scrapReason": {
+      "type": "map",
+      "entries": {
+        "S01": "Solder bridge",
+        "S02": "Missing part",
+        "S03": "Tombstone",
+        "S04": "Misalignment",
+        "S05": "Damaged part"
+      }
+    },
+    "downReason": {
+      "type": "map",
+      "entries": {
+        "D01": "Feeder jam / splice",
+        "D02": "Changeover",
+        "D03": "Stencil cleaning",
+        "D04": "Material shortage",
+        "D05": "AOI review",
+        "D06": "Planned maintenance"
+      }
+    }
+  },
+  "watermark": {
+    "text": "DRAFT",
+    "when": {
+      "field": "approvedBy",
+      "isEmpty": true
+    },
+    "fontPt": 96,
+    "color": "#546e7a",
+    "opacity": 0.12,
+    "angleDeg": 18
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "image",
+        "src": "images/aoba-logo.png",
+        "xMm": 0,
+        "yMm": 0,
+        "widthMm": 27.2,
+        "heightMm": 10,
+        "alt": "AOBA"
+      },
+      {
+        "type": "text",
+        "text": "SHIFT PRODUCTION REPORT",
+        "xMm": 31,
+        "yMm": 0,
+        "widthMm": 150,
+        "heightMm": 7,
+        "fontPt": 16,
+        "bold": true,
+        "color": "#263238",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "plantName",
+        "xMm": 31,
+        "yMm": 6.8,
+        "widthMm": 150,
+        "heightMm": 3.6,
+        "fontPt": 7.5,
+        "color": "#607d8b",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "text": "REPORT NO.",
+        "xMm": 200,
+        "yMm": 0,
+        "widthMm": 48,
+        "heightMm": 3.4,
+        "fontPt": 6,
+        "bold": true,
+        "color": "#607d8b"
+      },
+      {
+        "type": "text",
+        "field": "reportNo",
+        "xMm": 200,
+        "yMm": 3.6,
+        "widthMm": 48,
+        "heightMm": 5.6,
+        "fontPt": 10,
+        "bold": true,
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "text": "PAGE",
+        "xMm": 252,
+        "yMm": 0,
+        "widthMm": 25,
+        "heightMm": 3.4,
+        "fontPt": 6,
+        "bold": true,
+        "color": "#607d8b",
+        "align": "right"
+      },
+      {
+        "type": "text",
+        "field": "$page.number",
+        "xMm": 252,
+        "yMm": 3.6,
+        "widthMm": 14,
+        "heightMm": 5.6,
+        "fontPt": 10,
+        "bold": true,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.count",
+        "prefix": " / ",
+        "xMm": 266,
+        "yMm": 3.6,
+        "widthMm": 11,
+        "heightMm": 5.6,
+        "fontPt": 10,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 0,
+        "yMm": 11.5,
+        "toXMm": 277,
+        "toYMm": 11.5,
+        "thicknessMm": 0.6,
+        "color": "#263238"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 13.5,
+        "widthMm": 34,
+        "heightMm": 9,
+        "stroke": "#90a4ae",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "LINE",
+        "xMm": 1.2,
+        "yMm": 14,
+        "widthMm": 31.6,
+        "heightMm": 3,
+        "fontPt": 6,
+        "bold": true,
+        "color": "#607d8b",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "yMm": 17.1,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "xMm": 1.2,
+        "widthMm": 31.6,
+        "field": "line",
+        "minFontPt": 6
+      },
+      {
+        "type": "rect",
+        "xMm": 34,
+        "yMm": 13.5,
+        "widthMm": 46,
+        "heightMm": 9,
+        "stroke": "#90a4ae",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "SHIFT",
+        "xMm": 35.2,
+        "yMm": 14,
+        "widthMm": 43.6,
+        "heightMm": 3,
+        "fontPt": 6,
+        "bold": true,
+        "color": "#607d8b",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "yMm": 17.1,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "xMm": 35.2,
+        "widthMm": 43.6,
+        "field": "shift",
+        "format": "shift",
+        "minFontPt": 6
+      },
+      {
+        "type": "rect",
+        "xMm": 80,
+        "yMm": 13.5,
+        "widthMm": 42,
+        "heightMm": 9,
+        "stroke": "#90a4ae",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "DATE",
+        "xMm": 81.2,
+        "yMm": 14,
+        "widthMm": 39.6,
+        "heightMm": 3,
+        "fontPt": 6,
+        "bold": true,
+        "color": "#607d8b",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "yMm": 17.1,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "xMm": 81.2,
+        "widthMm": 39.6,
+        "field": "shiftDate",
+        "format": "date",
+        "minFontPt": 6
+      },
+      {
+        "type": "rect",
+        "xMm": 122,
+        "yMm": 13.5,
+        "widthMm": 38,
+        "heightMm": 9,
+        "stroke": "#90a4ae",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "SUPERVISOR",
+        "xMm": 123.2,
+        "yMm": 14,
+        "widthMm": 35.6,
+        "heightMm": 3,
+        "fontPt": 6,
+        "bold": true,
+        "color": "#607d8b",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "yMm": 17.1,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "xMm": 123.2,
+        "widthMm": 35.6,
+        "field": "supervisor",
+        "minFontPt": 6
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 22.5,
+        "widthMm": 34,
+        "heightMm": 9,
+        "stroke": "#90a4ae",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "HEADCOUNT (ACTUAL / PLAN)",
+        "xMm": 1.2,
+        "yMm": 23,
+        "widthMm": 31.6,
+        "heightMm": 3,
+        "fontPt": 6,
+        "bold": true,
+        "color": "#607d8b",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "yMm": 26.1,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "xMm": 1.2,
+        "widthMm": 13,
+        "field": "headcountActual",
+        "align": "right",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "yMm": 26.1,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "xMm": 14.2,
+        "widthMm": 18.6,
+        "field": "headcountPlan",
+        "prefix": " / ",
+        "minFontPt": 6
+      },
+      {
+        "type": "rect",
+        "xMm": 34,
+        "yMm": 22.5,
+        "widthMm": 46,
+        "heightMm": 9,
+        "stroke": "#90a4ae",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "PLANNED PRODUCTION TIME",
+        "xMm": 35.2,
+        "yMm": 23,
+        "widthMm": 43.6,
+        "heightMm": 3,
+        "fontPt": 6,
+        "bold": true,
+        "color": "#607d8b",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "yMm": 26.1,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "xMm": 35.2,
+        "widthMm": 43.6,
+        "field": "plannedMin",
+        "format": "qty",
+        "suffix": " MIN",
+        "minFontPt": 6
+      },
+      {
+        "type": "rect",
+        "xMm": 80,
+        "yMm": 22.5,
+        "widthMm": 42,
+        "heightMm": 9,
+        "stroke": "#90a4ae",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "OUTPUT TARGET",
+        "xMm": 81.2,
+        "yMm": 23,
+        "widthMm": 39.6,
+        "heightMm": 3,
+        "fontPt": 6,
+        "bold": true,
+        "color": "#607d8b",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "yMm": 26.1,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "xMm": 81.2,
+        "widthMm": 39.6,
+        "field": "outputTarget",
+        "format": "qty",
+        "suffix": " PCS",
+        "minFontPt": 6
+      },
+      {
+        "type": "rect",
+        "xMm": 122,
+        "yMm": 22.5,
+        "widthMm": 38,
+        "heightMm": 9,
+        "stroke": "#90a4ae",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "IDEAL CYCLE TIME",
+        "xMm": 123.2,
+        "yMm": 23,
+        "widthMm": 35.6,
+        "heightMm": 3,
+        "fontPt": 6,
+        "bold": true,
+        "color": "#607d8b",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "yMm": 26.1,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "xMm": 123.2,
+        "widthMm": 35.6,
+        "field": "idealCycleSec",
+        "format": "sec",
+        "suffix": " SEC",
+        "minFontPt": 6
+      },
+      {
+        "type": "rect",
+        "xMm": 162,
+        "yMm": 13.5,
+        "widthMm": 27.5,
+        "heightMm": 18,
+        "fill": "#2e7d32",
+        "stroke": "#2e7d32",
+        "radiusMm": 1.2,
+        "when": {
+          "field": "oee",
+          "greaterOrEqual": 85
+        }
+      },
+      {
+        "type": "rect",
+        "xMm": 162,
+        "yMm": 13.5,
+        "widthMm": 27.5,
+        "heightMm": 18,
+        "fill": "#c62828",
+        "stroke": "#c62828",
+        "radiusMm": 1.2,
+        "when": {
+          "field": "oee",
+          "lessThan": 85
+        }
+      },
+      {
+        "type": "rect",
+        "xMm": 162,
+        "yMm": 13.5,
+        "widthMm": 27.5,
+        "heightMm": 18,
+        "fill": "#90a4ae",
+        "stroke": "#90a4ae",
+        "radiusMm": 1.2,
+        "when": {
+          "field": "oee",
+          "isEmpty": true
+        }
+      },
+      {
+        "type": "text",
+        "text": "OEE",
+        "xMm": 163.5,
+        "yMm": 14.5,
+        "widthMm": 24.5,
+        "heightMm": 3.4,
+        "fontPt": 7,
+        "bold": true,
+        "color": "#ffffff"
+      },
+      {
+        "type": "text",
+        "field": "oee",
+        "format": "pct",
+        "suffix": "%",
+        "emptyText": "-",
+        "xMm": 163.5,
+        "yMm": 18.1,
+        "widthMm": 24.5,
+        "heightMm": 7.6,
+        "fontPt": 16,
+        "bold": true,
+        "color": "#ffffff",
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "text": "TARGET 85.0%",
+        "xMm": 163.5,
+        "yMm": 26.5,
+        "widthMm": 24.5,
+        "heightMm": 3.6,
+        "fontPt": 6,
+        "color": "#ffffff",
+        "align": "right"
+      },
+      {
+        "type": "rect",
+        "xMm": 191.17,
+        "yMm": 13.5,
+        "widthMm": 27.5,
+        "heightMm": 18,
+        "fill": "#2e7d32",
+        "stroke": "#2e7d32",
+        "radiusMm": 1.2,
+        "when": {
+          "field": "availability",
+          "greaterOrEqual": 90
+        }
+      },
+      {
+        "type": "rect",
+        "xMm": 191.17,
+        "yMm": 13.5,
+        "widthMm": 27.5,
+        "heightMm": 18,
+        "fill": "#c62828",
+        "stroke": "#c62828",
+        "radiusMm": 1.2,
+        "when": {
+          "field": "availability",
+          "lessThan": 90
+        }
+      },
+      {
+        "type": "rect",
+        "xMm": 191.17,
+        "yMm": 13.5,
+        "widthMm": 27.5,
+        "heightMm": 18,
+        "fill": "#90a4ae",
+        "stroke": "#90a4ae",
+        "radiusMm": 1.2,
+        "when": {
+          "field": "availability",
+          "isEmpty": true
+        }
+      },
+      {
+        "type": "text",
+        "text": "AVAILABILITY",
+        "xMm": 192.67,
+        "yMm": 14.5,
+        "widthMm": 24.5,
+        "heightMm": 3.4,
+        "fontPt": 7,
+        "bold": true,
+        "color": "#ffffff"
+      },
+      {
+        "type": "text",
+        "field": "availability",
+        "format": "pct",
+        "suffix": "%",
+        "emptyText": "-",
+        "xMm": 192.67,
+        "yMm": 18.1,
+        "widthMm": 24.5,
+        "heightMm": 7.6,
+        "fontPt": 16,
+        "bold": true,
+        "color": "#ffffff",
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "text": "TARGET 90.0%",
+        "xMm": 192.67,
+        "yMm": 26.5,
+        "widthMm": 24.5,
+        "heightMm": 3.6,
+        "fontPt": 6,
+        "color": "#ffffff",
+        "align": "right"
+      },
+      {
+        "type": "rect",
+        "xMm": 220.33,
+        "yMm": 13.5,
+        "widthMm": 27.5,
+        "heightMm": 18,
+        "fill": "#2e7d32",
+        "stroke": "#2e7d32",
+        "radiusMm": 1.2,
+        "when": {
+          "field": "performance",
+          "greaterOrEqual": 95
+        }
+      },
+      {
+        "type": "rect",
+        "xMm": 220.33,
+        "yMm": 13.5,
+        "widthMm": 27.5,
+        "heightMm": 18,
+        "fill": "#c62828",
+        "stroke": "#c62828",
+        "radiusMm": 1.2,
+        "when": {
+          "field": "performance",
+          "lessThan": 95
+        }
+      },
+      {
+        "type": "rect",
+        "xMm": 220.33,
+        "yMm": 13.5,
+        "widthMm": 27.5,
+        "heightMm": 18,
+        "fill": "#90a4ae",
+        "stroke": "#90a4ae",
+        "radiusMm": 1.2,
+        "when": {
+          "field": "performance",
+          "isEmpty": true
+        }
+      },
+      {
+        "type": "text",
+        "text": "PERFORMANCE",
+        "xMm": 221.83,
+        "yMm": 14.5,
+        "widthMm": 24.5,
+        "heightMm": 3.4,
+        "fontPt": 7,
+        "bold": true,
+        "color": "#ffffff"
+      },
+      {
+        "type": "text",
+        "field": "performance",
+        "format": "pct",
+        "suffix": "%",
+        "emptyText": "-",
+        "xMm": 221.83,
+        "yMm": 18.1,
+        "widthMm": 24.5,
+        "heightMm": 7.6,
+        "fontPt": 16,
+        "bold": true,
+        "color": "#ffffff",
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "text": "TARGET 95.0%",
+        "xMm": 221.83,
+        "yMm": 26.5,
+        "widthMm": 24.5,
+        "heightMm": 3.6,
+        "fontPt": 6,
+        "color": "#ffffff",
+        "align": "right"
+      },
+      {
+        "type": "rect",
+        "xMm": 249.5,
+        "yMm": 13.5,
+        "widthMm": 27.5,
+        "heightMm": 18,
+        "fill": "#2e7d32",
+        "stroke": "#2e7d32",
+        "radiusMm": 1.2,
+        "when": {
+          "field": "quality",
+          "greaterOrEqual": 99
+        }
+      },
+      {
+        "type": "rect",
+        "xMm": 249.5,
+        "yMm": 13.5,
+        "widthMm": 27.5,
+        "heightMm": 18,
+        "fill": "#c62828",
+        "stroke": "#c62828",
+        "radiusMm": 1.2,
+        "when": {
+          "field": "quality",
+          "lessThan": 99
+        }
+      },
+      {
+        "type": "rect",
+        "xMm": 249.5,
+        "yMm": 13.5,
+        "widthMm": 27.5,
+        "heightMm": 18,
+        "fill": "#90a4ae",
+        "stroke": "#90a4ae",
+        "radiusMm": 1.2,
+        "when": {
+          "field": "quality",
+          "isEmpty": true
+        }
+      },
+      {
+        "type": "text",
+        "text": "QUALITY",
+        "xMm": 251,
+        "yMm": 14.5,
+        "widthMm": 24.5,
+        "heightMm": 3.4,
+        "fontPt": 7,
+        "bold": true,
+        "color": "#ffffff"
+      },
+      {
+        "type": "text",
+        "field": "quality",
+        "format": "pct",
+        "suffix": "%",
+        "emptyText": "-",
+        "xMm": 251,
+        "yMm": 18.1,
+        "widthMm": 24.5,
+        "heightMm": 7.6,
+        "fontPt": 16,
+        "bold": true,
+        "color": "#ffffff",
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "text": "TARGET 99.0%",
+        "xMm": 251,
+        "yMm": 26.5,
+        "widthMm": 24.5,
+        "heightMm": 3.6,
+        "fontPt": 6,
+        "color": "#ffffff",
+        "align": "right"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 33,
+        "widthMm": 277,
+        "heightMm": 5.5,
+        "fill": "#c62828",
+        "stroke": "#c62828",
+        "when": {
+          "field": "safetyIncidents",
+          "greaterThan": 0
+        }
+      },
+      {
+        "type": "text",
+        "field": "safetyIncidents",
+        "prefix": "SAFETY INCIDENTS: ",
+        "xMm": 2,
+        "yMm": 33,
+        "widthMm": 48,
+        "heightMm": 5.5,
+        "fontPt": 8.5,
+        "bold": true,
+        "color": "#ffffff",
+        "verticalAlign": "middle",
+        "when": {
+          "field": "safetyIncidents",
+          "greaterThan": 0
+        }
+      },
+      {
+        "type": "text",
+        "field": "safetyNote",
+        "xMm": 52,
+        "yMm": 33,
+        "widthMm": 223,
+        "heightMm": 5.5,
+        "fontPt": 8,
+        "bold": true,
+        "color": "#ffffff",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "when": {
+          "field": "safetyIncidents",
+          "greaterThan": 0
+        },
+        "minFontPt": 6
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 33,
+        "widthMm": 277,
+        "heightMm": 5.5,
+        "fill": "#e8f5e9",
+        "stroke": "#e8f5e9",
+        "when": {
+          "not": {
+            "field": "safetyIncidents",
+            "greaterThan": 0
+          }
+        }
+      },
+      {
+        "type": "text",
+        "text": "NO SAFETY INCIDENTS THIS SHIFT",
+        "xMm": 2,
+        "yMm": 33,
+        "widthMm": 90,
+        "heightMm": 5.5,
+        "fontPt": 8.5,
+        "bold": true,
+        "color": "#2e7d32",
+        "verticalAlign": "middle",
+        "when": {
+          "not": {
+            "field": "safetyIncidents",
+            "greaterThan": 0
+          }
+        }
+      },
+      {
+        "type": "text",
+        "field": "daysWithoutInjury",
+        "format": "qty",
+        "prefix": "DAYS WITHOUT LOST-TIME INJURY: ",
+        "xMm": 150,
+        "yMm": 33,
+        "widthMm": 125,
+        "heightMm": 5.5,
+        "fontPt": 8.5,
+        "bold": true,
+        "color": "#2e7d32",
+        "align": "right",
+        "verticalAlign": "middle",
+        "when": {
+          "not": {
+            "field": "safetyIncidents",
+            "greaterThan": 0
+          }
+        }
+      },
+      {
+        "type": "fixedTable",
+        "source": "runs",
+        "xMm": 0,
+        "yMm": 40,
+        "rowHeightMm": 7,
+        "headerHeightMm": 8,
+        "fontPt": 8,
+        "headerFontPt": 7,
+        "headerFill": "#263238",
+        "headerColor": "#ffffff",
+        "lineColor": "#90a4ae",
+        "rowStyles": [
+          {
+            "when": {
+              "field": "kind",
+              "equals": "break"
+            },
+            "fill": "#eceff1",
+            "color": "#607d8b"
+          },
+          {
+            "when": {
+              "all": [
+                {
+                  "field": "downMin",
+                  "greaterOrEqual": 15
+                },
+                {
+                  "field": "achPct",
+                  "lessThan": 85
+                }
+              ]
+            },
+            "fill": "#fff3c4",
+            "color": "#b71c1c",
+            "bold": true
+          },
+          {
+            "when": {
+              "field": "downMin",
+              "greaterOrEqual": 15
+            },
+            "fill": "#fff3c4"
+          },
+          {
+            "when": {
+              "field": "achPct",
+              "lessThan": 85
+            },
+            "color": "#b71c1c",
+            "bold": true
+          },
+          {
+            "when": {
+              "field": "scrap",
+              "greaterOrEqual": 10
+            },
+            "color": "#b71c1c"
+          }
+        ],
+        "columns": [
+          {
+            "header": "TIME",
+            "field": "slot",
+            "widthMm": 20,
+            "align": "left"
+          },
+          {
+            "header": "WORK ORDER",
+            "field": "workOrder",
+            "widthMm": 22
+          },
+          {
+            "header": "PART NO.",
+            "field": "partNo",
+            "widthMm": 20
+          },
+          {
+            "header": "PLAN",
+            "field": "plan",
+            "widthMm": 14,
+            "align": "right",
+            "format": "qty"
+          },
+          {
+            "header": "ACTUAL",
+            "field": "actual",
+            "widthMm": 14,
+            "align": "right",
+            "format": "qty"
+          },
+          {
+            "header": "GOOD",
+            "field": "good",
+            "widthMm": 14,
+            "align": "right",
+            "format": "qty"
+          },
+          {
+            "header": "SCRAP",
+            "field": "scrap",
+            "widthMm": 12,
+            "align": "right",
+            "format": "qty"
+          },
+          {
+            "header": "ACH.%",
+            "field": "achPct",
+            "widthMm": 13,
+            "align": "right",
+            "format": "pct"
+          },
+          {
+            "header": "SCRAP REASON",
+            "field": "scrapReason",
+            "widthMm": 27,
+            "format": "scrapReason"
+          },
+          {
+            "header": "DOWN MIN",
+            "field": "downMin",
+            "widthMm": 12,
+            "align": "right",
+            "format": "qty"
+          },
+          {
+            "header": "DOWNTIME REASON",
+            "field": "downReason",
+            "widthMm": 32,
+            "format": "downReason"
+          },
+          {
+            "header": "OPERATOR",
+            "field": "operator",
+            "widthMm": 22
+          },
+          {
+            "header": "REMARKS",
+            "field": "remarks",
+            "widthMm": 55,
+            "fit": "wrapShrink"
+          }
+        ]
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 119.5,
+        "widthMm": 168,
+        "heightMm": 17.4,
+        "fill": "#f5f7f8",
+        "stroke": "#90a4ae",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "line",
+        "xMm": 0,
+        "yMm": 125.3,
+        "toXMm": 168,
+        "toYMm": 125.3,
+        "thicknessMm": 0.15,
+        "color": "#90a4ae"
+      },
+      {
+        "type": "line",
+        "xMm": 0,
+        "yMm": 131.1,
+        "toXMm": 168,
+        "toYMm": 131.1,
+        "thicknessMm": 0.4,
+        "color": "#263238"
+      },
+      {
+        "type": "line",
+        "xMm": 62,
+        "yMm": 119.5,
+        "toXMm": 62,
+        "toYMm": 136.9,
+        "thicknessMm": 0.15,
+        "color": "#90a4ae"
+      },
+      {
+        "type": "line",
+        "xMm": 76,
+        "yMm": 119.5,
+        "toXMm": 76,
+        "toYMm": 136.9,
+        "thicknessMm": 0.15,
+        "color": "#90a4ae"
+      },
+      {
+        "type": "line",
+        "xMm": 90,
+        "yMm": 119.5,
+        "toXMm": 90,
+        "toYMm": 136.9,
+        "thicknessMm": 0.15,
+        "color": "#90a4ae"
+      },
+      {
+        "type": "line",
+        "xMm": 104,
+        "yMm": 119.5,
+        "toXMm": 104,
+        "toYMm": 136.9,
+        "thicknessMm": 0.15,
+        "color": "#90a4ae"
+      },
+      {
+        "type": "line",
+        "xMm": 116,
+        "yMm": 119.5,
+        "toXMm": 116,
+        "toYMm": 136.9,
+        "thicknessMm": 0.15,
+        "color": "#90a4ae"
+      },
+      {
+        "type": "line",
+        "xMm": 129,
+        "yMm": 119.5,
+        "toXMm": 129,
+        "toYMm": 136.9,
+        "thicknessMm": 0.15,
+        "color": "#90a4ae"
+      },
+      {
+        "type": "line",
+        "xMm": 156,
+        "yMm": 119.5,
+        "toXMm": 156,
+        "toYMm": 136.9,
+        "thicknessMm": 0.15,
+        "color": "#90a4ae"
+      },
+      {
+        "type": "text",
+        "text": "PAGE TOTAL",
+        "xMm": 1,
+        "yMm": 119.5,
+        "widthMm": 59.5,
+        "heightMm": 5.8,
+        "fontPt": 7.5,
+        "bold": true,
+        "color": "#263238",
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.sum.plan",
+        "format": "qty",
+        "xMm": 63,
+        "yMm": 119.5,
+        "widthMm": 12,
+        "heightMm": 5.8,
+        "fontPt": 8.5,
+        "bold": false,
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "$page.sum.actual",
+        "format": "qty",
+        "xMm": 77,
+        "yMm": 119.5,
+        "widthMm": 12,
+        "heightMm": 5.8,
+        "fontPt": 8.5,
+        "bold": false,
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "$page.sum.good",
+        "format": "qty",
+        "xMm": 91,
+        "yMm": 119.5,
+        "widthMm": 12,
+        "heightMm": 5.8,
+        "fontPt": 8.5,
+        "bold": false,
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "$page.sum.scrap",
+        "format": "qty",
+        "xMm": 105,
+        "yMm": 119.5,
+        "widthMm": 10,
+        "heightMm": 5.8,
+        "fontPt": 8.5,
+        "bold": false,
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "$page.sum.downMin",
+        "format": "qty",
+        "xMm": 157,
+        "yMm": 119.5,
+        "widthMm": 10,
+        "heightMm": 5.8,
+        "fontPt": 8.5,
+        "bold": false,
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "text": "CARRIED FORWARD",
+        "xMm": 1,
+        "yMm": 125.3,
+        "widthMm": 59.5,
+        "heightMm": 5.8,
+        "fontPt": 7.5,
+        "bold": true,
+        "color": "#607d8b",
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.carriedSum.plan",
+        "format": "qty",
+        "xMm": 63,
+        "yMm": 125.3,
+        "widthMm": 12,
+        "heightMm": 5.8,
+        "fontPt": 8.5,
+        "bold": false,
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "$page.carriedSum.actual",
+        "format": "qty",
+        "xMm": 77,
+        "yMm": 125.3,
+        "widthMm": 12,
+        "heightMm": 5.8,
+        "fontPt": 8.5,
+        "bold": false,
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "$page.carriedSum.good",
+        "format": "qty",
+        "xMm": 91,
+        "yMm": 125.3,
+        "widthMm": 12,
+        "heightMm": 5.8,
+        "fontPt": 8.5,
+        "bold": false,
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "$page.carriedSum.scrap",
+        "format": "qty",
+        "xMm": 105,
+        "yMm": 125.3,
+        "widthMm": 10,
+        "heightMm": 5.8,
+        "fontPt": 8.5,
+        "bold": false,
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "$page.carriedSum.downMin",
+        "format": "qty",
+        "xMm": 157,
+        "yMm": 125.3,
+        "widthMm": 10,
+        "heightMm": 5.8,
+        "fontPt": 8.5,
+        "bold": false,
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "text": "SHIFT TOTAL",
+        "xMm": 1,
+        "yMm": 131.1,
+        "widthMm": 59.5,
+        "heightMm": 5.8,
+        "fontPt": 7.5,
+        "bold": true,
+        "color": "#263238",
+        "align": "right",
+        "verticalAlign": "middle",
+        "when": {
+          "field": "$page.isLast",
+          "equals": true
+        }
+      },
+      {
+        "type": "text",
+        "field": "$list.runs.sum.plan",
+        "format": "qty",
+        "xMm": 63,
+        "yMm": 131.1,
+        "widthMm": 12,
+        "heightMm": 5.8,
+        "fontPt": 8.5,
+        "bold": true,
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "when": {
+          "field": "$page.isLast",
+          "equals": true
+        },
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "$list.runs.sum.actual",
+        "format": "qty",
+        "xMm": 77,
+        "yMm": 131.1,
+        "widthMm": 12,
+        "heightMm": 5.8,
+        "fontPt": 8.5,
+        "bold": true,
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "when": {
+          "field": "$page.isLast",
+          "equals": true
+        },
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "$list.runs.sum.good",
+        "format": "qty",
+        "xMm": 91,
+        "yMm": 131.1,
+        "widthMm": 12,
+        "heightMm": 5.8,
+        "fontPt": 8.5,
+        "bold": true,
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "when": {
+          "field": "$page.isLast",
+          "equals": true
+        },
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "$list.runs.sum.scrap",
+        "format": "qty",
+        "xMm": 105,
+        "yMm": 131.1,
+        "widthMm": 10,
+        "heightMm": 5.8,
+        "fontPt": 8.5,
+        "bold": true,
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "when": {
+          "field": "$page.isLast",
+          "equals": true
+        },
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "$list.runs.sum.downMin",
+        "format": "qty",
+        "xMm": 157,
+        "yMm": 131.1,
+        "widthMm": 10,
+        "heightMm": 5.8,
+        "fontPt": 8.5,
+        "bold": true,
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "when": {
+          "field": "$page.isLast",
+          "equals": true
+        },
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "shiftAchPct",
+        "format": "pct",
+        "suffix": "%",
+        "xMm": 117,
+        "yMm": 131.1,
+        "widthMm": 11,
+        "heightMm": 5.8,
+        "fontPt": 8.5,
+        "bold": true,
+        "align": "right",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "when": {
+          "field": "$page.isLast",
+          "equals": true
+        },
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "$list.runs.count",
+        "prefix": "PRODUCTION SLOTS: ",
+        "xMm": 171,
+        "yMm": 131.1,
+        "widthMm": 50,
+        "heightMm": 5.8,
+        "fontPt": 7.5,
+        "color": "#607d8b",
+        "verticalAlign": "middle",
+        "when": {
+          "field": "$page.isLast",
+          "equals": true
+        }
+      },
+      {
+        "type": "text",
+        "text": "CONTINUED ON NEXT PAGE",
+        "xMm": 1,
+        "yMm": 131.1,
+        "widthMm": 122,
+        "heightMm": 5.8,
+        "fontPt": 8,
+        "bold": true,
+        "color": "#607d8b",
+        "verticalAlign": "middle",
+        "when": {
+          "not": {
+            "field": "$page.isLast",
+            "equals": true
+          }
+        }
+      },
+      {
+        "type": "box",
+        "description": "引き継ぎ事項・QR・承認欄は最終ページだけに出す",
+        "xMm": 0,
+        "yMm": 0,
+        "widthMm": 277,
+        "heightMm": 190,
+        "when": {
+          "field": "$page.isLast",
+          "equals": true
+        },
+        "children": [
+          {
+            "type": "rect",
+            "xMm": 0,
+            "yMm": 139.5,
+            "widthMm": 128,
+            "heightMm": 46,
+            "stroke": "#90a4ae",
+            "strokeWidthMm": 0.25
+          },
+          {
+            "type": "rect",
+            "xMm": 0,
+            "yMm": 139.5,
+            "widthMm": 128,
+            "heightMm": 5,
+            "fill": "#eceff1",
+            "stroke": "#eceff1"
+          },
+          {
+            "type": "text",
+            "text": "HANDOVER NOTES TO NEXT SHIFT",
+            "xMm": 1.5,
+            "yMm": 139.5,
+            "widthMm": 125,
+            "heightMm": 5,
+            "fontPt": 7,
+            "bold": true,
+            "color": "#263238",
+            "verticalAlign": "middle"
+          },
+          {
+            "type": "text",
+            "field": "handoverNotes",
+            "xMm": 2,
+            "yMm": 145.5,
+            "widthMm": 124,
+            "heightMm": 39,
+            "fontPt": 8.5,
+            "lineHeight": 1.35,
+            "fit": "wrapShrink",
+            "emptyText": "-",
+            "minFontPt": 6
+          },
+          {
+            "type": "barcode",
+            "symbology": "qrcode",
+            "field": "reportQr",
+            "xMm": 133,
+            "yMm": 141.5,
+            "widthMm": 24,
+            "heightMm": 24,
+            "errorCorrection": "M"
+          },
+          {
+            "type": "text",
+            "text": "SCAN TO OPEN\nTHIS REPORT IN MES",
+            "xMm": 131,
+            "yMm": 167,
+            "widthMm": 28,
+            "heightMm": 7,
+            "fontPt": 6,
+            "bold": true,
+            "color": "#607d8b",
+            "align": "center",
+            "lineHeight": 1.2
+          },
+          {
+            "type": "rect",
+            "xMm": 164,
+            "yMm": 139.5,
+            "widthMm": 37.666666666666664,
+            "heightMm": 46,
+            "stroke": "#90a4ae",
+            "strokeWidthMm": 0.25
+          },
+          {
+            "type": "rect",
+            "xMm": 164,
+            "yMm": 139.5,
+            "widthMm": 37.666666666666664,
+            "heightMm": 5,
+            "fill": "#eceff1",
+            "stroke": "#eceff1"
+          },
+          {
+            "type": "text",
+            "text": "PREPARED BY",
+            "xMm": 165.5,
+            "yMm": 139.5,
+            "widthMm": 34.666666666666664,
+            "heightMm": 5,
+            "fontPt": 7,
+            "bold": true,
+            "color": "#263238",
+            "verticalAlign": "middle"
+          },
+          {
+            "type": "text",
+            "text": "PENDING",
+            "xMm": 164,
+            "yMm": 151.5,
+            "widthMm": 37.666666666666664,
+            "heightMm": 7,
+            "fontPt": 14,
+            "bold": true,
+            "color": "#b0bec5",
+            "align": "center",
+            "verticalAlign": "middle",
+            "when": {
+              "field": "preparedBy",
+              "isEmpty": true
+            }
+          },
+          {
+            "type": "text",
+            "field": "preparedBy",
+            "xMm": 165.5,
+            "yMm": 159.5,
+            "widthMm": 34.666666666666664,
+            "heightMm": 6,
+            "fontPt": 11,
+            "bold": true,
+            "align": "center",
+            "verticalAlign": "middle",
+            "fit": "shrink",
+            "minFontPt": 6
+          },
+          {
+            "type": "line",
+            "xMm": 167,
+            "yMm": 167,
+            "toXMm": 198.66666666666666,
+            "toYMm": 167,
+            "thicknessMm": 0.25,
+            "color": "#90a4ae"
+          },
+          {
+            "type": "text",
+            "text": "Line leader",
+            "xMm": 165.5,
+            "yMm": 167.8,
+            "widthMm": 34.666666666666664,
+            "heightMm": 3.4,
+            "fontPt": 6.5,
+            "color": "#607d8b",
+            "align": "center"
+          },
+          {
+            "type": "text",
+            "field": "preparedAt",
+            "xMm": 165.5,
+            "yMm": 173.5,
+            "widthMm": 34.666666666666664,
+            "heightMm": 4,
+            "fontPt": 7.5,
+            "align": "center",
+            "verticalAlign": "middle",
+            "fit": "shrink",
+            "minFontPt": 6
+          },
+          {
+            "type": "rect",
+            "xMm": 201.66666666666666,
+            "yMm": 139.5,
+            "widthMm": 37.666666666666664,
+            "heightMm": 46,
+            "stroke": "#90a4ae",
+            "strokeWidthMm": 0.25
+          },
+          {
+            "type": "rect",
+            "xMm": 201.66666666666666,
+            "yMm": 139.5,
+            "widthMm": 37.666666666666664,
+            "heightMm": 5,
+            "fill": "#eceff1",
+            "stroke": "#eceff1"
+          },
+          {
+            "type": "text",
+            "text": "CHECKED BY",
+            "xMm": 203.16666666666666,
+            "yMm": 139.5,
+            "widthMm": 34.666666666666664,
+            "heightMm": 5,
+            "fontPt": 7,
+            "bold": true,
+            "color": "#263238",
+            "verticalAlign": "middle"
+          },
+          {
+            "type": "text",
+            "text": "PENDING",
+            "xMm": 201.66666666666666,
+            "yMm": 151.5,
+            "widthMm": 37.666666666666664,
+            "heightMm": 7,
+            "fontPt": 14,
+            "bold": true,
+            "color": "#b0bec5",
+            "align": "center",
+            "verticalAlign": "middle",
+            "when": {
+              "field": "checkedBy",
+              "isEmpty": true
+            }
+          },
+          {
+            "type": "text",
+            "field": "checkedBy",
+            "xMm": 203.16666666666666,
+            "yMm": 159.5,
+            "widthMm": 34.666666666666664,
+            "heightMm": 6,
+            "fontPt": 11,
+            "bold": true,
+            "align": "center",
+            "verticalAlign": "middle",
+            "fit": "shrink",
+            "minFontPt": 6
+          },
+          {
+            "type": "line",
+            "xMm": 204.66666666666666,
+            "yMm": 167,
+            "toXMm": 236.33333333333331,
+            "toYMm": 167,
+            "thicknessMm": 0.25,
+            "color": "#90a4ae"
+          },
+          {
+            "type": "text",
+            "text": "Shift supervisor",
+            "xMm": 203.16666666666666,
+            "yMm": 167.8,
+            "widthMm": 34.666666666666664,
+            "heightMm": 3.4,
+            "fontPt": 6.5,
+            "color": "#607d8b",
+            "align": "center"
+          },
+          {
+            "type": "text",
+            "field": "checkedAt",
+            "xMm": 203.16666666666666,
+            "yMm": 173.5,
+            "widthMm": 34.666666666666664,
+            "heightMm": 4,
+            "fontPt": 7.5,
+            "align": "center",
+            "verticalAlign": "middle",
+            "fit": "shrink",
+            "minFontPt": 6
+          },
+          {
+            "type": "rect",
+            "xMm": 239.33333333333331,
+            "yMm": 139.5,
+            "widthMm": 37.666666666666664,
+            "heightMm": 46,
+            "stroke": "#90a4ae",
+            "strokeWidthMm": 0.25
+          },
+          {
+            "type": "rect",
+            "xMm": 239.33333333333331,
+            "yMm": 139.5,
+            "widthMm": 37.666666666666664,
+            "heightMm": 5,
+            "fill": "#eceff1",
+            "stroke": "#eceff1"
+          },
+          {
+            "type": "text",
+            "text": "APPROVED BY",
+            "xMm": 240.83333333333331,
+            "yMm": 139.5,
+            "widthMm": 34.666666666666664,
+            "heightMm": 5,
+            "fontPt": 7,
+            "bold": true,
+            "color": "#263238",
+            "verticalAlign": "middle"
+          },
+          {
+            "type": "text",
+            "text": "PENDING",
+            "xMm": 239.33333333333331,
+            "yMm": 151.5,
+            "widthMm": 37.666666666666664,
+            "heightMm": 7,
+            "fontPt": 14,
+            "bold": true,
+            "color": "#b0bec5",
+            "align": "center",
+            "verticalAlign": "middle",
+            "when": {
+              "field": "approvedBy",
+              "isEmpty": true
+            }
+          },
+          {
+            "type": "text",
+            "field": "approvedBy",
+            "xMm": 240.83333333333331,
+            "yMm": 159.5,
+            "widthMm": 34.666666666666664,
+            "heightMm": 6,
+            "fontPt": 11,
+            "bold": true,
+            "align": "center",
+            "verticalAlign": "middle",
+            "fit": "shrink",
+            "minFontPt": 6
+          },
+          {
+            "type": "line",
+            "xMm": 242.33333333333331,
+            "yMm": 167,
+            "toXMm": 274,
+            "toYMm": 167,
+            "thicknessMm": 0.25,
+            "color": "#90a4ae"
+          },
+          {
+            "type": "text",
+            "text": "Production manager",
+            "xMm": 240.83333333333331,
+            "yMm": 167.8,
+            "widthMm": 34.666666666666664,
+            "heightMm": 3.4,
+            "fontPt": 6.5,
+            "color": "#607d8b",
+            "align": "center"
+          },
+          {
+            "type": "text",
+            "field": "approvedAt",
+            "xMm": 240.83333333333331,
+            "yMm": 173.5,
+            "widthMm": 34.666666666666664,
+            "heightMm": 4,
+            "fontPt": 7.5,
+            "align": "center",
+            "verticalAlign": "middle",
+            "fit": "shrink",
+            "minFontPt": 6
+          }
+        ]
+      }
+    ]
+  }
+}

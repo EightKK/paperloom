@@ -1,0 +1,597 @@
+{
+  "description": "GS1 の AI で書いた値を、core（renderBarcode、bwip-js の BWIPP）と Java（Barcodes.encode）が同じように受け付けるか・断るかを突き合わせる。各値を gs1-128 と gs1-datamatrix の両方で確かめる。valid は両方の種類での結果。BWIPP は必要な AI（req）がそろっているかを gs1-datamatrix でだけ確かめ、gs1-128 では確かめないので、結果が種類で違う値は { \"gs1-128\": true, \"gs1-datamatrix\": false } のように種類ごとに書く。note は値の意図（断る値は、どの検査で断るか）",
+  "cases": [
+    {
+      "value": "(01)04912345678904(17)261231(10)LOT-A1",
+      "valid": true,
+      "note": "GTIN・使用期限・ロット"
+    },
+    {
+      "value": "(01)09501101530003(17)261231(10)LOT-A1",
+      "valid": true,
+      "note": "GTIN・使用期限・ロット"
+    },
+    {
+      "value": "(01)04912345678904(17)261200(10)ABC123",
+      "valid": true,
+      "note": "日が 00 の日付（lintyymmd0）"
+    },
+    {
+      "value": "(01)04912345678904(15)270200(21)SN0001",
+      "valid": true,
+      "note": "賞味期限（日が 00）とシリアル番号"
+    },
+    {
+      "value": "(01)04912345678904(11)260115(13)260116(16)260131",
+      "valid": true,
+      "note": "製造日・包装日・販売期限"
+    },
+    { "value": "(01)04912345678904(17)240229", "valid": true, "note": "うるう年の 2 月 29 日" },
+    { "value": "(00)349123451234567898", "valid": true, "note": "SSCC" },
+    {
+      "value": "(00)349123451234567898(401)4912345CONS-A(403)ROUTE1",
+      "valid": true,
+      "note": "SSCC・貨物の識別番号・経路"
+    },
+    {
+      "value": "(02)04912345678904(37)24(00)349123451234567898",
+      "valid": true,
+      "note": "中身の GTIN と数量（37 は 00 と 02 が要る）"
+    },
+    { "value": "(01)04912345678904(3103)001250", "valid": true, "note": "正味重量 kg（310n）" },
+    { "value": "(01)04912345678904(3202)000450", "valid": true, "note": "正味重量 lb（320n）" },
+    {
+      "value": "(01)04912345678904(3103)001250(3922)1250",
+      "valid": true,
+      "note": "392n は 01 と 31nn などが要る（31nn は 3103 で満たす）"
+    },
+    { "value": "(01)04912345678904(30)120", "valid": true, "note": "数量（可変長の数字）" },
+    {
+      "value": "(01)04912345678904(10)AB)C",
+      "valid": true,
+      "note": "データの中の ) はデータの文字として扱う"
+    },
+    {
+      "value": "(01)04912345678904(10)!\"%&'*+,-./:;<=>?_z",
+      "valid": true,
+      "note": "cset 82 の記号"
+    },
+    {
+      "value": "(01)04912345678904(01)04912345678904",
+      "valid": true,
+      "note": "同じ AI が同じデータで2回"
+    },
+    {
+      "value": "(01)04912345678904(3101)000100(3101)000100",
+      "valid": true,
+      "note": "同じ AI は 310n の排他の対象にならない"
+    },
+    { "value": "(8004)4912345ASSET-0001", "valid": true, "note": "GIAI（lintgcppos1）" },
+    {
+      "value": "(415)4912345000019(8020)INV-A(3902)12500",
+      "valid": true,
+      "note": "請求先 GLN・請求書番号・支払金額"
+    },
+    {
+      "value": "(415)4912345000019(8020)INV-A(3912)3921250",
+      "valid": true,
+      "note": "通貨付きの支払金額（lintiso4217）"
+    },
+    {
+      "value": "(00)349123451234567898(421)3921000001",
+      "valid": true,
+      "note": "国コード付きの郵便番号（lintiso3166）"
+    },
+    { "value": "(01)04912345678904(10)ABC(422)392", "valid": true, "note": "原産国" },
+    { "value": "(01)04912345678904(426)392", "valid": true, "note": "全工程の国" },
+    {
+      "value": "(01)04912345678904(423)392840156",
+      "valid": true,
+      "note": "省略できる部分（opt）を2つ使う"
+    },
+    {
+      "value": "(01)04912345678904(7003)2612311530",
+      "valid": true,
+      "note": "使用期限の日時（lintyymmdd・linthhmi）"
+    },
+    {
+      "value": "(01)04912345678904(7007)260101261231",
+      "valid": true,
+      "note": "収穫日の範囲（省略できる2つ目の日付）"
+    },
+    { "value": "(01)04912345678904(7011)261231", "valid": true, "note": "省略できる時刻を省く" },
+    {
+      "value": "(01)04912345678904(8008)26123115",
+      "valid": true,
+      "note": "製造日時（分と秒を省く）"
+    },
+    {
+      "value": "(01)04912345678904(8008)261231153045",
+      "valid": true,
+      "note": "製造日時（分と秒まで）"
+    },
+    {
+      "value": "(01)04912345678904(7030)392PROC01",
+      "valid": true,
+      "note": "加工者（lintiso3166999）"
+    },
+    {
+      "value": "(01)04912345678904(7030)999PROC01",
+      "valid": true,
+      "note": "加工者（国コード 999）"
+    },
+    {
+      "value": "(8003)04912345000019SER-1",
+      "valid": true,
+      "note": "GRAI（lintzero・lintcsum）とシリアル"
+    },
+    { "value": "(8003)04912345000019", "valid": true, "note": "GRAI（シリアルを省く）" },
+    {
+      "value": "(8017)491234500000000013(8019)12",
+      "valid": true,
+      "note": "GSRN（提供者）とサービス関係の番号"
+    },
+    {
+      "value": "(8018)491234500000000013(7250)19800229(7252)2(7241)01",
+      "valid": true,
+      "note": "GSRN（受給者）・生年月日・性別・媒体の種類"
+    },
+    {
+      "value": "(8018)491234500000000013(7259)BABY%20A(7258)1/2",
+      "valid": true,
+      "note": "lintpcenc と lintposinseqslash"
+    },
+    {
+      "value": "(8018)491234500000000013(7250)20000229",
+      "valid": true,
+      "note": "2000 年はうるう年（lintyyyymmdd）"
+    },
+    { "value": "(8006)049123456789040102", "valid": true, "note": "ITIP（lintpieceoftotal）" },
+    {
+      "value": "(00)349123451234567898(8026)049123456789040102(37)2",
+      "valid": true,
+      "note": "ITIP の中身"
+    },
+    {
+      "value": "(01)04912345678904(8001)12341234512310",
+      "valid": true,
+      "note": "ロール品の寸法（lintnonzero・lintwinding）"
+    },
+    {
+      "value": "(00)349123451234567898(4309)03567890120987654321",
+      "valid": true,
+      "note": "緯度と経度"
+    },
+    {
+      "value": "(00)349123451234567898(4321)1(4330)012345-(4307)JP(7041)1A",
+      "valid": true,
+      "note": "lintyesno・linthyphen・lintiso3166alpha2・lintpackagetype"
+    },
+    {
+      "value": "(00)349123451234567898(4300)YAMADA%20TARO(4324)2612001530",
+      "valid": true,
+      "note": "届け先の名前と日時（lintyymmd0）"
+    },
+    { "value": "(8010)4912345ABC-/#(8011)123", "valid": true, "note": "CPID（cset 39）とシリアル" },
+    {
+      "value": "(00)349123451234567898(8030)abcd-_xY12",
+      "valid": true,
+      "note": "デジタル署名（cset 64）"
+    },
+    {
+      "value": "(00)349123451234567898(8030)abcd==",
+      "valid": true,
+      "note": "cset 64 の埋め草（BWIPP の判定に合わせる）"
+    },
+    { "value": "(8013)1987654Ad4X4bL5ttr2310c2K", "valid": true, "note": "GMN（lintcsumalpha）" },
+    { "value": "(8013)49123450100087", "valid": true, "note": "数字だけの GMN" },
+    {
+      "value": "(01)04912345678904(8014)1987654Ad4X4bL5ttr2310c2K",
+      "valid": true,
+      "note": "MUDI（linthasnondigit）"
+    },
+    {
+      "value": "(415)4912345000019(8020)INV-1(8007)DE89370400440532013000",
+      "valid": true,
+      "note": "IBAN（lintiban）"
+    },
+    {
+      "value": "(7023)4912345XYZ",
+      "valid": true,
+      "note": "GIAI の組み立て番号（必要な AI がない）"
+    },
+    { "value": "(7040)1AB-", "valid": true, "note": "UIC と輸入者（lintimporteridx）" },
+    {
+      "value": "(8110)106141416543213500110000310123196000",
+      "valid": true,
+      "note": "北米のクーポン（lintcouponcode、項目 3 と 9）"
+    },
+    {
+      "value": "(8110)10614141654321350011000011120123921114560061414",
+      "valid": true,
+      "note": "クーポン（項目 1 と 2）"
+    },
+    {
+      "value": "(8110)10614141654321350011000042601015012345661061414191001",
+      "valid": true,
+      "note": "クーポン（項目 4・5・6・9）"
+    },
+    {
+      "value": "(8112)006141410000010123456",
+      "valid": true,
+      "note": "紙でないクーポン（lintcouponposoffer）"
+    },
+    { "value": "(01)04912345678904(90)AnyText(91)x", "valid": true, "note": "社内用の AI" },
+    { "value": "(", "valid": true, "note": "BWIPP は AI が1つもない値も受け付ける" },
+    { "value": "(01)04912345678904(", "valid": true, "note": "BWIPP は最後の ( を読み飛ばす" },
+    {
+      "value": "(01)04912345678904(21)S1(8030)abcd",
+      "valid": true,
+      "note": "8030 は 01 と 21 の組で満たす"
+    },
+    {
+      "value": "(10)ABC",
+      "valid": { "gs1-128": true, "gs1-datamatrix": false },
+      "note": "必要な AI（10 には 01・02・03・8006・8026 のどれか）"
+    },
+    {
+      "value": "(3103)001250",
+      "valid": { "gs1-128": true, "gs1-datamatrix": false },
+      "note": "必要な AI（310n には 01 か 02）"
+    },
+    {
+      "value": "(01)04912345678904(3922)1250",
+      "valid": { "gs1-128": true, "gs1-datamatrix": false },
+      "note": "必要な AI（392n には 30・31nn・32nn・35nn・36nn のどれかも要る）"
+    },
+    {
+      "value": "(01)04912345678904(8030)abcd",
+      "valid": { "gs1-128": true, "gs1-datamatrix": false },
+      "note": "必要な AI（01 だけでは足りず、01 と 21 の組が要る）"
+    },
+    {
+      "value": "(02)04912345678904(37)24",
+      "valid": { "gs1-128": true, "gs1-datamatrix": false },
+      "note": "必要な AI（37 には 00 も要る）"
+    },
+    {
+      "value": "(8018)491234500000000013(7258)1/2",
+      "valid": { "gs1-128": true, "gs1-datamatrix": false },
+      "note": "必要な AI（7258 には 8018 と 7259 の両方が要る）"
+    },
+    { "value": "01)04912345678904", "valid": false, "note": "( で始まらない" },
+    {
+      "value": "A",
+      "valid": false,
+      "note": "( で始まらない1文字（bwip-js は1文字だけの値を、データを捨てて描いてしまう）"
+    },
+    {
+      "value": ")",
+      "valid": false,
+      "note": "( で始まらない1文字（bwip-js は1文字だけの値を、データを捨てて描いてしまう）"
+    },
+    {
+      "value": "9",
+      "valid": false,
+      "note": "( で始まらない1文字（bwip-js は1文字だけの値を、データを捨てて描いてしまう）"
+    },
+    { "value": "(01", "valid": false, "note": "AI を ) で閉じていない" },
+    { "value": "(01)04912345678904()", "valid": false, "note": "空の AI" },
+    { "value": "(04)1234567890123456", "valid": false, "note": "表にない AI" },
+    { "value": "(23)12345", "valid": false, "note": "表にない AI（235 に移った）" },
+    { "value": "(01)04912345678904(9999)1", "valid": false, "note": "表にない AI" },
+    { "value": "(A1)123", "valid": false, "note": "数字でない AI" },
+    { "value": "(30)ABC", "valid": false, "note": "数字の AI に英字（cset N）" },
+    { "value": "(01)0491234567890A", "valid": false, "note": "数字の AI に英字（cset N）" },
+    { "value": "(01)04912345678904(10)AB C", "valid": false, "note": "空白は cset 82 にない" },
+    { "value": "(01)04912345678904(10)AB^C", "valid": false, "note": "^ は cset 82 にない" },
+    { "value": "(01)04912345678904(10)ロット", "valid": false, "note": "日本語は cset 82 にない" },
+    { "value": "(8010)4912345abc", "valid": false, "note": "小文字は cset 39 にない" },
+    { "value": "(00)349123451234567898(8030)ab+c", "valid": false, "note": "+ は cset 64 にない" },
+    {
+      "value": "(00)349123451234567898(8030)ab==",
+      "valid": false,
+      "note": "cset 64 の埋め草が合わない"
+    },
+    {
+      "value": "(00)349123451234567898(8030)abc=",
+      "valid": false,
+      "note": "cset 64 の埋め草が合わない"
+    },
+    { "value": "(10)ABCDEFGHIJKLMNOPQRSTUVWXYZ", "valid": false, "note": "長すぎる（最大 20）" },
+    {
+      "value": "(01)04912345678904(10)ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "valid": false,
+      "note": "長すぎる（最大 20）"
+    },
+    { "value": "(01)123", "valid": false, "note": "短すぎる（14 桁）" },
+    { "value": "(01)049123456789040", "valid": false, "note": "長すぎる（14 桁）" },
+    { "value": "(01)04912345678904(10)(17)261231", "valid": false, "note": "データが空" },
+    {
+      "value": "(01)04912345678904(423)39284",
+      "valid": false,
+      "note": "省略できる部分が最小の桁数より短い"
+    },
+    {
+      "value": "(01)04912345678901",
+      "valid": false,
+      "note": "チェックディジットが合わない（lintcsum）"
+    },
+    {
+      "value": "(00)349123451234567890",
+      "valid": false,
+      "note": "チェックディジットが合わない（lintcsum）"
+    },
+    { "value": "(8004)4A123", "valid": false, "note": "先頭2文字が数字でない（lintgcppos1）" },
+    {
+      "value": "(8004)1",
+      "valid": false,
+      "note": "事業者コードを含めるには短すぎる（lintgcppos1）"
+    },
+    {
+      "value": "(01)04912345678904(422)999",
+      "valid": false,
+      "note": "ない国コード（lintiso3166）"
+    },
+    {
+      "value": "(01)04912345678904(7030)000PROC01",
+      "valid": false,
+      "note": "ない国コードで 999 でもない（lintiso3166999）"
+    },
+    {
+      "value": "(00)349123451234567898(4307)XX",
+      "valid": false,
+      "note": "ない英字の国コード（lintiso3166alpha2）"
+    },
+    {
+      "value": "(00)349123451234567898(4307)jp",
+      "valid": false,
+      "note": "英字の国コードは大文字（lintiso3166alpha2）"
+    },
+    {
+      "value": "(415)4912345000019(8020)INV-12345(3910)000100",
+      "valid": false,
+      "note": "ない通貨コード（lintiso4217）"
+    },
+    {
+      "value": "(8018)491234500000000013(7252)3",
+      "valid": false,
+      "note": "性別のコードが 0・1・2・9 でない（lintiso5218）"
+    },
+    {
+      "value": "(415)4912345000019(8020)INV-1(8007)DE89370400440532013001",
+      "valid": false,
+      "note": "IBAN の検査数字が合わない（lintiban）"
+    },
+    {
+      "value": "(415)4912345000019(8020)INV-1(8007)GB82",
+      "valid": false,
+      "note": "IBAN が短すぎる（lintiban）"
+    },
+    {
+      "value": "(415)4912345000019(8020)INV-1(8007)gb82WEST12345698765432",
+      "valid": false,
+      "note": "IBAN に小文字（lintiban）"
+    },
+    {
+      "value": "(415)4912345000019(8020)INV-1(8007)XX57WEST12345698765432",
+      "valid": false,
+      "note": "IBAN の国コードがない（lintiban）"
+    },
+    { "value": "(8003)14912345000019", "valid": false, "note": "先頭が 0 でない（lintzero）" },
+    {
+      "value": "(01)04912345678904(8001)00001234512310",
+      "valid": false,
+      "note": "幅が 0（lintnonzero）"
+    },
+    {
+      "value": "(8010)4912345ABC(8011)0123",
+      "valid": false,
+      "note": "先頭に 0（lintnozeroprefix）"
+    },
+    {
+      "value": "(01)04912345678904(8014)49123450100087",
+      "valid": false,
+      "note": "数字だけ（linthasnondigit）"
+    },
+    {
+      "value": "(8013)1987654Ad4X4bL5ttr2310c2L",
+      "valid": false,
+      "note": "検査文字が合わない（lintcsumalpha）"
+    },
+    {
+      "value": "(8013)1987654Ad4X4bL5ttr2310c21",
+      "valid": false,
+      "note": "検査文字が cset 32 にない（lintcsumalpha）"
+    },
+    { "value": "(8013)1", "valid": false, "note": "検査文字を含めるには短すぎる（lintcsumalpha）" },
+    { "value": "(17)261331", "valid": false, "note": "13 月（lintyymmd0）" },
+    { "value": "(01)04912345678904(17)260000", "valid": false, "note": "0 月（lintyymmd0）" },
+    { "value": "(01)04912345678904(17)260230", "valid": false, "note": "2 月 30 日（lintyymmd0）" },
+    {
+      "value": "(01)04912345678904(17)250229",
+      "valid": false,
+      "note": "うるう年でない 2 月 29 日（lintyymmd0）"
+    },
+    { "value": "(01)04912345678904(7006)260100", "valid": false, "note": "日が 00（lintyymmdd）" },
+    { "value": "(01)04912345678904(7006)261301", "valid": false, "note": "13 月（lintyymmdd）" },
+    {
+      "value": "(8018)491234500000000013(7250)20261301",
+      "valid": false,
+      "note": "13 月（lintyyyymmdd）"
+    },
+    {
+      "value": "(8018)491234500000000013(7250)20260100",
+      "valid": false,
+      "note": "日が 00（lintyyyymmdd）"
+    },
+    {
+      "value": "(8018)491234500000000013(7250)21000229",
+      "valid": false,
+      "note": "2100 年はうるう年でない（lintyyyymmdd）"
+    },
+    { "value": "(01)04912345678904(8008)26123124", "valid": false, "note": "24 時（linthh）" },
+    { "value": "(01)04912345678904(8008)2612311560", "valid": false, "note": "60 分（lintmi）" },
+    { "value": "(01)04912345678904(8008)261231153060", "valid": false, "note": "60 秒（lintss）" },
+    { "value": "(01)04912345678904(7003)2612312400", "valid": false, "note": "24 時（linthhmi）" },
+    { "value": "(01)04912345678904(7003)2612311260", "valid": false, "note": "60 分（linthhmi）" },
+    {
+      "value": "(00)349123451234567898(4321)2",
+      "valid": false,
+      "note": "0 でも 1 でもない（lintyesno）"
+    },
+    {
+      "value": "(01)04912345678904(8001)12341234512320",
+      "valid": false,
+      "note": "巻き方向が 0・1・9 でない（lintwinding）"
+    },
+    {
+      "value": "(8006)049123456789040302",
+      "valid": false,
+      "note": "番号が総数より大きい（lintpieceoftotal）"
+    },
+    { "value": "(8006)049123456789040002", "valid": false, "note": "番号が 0（lintpieceoftotal）" },
+    { "value": "(8006)049123456789040100", "valid": false, "note": "総数が 0（lintpieceoftotal）" },
+    {
+      "value": "(8018)491234500000000013(7259)A(7258)2/1",
+      "valid": false,
+      "note": "位置が終わりより大きい（lintposinseqslash）"
+    },
+    {
+      "value": "(8018)491234500000000013(7259)A(7258)1-2",
+      "valid": false,
+      "note": "/ がない（lintposinseqslash）"
+    },
+    {
+      "value": "(8018)491234500000000013(7259)A(7258)0/2",
+      "valid": false,
+      "note": "位置の先頭が 0（lintposinseqslash）"
+    },
+    {
+      "value": "(8018)491234500000000013(7259)A(7258)1/0",
+      "valid": false,
+      "note": "終わりの先頭が 0（lintposinseqslash）"
+    },
+    {
+      "value": "(8018)491234500000000013(7259)A(7258)A/2",
+      "valid": false,
+      "note": "位置が数字でない（lintposinseqslash）"
+    },
+    {
+      "value": "(00)349123451234567898(4300)ABC%2",
+      "valid": false,
+      "note": "% の後が2文字ない（lintpcenc）"
+    },
+    {
+      "value": "(00)349123451234567898(4300)ABC%G1",
+      "valid": false,
+      "note": "% の後が16進数でない（lintpcenc）"
+    },
+    {
+      "value": "(8110)706141416543213500110000310123196000",
+      "valid": false,
+      "note": "事業者コードの桁数の指示が 7（lintcouponcode）"
+    },
+    {
+      "value": "(8110)1061414165432135001100003101231960007",
+      "valid": false,
+      "note": "知らない項目が続く（lintcouponcode）"
+    },
+    {
+      "value": "(8110)10614141654321350011000032601014261231",
+      "valid": false,
+      "note": "期限が開始日より前（lintcouponcode）"
+    },
+    {
+      "value": "(8110)1061414165432135001100003261301",
+      "valid": false,
+      "note": "期限の月が 13（lintcouponcode）"
+    },
+    {
+      "value": "(8110)106141416543213500110000111201237",
+      "valid": false,
+      "note": "2つ目の事業者コードの桁数の指示が 7（lintcouponcode）"
+    },
+    {
+      "value": "(8110)10614141654321350011000093001",
+      "valid": false,
+      "note": "割引のコードが 3（lintcouponcode）"
+    },
+    {
+      "value": "(8110)1061414165432135001100",
+      "valid": false,
+      "note": "商品群のコードが途中で切れる（lintcouponcode）"
+    },
+    {
+      "value": "(8112)206141410000010123456",
+      "valid": false,
+      "note": "形式のコードが 2（lintcouponposoffer）"
+    },
+    {
+      "value": "(8112)0061414100000101234567",
+      "valid": false,
+      "note": "長すぎる（lintcouponposoffer）"
+    },
+    {
+      "value": "(00)349123451234567898(4309)18000000013600000000",
+      "valid": false,
+      "note": "緯度が範囲外（lintlatitude）"
+    },
+    {
+      "value": "(00)349123451234567898(4309)18000000003600000001",
+      "valid": false,
+      "note": "経度が範囲外（lintlongitude）"
+    },
+    {
+      "value": "(8018)491234500000000013(7241)00",
+      "valid": false,
+      "note": "ない媒体の種類（lintmediatype）"
+    },
+    {
+      "value": "(00)349123451234567898(7041)1C",
+      "valid": false,
+      "note": "ない荷姿のコード（lintpackagetype）"
+    },
+    { "value": "(7040)1AB!", "valid": false, "note": "輸入者の文字が使えない（lintimporteridx）" },
+    {
+      "value": "(00)349123451234567898(4330)012345A",
+      "valid": false,
+      "note": "ハイフンでない（linthyphen）"
+    },
+    {
+      "value": "(01)04912345678904(10)A(10)B",
+      "valid": false,
+      "note": "同じ AI が違うデータで2回"
+    },
+    {
+      "value": "(01)04912345678904(02)04912345678904",
+      "valid": false,
+      "note": "一緒に使えない AI（02 と 01）"
+    },
+    {
+      "value": "(01)04912345678904(3101)000100(3102)000200",
+      "valid": false,
+      "note": "一緒に使えない AI（310n どうし）"
+    },
+    {
+      "value": "(01)04912345678904(422)392(426)392",
+      "valid": false,
+      "note": "一緒に使えない AI（422 と 426）"
+    },
+    {
+      "value": "(8017)491234500000000013(8018)491234500000000013",
+      "valid": false,
+      "note": "一緒に使えない AI（8017 と 8018）"
+    },
+    {
+      "value": "(00)349123451234567898(421)3921000001(4307)JP",
+      "valid": false,
+      "note": "一緒に使えない AI（421 と 4307）"
+    },
+    {
+      "value": "(01)04912345678904(255)4912345000019",
+      "valid": false,
+      "note": "一緒に使えない AI（01 と 255）"
+    }
+  ]
+}

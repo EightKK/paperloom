@@ -1,0 +1,68 @@
+{
+  "$schema": "../../../../schema/form-variant.schema.json",
+  "formatVersion": 1,
+  "id": "inspectionCertificateEn",
+  "version": 1,
+  "title": "Inspection Certificate（英語版）",
+  "description": "検査成績書（inspection-certificate-v1.json）の英語版。本体は基の定義のまま、文言・表の見出し・日付と判定の書式だけを変える派生定義。",
+  "extends": "./inspection-certificate-v1.json",
+  "formats": {
+    "date": {
+      "type": "date",
+      "pattern": "d MMMM yyyy",
+      "locale": "en"
+    },
+    "judgement": {
+      "type": "map",
+      "entries": {
+        "OK": "Pass",
+        "NG": "Fail"
+      },
+      "fallback": "-"
+    },
+    "overall": {
+      "type": "map",
+      "entries": {
+        "PASS": "PASSED",
+        "FAIL": "FAILED"
+      },
+      "fallback": "ON HOLD"
+    }
+  },
+  "texts": {
+    "title": "INSPECTION CERTIFICATE",
+    "honorific": "",
+    "statement": "We certify that the products below were inspected and found as follows.",
+    "labelIssueNo": "Certificate No.",
+    "labelIssueDate": "Date of issue",
+    "labelProduct": "Product",
+    "labelModel": "Model",
+    "labelLot": "Lot No.",
+    "labelQuantity": "Quantity",
+    "labelInspectionDate": "Inspected on",
+    "labelPlace": "Inspected at",
+    "labelSpec": "Standard",
+    "labelSample": "Sample size",
+    "labelEnvironment": "Environment",
+    "labelInspector": "Inspector",
+    "labelInstruments": "Instruments",
+    "unitPieces": "pcs",
+    "sectionResults": "Results",
+    "colNo": "No.",
+    "colItem": "Item",
+    "colMethod": "Method",
+    "colSpec": "Specification",
+    "colMin": "Min.",
+    "colMax": "Max.",
+    "colN": "n",
+    "colJudge": "Result",
+    "colNote": "Note",
+    "labelOverall": "Overall result",
+    "labelRemarks": "Remarks",
+    "labelApproved": "Approved",
+    "labelChecked": "Checked",
+    "labelPrepared": "Prepared",
+    "footerNote": "This certificate shall not be reproduced except in full.",
+    "formNo": "Form QF-0123-01E"
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "$schema": "../../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "bomList",
+  "version": 1,
+  "title": "部品表（BOM）",
+  "description": "組立品ごとの部品表。flow の帳票で、表の罫線は外枠と見出しの下だけ（borders: outer）。部品番号はバーコードの列にも出す。部品のない件は emptyText を表示する。",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 12
+  },
+  "pagination": {
+    "mode": "flow",
+    "pageNumber": {
+      "position": "bottom-center",
+      "fontPt": 8,
+      "color": "#5a6475"
+    }
+  },
+  "inputs": {
+    "values": {
+      "assemblyCode": {
+        "type": "string",
+        "label": "組立品番",
+        "required": true
+      },
+      "assemblyName": {
+        "type": "string",
+        "label": "組立品名"
+      },
+      "revision": {
+        "type": "string",
+        "label": "版"
+      },
+      "note": {
+        "type": "string",
+        "label": "注記"
+      }
+    },
+    "lists": {
+      "parts": {
+        "label": "部品",
+        "fields": {
+          "no": {
+            "type": "number",
+            "label": "No."
+          },
+          "partNo": {
+            "type": "string",
+            "label": "部品番号",
+            "required": true
+          },
+          "partName": {
+            "type": "string",
+            "label": "品名・仕様"
+          },
+          "quantity": {
+            "type": "number",
+            "label": "数量"
+          },
+          "unit": {
+            "type": "string",
+            "label": "単位"
+          }
+        }
+      }
+    }
+  },
+  "font": "gothic",
+  "body": {
+    "type": "stack",
+    "gapMm": 1.5,
+    "children": [
+      {
+        "type": "row",
+        "verticalAlign": "bottom",
+        "children": [
+          {
+            "type": "text",
+            "text": "部品表（BOM）",
+            "weight": 1,
+            "fontPt": 17,
+            "bold": true,
+            "color": "#2b3f63"
+          },
+          {
+            "type": "stack",
+            "widthMm": 70,
+            "children": [
+              {
+                "type": "text",
+                "field": "assemblyCode",
+                "prefix": "組立品番 ",
+                "fontPt": 10,
+                "bold": true,
+                "align": "right"
+              },
+              {
+                "type": "text",
+                "field": "assemblyName",
+                "fontPt": 9,
+                "align": "right"
+              },
+              {
+                "type": "text",
+                "field": "revision",
+                "prefix": "版 ",
+                "fontPt": 8,
+                "align": "right",
+                "color": "#4f5f66"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "rule",
+        "thicknessMm": 0.6,
+        "color": "#2b3f63"
+      },
+      {
+        "type": "spacer",
+        "heightMm": 2
+      },
+      {
+        "type": "table",
+        "source": "parts",
+        "fontPt": 8.5,
+        "headerFontPt": 8,
+        "borders": "outer",
+        "lineColor": "#2b3f63",
+        "lineMm": 0.3,
+        "headerFill": "#e6ebf3",
+        "stripeFill": "#f5f7fb",
+        "emptyText": "部品はありません（購入品のみの組立）",
+        "columns": [
+          {
+            "header": "No.",
+            "field": "no",
+            "weight": 6,
+            "align": "right",
+            "format": {
+              "type": "number"
+            }
+          },
+          {
+            "header": "部品番号",
+            "field": "partNo",
+            "weight": 22
+          },
+          {
+            "header": "品名・仕様",
+            "field": "partName",
+            "weight": 40
+          },
+          {
+            "header": "数量",
+            "field": "quantity",
+            "weight": 9,
+            "align": "right",
+            "format": {
+              "type": "number"
+            }
+          },
+          {
+            "header": "単位",
+            "field": "unit",
+            "weight": 7,
+            "align": "center"
+          },
+          {
+            "header": "部品番号（バーコード）",
+            "field": "partNo",
+            "weight": 30,
+            "barcode": {
+              "symbology": "code128",
+              "heightMm": 6
+            }
+          }
+        ]
+      },
+      {
+        "type": "spacer",
+        "heightMm": 3
+      },
+      {
+        "type": "text",
+        "field": "note",
+        "fontPt": 8.5,
+        "lineHeight": 1.5
+      }
+    ]
+  }
+}

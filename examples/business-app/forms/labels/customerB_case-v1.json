@@ -1,0 +1,228 @@
+{
+  "$schema": "../../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "customerB_case",
+  "version": 1,
+  "title": "ケースラベル（みどりマート向け）",
+  "description": "みどりマートの物流センターに納める食品以外のケースに貼る。100×60mm。ITF-14 に集合包装用の GTIN を入れる。",
+  "paper": {
+    "widthMm": 100,
+    "heightMm": 60,
+    "marginMm": 0
+  },
+  "pagination": {
+    "mode": "single"
+  },
+  "inputs": {
+    "values": {
+      "shipToName": {
+        "type": "string",
+        "label": "納品先のセンター",
+        "required": true
+      },
+      "deliveryDate": {
+        "type": "date",
+        "label": "納品日",
+        "required": true
+      },
+      "customerPartNo": {
+        "type": "string",
+        "label": "商品コード（みどりマート）",
+        "required": true
+      },
+      "itemName": {
+        "type": "string",
+        "label": "商品名",
+        "required": true
+      },
+      "quantity": {
+        "type": "number",
+        "label": "入数",
+        "required": true
+      },
+      "gtin14": {
+        "type": "string",
+        "label": "GTIN-14",
+        "required": true
+      }
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "rect",
+        "xMm": 2,
+        "yMm": 2,
+        "widthMm": 96,
+        "heightMm": 56,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.4
+      },
+      {
+        "type": "text",
+        "text": "ケースラベル",
+        "xMm": 4,
+        "yMm": 3,
+        "widthMm": 40,
+        "heightMm": 7,
+        "fontPt": 12,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "shipToName",
+        "xMm": 44,
+        "yMm": 3,
+        "widthMm": 52,
+        "heightMm": 7,
+        "fontPt": 8,
+        "align": "right",
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 2,
+        "yMm": 10.5,
+        "toXMm": 98,
+        "toYMm": 10.5,
+        "thicknessMm": 0.4
+      },
+      {
+        "type": "text",
+        "text": "商品コード",
+        "xMm": 4,
+        "yMm": 11.3,
+        "widthMm": 30,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "customerPartNo",
+        "xMm": 4,
+        "yMm": 14.2,
+        "widthMm": 34,
+        "heightMm": 6,
+        "fontPt": 12,
+        "bold": true,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "商品名",
+        "xMm": 40,
+        "yMm": 11.3,
+        "widthMm": 30,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "itemName",
+        "xMm": 40,
+        "yMm": 14.2,
+        "widthMm": 56,
+        "heightMm": 6,
+        "fontPt": 11,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 4,
+        "yMm": 21.5,
+        "widthMm": 30,
+        "heightMm": 10,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "入数",
+        "xMm": 4.8,
+        "yMm": 21.9,
+        "widthMm": 28.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "quantity",
+        "xMm": 5,
+        "yMm": 24.8,
+        "widthMm": 28,
+        "heightMm": 6.4,
+        "fontPt": 13,
+        "bold": true,
+        "align": "right",
+        "format": {
+          "type": "number"
+        },
+        "suffix": " 個",
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 35,
+        "yMm": 21.5,
+        "widthMm": 30,
+        "heightMm": 10,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "納品日",
+        "xMm": 35.8,
+        "yMm": 21.9,
+        "widthMm": 28.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "deliveryDate",
+        "xMm": 36,
+        "yMm": 24.8,
+        "widthMm": 28,
+        "heightMm": 6.4,
+        "fontPt": 11,
+        "format": {
+          "type": "date",
+          "pattern": "yyyy/MM/dd"
+        },
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "itf14",
+        "xMm": 5,
+        "yMm": 33,
+        "widthMm": 90,
+        "heightMm": 23,
+        "field": "gtin14",
+        "showText": true,
+        "textFontPt": 8
+      }
+    ]
+  }
+}

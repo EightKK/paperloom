@@ -1,0 +1,332 @@
+{
+  "$schema": "../../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "envelopeNaga3",
+  "version": 1,
+  "title": "長形3号封筒（縦書き宛名）",
+  "description": "長形3号封筒（120×235mm）に縦書きで宛名を刷る。郵便番号は枠ごとに1文字ずつ、カスタマバーコードは横向き。住所の2行目は英数字も立てる（textOrientation: upright）。親展は when で切り替える。",
+  "paper": {
+    "widthMm": 120,
+    "heightMm": 235,
+    "marginMm": 0
+  },
+  "pagination": {
+    "mode": "single"
+  },
+  "inputs": {
+    "values": {
+      "zipHead": {
+        "type": "string",
+        "label": "郵便番号の上3桁",
+        "required": true
+      },
+      "zipTail": {
+        "type": "string",
+        "label": "郵便番号の下4桁",
+        "required": true
+      },
+      "customerBarcode": {
+        "type": "string",
+        "label": "カスタマバーコードの内容（郵便番号7桁と住所表示番号）",
+        "required": true
+      },
+      "address1": {
+        "type": "string",
+        "label": "住所",
+        "required": true
+      },
+      "address2": {
+        "type": "string",
+        "label": "建物名・階"
+      },
+      "companyName": {
+        "type": "string",
+        "label": "会社名"
+      },
+      "department": {
+        "type": "string",
+        "label": "部署"
+      },
+      "recipientName": {
+        "type": "string",
+        "label": "宛名",
+        "required": true
+      },
+      "confidential": {
+        "type": "string",
+        "label": "親展（true のとき表示）"
+      },
+      "senderZip": {
+        "type": "string",
+        "label": "差出人の郵便番号"
+      },
+      "senderAddress": {
+        "type": "string",
+        "label": "差出人の住所"
+      },
+      "senderName": {
+        "type": "string",
+        "label": "差出人"
+      },
+      "senderTel": {
+        "type": "string",
+        "label": "差出人の電話番号"
+      }
+    }
+  },
+  "font": "mincho",
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "rect",
+        "xMm": 60.15,
+        "yMm": 12,
+        "widthMm": 5.7,
+        "heightMm": 8,
+        "stroke": "#d0342c",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "rect",
+        "xMm": 67.15,
+        "yMm": 12,
+        "widthMm": 5.7,
+        "heightMm": 8,
+        "stroke": "#d0342c",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "rect",
+        "xMm": 74.15,
+        "yMm": 12,
+        "widthMm": 5.7,
+        "heightMm": 8,
+        "stroke": "#d0342c",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "rect",
+        "xMm": 84.65,
+        "yMm": 12,
+        "widthMm": 5.7,
+        "heightMm": 8,
+        "stroke": "#d0342c",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "rect",
+        "xMm": 91.65,
+        "yMm": 12,
+        "widthMm": 5.7,
+        "heightMm": 8,
+        "stroke": "#d0342c",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "rect",
+        "xMm": 98.65,
+        "yMm": 12,
+        "widthMm": 5.7,
+        "heightMm": 8,
+        "stroke": "#d0342c",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "rect",
+        "xMm": 105.65,
+        "yMm": 12,
+        "widthMm": 5.7,
+        "heightMm": 8,
+        "stroke": "#d0342c",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "line",
+        "xMm": 81.3,
+        "yMm": 16,
+        "toXMm": 83.2,
+        "toYMm": 16,
+        "thicknessMm": 0.35,
+        "color": "#d0342c"
+      },
+      {
+        "type": "text",
+        "field": "zipHead",
+        "xMm": 59.5,
+        "yMm": 12,
+        "widthMm": 21,
+        "heightMm": 8,
+        "fontPt": 16,
+        "font": "gothic",
+        "verticalAlign": "middle",
+        "cells": {
+          "count": 3
+        }
+      },
+      {
+        "type": "text",
+        "field": "zipTail",
+        "xMm": 84,
+        "yMm": 12,
+        "widthMm": 28,
+        "heightMm": 8,
+        "fontPt": 16,
+        "font": "gothic",
+        "verticalAlign": "middle",
+        "cells": {
+          "count": 4
+        }
+      },
+      {
+        "type": "barcode",
+        "symbology": "japanpost",
+        "xMm": 32.2,
+        "yMm": 23,
+        "widthMm": 79.8,
+        "heightMm": 3.6,
+        "field": "customerBarcode",
+        "description": "カスタマバーコード（10ポイント相当：バーの間隔 1.2mm、長いバー 3.6mm）"
+      },
+      {
+        "type": "text",
+        "field": "address1",
+        "xMm": 97,
+        "yMm": 32,
+        "widthMm": 12,
+        "heightMm": 150,
+        "fontPt": 14,
+        "verticalAlign": "top",
+        "writingMode": "vertical"
+      },
+      {
+        "type": "text",
+        "field": "address2",
+        "xMm": 85,
+        "yMm": 46,
+        "widthMm": 11,
+        "heightMm": 136,
+        "fontPt": 12,
+        "textOrientation": "upright",
+        "verticalAlign": "top",
+        "writingMode": "vertical"
+      },
+      {
+        "type": "text",
+        "field": "companyName",
+        "xMm": 70,
+        "yMm": 38,
+        "widthMm": 12,
+        "heightMm": 120,
+        "fontPt": 13,
+        "verticalAlign": "top",
+        "writingMode": "vertical"
+      },
+      {
+        "type": "text",
+        "field": "department",
+        "xMm": 70,
+        "yMm": 160,
+        "widthMm": 12,
+        "heightMm": 40,
+        "fontPt": 11,
+        "align": "right",
+        "verticalAlign": "top",
+        "writingMode": "vertical"
+      },
+      {
+        "type": "text",
+        "field": "recipientName",
+        "xMm": 45,
+        "yMm": 52,
+        "widthMm": 20,
+        "heightMm": 150,
+        "fontPt": 24,
+        "suffix": "　様",
+        "bold": true,
+        "align": "center",
+        "verticalAlign": "top",
+        "writingMode": "vertical"
+      },
+      {
+        "type": "rect",
+        "xMm": 10,
+        "yMm": 14,
+        "widthMm": 12,
+        "heightMm": 26,
+        "stroke": "#d0342c",
+        "strokeWidthMm": 0.5,
+        "when": {
+          "field": "confidential",
+          "equals": true
+        }
+      },
+      {
+        "type": "text",
+        "text": "親展",
+        "xMm": 10,
+        "yMm": 14,
+        "widthMm": 12,
+        "heightMm": 26,
+        "fontPt": 15,
+        "bold": true,
+        "color": "#d0342c",
+        "align": "center",
+        "verticalAlign": "middle",
+        "when": {
+          "field": "confidential",
+          "equals": true
+        },
+        "writingMode": "vertical"
+      },
+      {
+        "type": "text",
+        "field": "senderAddress",
+        "xMm": 23,
+        "yMm": 150,
+        "widthMm": 7,
+        "heightMm": 78,
+        "fontPt": 8,
+        "textOrientation": "upright",
+        "verticalAlign": "top",
+        "writingMode": "vertical"
+      },
+      {
+        "type": "text",
+        "field": "senderName",
+        "xMm": 15,
+        "yMm": 150,
+        "widthMm": 8,
+        "heightMm": 78,
+        "fontPt": 10,
+        "bold": true,
+        "verticalAlign": "top",
+        "writingMode": "vertical"
+      },
+      {
+        "type": "text",
+        "field": "senderTel",
+        "xMm": 8,
+        "yMm": 150,
+        "widthMm": 6,
+        "heightMm": 78,
+        "fontPt": 7.5,
+        "prefix": "電話 ",
+        "textOrientation": "upright",
+        "verticalAlign": "top",
+        "writingMode": "vertical"
+      },
+      {
+        "type": "text",
+        "field": "senderZip",
+        "xMm": 30,
+        "yMm": 223,
+        "widthMm": 40,
+        "heightMm": 5,
+        "fontPt": 8,
+        "prefix": "〒",
+        "verticalAlign": "middle"
+      }
+    ]
+  }
+}

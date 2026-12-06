@@ -1,0 +1,77 @@
+{
+  "description": "バーコードのモジュールの数（moduleMm で描く大きさの元）を、core（renderBarcode の widthModules・heightModules）と Java（Barcodes.encode のモジュールの配列）で突き合わせる。2次元バーコード（qrcode・datamatrix・gs1-datamatrix）のほかは、高さを枠に合わせるので heightModules を 1 とする",
+  "cases": [
+    {
+      "symbology": "code128",
+      "value": "TAG-001",
+      "widthModules": 112,
+      "heightModules": 1
+    },
+    {
+      "symbology": "gs1-128",
+      "value": "(01)09501101530003(17)261231(10)LOT-A1",
+      "widthModules": 266,
+      "heightModules": 1
+    },
+    {
+      "symbology": "code39",
+      "value": "TAG-001",
+      "widthModules": 144,
+      "heightModules": 1
+    },
+    {
+      "symbology": "codabar",
+      "value": "A412688035172A",
+      "widthModules": 172,
+      "heightModules": 1
+    },
+    {
+      "symbology": "ean13",
+      "value": "4901234567894",
+      "widthModules": 96,
+      "heightModules": 1
+    },
+    {
+      "symbology": "ean8",
+      "value": "4901234",
+      "widthModules": 68,
+      "heightModules": 1
+    },
+    {
+      "symbology": "upca",
+      "value": "01234567890",
+      "widthModules": 96,
+      "heightModules": 1
+    },
+    {
+      "symbology": "itf14",
+      "value": "14901234567891",
+      "widthModules": 164,
+      "heightModules": 1
+    },
+    {
+      "symbology": "qrcode",
+      "value": "TAG-261204-017",
+      "widthModules": 21,
+      "heightModules": 21
+    },
+    {
+      "symbology": "datamatrix",
+      "value": "ABC123",
+      "widthModules": 12,
+      "heightModules": 12
+    },
+    {
+      "symbology": "gs1-datamatrix",
+      "value": "(01)04912345678904(17)271231(10)LOT1",
+      "widthModules": 18,
+      "heightModules": 18
+    },
+    {
+      "symbology": "pdf417",
+      "value": "HELLO",
+      "widthModules": 103,
+      "heightModules": 1
+    }
+  ]
+}

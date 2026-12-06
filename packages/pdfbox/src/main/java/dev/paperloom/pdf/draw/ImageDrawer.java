@@ -1,0 +1,51 @@
+package dev.paperloom.pdf.draw;
+
+import dev.paperloom.pdf.definition.AssetPaths;
+import dev.paperloom.pdf.json.JsonObject;
+import dev.paperloom.pdf.values.ValueResolver;
+
+/**
+ * image 部品を描く。fit が contain なら全体を収め、cover なら枠を埋めて、はみ出しを切る。
+ */
+final class ImageDrawer {
+
+  private ImageDrawer() {}
+
+  static void draw(JsonObject image, Rect rect, DrawContext context) {
+    String src = sourceOf(image, context);
+    if (src.isEmpty()) {
+      return;
+    }
+    Picture picture = AssetPaths.isAssetPath(src) ? context.images().picture(src) : null;
+    if (picture == null) {
+      Placeholder.draw(rect, "画像なし", context);
+      return;
+    }
+    double scaleX = rect.width() / picture.width();
+    double scaleY = rect.height() / picture.height();
+    double scale =
+        "cover".equals(image.string("fit", "contain")) ? Math.max(scaleX, scaleY) : Math.min(scaleX, scaleY);
+    double width = picture.width() * scale;
+    double height = picture.height() * scale;
+    Rect placed =
+        new Rect(
+            rect.x() + (rect.width() - width) / 2, rect.y() + (rect.height() - height) / 2, width, height);
+    Canvas canvas = context.canvas();
+    canvas.save();
+    canvas.clip(rect);
+    picture.draw(canvas, placed);
+    canvas.restore();
+  }
+
+  /**
+   * 描く画像のパス。field なら印字データの値（空なら描かない）。値の形は印字データの検証で確かめるが、
+   * 検証を通さずに描かれても外の場所を読まないよう、描く前にも形を確かめる。
+   */
+  private static String sourceOf(JsonObject image, DrawContext context) {
+    if (!image.has("field")) {
+      return image.string("src");
+    }
+    Object value = ValueResolver.resolve(image.string("field"), context.scope());
+    return value instanceof String path ? path : "";
+  }
+}

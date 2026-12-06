@@ -1,0 +1,480 @@
+{
+  "$schema": "../../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "customerC_exportCarton",
+  "version": 1,
+  "title": "Export carton label (Pacific Machinery)",
+  "description": "Pacific Machinery Inc. に輸出する外装の箱に貼る英文のラベル。4×6インチ（101.6×152.4mm）。SSCC を GS1-128 で入れる（派生項目 ssccBarcode）。原産国のコードは formats の origin で国名にする。",
+  "paper": {
+    "widthMm": 101.6,
+    "heightMm": 152.4,
+    "marginMm": 0
+  },
+  "pagination": {
+    "mode": "single"
+  },
+  "inputs": {
+    "values": {
+      "customerNameEn": {
+        "type": "string",
+        "label": "Consignee",
+        "required": true
+      },
+      "shipToAddress": {
+        "type": "string",
+        "label": "Ship to address",
+        "required": true
+      },
+      "customerOrderNo": {
+        "type": "string",
+        "label": "PO number",
+        "required": true
+      },
+      "customerPartNo": {
+        "type": "string",
+        "label": "Part number",
+        "required": true
+      },
+      "itemNameEn": {
+        "type": "string",
+        "label": "Description",
+        "required": true
+      },
+      "quantity": {
+        "type": "number",
+        "label": "Quantity",
+        "required": true
+      },
+      "netWeightKg": {
+        "type": "number",
+        "label": "Net weight (kg)",
+        "required": true
+      },
+      "grossWeightKg": {
+        "type": "number",
+        "label": "Gross weight (kg)",
+        "required": true
+      },
+      "packageNumber": {
+        "type": "number",
+        "label": "Carton number",
+        "required": true
+      },
+      "packageCount": {
+        "type": "number",
+        "label": "Carton count",
+        "required": true
+      },
+      "countryOfOrigin": {
+        "type": "string",
+        "label": "Country of origin (ISO 3166)",
+        "required": true
+      },
+      "ssccBarcode": {
+        "type": "string",
+        "label": "SSCC barcode value",
+        "required": true,
+        "description": "派生項目。(00) と SSCC"
+      }
+    }
+  },
+  "font": "pgothic",
+  "formats": {
+    "origin": {
+      "type": "map",
+      "entries": {
+        "JP": "MADE IN JAPAN",
+        "VN": "MADE IN VIETNAM",
+        "CN": "MADE IN CHINA"
+      },
+      "fallback": "ORIGIN: SEE INVOICE"
+    }
+  },
+  "texts": {
+    "shipper": "AOBA ELECTRONIC PARTS CO., LTD.\n2-1-8 Aoba, Aoba-ku, Sendai, Miyagi 980-0001, JAPAN"
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "rect",
+        "xMm": 2,
+        "yMm": 2,
+        "widthMm": 97.6,
+        "heightMm": 148.4,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.5
+      },
+      {
+        "type": "text",
+        "text": "SHIP FROM",
+        "xMm": 4,
+        "yMm": 3,
+        "widthMm": 40,
+        "heightMm": 3.2,
+        "fontPt": 6.5,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$text.shipper",
+        "xMm": 4,
+        "yMm": 6.2,
+        "widthMm": 92,
+        "heightMm": 9,
+        "fontPt": 8,
+        "verticalAlign": "top"
+      },
+      {
+        "type": "line",
+        "xMm": 2,
+        "yMm": 16,
+        "toXMm": 99.6,
+        "toYMm": 16,
+        "thicknessMm": 0.4
+      },
+      {
+        "type": "text",
+        "text": "SHIP TO",
+        "xMm": 4,
+        "yMm": 16.8,
+        "widthMm": 40,
+        "heightMm": 3.2,
+        "fontPt": 6.5,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "customerNameEn",
+        "xMm": 4,
+        "yMm": 20,
+        "widthMm": 93,
+        "heightMm": 6,
+        "fontPt": 12,
+        "bold": true,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "shipToAddress",
+        "xMm": 4,
+        "yMm": 26.5,
+        "widthMm": 93,
+        "heightMm": 9,
+        "fontPt": 9,
+        "verticalAlign": "top"
+      },
+      {
+        "type": "line",
+        "xMm": 2,
+        "yMm": 36.5,
+        "toXMm": 99.6,
+        "toYMm": 36.5,
+        "thicknessMm": 0.4
+      },
+      {
+        "type": "text",
+        "text": "PO NO.",
+        "xMm": 4,
+        "yMm": 37.3,
+        "widthMm": 40,
+        "heightMm": 3.2,
+        "fontPt": 6.5,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "customerOrderNo",
+        "xMm": 4,
+        "yMm": 40.5,
+        "widthMm": 52,
+        "heightMm": 7,
+        "fontPt": 13,
+        "bold": true,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 58,
+        "yMm": 36.5,
+        "toXMm": 58,
+        "toYMm": 49,
+        "thicknessMm": 0.4
+      },
+      {
+        "type": "text",
+        "text": "CARTON NO.",
+        "xMm": 60,
+        "yMm": 37.3,
+        "widthMm": 36,
+        "heightMm": 3.2,
+        "fontPt": 6.5,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "packageNumber",
+        "xMm": 60,
+        "yMm": 40.5,
+        "widthMm": 13,
+        "heightMm": 7,
+        "fontPt": 13,
+        "bold": true,
+        "align": "right",
+        "format": {
+          "type": "number"
+        },
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "OF",
+        "xMm": 73.5,
+        "yMm": 40.5,
+        "widthMm": 8,
+        "heightMm": 7,
+        "fontPt": 9,
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "packageCount",
+        "xMm": 82,
+        "yMm": 40.5,
+        "widthMm": 15,
+        "heightMm": 7,
+        "fontPt": 13,
+        "bold": true,
+        "format": {
+          "type": "number"
+        },
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 2,
+        "yMm": 49,
+        "toXMm": 99.6,
+        "toYMm": 49,
+        "thicknessMm": 0.4
+      },
+      {
+        "type": "text",
+        "text": "PART NO.",
+        "xMm": 4,
+        "yMm": 49.8,
+        "widthMm": 40,
+        "heightMm": 3.2,
+        "fontPt": 6.5,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "customerPartNo",
+        "xMm": 4,
+        "yMm": 53,
+        "widthMm": 93,
+        "heightMm": 9,
+        "fontPt": 20,
+        "bold": true,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "DESCRIPTION",
+        "xMm": 4,
+        "yMm": 62.5,
+        "widthMm": 40,
+        "heightMm": 3.2,
+        "fontPt": 6.5,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "itemNameEn",
+        "xMm": 4,
+        "yMm": 65.7,
+        "widthMm": 93,
+        "heightMm": 6,
+        "fontPt": 11,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 2,
+        "yMm": 72.5,
+        "toXMm": 99.6,
+        "toYMm": 72.5,
+        "thicknessMm": 0.4
+      },
+      {
+        "type": "text",
+        "text": "QUANTITY",
+        "xMm": 4,
+        "yMm": 73.3,
+        "widthMm": 30,
+        "heightMm": 3.2,
+        "fontPt": 6.5,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "quantity",
+        "xMm": 4,
+        "yMm": 76.5,
+        "widthMm": 30,
+        "heightMm": 8,
+        "fontPt": 15,
+        "bold": true,
+        "format": {
+          "type": "number"
+        },
+        "suffix": " PCS",
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 35,
+        "yMm": 72.5,
+        "toXMm": 35,
+        "toYMm": 86,
+        "thicknessMm": 0.4
+      },
+      {
+        "type": "text",
+        "text": "NET WEIGHT",
+        "xMm": 37,
+        "yMm": 73.3,
+        "widthMm": 28,
+        "heightMm": 3.2,
+        "fontPt": 6.5,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "netWeightKg",
+        "xMm": 37,
+        "yMm": 76.5,
+        "widthMm": 28,
+        "heightMm": 8,
+        "fontPt": 12,
+        "format": {
+          "type": "number",
+          "fractionDigits": 2
+        },
+        "suffix": " KG",
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 67,
+        "yMm": 72.5,
+        "toXMm": 67,
+        "toYMm": 86,
+        "thicknessMm": 0.4
+      },
+      {
+        "type": "text",
+        "text": "GROSS WEIGHT",
+        "xMm": 69,
+        "yMm": 73.3,
+        "widthMm": 28,
+        "heightMm": 3.2,
+        "fontPt": 6.5,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "grossWeightKg",
+        "xMm": 69,
+        "yMm": 76.5,
+        "widthMm": 28,
+        "heightMm": 8,
+        "fontPt": 12,
+        "format": {
+          "type": "number",
+          "fractionDigits": 1
+        },
+        "suffix": " KG",
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 2,
+        "yMm": 86,
+        "toXMm": 99.6,
+        "toYMm": 86,
+        "thicknessMm": 0.4
+      },
+      {
+        "type": "text",
+        "field": "countryOfOrigin",
+        "xMm": 4,
+        "yMm": 88,
+        "widthMm": 93,
+        "heightMm": 10,
+        "fontPt": 20,
+        "bold": true,
+        "align": "center",
+        "format": "origin",
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 2,
+        "yMm": 100,
+        "toXMm": 99.6,
+        "toYMm": 100,
+        "thicknessMm": 0.4
+      },
+      {
+        "type": "text",
+        "text": "SSCC",
+        "xMm": 4,
+        "yMm": 101,
+        "widthMm": 40,
+        "heightMm": 3.2,
+        "fontPt": 6.5,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "gs1-128",
+        "xMm": 9,
+        "yMm": 106,
+        "widthMm": 83.6,
+        "heightMm": 40,
+        "field": "ssccBarcode",
+        "showText": true,
+        "textFontPt": 9
+      }
+    ]
+  }
+}

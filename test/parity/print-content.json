@@ -1,0 +1,459 @@
+{
+  "description": "印字データの中身の検証（data.invalid_asset_path・data.barcode_invalid・data.unsupported_character）を、core（validateRecords）と Java（PaperloomValidator.validateRecordsJson）で突き合わせる。issues は「コード 場所」の並び",
+  "definition": {
+    "formatVersion": 1,
+    "id": "parityContent",
+    "version": 1,
+    "title": "中身の検証の突き合わせ",
+    "paper": {
+      "widthMm": 210,
+      "heightMm": 297,
+      "marginMm": 10
+    },
+    "pagination": {
+      "mode": "flow"
+    },
+    "inputs": {
+      "values": {
+        "name": {
+          "type": "string"
+        },
+        "roundedName": {
+          "type": "string"
+        },
+        "gtin": {
+          "type": "string"
+        },
+        "jan": {
+          "type": "string"
+        },
+        "upc": {
+          "type": "string"
+        },
+        "jan8": {
+          "type": "string"
+        },
+        "tag": {
+          "type": "string"
+        },
+        "partNo": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "url": {
+          "type": "string"
+        },
+        "udi": {
+          "type": "string"
+        },
+        "photo": {
+          "type": "string"
+        }
+      },
+      "lists": {
+        "lines": {
+          "fields": {
+            "item": {
+              "type": "string"
+            },
+            "lot": {
+              "type": "string"
+            },
+            "maker": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "body": {
+      "type": "stack",
+      "children": [
+        {
+          "type": "text",
+          "field": "name"
+        },
+        {
+          "type": "text",
+          "field": "roundedName",
+          "font": "rounded"
+        },
+        {
+          "type": "text",
+          "field": "quantity"
+        },
+        {
+          "type": "image",
+          "field": "photo",
+          "widthMm": 40,
+          "heightMm": 30
+        },
+        {
+          "type": "barcode",
+          "symbology": "gs1-128",
+          "field": "gtin",
+          "widthMm": 80,
+          "heightMm": 15
+        },
+        {
+          "type": "barcode",
+          "symbology": "ean13",
+          "field": "jan",
+          "widthMm": 40,
+          "heightMm": 15
+        },
+        {
+          "type": "barcode",
+          "symbology": "upca",
+          "field": "upc",
+          "widthMm": 40,
+          "heightMm": 15
+        },
+        {
+          "type": "barcode",
+          "symbology": "ean8",
+          "field": "jan8",
+          "widthMm": 30,
+          "heightMm": 15
+        },
+        {
+          "type": "barcode",
+          "symbology": "code128",
+          "field": "tag",
+          "widthMm": 60,
+          "heightMm": 15
+        },
+        {
+          "type": "barcode",
+          "symbology": "code39",
+          "field": "partNo",
+          "widthMm": 60,
+          "heightMm": 15
+        },
+        {
+          "type": "barcode",
+          "symbology": "qrcode",
+          "field": "url",
+          "widthMm": 20,
+          "heightMm": 20
+        },
+        {
+          "type": "barcode",
+          "symbology": "gs1-datamatrix",
+          "field": "udi",
+          "widthMm": 20,
+          "heightMm": 20
+        },
+        {
+          "type": "table",
+          "source": "lines",
+          "columns": [
+            {
+              "header": "品名",
+              "field": "item",
+              "weight": 2
+            },
+            {
+              "header": "ロット",
+              "field": "lot",
+              "weight": 2,
+              "barcode": {
+                "symbology": "code39"
+              },
+              "lower": {
+                "header": "製造元",
+                "field": "maker"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "正しい値（髙・﨑は書体にある）",
+      "data": {
+        "values": {
+          "name": "髙橋 﨑子",
+          "roundedName": "まるい文字",
+          "gtin": "(01)04912345678904(17)271231",
+          "jan": "4901234567894",
+          "tag": "TAG-001",
+          "partNo": "AB-12",
+          "quantity": 3
+        },
+        "lists": {
+          "lines": [
+            {
+              "item": "部品",
+              "lot": "L-1"
+            }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "どの書体にもない文字（𠮷・槗）",
+      "data": {
+        "values": {
+          "name": "𠮷田 槗本"
+        }
+      },
+      "issues": ["data.unsupported_character /values/name"]
+    },
+    {
+      "name": "書体にはあり Web フォントにない文字（Ω・μ・φ・Ⅱ・≒）は知らせない",
+      "data": {
+        "values": {
+          "name": "10kΩ 5μm φ32 Ⅱ ≒"
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "丸ゴシックにだけない文字（剝）",
+      "data": {
+        "values": {
+          "name": "剝離",
+          "roundedName": "剝離"
+        }
+      },
+      "issues": ["data.unsupported_character /values/roundedName"]
+    },
+    {
+      "name": "異体字セレクタ（IVS）は、どちらの描画も幅のない文字として描かないので知らせない（元の字形で描く）",
+      "data": {
+        "values": {
+          "name": "葛󠄀城"
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "GS1 のチェックデジットの誤り",
+      "data": {
+        "values": {
+          "gtin": "(01)04912345678905"
+        }
+      },
+      "issues": ["data.barcode_invalid /values/gtin"]
+    },
+    {
+      "name": "GS1 の日付の誤り",
+      "data": {
+        "values": {
+          "gtin": "(01)04912345678904(17)271341"
+        }
+      },
+      "issues": ["data.barcode_invalid /values/gtin"]
+    },
+    {
+      "name": "JAN のチェックデジットの誤り",
+      "data": {
+        "values": {
+          "jan": "4901234567895"
+        }
+      },
+      "issues": ["data.barcode_invalid /values/jan"]
+    },
+    {
+      "name": "UPC-A と EAN-8（JAN 短縮）の正しい値",
+      "data": { "values": { "upc": "012345678905", "jan8": "49012347" } },
+      "issues": []
+    },
+    {
+      "name": "JAN・UPC-A のアドオン（空白の後の2桁・5桁）は描かない（bwip-js は受け付ける）",
+      "data": { "values": { "jan": "4901234567894 12", "upc": "012345678905 12345" } },
+      "issues": ["data.barcode_invalid /values/jan", "data.barcode_invalid /values/upc"]
+    },
+    {
+      "name": "EAN-8 に数字以外",
+      "data": { "values": { "jan8": "4901234A" } },
+      "issues": ["data.barcode_invalid /values/jan8"]
+    },
+    {
+      "name": "GS1 の値が ( で始まらない1文字（bwip-js はデータを捨てて描いてしまう）",
+      "data": { "values": { "gtin": "A" } },
+      "issues": ["data.barcode_invalid /values/gtin"]
+    },
+    {
+      "name": "対になっていないサロゲート（文字の片割れ）を含む値",
+      "data": {
+        "values": { "gtin": "(01)04912345678904(10)\ud800", "partNo": "AB\udc00" }
+      },
+      "issues": ["data.barcode_invalid /values/gtin", "data.barcode_invalid /values/partNo"]
+    },
+    {
+      "name": "Code 128 に ASCII 以外の文字",
+      "data": {
+        "values": {
+          "tag": "ラベル"
+        }
+      },
+      "issues": ["data.barcode_invalid /values/tag"]
+    },
+    {
+      "name": "Code 128 に Latin-1 の文字",
+      "data": {
+        "values": {
+          "tag": "café"
+        }
+      },
+      "issues": ["data.barcode_invalid /values/tag"]
+    },
+    {
+      "name": "Code 39 に小文字",
+      "data": {
+        "values": {
+          "partNo": "ab-12"
+        }
+      },
+      "issues": ["data.barcode_invalid /values/partNo"]
+    },
+    {
+      "name": "表の行（バーコードの列と文字の列）",
+      "data": {
+        "values": {},
+        "lists": {
+          "lines": [
+            {
+              "item": "部品",
+              "lot": "L-1"
+            },
+            {
+              "item": "𠮷",
+              "lot": "l-2"
+            }
+          ]
+        }
+      },
+      "issues": [
+        "data.barcode_invalid /lists/lines/1/lot",
+        "data.unsupported_character /lists/lines/1/item"
+      ]
+    },
+    {
+      "name": "表の下段は、バーコードの列の下段も文字として確かめる",
+      "data": {
+        "values": {},
+        "lists": {
+          "lines": [
+            {
+              "item": "部品",
+              "lot": "L-1",
+              "maker": "東和"
+            },
+            {
+              "item": "部品",
+              "lot": "L-2",
+              "maker": "𠮷田製作所"
+            }
+          ]
+        }
+      },
+      "issues": ["data.unsupported_character /lists/lines/1/maker"]
+    },
+    {
+      "name": "QR コードは入りきらないときだけ描けないので、描画のときに確かめる",
+      "data": {
+        "values": {
+          "url": "https://example.com/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "GS1 DataMatrix のチェックデジットの誤り",
+      "data": {
+        "values": {
+          "udi": "(01)04912345678905(17)271231"
+        }
+      },
+      "issues": ["data.barcode_invalid /values/udi"]
+    },
+    {
+      "name": "誤りを部品の順に並べ、バーコードの後に文字の問題を出す",
+      "data": {
+        "values": {
+          "name": "𠮷",
+          "tag": "タグ",
+          "gtin": "(01)04912345678905"
+        }
+      },
+      "issues": [
+        "data.barcode_invalid /values/gtin",
+        "data.barcode_invalid /values/tag",
+        "data.unsupported_character /values/name"
+      ]
+    },
+    {
+      "name": "写真の相対パス（拡張子の大文字も受け付ける）",
+      "data": {
+        "values": {
+          "photo": "photos/2026/ncr-01.JPG"
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "写真に URL は使えない",
+      "data": {
+        "values": {
+          "photo": "https://example.com/a.png"
+        }
+      },
+      "issues": ["data.invalid_asset_path /values/photo"]
+    },
+    {
+      "name": "写真に上の階層は使えない",
+      "data": {
+        "values": {
+          "photo": "../secret.png"
+        }
+      },
+      "issues": ["data.invalid_asset_path /values/photo"]
+    },
+    {
+      "name": "写真に使えない形式",
+      "data": {
+        "values": {
+          "photo": "photos/a.gif"
+        }
+      },
+      "issues": ["data.invalid_asset_path /values/photo"]
+    },
+    {
+      "name": "画像・バーコード・文字の順に並べる",
+      "data": {
+        "values": {
+          "name": "𠮷",
+          "jan": "4901234567895",
+          "photo": "/a.png"
+        }
+      },
+      "issues": [
+        "data.invalid_asset_path /values/photo",
+        "data.barcode_invalid /values/jan",
+        "data.unsupported_character /values/name"
+      ]
+    },
+    {
+      "name": "空の値は確かめない",
+      "data": {
+        "values": {
+          "gtin": "",
+          "jan": null,
+          "name": ""
+        },
+        "lists": {
+          "lines": [{}]
+        }
+      },
+      "issues": []
+    }
+  ]
+}

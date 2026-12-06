@@ -1,0 +1,4 @@
+target/
+fonts/
+*.pdf
+classpath.txt

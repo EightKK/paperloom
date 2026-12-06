@@ -1,0 +1,30 @@
+{
+  "name": "@paperloom/core",
+  "version": "0.1.0",
+  "description": "帳票定義の型・検証・値の解決・ページ分割を行う、画面に依存しない中核パッケージ",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "paperloom-validate": "./dist/cli/validate.js",
+    "paperloom-sample-data": "./dist/cli/sample-data.js",
+    "paperloom-generate-types": "./dist/cli/generate-types.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "bwip-js": "^4.11.4",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "values": {
+      "itemCode": "NTC-10K-3435",
+      "itemName": "NTC サーミスタ 10 kΩ",
+      "tagNumber": "TAG-261204-017",
+      "lotNumber": "LOT-JP-261204-A",
+      "quantity": 1250,
+      "issueDate": "2026-12-04"
+    }
+  },
+  {
+    "values": {
+      "itemCode": "NTC-100K-SMD-0402-HT",
+      "itemName": "表面実装型サーミスタ 100 kΩ 高温対応",
+      "tagNumber": "TAG-261204-018",
+      "lotNumber": null,
+      "quantity": 10000,
+      "issueDate": "2026-12-04"
+    }
+  }
+]

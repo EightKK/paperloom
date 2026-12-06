@@ -1,0 +1,67 @@
+# Paperloom
+
+A library for issuing labels and business forms from line-of-business systems. Forms are defined as JSON and rendered by two renderers, TypeScript (Vue) and Java (PDFBox), which must produce the same result.
+
+## Name
+
+- The official name is Paperloom. Do not add qualifiers such as "provisional" (仮称).
+- Write `Paperloom` in prose, lowercase `paperloom` in package names, identifiers and file names (`@paperloom/core`, `dev.paperloom`, `paperloom-pdfbox`), and `PAPERLOOM_*` for environment variables.
+
+## Commands
+
+| Purpose                               | Command                                                                                                   |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Definition of done (all TS checks)    | `npm run check` (format, lint, typecheck, test, build)                                                    |
+| Test a single file                    | `npx vitest run packages/core/test/format-value.test.ts`                                                  |
+| Test a single project                 | `npx vitest run --project core` (`core`, `vue`, `examples`, `form-preview`, `repo`)                       |
+| Format                                | `npm run format`                                                                                          |
+| Java build and test                   | `mvn install` (set `PAPERLOOM_FONTS` to a font folder to also run the PDF tests)                          |
+| Java library only                     | `mvn -pl packages/pdfbox test`                                                                            |
+| Validate a form definition            | `npm run validate -- <definition.json> [data.json]` (after building core)                                 |
+| Lint a definition for printing        | `npm run validate -- <definition.json> --lint [--dpi 203] [--min-font-pt 6] [--monochrome]`               |
+| Generate worst-case sample data       | `npm run sample-data -- <definition.json> [data.json] --out <out.json>` (then `render-check` it)          |
+| Generate data types from `inputs`     | `npm run generate-types -- <definition.json> --ts <out.ts> --java <out.java> --package <pkg>`             |
+| Preview definitions in the browser    | `npm run form-preview -- [folder]` (no build needed; redraws on save; see `tools/form-preview/README.md`) |
+| Render and inspect as images          | `npm run render-check -- <definition.json> <data.json>` (after `npm run build`)                           |
+| Check printed page counts             | `npm run print-check` (after `npm run build`)                                                             |
+| Compare browser and Java output       | `npm run compare-renderers -- --only <form id>` (after build; needs Maven and `pdftoppm`)                 |
+| Regenerate schema and field docs      | `npm run schema`                                                                                          |
+| Rebuild the SKILL's bundled validator | `npm run build:skill`                                                                                     |
+| Regenerate the GS1 AI table for Java  | `npm run gs1-syntax` (after upgrading bwip-js)                                                            |
+| Regenerate the font coverage table    | `npm run font-coverage` (after changing fonts; reads the TTFs in `fonts/` or `PAPERLOOM_FONTS`)           |
+
+- Tests run against unbuilt sources (aliases in `vitest.config.ts`). `validate`, `render-check`, `print-check` and `compare-renderers` use `dist`, so build first.
+- On Windows, `dev-start.cmd` / `dev-stop.cmd` (wrappers for `scripts\dev.ps1 start|stop|restart|status|logs`) start and stop the example app: frontend on 5173, backend on 8080, logs and PIDs in `output\dev`. They install or build only what is missing or outdated. Use `scripts\dev.ps1 status` to check whether it is already running before starting servers yourself. Keep `scripts\dev.ps1` compatible with Windows PowerShell 5.1 and saved as UTF-8 with BOM; keep `.cmd` files ASCII with CRLF line endings.
+- If Chrome / Edge is not found, set `CHROME_PATH`. Fetch fonts into `fonts/` (git-ignored) with `packages/pdfbox/scripts/download-fonts.sh fonts`.
+
+## Rules
+
+The full rules are in [docs/development-standards.md](docs/development-standards.md) (Japanese). Read it before changing code or form definitions. The ones most easily missed:
+
+- The zod schemas in `packages/core/src/definition` are the single source of truth for the definition format. When you change the format (components, fields, defaults, validation rules), do all of the following in the same change:
+  - Update core, vue and pdfbox, and confirm they match with `npm run compare-renderers`.
+  - Run `npm run schema` to regenerate `schema/`, `docs/definition-reference.md` and the JSON Schema copies in pdfbox, and update `docs/definition-format.md`.
+  - Update the SKILL's references and templates (`.claude/skills/paperloom-form-authoring`) and run `npm run build:skill`.
+- These files are generated. Never edit them by hand; fix the source and regenerate.
+  - `schema/*.json`, `docs/definition-reference.md`, `packages/pdfbox/src/main/resources/dev/paperloom/pdf/validation/*.schema.json` (`npm run schema`)
+  - `.claude/skills/paperloom-form-authoring/scripts/validate.mjs` (`npm run build:skill`)
+  - `packages/pdfbox/src/main/resources/dev/paperloom/pdf/barcode/gs1-syntax.json` (`npm run gs1-syntax`, extracted from bwip-js's BWIPP)
+  - `packages/core/src/validation/font-coverage-data.ts`, `packages/pdfbox/src/main/resources/dev/paperloom/pdf/validation/font-coverage.json` (`npm run font-coverage`, from the TTFs)
+- No form-specific code paths. If a form cannot be expressed, add a generic component (see section 5 of [docs/architecture.md](docs/architecture.md)).
+- Defaults for optional fields live only in `DEFAULTS` in `packages/core/src/definition/defaults.ts`.
+- Behaviour both renderers must share (validation, value formatting, barcodes) is tested from the same cases in `test/parity`, read by both the core tests and the pdfbox JUnit tests. When you change such behaviour, add cases there.
+- Look up records keyed by names from definitions or print data (`inputs`, `texts`, `formats`, values, lists) with `ownValue` from core, never `record[key]`: names such as `toString` are valid.
+- Every schema field needs a `describe` description (tests fail without one).
+- Errors in definitions or print data are returned as a list of `Issue`s, not thrown. `Issue` `code`s are public API; changing or removing one is a breaking change.
+- Never disable or weaken validation, tests or lint to make something pass. When fixing a bug, write a failing test that reproduces it first.
+- Never modify a published form definition version; create `<name>-v<N+1>.json` instead.
+
+## Authoring form definitions
+
+Follow the `paperloom-form-authoring` SKILL. The work is not done until the validator reports 0 issues and you have checked the `render-check` images. For forms added to the example catalog (`examples/business-app/forms/catalog.json`), also run `compare-renderers -- --only <id>`.
+
+## Writing conventions
+
+- Code comments and docs in this repository are written in Japanese and explain why. In docs, use tables and lists, not box-drawing diagrams or aligned ASCII trees.
+- Commit messages use `type: summary` (`feat`, `fix`, `docs`, `test`, `refactor`, `chore`). One purpose per change.
+- Windows is a supported development platform. Scripts must not depend on path separators or line endings (files use LF).

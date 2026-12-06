@@ -1,0 +1,85 @@
+{
+  "description": "fixedTable の列の hideRepeated（前の行と同じ値を表示しない）で隠すセルを、core（findRepeatedCells）と Java（RepeatedCells.find）で突き合わせる。rows は1ページ分のセルの表示の文字（下段のある列は [上段, 下段]）、hidden は隠すセル",
+  "cases": [
+    {
+      "name": "同じ値を隠し、左の hideRepeated の列の値が変わった行では表示する",
+      "hideRepeated": [true, true, false],
+      "rows": [
+        ["東和", "12/01", "部品A"],
+        ["東和", "12/01", "部品B"],
+        ["東和", "12/02", "部品C"],
+        ["北斗", "12/02", "部品D"],
+        ["北斗", "12/02", "部品D"]
+      ],
+      "hidden": [
+        [false, false, false],
+        [true, true, false],
+        [true, false, false],
+        [false, false, false],
+        [true, true, false]
+      ]
+    },
+    {
+      "name": "hideRepeated でない列が左にあっても、その値では表示に戻さない",
+      "hideRepeated": [false, true],
+      "rows": [
+        ["1", "部品A"],
+        ["2", "部品A"]
+      ],
+      "hidden": [
+        [false, false],
+        [false, true]
+      ]
+    },
+    {
+      "name": "空のセルは隠さず、続く行は表示する（変換の側で入れた小計の行のあと）",
+      "hideRepeated": [true, true],
+      "rows": [
+        ["東和", "部品A"],
+        ["", "小計"],
+        ["東和", "部品A"],
+        ["", ""],
+        ["", ""]
+      ],
+      "hidden": [
+        [false, false],
+        [false, false],
+        [false, false],
+        [false, false],
+        [false, false]
+      ]
+    },
+    {
+      "name": "下段のある列は、上段と下段の両方が前の行と同じときだけ隠す",
+      "hideRepeated": [true, true, false],
+      "rows": [
+        [["T-01", "東和"], "12/01", "部品A"],
+        [["T-01", "東和"], "12/01", "部品B"],
+        [["T-01", "東和商会"], "12/01", "部品C"],
+        [["T-02", "東和商会"], "12/01", "部品D"]
+      ],
+      "hidden": [
+        [false, false, false],
+        [true, true, false],
+        [false, false, false],
+        [false, false, false]
+      ]
+    },
+    {
+      "name": "下段のある列は、上段と下段の両方が空のときだけ空のセルとして扱う",
+      "hideRepeated": [true, true],
+      "rows": [
+        [["", "東和"], "12/01"],
+        [["", "東和"], "12/01"],
+        [["", ""], "12/01"],
+        [["", ""], "12/01"]
+      ],
+      "hidden": [
+        [false, false],
+        [true, true],
+        [false, false],
+        [false, false]
+      ]
+    }
+  ]
+}

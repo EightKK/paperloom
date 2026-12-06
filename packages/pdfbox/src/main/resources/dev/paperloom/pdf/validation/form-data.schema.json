@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Paperloom 印字データ（1件）",
+  "type": "object",
+  "properties": {
+    "values": {
+      "description": "1枚に1つずつある項目の値",
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "数値。-9007199254740991〜9007199254740991"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "文字列・数値・真偽値・null のいずれか"
+      }
+    },
+    "lists": {
+      "description": "一覧の行",
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "数値。-9007199254740991〜9007199254740991"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "文字列・数値・真偽値・null のいずれか"
+          },
+          "description": "一覧の1行"
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "description": "1件の印字データ"
+}

@@ -1,0 +1,85 @@
+{
+  "description": "日付の書式（format の type が date）の結果を、core（formatValue）と Java（ValueFormatter）で突き合わせる。西暦の yyyy は4桁にそろえる。和暦は太陽暦に改めた明治6年1月1日（1873-01-01）からで、それより前は西暦で書く。元号の最初の年は「元」と書く",
+  "cases": [
+    {
+      "value": "2026-12-04",
+      "format": { "type": "date", "pattern": "yyyy/MM/dd" },
+      "expected": "2026/12/04"
+    },
+    {
+      "value": "0099-01-01",
+      "format": { "type": "date", "pattern": "yyyy-MM-dd yy" },
+      "expected": "0099-01-01 99"
+    },
+    {
+      "value": "0004-02-29",
+      "format": { "type": "date", "pattern": "EEEE, MMMM d, yyyy", "locale": "en" },
+      "expected": "Sunday, February 29, 0004"
+    },
+    {
+      "value": "0000-02-29",
+      "format": { "type": "date", "pattern": "yyyy年M月d日（EEE）" },
+      "expected": "0000年2月29日（火）"
+    },
+    {
+      "value": "2019-04-30",
+      "format": { "type": "date", "calendar": "japanese", "pattern": "yyyy年M月d日" },
+      "expected": "平成31年4月30日"
+    },
+    {
+      "value": "2019-05-01",
+      "format": { "type": "date", "calendar": "japanese", "pattern": "yyyy年M月d日" },
+      "expected": "令和元年5月1日"
+    },
+    {
+      "value": "2020-01-01",
+      "format": { "type": "date", "calendar": "japanese", "pattern": "yyyy年M月d日" },
+      "expected": "令和2年1月1日"
+    },
+    {
+      "value": "1989-01-07",
+      "format": { "type": "date", "calendar": "japanese", "pattern": "yyyy年" },
+      "expected": "昭和64年"
+    },
+    {
+      "value": "1989-01-08",
+      "format": { "type": "date", "calendar": "japanese", "pattern": "yyyy年" },
+      "expected": "平成元年"
+    },
+    {
+      "value": "1926-12-25",
+      "format": { "type": "date", "calendar": "japanese", "pattern": "yyyy年" },
+      "expected": "昭和元年"
+    },
+    {
+      "value": "1912-07-30",
+      "format": { "type": "date", "calendar": "japanese", "pattern": "yyyy年" },
+      "expected": "大正元年"
+    },
+    {
+      "value": "1873-01-01",
+      "format": { "type": "date", "calendar": "japanese", "pattern": "yyyy年M月d日" },
+      "expected": "明治6年1月1日"
+    },
+    {
+      "value": "1872-12-31",
+      "format": { "type": "date", "calendar": "japanese", "pattern": "yyyy年M月d日" },
+      "expected": "1872年12月31日"
+    },
+    {
+      "value": "1868-10-23",
+      "format": { "type": "date", "calendar": "japanese", "pattern": "yyyy-MM-dd" },
+      "expected": "1868-10-23"
+    },
+    {
+      "value": "0099-01-01",
+      "format": { "type": "date", "calendar": "japanese", "pattern": "yyyy" },
+      "expected": "0099"
+    },
+    {
+      "value": "2026-02-30",
+      "format": { "type": "date", "pattern": "yyyy/MM/dd" },
+      "expected": "2026-02-30"
+    }
+  ]
+}

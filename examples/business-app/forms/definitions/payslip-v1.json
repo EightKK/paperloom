@@ -1,0 +1,2255 @@
+{
+  "$schema": "../../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "payslip",
+  "version": 1,
+  "title": "給与明細書（Pゴシック・色分け）",
+  "description": "給与明細書（A5 横）。書体は Pゴシック（font: pgothic）。勤怠・支給・控除を色分けした格子に並べる。金額は 3桁区切り、時間は小数1桁。値のない項目は空欄。連絡事項の枠は、連絡事項があるときだけ出す（when）。1人1枚。",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 148,
+    "marginMm": 7
+  },
+  "pagination": {
+    "mode": "single"
+  },
+  "inputs": {
+    "values": {
+      "payPeriod": {
+        "type": "string",
+        "label": "対象期間（例：2026年11月分）",
+        "required": true
+      },
+      "companyName": {
+        "type": "string",
+        "label": "会社名",
+        "required": true
+      },
+      "payDate": {
+        "type": "date",
+        "label": "支給日",
+        "required": true
+      },
+      "department": {
+        "type": "string",
+        "label": "所属"
+      },
+      "employeeNo": {
+        "type": "string",
+        "label": "社員番号",
+        "required": true
+      },
+      "employeeName": {
+        "type": "string",
+        "label": "氏名",
+        "required": true
+      },
+      "bankAccount": {
+        "type": "string",
+        "label": "振込先"
+      },
+      "notice": {
+        "type": "string",
+        "label": "連絡事項"
+      },
+      "workDays": {
+        "type": "number",
+        "label": "出勤日数"
+      },
+      "absentDays": {
+        "type": "number",
+        "label": "欠勤日数"
+      },
+      "paidLeaveTaken": {
+        "type": "number",
+        "label": "有給取得"
+      },
+      "paidLeaveLeft": {
+        "type": "number",
+        "label": "有給残"
+      },
+      "scheduledHours": {
+        "type": "number",
+        "label": "所定時間"
+      },
+      "overtimeHours": {
+        "type": "number",
+        "label": "時間外"
+      },
+      "nightHours": {
+        "type": "number",
+        "label": "深夜"
+      },
+      "holidayHours": {
+        "type": "number",
+        "label": "休日出勤"
+      },
+      "basePay": {
+        "type": "number",
+        "label": "基本給"
+      },
+      "positionAllowance": {
+        "type": "number",
+        "label": "役職手当"
+      },
+      "licenseAllowance": {
+        "type": "number",
+        "label": "資格手当"
+      },
+      "familyAllowance": {
+        "type": "number",
+        "label": "家族手当"
+      },
+      "housingAllowance": {
+        "type": "number",
+        "label": "住宅手当"
+      },
+      "commuteAllowance": {
+        "type": "number",
+        "label": "通勤手当"
+      },
+      "overtimePay": {
+        "type": "number",
+        "label": "時間外手当"
+      },
+      "nightPay": {
+        "type": "number",
+        "label": "深夜手当"
+      },
+      "holidayPay": {
+        "type": "number",
+        "label": "休日手当"
+      },
+      "taxableTotal": {
+        "type": "number",
+        "label": "課税支給額"
+      },
+      "nonTaxableTotal": {
+        "type": "number",
+        "label": "非課税額"
+      },
+      "grossPay": {
+        "type": "number",
+        "label": "総支給額"
+      },
+      "healthInsurance": {
+        "type": "number",
+        "label": "健康保険"
+      },
+      "careInsurance": {
+        "type": "number",
+        "label": "介護保険"
+      },
+      "pension": {
+        "type": "number",
+        "label": "厚生年金"
+      },
+      "employmentInsurance": {
+        "type": "number",
+        "label": "雇用保険"
+      },
+      "socialInsuranceTotal": {
+        "type": "number",
+        "label": "社会保険計"
+      },
+      "incomeTax": {
+        "type": "number",
+        "label": "所得税"
+      },
+      "residentTax": {
+        "type": "number",
+        "label": "住民税"
+      },
+      "savings": {
+        "type": "number",
+        "label": "財形貯蓄"
+      },
+      "companyHousing": {
+        "type": "number",
+        "label": "社宅費"
+      },
+      "unionDues": {
+        "type": "number",
+        "label": "組合費"
+      },
+      "totalDeductions": {
+        "type": "number",
+        "label": "控除合計"
+      },
+      "netPay": {
+        "type": "number",
+        "label": "差引支給額"
+      },
+      "transferAmount": {
+        "type": "number",
+        "label": "振込額"
+      }
+    }
+  },
+  "font": "pgothic",
+  "formats": {
+    "yen": {
+      "type": "number"
+    },
+    "count": {
+      "type": "number"
+    },
+    "days": {
+      "type": "number",
+      "fractionDigits": 1
+    },
+    "hours": {
+      "type": "number",
+      "fractionDigits": 1
+    },
+    "date": {
+      "type": "date",
+      "pattern": "yyyy年M月d日"
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "text",
+        "text": "給与明細書",
+        "xMm": 0,
+        "yMm": 0,
+        "widthMm": 60,
+        "heightMm": 9,
+        "fontPt": 16,
+        "bold": true,
+        "color": "#26323a",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "payPeriod",
+        "xMm": 58,
+        "yMm": 1.5,
+        "widthMm": 50,
+        "heightMm": 7,
+        "fontPt": 11,
+        "bold": true,
+        "color": "#26323a",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "companyName",
+        "xMm": 110,
+        "yMm": 0,
+        "widthMm": 86,
+        "heightMm": 4.5,
+        "fontPt": 9,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "payDate",
+        "xMm": 110,
+        "yMm": 4.5,
+        "widthMm": 86,
+        "heightMm": 4.5,
+        "fontPt": 8.5,
+        "format": "date",
+        "prefix": "支給日　",
+        "align": "right",
+        "color": "#5b6670",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 0,
+        "yMm": 10.5,
+        "toXMm": 196,
+        "toYMm": 10.5,
+        "thicknessMm": 0.4,
+        "color": "#26323a"
+      },
+      {
+        "type": "text",
+        "text": "所属",
+        "xMm": 0,
+        "yMm": 12,
+        "widthMm": 14,
+        "heightMm": 7,
+        "fontPt": 7.5,
+        "color": "#5b6670",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "department",
+        "xMm": 12,
+        "yMm": 12,
+        "widthMm": 56,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "社員番号",
+        "xMm": 70,
+        "yMm": 12,
+        "widthMm": 18,
+        "heightMm": 7,
+        "fontPt": 7.5,
+        "color": "#5b6670",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "employeeNo",
+        "xMm": 87,
+        "yMm": 12,
+        "widthMm": 24,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "氏名",
+        "xMm": 115,
+        "yMm": 12,
+        "widthMm": 10,
+        "heightMm": 7,
+        "fontPt": 7.5,
+        "color": "#5b6670",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "row",
+        "xMm": 125,
+        "yMm": 12,
+        "widthMm": 71,
+        "heightMm": 7,
+        "gapMm": 2,
+        "verticalAlign": "bottom",
+        "children": [
+          {
+            "type": "text",
+            "field": "employeeName",
+            "fontPt": 12.5,
+            "bold": true
+          },
+          {
+            "type": "text",
+            "text": "様",
+            "fontPt": 9.5
+          }
+        ]
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 21,
+        "widthMm": 9,
+        "heightMm": 12,
+        "fill": "#2e7d4f",
+        "stroke": "#2e7d4f"
+      },
+      {
+        "type": "text",
+        "text": "勤\n怠",
+        "xMm": 0,
+        "yMm": 21,
+        "widthMm": 9,
+        "heightMm": 12,
+        "fontPt": 10,
+        "bold": true,
+        "color": "#ffffff",
+        "align": "center",
+        "lineHeight": 1.15,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 9.0,
+        "yMm": 21,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e6f4ea",
+        "stroke": "#2e7d4f",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "出勤日数",
+        "xMm": 9.8,
+        "yMm": 21,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2e7d4f",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 9.0,
+        "yMm": 26,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2e7d4f",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "workDays",
+        "xMm": 10.0,
+        "yMm": 26,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "count",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 32.38,
+        "yMm": 21,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e6f4ea",
+        "stroke": "#2e7d4f",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "欠勤日数",
+        "xMm": 33.17,
+        "yMm": 21,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2e7d4f",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 32.38,
+        "yMm": 26,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2e7d4f",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "absentDays",
+        "xMm": 33.38,
+        "yMm": 26,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "count",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 55.75,
+        "yMm": 21,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e6f4ea",
+        "stroke": "#2e7d4f",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "有給取得",
+        "xMm": 56.55,
+        "yMm": 21,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2e7d4f",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 55.75,
+        "yMm": 26,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2e7d4f",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "paidLeaveTaken",
+        "xMm": 56.75,
+        "yMm": 26,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "days",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 79.12,
+        "yMm": 21,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e6f4ea",
+        "stroke": "#2e7d4f",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "有給残",
+        "xMm": 79.92,
+        "yMm": 21,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2e7d4f",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 79.12,
+        "yMm": 26,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2e7d4f",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "paidLeaveLeft",
+        "xMm": 80.12,
+        "yMm": 26,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "days",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 102.5,
+        "yMm": 21,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e6f4ea",
+        "stroke": "#2e7d4f",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "所定時間",
+        "xMm": 103.3,
+        "yMm": 21,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2e7d4f",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 102.5,
+        "yMm": 26,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2e7d4f",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "scheduledHours",
+        "xMm": 103.5,
+        "yMm": 26,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "hours",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 125.88,
+        "yMm": 21,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e6f4ea",
+        "stroke": "#2e7d4f",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "時間外",
+        "xMm": 126.67,
+        "yMm": 21,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2e7d4f",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 125.88,
+        "yMm": 26,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2e7d4f",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "overtimeHours",
+        "xMm": 126.88,
+        "yMm": 26,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "hours",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 149.25,
+        "yMm": 21,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e6f4ea",
+        "stroke": "#2e7d4f",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "深夜",
+        "xMm": 150.05,
+        "yMm": 21,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2e7d4f",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 149.25,
+        "yMm": 26,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2e7d4f",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "nightHours",
+        "xMm": 150.25,
+        "yMm": 26,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "hours",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 172.62,
+        "yMm": 21,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e6f4ea",
+        "stroke": "#2e7d4f",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "休日出勤",
+        "xMm": 173.43,
+        "yMm": 21,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2e7d4f",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 172.62,
+        "yMm": 26,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2e7d4f",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "holidayHours",
+        "xMm": 173.62,
+        "yMm": 26,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "hours",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 35,
+        "widthMm": 9,
+        "heightMm": 24,
+        "fill": "#2a5db0",
+        "stroke": "#2a5db0"
+      },
+      {
+        "type": "text",
+        "text": "支\n給",
+        "xMm": 0,
+        "yMm": 35,
+        "widthMm": 9,
+        "heightMm": 24,
+        "fontPt": 10,
+        "bold": true,
+        "color": "#ffffff",
+        "align": "center",
+        "lineHeight": 1.15,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 9.0,
+        "yMm": 35,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e8f0fb",
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "基本給",
+        "xMm": 9.8,
+        "yMm": 35,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2a5db0",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 9.0,
+        "yMm": 40,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "basePay",
+        "xMm": 10.0,
+        "yMm": 40,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 32.38,
+        "yMm": 35,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e8f0fb",
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "役職手当",
+        "xMm": 33.17,
+        "yMm": 35,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2a5db0",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 32.38,
+        "yMm": 40,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "positionAllowance",
+        "xMm": 33.38,
+        "yMm": 40,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 55.75,
+        "yMm": 35,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e8f0fb",
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "資格手当",
+        "xMm": 56.55,
+        "yMm": 35,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2a5db0",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 55.75,
+        "yMm": 40,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "licenseAllowance",
+        "xMm": 56.75,
+        "yMm": 40,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 79.12,
+        "yMm": 35,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e8f0fb",
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "家族手当",
+        "xMm": 79.92,
+        "yMm": 35,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2a5db0",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 79.12,
+        "yMm": 40,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "familyAllowance",
+        "xMm": 80.12,
+        "yMm": 40,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 102.5,
+        "yMm": 35,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e8f0fb",
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "住宅手当",
+        "xMm": 103.3,
+        "yMm": 35,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2a5db0",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 102.5,
+        "yMm": 40,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "housingAllowance",
+        "xMm": 103.5,
+        "yMm": 40,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 125.88,
+        "yMm": 35,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e8f0fb",
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "通勤手当",
+        "xMm": 126.67,
+        "yMm": 35,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2a5db0",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 125.88,
+        "yMm": 40,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "commuteAllowance",
+        "xMm": 126.88,
+        "yMm": 40,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 149.25,
+        "yMm": 35,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e8f0fb",
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "時間外手当",
+        "xMm": 150.05,
+        "yMm": 35,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2a5db0",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 149.25,
+        "yMm": 40,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "overtimePay",
+        "xMm": 150.25,
+        "yMm": 40,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 172.62,
+        "yMm": 35,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e8f0fb",
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "深夜手当",
+        "xMm": 173.43,
+        "yMm": 35,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2a5db0",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 172.62,
+        "yMm": 40,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "nightPay",
+        "xMm": 173.62,
+        "yMm": 40,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 9.0,
+        "yMm": 47,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e8f0fb",
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "休日手当",
+        "xMm": 9.8,
+        "yMm": 47,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2a5db0",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 9.0,
+        "yMm": 52,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "holidayPay",
+        "xMm": 10.0,
+        "yMm": 52,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 32.38,
+        "yMm": 47,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e8f0fb",
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "rect",
+        "xMm": 32.38,
+        "yMm": 52,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "rect",
+        "xMm": 55.75,
+        "yMm": 47,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e8f0fb",
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "rect",
+        "xMm": 55.75,
+        "yMm": 52,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "rect",
+        "xMm": 79.12,
+        "yMm": 47,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e8f0fb",
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "rect",
+        "xMm": 79.12,
+        "yMm": 52,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "rect",
+        "xMm": 102.5,
+        "yMm": 47,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e8f0fb",
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "rect",
+        "xMm": 102.5,
+        "yMm": 52,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "rect",
+        "xMm": 125.88,
+        "yMm": 47,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e8f0fb",
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "課税支給額",
+        "xMm": 126.67,
+        "yMm": 47,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2a5db0",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 125.88,
+        "yMm": 52,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "taxableTotal",
+        "xMm": 126.88,
+        "yMm": 52,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 149.25,
+        "yMm": 47,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#e8f0fb",
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "非課税額",
+        "xMm": 150.05,
+        "yMm": 47,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#2a5db0",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 149.25,
+        "yMm": 52,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "nonTaxableTotal",
+        "xMm": 150.25,
+        "yMm": 52,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 172.62,
+        "yMm": 47,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#2a5db0",
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "総支給額",
+        "xMm": 173.43,
+        "yMm": 47,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#ffffff",
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 172.62,
+        "yMm": 52,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#2a5db0",
+        "strokeWidthMm": 0.4
+      },
+      {
+        "type": "text",
+        "field": "grossPay",
+        "xMm": 173.62,
+        "yMm": 52,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 10.5,
+        "format": "yen",
+        "bold": true,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 61,
+        "widthMm": 9,
+        "heightMm": 24,
+        "fill": "#b03a48",
+        "stroke": "#b03a48"
+      },
+      {
+        "type": "text",
+        "text": "控\n除",
+        "xMm": 0,
+        "yMm": 61,
+        "widthMm": 9,
+        "heightMm": 24,
+        "fontPt": 10,
+        "bold": true,
+        "color": "#ffffff",
+        "align": "center",
+        "lineHeight": 1.15,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 9.0,
+        "yMm": 61,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#fbeaea",
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "健康保険",
+        "xMm": 9.8,
+        "yMm": 61,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#b03a48",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 9.0,
+        "yMm": 66,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "healthInsurance",
+        "xMm": 10.0,
+        "yMm": 66,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 32.38,
+        "yMm": 61,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#fbeaea",
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "介護保険",
+        "xMm": 33.17,
+        "yMm": 61,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#b03a48",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 32.38,
+        "yMm": 66,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "careInsurance",
+        "xMm": 33.38,
+        "yMm": 66,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 55.75,
+        "yMm": 61,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#fbeaea",
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "厚生年金",
+        "xMm": 56.55,
+        "yMm": 61,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#b03a48",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 55.75,
+        "yMm": 66,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "pension",
+        "xMm": 56.75,
+        "yMm": 66,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 79.12,
+        "yMm": 61,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#fbeaea",
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "雇用保険",
+        "xMm": 79.92,
+        "yMm": 61,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#b03a48",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 79.12,
+        "yMm": 66,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "employmentInsurance",
+        "xMm": 80.12,
+        "yMm": 66,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 102.5,
+        "yMm": 61,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#fbeaea",
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "社会保険計",
+        "xMm": 103.3,
+        "yMm": 61,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#b03a48",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 102.5,
+        "yMm": 66,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "socialInsuranceTotal",
+        "xMm": 103.5,
+        "yMm": 66,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 125.88,
+        "yMm": 61,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#fbeaea",
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "所得税",
+        "xMm": 126.67,
+        "yMm": 61,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#b03a48",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 125.88,
+        "yMm": 66,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "incomeTax",
+        "xMm": 126.88,
+        "yMm": 66,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 149.25,
+        "yMm": 61,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#fbeaea",
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "住民税",
+        "xMm": 150.05,
+        "yMm": 61,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#b03a48",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 149.25,
+        "yMm": 66,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "residentTax",
+        "xMm": 150.25,
+        "yMm": 66,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 172.62,
+        "yMm": 61,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#fbeaea",
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "財形貯蓄",
+        "xMm": 173.43,
+        "yMm": 61,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#b03a48",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 172.62,
+        "yMm": 66,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "savings",
+        "xMm": 173.62,
+        "yMm": 66,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 9.0,
+        "yMm": 73,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#fbeaea",
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "社宅費",
+        "xMm": 9.8,
+        "yMm": 73,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#b03a48",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 9.0,
+        "yMm": 78,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "companyHousing",
+        "xMm": 10.0,
+        "yMm": 78,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 32.38,
+        "yMm": 73,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#fbeaea",
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "組合費",
+        "xMm": 33.17,
+        "yMm": 73,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#b03a48",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 32.38,
+        "yMm": 78,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "field": "unionDues",
+        "xMm": 33.38,
+        "yMm": 78,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 55.75,
+        "yMm": 73,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#fbeaea",
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "rect",
+        "xMm": 55.75,
+        "yMm": 78,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "rect",
+        "xMm": 79.12,
+        "yMm": 73,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#fbeaea",
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "rect",
+        "xMm": 79.12,
+        "yMm": 78,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "rect",
+        "xMm": 102.5,
+        "yMm": 73,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#fbeaea",
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "rect",
+        "xMm": 102.5,
+        "yMm": 78,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "rect",
+        "xMm": 125.88,
+        "yMm": 73,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#fbeaea",
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "rect",
+        "xMm": 125.88,
+        "yMm": 78,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "rect",
+        "xMm": 149.25,
+        "yMm": 73,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#fbeaea",
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "rect",
+        "xMm": 149.25,
+        "yMm": 78,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "rect",
+        "xMm": 172.62,
+        "yMm": 73,
+        "widthMm": 23.38,
+        "heightMm": 5,
+        "fill": "#b03a48",
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "控除合計",
+        "xMm": 173.43,
+        "yMm": 73,
+        "widthMm": 21.77,
+        "heightMm": 5,
+        "fontPt": 7,
+        "align": "center",
+        "fit": "shrink",
+        "color": "#ffffff",
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 172.62,
+        "yMm": 78,
+        "widthMm": 23.38,
+        "heightMm": 7,
+        "stroke": "#b03a48",
+        "strokeWidthMm": 0.4
+      },
+      {
+        "type": "text",
+        "field": "totalDeductions",
+        "xMm": 173.62,
+        "yMm": 78,
+        "widthMm": 21.38,
+        "heightMm": 7,
+        "fontPt": 10.5,
+        "format": "yen",
+        "bold": true,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 89,
+        "widthMm": 120,
+        "heightMm": 20,
+        "fill": "#f4f6f8",
+        "stroke": "#c9d1d8",
+        "strokeWidthMm": 0.2,
+        "radiusMm": 1.5
+      },
+      {
+        "type": "text",
+        "text": "総支給額",
+        "xMm": 4,
+        "yMm": 90.5,
+        "widthMm": 30,
+        "heightMm": 4.5,
+        "fontPt": 7.5,
+        "color": "#5b6670",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "grossPay",
+        "xMm": 4,
+        "yMm": 95,
+        "widthMm": 34,
+        "heightMm": 8,
+        "fontPt": 12,
+        "format": "yen",
+        "prefix": "¥",
+        "align": "left",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "控除合計",
+        "xMm": 40,
+        "yMm": 90.5,
+        "widthMm": 30,
+        "heightMm": 4.5,
+        "fontPt": 7.5,
+        "color": "#5b6670",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "totalDeductions",
+        "xMm": 40,
+        "yMm": 95,
+        "widthMm": 34,
+        "heightMm": 8,
+        "fontPt": 12,
+        "format": "yen",
+        "prefix": "¥",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "－",
+        "xMm": 30,
+        "yMm": 95,
+        "widthMm": 10,
+        "heightMm": 8,
+        "fontPt": 12,
+        "align": "center",
+        "color": "#5b6670",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "差引支給額",
+        "xMm": 76,
+        "yMm": 90.5,
+        "widthMm": 40,
+        "heightMm": 4.5,
+        "fontPt": 8,
+        "bold": true,
+        "color": "#26323a",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "＝",
+        "xMm": 74,
+        "yMm": 95,
+        "widthMm": 10,
+        "heightMm": 8,
+        "fontPt": 12,
+        "align": "center",
+        "color": "#5b6670",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "netPay",
+        "xMm": 80,
+        "yMm": 94,
+        "widthMm": 38,
+        "heightMm": 11,
+        "fontPt": 17,
+        "format": "yen",
+        "prefix": "¥",
+        "bold": true,
+        "align": "right",
+        "color": "#26323a",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 80,
+        "yMm": 105.5,
+        "toXMm": 118,
+        "toYMm": 105.5,
+        "thicknessMm": 0.5,
+        "color": "#26323a"
+      },
+      {
+        "type": "rect",
+        "xMm": 124,
+        "yMm": 89,
+        "widthMm": 72,
+        "heightMm": 20,
+        "stroke": "#c9d1d8",
+        "strokeWidthMm": 0.2,
+        "radiusMm": 1.5
+      },
+      {
+        "type": "text",
+        "text": "お振込先",
+        "xMm": 127,
+        "yMm": 90.5,
+        "widthMm": 40,
+        "heightMm": 4.5,
+        "fontPt": 7.5,
+        "color": "#5b6670",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "bankAccount",
+        "xMm": 127,
+        "yMm": 95,
+        "widthMm": 66,
+        "heightMm": 6,
+        "fontPt": 9,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "transferAmount",
+        "xMm": 127,
+        "yMm": 101.5,
+        "widthMm": 66,
+        "heightMm": 6,
+        "fontPt": 10,
+        "format": "yen",
+        "prefix": "振込額　¥",
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "box",
+        "xMm": 0,
+        "yMm": 112,
+        "widthMm": 196,
+        "heightMm": 21.5,
+        "when": {
+          "field": "notice",
+          "isEmpty": false
+        },
+        "description": "連絡事項があるときだけ表示する",
+        "children": [
+          {
+            "type": "text",
+            "text": "連絡事項",
+            "xMm": 0,
+            "yMm": 0,
+            "widthMm": 30,
+            "heightMm": 4.5,
+            "fontPt": 7.5,
+            "color": "#5b6670",
+            "verticalAlign": "middle"
+          },
+          {
+            "type": "rect",
+            "xMm": 0,
+            "yMm": 4.5,
+            "widthMm": 196,
+            "heightMm": 17,
+            "stroke": "#c9d1d8",
+            "strokeWidthMm": 0.2,
+            "radiusMm": 1.5
+          },
+          {
+            "type": "text",
+            "field": "notice",
+            "xMm": 3,
+            "yMm": 5.5,
+            "widthMm": 190,
+            "heightMm": 15,
+            "fontPt": 8.5,
+            "verticalAlign": "top",
+            "lineHeight": 1.4
+          }
+        ]
+      }
+    ]
+  }
+}

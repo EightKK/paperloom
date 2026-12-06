@@ -1,0 +1,316 @@
+{
+  "$schema": "../../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "outsourcingOrder",
+  "version": 1,
+  "title": "外注加工依頼書（印刷済み用紙に刷る）",
+  "description": "緑で印刷済みの様式（様式 PM-012）に、値だけを黒で刷る。様式は PDF から変換した SVG を background に置き、print: false で画面の位置合わせにだけ使う。材料支給と検査区分は、当てはまる選択肢に ○ を重ねる。",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 0
+  },
+  "pagination": {
+    "mode": "single"
+  },
+  "inputs": {
+    "values": {
+      "supplierName": {
+        "type": "string",
+        "label": "外注先",
+        "required": true
+      },
+      "orderNo": {
+        "type": "string",
+        "label": "依頼番号",
+        "required": true
+      },
+      "orderDate": {
+        "type": "date",
+        "label": "依頼日",
+        "required": true
+      },
+      "itemCode": {
+        "type": "string",
+        "label": "品目コード",
+        "required": true
+      },
+      "itemName": {
+        "type": "string",
+        "label": "品名"
+      },
+      "drawingNo": {
+        "type": "string",
+        "label": "図番"
+      },
+      "quantity": {
+        "type": "number",
+        "label": "数量",
+        "required": true
+      },
+      "dueDate": {
+        "type": "date",
+        "label": "納期",
+        "required": true
+      },
+      "deliveryPlace": {
+        "type": "string",
+        "label": "納入場所"
+      },
+      "workDetail": {
+        "type": "string",
+        "label": "加工内容"
+      },
+      "materialSupplied": {
+        "type": "string",
+        "label": "材料支給（true／false）"
+      },
+      "inspection": {
+        "type": "string",
+        "label": "検査区分（full／sample／none）"
+      },
+      "remarks": {
+        "type": "string",
+        "label": "備考"
+      },
+      "staffName": {
+        "type": "string",
+        "label": "担当者"
+      }
+    }
+  },
+  "font": "gothic",
+  "formats": {
+    "date": {
+      "type": "date",
+      "pattern": "yyyy年M月d日"
+    }
+  },
+  "background": {
+    "src": "images/outsourcing-order-base.svg",
+    "print": false
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "text",
+        "field": "supplierName",
+        "xMm": 14,
+        "yMm": 33,
+        "widthMm": 88,
+        "heightMm": 13,
+        "fontPt": 14,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "orderNo",
+        "xMm": 142,
+        "yMm": 31.5,
+        "widthMm": 54,
+        "heightMm": 6,
+        "fontPt": 11,
+        "bold": true,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "orderDate",
+        "xMm": 142,
+        "yMm": 41.5,
+        "widthMm": 54,
+        "heightMm": 6,
+        "fontPt": 10.5,
+        "format": "date",
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "itemCode",
+        "xMm": 14,
+        "yMm": 74,
+        "widthMm": 44,
+        "heightMm": 7,
+        "fontPt": 10.5,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "itemName",
+        "xMm": 62,
+        "yMm": 74,
+        "widthMm": 86,
+        "heightMm": 7,
+        "fontPt": 10.5,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "drawingNo",
+        "xMm": 152,
+        "yMm": 74,
+        "widthMm": 44,
+        "heightMm": 7,
+        "fontPt": 10.5,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "quantity",
+        "xMm": 14,
+        "yMm": 86,
+        "widthMm": 44,
+        "heightMm": 7,
+        "fontPt": 11,
+        "format": {
+          "type": "number"
+        },
+        "suffix": " 個",
+        "bold": true,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "dueDate",
+        "xMm": 62,
+        "yMm": 86,
+        "widthMm": 41,
+        "heightMm": 7,
+        "fontPt": 10.5,
+        "format": "date",
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "deliveryPlace",
+        "xMm": 107,
+        "yMm": 86,
+        "widthMm": 89,
+        "heightMm": 7,
+        "fontPt": 10,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "workDetail",
+        "xMm": 14,
+        "yMm": 99,
+        "widthMm": 182,
+        "heightMm": 50,
+        "fontPt": 10,
+        "lineHeight": 1.5,
+        "verticalAlign": "top"
+      },
+      {
+        "type": "text",
+        "text": "○",
+        "xMm": 40,
+        "yMm": 150,
+        "widthMm": 10,
+        "heightMm": 12,
+        "fontPt": 22,
+        "align": "center",
+        "verticalAlign": "middle",
+        "when": {
+          "field": "materialSupplied",
+          "equals": true
+        }
+      },
+      {
+        "type": "text",
+        "text": "○",
+        "xMm": 56,
+        "yMm": 150,
+        "widthMm": 10,
+        "heightMm": 12,
+        "fontPt": 22,
+        "align": "center",
+        "verticalAlign": "middle",
+        "when": {
+          "field": "materialSupplied",
+          "notEquals": true
+        }
+      },
+      {
+        "type": "text",
+        "text": "○",
+        "xMm": 133,
+        "yMm": 150,
+        "widthMm": 14,
+        "heightMm": 12,
+        "fontPt": 22,
+        "align": "center",
+        "verticalAlign": "middle",
+        "when": {
+          "field": "inspection",
+          "equals": "full"
+        }
+      },
+      {
+        "type": "text",
+        "text": "○",
+        "xMm": 149,
+        "yMm": 150,
+        "widthMm": 14,
+        "heightMm": 12,
+        "fontPt": 22,
+        "align": "center",
+        "verticalAlign": "middle",
+        "when": {
+          "field": "inspection",
+          "equals": "sample"
+        }
+      },
+      {
+        "type": "text",
+        "text": "○",
+        "xMm": 165,
+        "yMm": 150,
+        "widthMm": 14,
+        "heightMm": 12,
+        "fontPt": 22,
+        "align": "center",
+        "verticalAlign": "middle",
+        "when": {
+          "field": "inspection",
+          "equals": "none"
+        }
+      },
+      {
+        "type": "text",
+        "field": "remarks",
+        "xMm": 14,
+        "yMm": 167,
+        "widthMm": 182,
+        "heightMm": 32,
+        "fontPt": 9.5,
+        "verticalAlign": "top"
+      },
+      {
+        "type": "text",
+        "field": "staffName",
+        "xMm": 144,
+        "yMm": 212,
+        "widthMm": 8,
+        "heightMm": 17,
+        "fontPt": 10,
+        "align": "center",
+        "verticalAlign": "middle",
+        "description": "担当者名（押印の代わりに縦書きで刷る）",
+        "writingMode": "vertical"
+      }
+    ]
+  }
+}

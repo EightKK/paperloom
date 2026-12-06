@@ -1,0 +1,32 @@
+{
+  "description": "数値の書式（format の type が number）の結果を、core（formatValue）と Java（ValueFormatter）で突き合わせる。文字列は、前後の空白（半角の空白・タブ・改行）を除いた10進の表記だけを数として扱い、それ以外はそのまま表示する",
+  "cases": [
+    { "value": 1250, "format": { "type": "number" }, "expected": "1,250" },
+    { "value": "1250", "format": { "type": "number" }, "expected": "1,250" },
+    { "value": " 1250 ", "format": { "type": "number" }, "expected": "1,250" },
+    { "value": "-3.5", "format": { "type": "number", "fractionDigits": 2 }, "expected": "-3.50" },
+    { "value": "+5", "format": { "type": "number" }, "expected": "5" },
+    { "value": ".5", "format": { "type": "number" }, "expected": "0.5" },
+    { "value": "5.", "format": { "type": "number" }, "expected": "5" },
+    { "value": "1e3", "format": { "type": "number" }, "expected": "1,000" },
+    { "value": "1.5E-1", "format": { "type": "number" }, "expected": "0.15" },
+    { "value": "12f", "format": { "type": "number" }, "expected": "12f" },
+    { "value": "12d", "format": { "type": "number" }, "expected": "12d" },
+    { "value": "0x10", "format": { "type": "number" }, "expected": "0x10" },
+    { "value": "0b101", "format": { "type": "number" }, "expected": "0b101" },
+    { "value": "0x1p3", "format": { "type": "number" }, "expected": "0x1p3" },
+    { "value": "1_000", "format": { "type": "number" }, "expected": "1_000" },
+    { "value": "1,000", "format": { "type": "number" }, "expected": "1,000" },
+    { "value": "１２", "format": { "type": "number" }, "expected": "１２" },
+    { "value": "Infinity", "format": { "type": "number" }, "expected": "Infinity" },
+    { "value": "NaN", "format": { "type": "number" }, "expected": "NaN" },
+    { "value": "  ", "format": { "type": "number" }, "expected": "  " },
+    { "value": "12 34", "format": { "type": "number" }, "expected": "12 34" },
+    { "value": true, "format": { "type": "number" }, "expected": "true" },
+    {
+      "value": 9007199254740991,
+      "format": { "type": "number" },
+      "expected": "9,007,199,254,740,991"
+    }
+  ]
+}

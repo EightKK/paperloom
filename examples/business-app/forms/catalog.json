@@ -1,0 +1,736 @@
+{
+  "$schema": "../../../schema/catalog.schema.json",
+  "forms": [
+    {
+      "id": "itemLabel",
+      "title": "現品票",
+      "publishedVersion": 2,
+      "versions": [
+        {
+          "version": 2,
+          "file": "definitions/item-label-v2.json",
+          "note": "QRコードとロゴを追加"
+        },
+        {
+          "version": 1,
+          "file": "definitions/item-label-v1.json",
+          "note": "白黒の最小構成"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "batch",
+          "name": "3枚まとめて発行",
+          "file": "data/item-label-batch.json"
+        },
+        {
+          "id": "longText",
+          "name": "文字が長いデータ（縮小表示の確認）",
+          "file": "data/item-label-long-text.json"
+        }
+      ]
+    },
+    {
+      "id": "deliveryNote",
+      "title": "納品書",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/delivery-note-v1.json"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "short",
+          "name": "出荷明細 6 件",
+          "file": "data/delivery-note-short.json"
+        },
+        {
+          "id": "long",
+          "name": "出荷明細 72 件（複数ページ）",
+          "file": "data/delivery-note-long.json"
+        }
+      ]
+    },
+    {
+      "id": "shippingSlip",
+      "title": "出荷伝票",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/shipping-slip-v1.json"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "出荷明細 30 件（4ページ）",
+          "file": "data/shipping-slip.json"
+        }
+      ]
+    },
+    {
+      "id": "printerCheckScale",
+      "title": "プリンタ確認：寸法・線・文字",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/printer-check-scale-v1.json",
+          "note": "70×40mm のラベル用"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "確認用",
+          "file": "data/printer-check.json"
+        }
+      ]
+    },
+    {
+      "id": "printerCheckBarcode",
+      "title": "プリンタ確認：バーコード",
+      "publishedVersion": 2,
+      "versions": [
+        {
+          "version": 2,
+          "file": "definitions/printer-check-barcode-v2.json",
+          "note": "moduleMm でモジュールの幅を決める（値を変えても幅が変わらない）"
+        },
+        {
+          "version": 1,
+          "file": "definitions/printer-check-barcode-v1.json",
+          "note": "70×40mm のラベル用"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "確認用",
+          "file": "data/printer-check.json"
+        }
+      ]
+    },
+    {
+      "id": "formatDemoA",
+      "title": "書式の例：設定A（国内向け）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/format-demo-a-v1.json",
+          "note": "同じ印字データを別の formats・texts で表示"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "共通の印字データ",
+          "file": "data/format-demo.json"
+        }
+      ]
+    },
+    {
+      "id": "formatDemoB",
+      "title": "書式の例：設定B（海外向け）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/format-demo-b-v1.json",
+          "note": "設定Aを基にした派生定義（extends）。書式と文言だけを変える"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "共通の印字データ",
+          "file": "data/format-demo.json"
+        }
+      ]
+    },
+    {
+      "id": "chainStoreSlip",
+      "title": "再現：チェーンストア統一伝票（2型）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/chain-store-slip-v1.json",
+          "note": "11.5×5インチ・1枚6行"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "8行（2枚）",
+          "file": "data/chain-store-slip.json"
+        }
+      ]
+    },
+    {
+      "id": "gs1LogisticLabel",
+      "title": "再現：GS1 物流ラベル（SSCC）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/gs1-logistic-label-v1.json",
+          "note": "A5 縦・GS1-128 を3段"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "パレット3枚",
+          "file": "data/gs1-logistic-label.json"
+        }
+      ]
+    },
+    {
+      "id": "jamaPartsTag",
+      "title": "再現：現品票（JAMA・JAPIA 標準帳票）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/jama-parts-tag-v1.json",
+          "note": "L サイズ 297×105mm・ISO/IEC 15434 の QR"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "3枚",
+          "file": "data/jama-parts-tag.json"
+        }
+      ]
+    },
+    {
+      "id": "qualifiedInvoice",
+      "title": "再現：適格請求書（インボイス）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/qualified-invoice-v1.json",
+          "note": "A4 縦・流し込み型・税率ごとの合計"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "38行（2ページ）",
+          "file": "data/qualified-invoice.json"
+        }
+      ]
+    },
+    {
+      "id": "estimate",
+      "title": "作例：御見積書（明朝・朱）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/estimate-v1.json",
+          "note": "明朝・和暦・角印・二重線"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "9行",
+          "file": "data/estimate.json"
+        }
+      ]
+    },
+    {
+      "id": "addressLabels",
+      "title": "作例：宛名ラベル（A4 12面・伝統的な明朝）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/address-labels-v1.json",
+          "note": "labelSheet・2列×6行"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "15件（2枚）",
+          "file": "data/address-labels.json"
+        }
+      ]
+    },
+    {
+      "id": "workOrder",
+      "title": "作例：製造指図書（白黒・高コントラスト）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/work-order-v1.json",
+          "note": "A4 横・手書きの空欄・黄色の注意"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "12工程（2ページ）",
+          "file": "data/work-order.json"
+        }
+      ]
+    },
+    {
+      "id": "waybill",
+      "title": "作例：送り状（丸ゴシック・橙と紺）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/waybill-v1.json",
+          "note": "108×178mm・桁枠・NW-7"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "2個口",
+          "file": "data/waybill.json"
+        }
+      ]
+    },
+    {
+      "id": "payslip",
+      "title": "作例：給与明細書（Pゴシック・色分け）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/payslip-v1.json",
+          "note": "A5 横・項目の多い格子"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "2人分",
+          "file": "data/payslip.json"
+        }
+      ]
+    },
+    {
+      "id": "commercialInvoice",
+      "title": "作例：Commercial Invoice（英文・紺）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/commercial-invoice-v1.json",
+          "note": "英文・HS コード・流し込み"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "7 lines",
+          "file": "data/commercial-invoice.json"
+        }
+      ]
+    },
+    {
+      "id": "inspectionCertificate",
+      "title": "再現：検査成績書",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/inspection-certificate-v1.json",
+          "note": "A4 縦・1ページ16行"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "18項目（2ページ）",
+          "file": "data/inspection-certificate.json"
+        }
+      ]
+    },
+    {
+      "id": "inspectionCertificateEn",
+      "title": "再現：検査成績書（英語版・派生定義）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/inspection-certificate-en-v1.json",
+          "note": "検査成績書を基にした派生定義（extends）"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "18 items (2 pages)",
+          "file": "data/inspection-certificate-en.json"
+        },
+        {
+          "id": "japaneseData",
+          "name": "日本語の印字データ",
+          "file": "data/inspection-certificate.json"
+        }
+      ]
+    },
+    {
+      "id": "envelopeNaga3",
+      "title": "長形3号封筒（縦書き宛名）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/envelope-naga3-v1.json",
+          "note": "縦書き・カスタマバーコード"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "2通",
+          "file": "data/envelope-naga3.json"
+        }
+      ]
+    },
+    {
+      "id": "barcodeCatalog",
+      "title": "印刷チェック：バーコード一覧",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/barcode-catalog-v1.json",
+          "note": "13種類"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "標準",
+          "file": "data/barcode-catalog.json"
+        }
+      ]
+    },
+    {
+      "id": "binLabels",
+      "title": "部品棚ラベル（棚用・箱用）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/bin-labels-v1.json",
+          "note": "labelSheet・copies・縦書き・回転"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "4品目（8枚）",
+          "file": "data/bin-labels.json"
+        }
+      ]
+    },
+    {
+      "id": "passCertificate",
+      "title": "検査合格証",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/pass-certificate-v1.json",
+          "note": "SVG の下地・縦書き・透かし"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "2枚（2枚目は再発行）",
+          "file": "data/pass-certificate.json"
+        }
+      ]
+    },
+    {
+      "id": "outsourcingOrder",
+      "title": "外注加工依頼書（印刷済み用紙）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/outsourcing-order-v1.json",
+          "note": "重ね刷り（下地は印刷しない）"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "2件",
+          "file": "data/outsourcing-order.json"
+        }
+      ]
+    },
+    {
+      "id": "cartonLabel",
+      "title": "外装ラベル（段ボール）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/carton-label-v1.json",
+          "note": "ITF-14・PDF417・回転・透かし"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "3ケース（2件目は再発行）",
+          "file": "data/carton-label.json"
+        }
+      ]
+    },
+    {
+      "id": "deliverySet",
+      "title": "3枚複写の納品書セット",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/delivery-set-v1.json",
+          "note": "copies・透かし"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "9行（1部2ページ×3部）",
+          "file": "data/delivery-set.json"
+        }
+      ]
+    },
+    {
+      "id": "bomList",
+      "title": "部品表（BOM）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/bom-list-v1.json",
+          "note": "flow・外枠の表・バーコードの列"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "2件（30部品と部品なし）",
+          "file": "data/bom-list.json"
+        }
+      ]
+    },
+    {
+      "id": "salesLedger",
+      "title": "得意先別 売上明細表",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/sales-ledger-v1.json",
+          "note": "fixedRows・小計の行（detailWhen・rowStyles）・同じ値の省略・最終ページだけの総合計"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "4社・小計付き（2ページ）",
+          "file": "data/sales-ledger.json"
+        }
+      ]
+    },
+    {
+      "id": "nonconformanceReport",
+      "title": "不適合報告書",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/nonconformance-report-v1.json",
+          "note": "写真と印影を印字データの値で選ぶ（image の field）、承認前は透かし"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "承認済みと承認待ちの2件",
+          "file": "data/nonconformance-report.json"
+        }
+      ]
+    },
+    {
+      "id": "processTraveler",
+      "title": "製造現場：工程管理票",
+      "publishedVersion": 2,
+      "versions": [
+        {
+          "version": 2,
+          "file": "definitions/process-traveler-v2.json",
+          "note": "行の書式（rowStyles）で作業中の工程を黄色の太字、不良の出た工程を赤字にする"
+        },
+        {
+          "version": 1,
+          "file": "definitions/process-traveler-v1.json",
+          "note": "A4 横、工程・使用材料・検査記録の3つの表"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "running",
+          "name": "特急の指図（工程70を作業中）",
+          "file": "data/process-traveler.json"
+        }
+      ]
+    },
+    {
+      "id": "workInstruction",
+      "title": "製造現場：作業指示書",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/work-instruction-v1.json",
+          "note": "A4 横、工程ごとに1ページ"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "allOperations",
+          "name": "全12工程（特急の指図）",
+          "file": "data/work-instruction.json"
+        }
+      ]
+    },
+    {
+      "id": "packingList",
+      "title": "輸出：Packing List（英文・2部）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/packing-list-v1.json",
+          "note": "ORIGINAL・COPY の2部、パレットごとの見出しと小計の行、危険物の帯、線で描くケースマーク"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "4 pallets / 40 cartons（1部2ページ×2部）",
+          "file": "data/packing-list.json"
+        }
+      ]
+    },
+    {
+      "id": "exportCaseMark",
+      "title": "輸出：Export Case Mark（ケースマーク・A5 横）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/export-case-mark-v1.json",
+          "note": "ダイヤのマーク、荷扱い表示を選んで左に詰める、重量物・危険物の表示、SSCC、再発行の透かし"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "5 cases（重量物・危険物・再発行を含む）",
+          "file": "data/export-case-mark.json"
+        }
+      ]
+    },
+    {
+      "id": "kanbanCards",
+      "title": "製造現場（英文）：Kanban Cards（かんばん・A4 8面）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/kanban-cards-v1.json",
+          "note": "labelSheet、種類ごとの色の帯と見出し（map）、縦の番地の帯、臨時かんばんの透かし"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "10 cards（引取り・生産指示・外注・臨時）",
+          "file": "data/kanban-cards.json"
+        }
+      ]
+    },
+    {
+      "id": "shiftProductionReport",
+      "title": "製造現場（英文）：Shift Production Report（直の生産日報）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/shift-production-report-v1.json",
+          "note": "A4 横・固定行、頁計・前頁繰越・最終ページの合計と承認欄、行の書式、KPI の色分け、未承認の透かし"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "Day shift（2ページ・承認済み）と Night shift（1ページ・承認待ち）",
+          "file": "data/shift-production-report.json"
+        }
+      ]
+    },
+    {
+      "id": "purchaseSlip",
+      "title": "作例：仕入伝票（2段の明細）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/purchase-slip-v1.json",
+          "note": "A5 横・固定行、2段の明細（列の lower）、上下2段をつないだ欄、金額の頁計・前頁繰越"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "仕入明細 14 件（3ページ）",
+          "file": "data/purchase-slip.json"
+        }
+      ]
+    },
+    {
+      "id": "partsQuotation",
+      "title": "作例：部品見積明細書（2段の明細）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/parts-quotation-v1.json",
+          "note": "A4 縦・流し込み、2段の明細（列の lower）、備考の長い行は上下2段の高さを広げる"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "見積明細 32 件（複数ページ）",
+          "file": "data/parts-quotation.json"
+        }
+      ]
+    }
+  ]
+}

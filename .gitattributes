@@ -1,0 +1,11 @@
+# 改行を LF にそろえる。Windows で取り出しても、整形の確認や生成物のハッシュが変わらないようにする。
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.zip binary
+# cmd.exe は LF だけの改行で誤動作することがあるため、CRLF にする
+*.cmd text eol=crlf
