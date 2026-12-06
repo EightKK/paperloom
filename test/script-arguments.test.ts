@@ -1,6 +1,9 @@
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 
 /**
  * 確認用のスクリプトの引数の誤りを、何もせずに使い方の誤り（終了コード 2）にすることを確かめる。
@@ -8,18 +11,28 @@ import { describe, expect, it } from 'vitest';
  * 黙って飛ばしていた）、多すぎる引数を捨てていた。どれも Chrome・Maven・サーバーを起動する前に終わる。
  */
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const DEFINITION = 'examples/business-app/forms/definitions/bin-labels-v1.json';
-const DATA = 'examples/business-app/forms/data/bin-labels.json';
+const DEFINITION = join(ROOT, 'examples/business-app/forms/definitions/bin-labels-v1.json');
+const DATA = join(ROOT, 'examples/business-app/forms/data/bin-labels.json');
+/**
+ * スクリプトを動かす作業フォルダ。引数の読み方が壊れて描画まで進むと、render-check は出力先（--out の値がなければ
+ * 作業フォルダ）の下のフォルダを消して作り直す。リポジトリの中に binLabels-v1 のようなフォルダを作らないよう、
+ * 空の一時フォルダで動かす。
+ */
+const WORK_DIRECTORY = mkdtempSync(join(tmpdir(), 'paperloom-script-arguments-'));
+
+afterAll(() => {
+  rmSync(WORK_DIRECTORY, { recursive: true, force: true });
+});
 /** 誤って起動まで進んだときに待つ時間。引数の誤りは起動の前に分かる。 */
 const TIMEOUT_MS = 20_000;
 
 function run(script: string, ...args: string[]) {
-  const result = spawnSync(process.execPath, [`scripts/${script}`, ...args], {
-    cwd: ROOT,
+  const result = spawnSync(process.execPath, [join(ROOT, 'scripts', script), ...args], {
+    cwd: WORK_DIRECTORY,
     encoding: 'utf8',
     timeout: TIMEOUT_MS,
     // 引数の誤りを見逃して Chrome まで進んでも、すぐ失敗するようにする。
-    env: { ...process.env, CHROME_PATH: 'no-such-chrome', INIT_CWD: ROOT },
+    env: { ...process.env, CHROME_PATH: 'no-such-chrome', INIT_CWD: WORK_DIRECTORY },
   });
   return { status: result.status, stderr: result.stderr, error: result.error };
 }
