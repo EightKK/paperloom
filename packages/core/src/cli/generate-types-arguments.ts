@@ -1,5 +1,5 @@
 import { isJavaPackageName } from '../tools/java-names.js';
-import { splitArguments, type ParsedArguments } from './command-line.js';
+import { splitArguments, type CommandSpec, type ParsedArguments } from './command-line.js';
 
 /** generate-types コマンドの引数。 */
 export interface GenerateTypesArguments {
@@ -12,20 +12,25 @@ export interface GenerateTypesArguments {
   readonly packageName: string | undefined;
 }
 
-const VALUE_OPTIONS: ReadonlySet<string> = new Set(['--ts', '--java', '--package']);
+/** 受け付ける引数。ファイルは帳票定義の1つだけ。 */
+const SPEC: CommandSpec = {
+  valueOptions: new Set(['--ts', '--java', '--package']),
+  flagOptions: new Set(),
+  maxFiles: 1,
+};
 
 /**
  * 引数を解釈する。--ts・--java・--package の次の値はオプションの値、それ以外の -- で始まらない値は帳票定義の
  * ファイルとして扱う。
  *
- * @returns 帳票定義がない、オプションの値がない、--java に --package がない、--package が Java のパッケージの
- *   名前でないときは ok: false と理由（使い方の誤り）
+ * @returns 帳票定義がない、オプションの値がない、知らないオプションがある、ファイルが多すぎる、--java に
+ *   --package がない、--package が Java のパッケージの名前でないときは ok: false と理由（使い方の誤り）
  * @example parseGenerateTypesArguments(['form.json', '--ts', 'form-data.ts']) // { ok: true, value: { definitionFile: 'form.json', tsFile: 'form-data.ts', … } }
  */
 export function parseGenerateTypesArguments(
   argv: readonly string[],
 ): ParsedArguments<GenerateTypesArguments> {
-  const parsed = splitArguments(argv, VALUE_OPTIONS);
+  const parsed = splitArguments(argv, SPEC);
   if (!parsed.ok) {
     return parsed;
   }

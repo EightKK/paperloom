@@ -12,7 +12,7 @@
  * - --json を付けると、結果をJSONで出力する
  * - --quiet を付けると、問題のあるファイルだけを出力する（AIが読む量を減らす）
  * - 終了コード：エラーがあれば 1、なければ 0（警告だけなら 0）。使い方の誤り（ファイルやオプションの値がない、
- *   --dpi・--min-font-pt が正の数でないなど）は 2
+ *   --dpi・--min-font-pt が正の数でない、知らないオプション、多すぎるファイル、--catalog とファイルの両方など）は 2
  */
 import { hasErrors } from '../validation/issue.js';
 import { formatIssueReport, reportsWithProblems, type FileIssues } from './format-issue-report.js';

@@ -1,4 +1,4 @@
-import { splitArguments, type ParsedArguments } from './command-line.js';
+import { splitArguments, type CommandSpec, type ParsedArguments } from './command-line.js';
 
 /** sample-data コマンドの引数。 */
 export interface SampleDataArguments {
@@ -9,20 +9,22 @@ export interface SampleDataArguments {
   readonly outFile: string | undefined;
 }
 
-const VALUE_OPTIONS: ReadonlySet<string> = new Set(['--out']);
+/** 受け付ける引数。ファイルは帳票定義と基の印字データの2つまで。 */
+const SPEC: CommandSpec = { valueOptions: new Set(['--out']), flagOptions: new Set(), maxFiles: 2 };
 
 /**
  * 引数を解釈する。--out の次の値は出力のファイル、それ以外の -- で始まらない値は、帳票定義・基の印字データの
  * 順のファイルとして扱う。
  *
- * @returns 帳票定義がない、--out の値がないときは ok: false と理由（使い方の誤り）
+ * @returns 帳票定義がない、--out の値がない、知らないオプションがある、ファイルが多すぎるときは ok: false と
+ *   理由（使い方の誤り）
  *
  * @example parseSampleDataArguments(['form.json', '--out', 'worst.json']) // { ok: true, value: { definitionFile: 'form.json', baseFile: undefined, outFile: 'worst.json' } }
  */
 export function parseSampleDataArguments(
   argv: readonly string[],
 ): ParsedArguments<SampleDataArguments> {
-  const parsed = splitArguments(argv, VALUE_OPTIONS);
+  const parsed = splitArguments(argv, SPEC);
   if (!parsed.ok) {
     return parsed;
   }

@@ -36,4 +36,19 @@ describe('parseSampleDataArguments', () => {
     expect(parsed.ok).toBe(false);
     expect(parsed.ok ? '' : parsed.message).not.toBe('');
   });
+
+  it.each([
+    [['form.json', '--json'], '--json'],
+    [['form.json', '--ot', 'worst.json'], '--ot'],
+  ])('知らないオプション（%j）は使い方の誤りにする', (argv, name) => {
+    const parsed = parseSampleDataArguments(argv);
+    expect(parsed.ok).toBe(false);
+    expect(parsed.ok ? '' : parsed.message).toContain(name);
+  });
+
+  it('帳票定義と基の印字データより多いファイルは、捨てずに使い方の誤りにする', () => {
+    const parsed = parseSampleDataArguments(['form.json', 'base.json', 'extra.json']);
+    expect(parsed.ok).toBe(false);
+    expect(parsed.ok ? '' : parsed.message).toContain('extra.json');
+  });
 });

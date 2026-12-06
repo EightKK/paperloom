@@ -69,4 +69,27 @@ describe('parseValidateArguments', () => {
     expect(parsed.ok).toBe(false);
     expect(parsed.ok ? '' : parsed.message).toContain('値がありません');
   });
+
+  // 書き間違えたオプション（--lnit など）を黙って無視すると、点検したつもりで点検を飛ばしてしまう。
+  it.each([
+    [['form.json', '--lnit'], '--lnit'],
+    [['form.json', '--json', '--quite'], '--quite'],
+    [['--catalog', 'forms/catalog.json', '--help'], '--help'],
+  ])('知らないオプション（%j）は使い方の誤りにする', (argv, name) => {
+    const parsed = parseValidateArguments(argv);
+    expect(parsed.ok).toBe(false);
+    expect(parsed.ok ? '' : parsed.message).toContain(name);
+  });
+
+  it('帳票定義と印字データより多いファイルは、捨てずに使い方の誤りにする', () => {
+    const parsed = parseValidateArguments(['form.json', 'data.json', 'more.json']);
+    expect(parsed.ok).toBe(false);
+    expect(parsed.ok ? '' : parsed.message).toContain('more.json');
+  });
+
+  it('--catalog と帳票定義のファイルを同時に書いたときは、使い方の誤りにする', () => {
+    const parsed = parseValidateArguments(['--catalog', 'forms/catalog.json', 'form.json']);
+    expect(parsed.ok).toBe(false);
+    expect(parsed.ok ? '' : parsed.message).toContain('form.json');
+  });
 });

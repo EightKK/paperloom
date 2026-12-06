@@ -8,7 +8,7 @@
  * - 基の印字データを渡すと、バーコード・画像に使う項目はその値を使う（長い文字では描けないため）
  * - --out を省くと、標準出力に書く
  * - 終了コード：作れたら 0、帳票定義にエラーがある・基の印字データを読めない・出力のファイルを書けないときは 1、
- *   使い方の誤りは 2
+ *   使い方の誤り（帳票定義がない、知らないオプション、多すぎるファイルなど）は 2
  */
 import type { FormData } from '../definition/form-data.js';
 import { generateSampleData } from '../tools/generate-sample-data.js';

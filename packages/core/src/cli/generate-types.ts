@@ -7,7 +7,7 @@
  * - --ts・--java のどちらも省くと、TypeScript の型を標準出力に書く
  * - --package は Java のパッケージの名前（com.example.forms など）
  * - 終了コード：作れたら 0、帳票定義にエラーがある・出力のファイルを書けないときは 1、使い方の誤り
- *   （オプションの値がない、--package が Java のパッケージの名前でないなど）は 2
+ *   （オプションの値がない、知らないオプション、多すぎるファイル、--package が Java のパッケージの名前でないなど）は 2
  */
 import { generateJavaRecord } from '../tools/generate-java-record.js';
 import { generateTypeScriptTypes } from '../tools/generate-types.js';

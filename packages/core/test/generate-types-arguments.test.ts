@@ -100,6 +100,21 @@ describe('parseGenerateTypesArguments', () => {
       expect(parsed.ok).toBe(true);
     },
   );
+
+  it.each([
+    [['form.json', '--typescript', 'out.ts'], '--typescript'],
+    [['form.json', '--ts', 'out.ts', '--json'], '--json'],
+  ])('知らないオプション（%j）は使い方の誤りにする', (argv, name) => {
+    const parsed = parseGenerateTypesArguments(argv);
+    expect(parsed.ok).toBe(false);
+    expect(parsed.ok ? '' : parsed.message).toContain(name);
+  });
+
+  it('帳票定義より多いファイルは、捨てずに使い方の誤りにする', () => {
+    const parsed = parseGenerateTypesArguments(['form.json', 'other.json']);
+    expect(parsed.ok).toBe(false);
+    expect(parsed.ok ? '' : parsed.message).toContain('other.json');
+  });
 });
 
 describe('generateJavaRecord のパッケージの名前', () => {
