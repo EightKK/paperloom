@@ -35,7 +35,7 @@ public record LabelGrid(
         pagination.number("pitchYMm", height),
         pagination.number("offsetXMm", Defaults.LABEL_OFFSET_MM),
         pagination.number("offsetYMm", Defaults.LABEL_OFFSET_MM),
-        "down".equals(pagination.string("order", "across")));
+        "down".equals(pagination.string("order", Defaults.LABEL_ORDER)));
   }
 
   public int perSheet() {

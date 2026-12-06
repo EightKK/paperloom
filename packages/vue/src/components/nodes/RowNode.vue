@@ -17,7 +17,7 @@ const ALIGN_ITEMS = {
 
 const rowStyle = computed(() => ({
   gap: mm(props.node.gapMm ?? DEFAULTS.gapMm),
-  alignItems: ALIGN_ITEMS[props.node.verticalAlign ?? 'top'],
+  alignItems: ALIGN_ITEMS[props.node.verticalAlign ?? DEFAULTS.verticalAlign],
 }));
 </script>
 

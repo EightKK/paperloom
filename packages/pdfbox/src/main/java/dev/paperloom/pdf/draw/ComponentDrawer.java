@@ -1,5 +1,6 @@
 package dev.paperloom.pdf.draw;
 
+import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.values.Conditions;
 
@@ -33,7 +34,7 @@ public final class ComponentDrawer {
 
   /** 位置と大きさを決めた部品を描く。回す部品（rotateDeg）は、枠の中央を中心に回して描く。 */
   public static void draw(JsonObject component, Rect rect, DrawContext context) {
-    int rotation = (int) component.number("rotateDeg", 0);
+    int rotation = (int) component.number("rotateDeg", Defaults.ROTATE_DEG);
     if (rotation == 0) {
       drawUnrotated(component, rect, context);
       return;

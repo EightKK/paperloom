@@ -147,12 +147,12 @@ final class FixedTableDrawer {
       if (column.has("barcode")) {
         drawBarcode(column, texts.upper(), cell, context);
       } else {
-        drawCell(texts.upper(), style, column.string("align", "left"), column.string("fit", "shrink"), cell, color, context);
+        drawCell(texts.upper(), style, column.string("align", Defaults.HORIZONTAL_ALIGN), column.string("fit", Defaults.FIXED_TABLE_CELL_FIT), cell, color, context);
       }
       if (column.has("lower")) {
         JsonObject lower = column.object("lower");
         Rect lowerCell = area.child(columnXs[columnIndex], top + upperHeight, width, rowHeight - upperHeight);
-        drawCell(texts.lower(), style, lower.string("align", "left"), lower.string("fit", "shrink"), lowerCell, color, context);
+        drawCell(texts.lower(), style, lower.string("align", Defaults.HORIZONTAL_ALIGN), lower.string("fit", Defaults.FIXED_TABLE_CELL_FIT), lowerCell, color, context);
       }
     }
   }
@@ -262,7 +262,7 @@ final class FixedTableDrawer {
     for (double x : columnXs) {
       vertical.add(x);
     }
-    String borders = table.string("borders", "all");
+    String borders = table.string("borders", Defaults.TABLE_BORDERS);
     if ("outer".equals(borders)) {
       horizontal = headerHeight > 0 ? List.of(0.0, headerHeight, area.height()) : List.of(0.0, area.height());
       vertical = List.of(0.0, area.width());

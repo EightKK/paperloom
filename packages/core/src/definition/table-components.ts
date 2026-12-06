@@ -140,7 +140,7 @@ export const tableComponentSchema = z
     borders: z
       .enum(['all', 'horizontal', 'outer', 'none'])
       .optional()
-      .describe('罫線の引き方。省略すると all'),
+      .describe(`罫線の引き方。省略すると ${DEFAULTS.tableBorders}`),
     lineColor: colorSchema.optional().describe('罫線の色'),
     lineMm: lineMmSchema
       .optional()
@@ -161,7 +161,7 @@ const cellFitSchema = z
   .enum(['clip', 'shrink', 'wrapShrink'])
   .optional()
   .describe(
-    'セルに収まらないときの扱い。clip は1行で切る、shrink は1行のまま縮小する、wrapShrink は折り返しても収まらないときに縮小する（下限は 5pt）。省略すると shrink',
+    `セルに収まらないときの扱い。clip は1行で切る、shrink は1行のまま縮小する、wrapShrink は折り返しても収まらないときに縮小する（下限は ${DEFAULTS.shrinkMinFontPt}pt）。省略すると ${DEFAULTS.fixedTableCellFit}`,
   );
 
 export const fixedTableLowerCellSchema = z
@@ -213,7 +213,7 @@ export const fixedTableComponentSchema = z
     borders: z
       .enum(['all', 'horizontal', 'outer', 'none'])
       .optional()
-      .describe('罫線の引き方。省略すると all'),
+      .describe(`罫線の引き方。省略すると ${DEFAULTS.tableBorders}`),
     lineColor: colorSchema.optional().describe('罫線の色'),
     lineMm: lineMmSchema.optional().describe('罫線の太さ（mm）'),
     headerFill: colorSchema.optional().describe('見出し行の背景の色'),

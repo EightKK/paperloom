@@ -47,7 +47,7 @@ final class ShapeDrawer {
   /** line 部品。位置は親の box の左上から。 */
   static void line(JsonObject line, Rect parent, Canvas canvas) {
     double thickness = line.number("thicknessMm", Defaults.LINE_MM);
-    String style = line.string("style", "solid");
+    String style = line.string("style", Defaults.LINE_STYLE);
     canvas.line(
         parent.x() + line.number("xMm"),
         parent.y() + line.number("yMm"),
@@ -62,7 +62,7 @@ final class ShapeDrawer {
   /** rule 部品。高さは線の太さで、縦の中央に横線を引く。 */
   static void rule(JsonObject rule, Rect rect, Canvas canvas) {
     double thickness = rule.number("thicknessMm", Defaults.LINE_MM);
-    String style = rule.string("style", "solid");
+    String style = rule.string("style", Defaults.LINE_STYLE);
     double y = rect.y() + rect.height() / 2;
     canvas.line(
         rect.x(),

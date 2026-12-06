@@ -33,7 +33,7 @@ export function buildPageCss(
 
 function pageNumberRule(pageNumber: PageNumber, fontFamily: string): string {
   const content =
-    (pageNumber.format ?? 'current-total') === 'current'
+    (pageNumber.format ?? DEFAULTS.pageNumberFormat) === 'current'
       ? 'counter(page)'
       : 'counter(page) " / " counter(pages)';
   const fontPt = pageNumber.fontPt ?? DEFAULTS.pageNumberFontPt;

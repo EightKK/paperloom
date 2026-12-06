@@ -69,7 +69,7 @@ export function layoutFixedTable(
     headerHeightMm,
     columns,
     rowTopsMm,
-    lines: linesFor(table.borders ?? 'all', {
+    lines: linesFor(table.borders ?? DEFAULTS.tableBorders, {
       widthMm,
       heightMm,
       headerHeightMm,

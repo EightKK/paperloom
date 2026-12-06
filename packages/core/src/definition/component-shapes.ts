@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DEFAULTS } from './defaults.js';
 import {
   colorSchema,
   identifierSchema,
@@ -79,7 +80,7 @@ export const rotationShape = {
     .union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)])
     .optional()
     .describe(
-      '時計回りに回す角度（0・90・180・270）。widthMm・heightMm は回した後の用紙の上での枠で、90・270 では中身の幅と高さが入れ替わる。省略すると 0',
+      `時計回りに回す角度（0・90・180・270）。widthMm・heightMm は回した後の用紙の上での枠で、90・270 では中身の幅と高さが入れ替わる。省略すると ${DEFAULTS.rotateDeg}`,
     ),
 };
 

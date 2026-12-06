@@ -19,7 +19,9 @@ export const pageNumberSchema = z
     format: z
       .enum(['current', 'current-total'])
       .optional()
-      .describe('current は「1」、current-total は「1 / 3」。省略すると current-total'),
+      .describe(
+        `current は「1」、current-total は「1 / 3」。省略すると ${DEFAULTS.pageNumberFormat}`,
+      ),
     fontPt: fontPtSchema
       .optional()
       .describe(`文字の大きさ（pt）。省略すると ${DEFAULTS.pageNumberFontPt}`),
@@ -83,7 +85,7 @@ export const labelSheetPaginationSchema = z
       .enum(['across', 'down'])
       .optional()
       .describe(
-        '並べる順。across は左から右へ並べて次の行へ、down は上から下へ並べて次の列へ。省略すると across',
+        `並べる順。across は左から右へ並べて次の行へ、down は上から下へ並べて次の列へ。省略すると ${DEFAULTS.labelOrder}`,
       ),
   })
   .strict()

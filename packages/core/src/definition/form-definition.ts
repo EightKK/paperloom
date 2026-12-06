@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DEFAULTS } from './defaults.js';
 import { fontSchema } from './fonts.js';
 import { componentSchema } from './components.js';
 import { inputsSchema } from './inputs.js';
@@ -43,7 +44,7 @@ export const presentationShape = {
   font: fontSchema
     .optional()
     .describe(
-      '帳票全体の書体。省略するとアプリの既定（通常は gothic）。部品ごとの font で変えられる',
+      `帳票全体の書体。省略するとアプリの既定（通常は ${DEFAULTS.font}）。部品ごとの font で変えられる`,
     ),
   formats: z
     .record(identifierSchema, valueFormatSchema)

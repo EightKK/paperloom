@@ -70,7 +70,7 @@ export function headerTiersOf(
     columnIndex,
     text: resolveLabel(column.header, texts),
     rowspan: isTwoTier && column.lower === undefined ? SPANNING_ROWS : undefined,
-    style: horizontalAlignStyle(column.align ?? 'left'),
+    style: horizontalAlignStyle(column.align ?? DEFAULTS.horizontalAlign),
   }));
   if (!isTwoTier) return [upper];
   const lower = table.columns.flatMap((column, columnIndex): HeaderCell[] =>
@@ -81,7 +81,7 @@ export function headerTiersOf(
             columnIndex,
             text: resolveLabel(column.lower.header, texts),
             rowspan: undefined,
-            style: horizontalAlignStyle(column.lower.align ?? 'left'),
+            style: horizontalAlignStyle(column.lower.align ?? DEFAULTS.horizontalAlign),
           },
         ],
   );
@@ -98,7 +98,7 @@ export function bodyRecordsOf(
   return rows.map((row, rowIndex) => {
     const rowStyle = findRowStyle(table.rowStyles, row);
     const styleOf: StyleOf = (column, align) => ({
-      ...horizontalAlignStyle(align ?? 'left'),
+      ...horizontalAlignStyle(align ?? DEFAULTS.horizontalAlign),
       color: rowStyle?.color ?? column.color,
       backgroundColor: rowStyle?.fill ?? column.backgroundColor,
       fontWeight: rowStyle?.bold === true ? 700 : undefined,

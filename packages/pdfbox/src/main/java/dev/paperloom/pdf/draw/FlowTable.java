@@ -79,7 +79,7 @@ final class FlowTable {
     this.columns = table.objects("columns");
     this.twoTier = columns.stream().anyMatch(column -> column.has("lower"));
     this.widthPx = widthPx;
-    this.borders = table.string("borders", "all");
+    this.borders = table.string("borders", Defaults.TABLE_BORDERS);
     this.paddingPx = LineMetrics.toLayoutUnit(Units.mmToPx(table.number("cellPaddingMm", Defaults.TABLE_CELL_PADDING_MM)));
     this.borderPx = "none".equals(borders) ? 0 : snapBorder(Units.mmToPx(table.number("lineMm", Defaults.LINE_MM)));
     this.columnXs = columnPositions();
@@ -169,7 +169,7 @@ final class FlowTable {
 
   private Cell headerCell(int index, Tier tier, JsonObject cell, TextStyle style) {
     String label = ValueResolver.resolveLabel(cell.string("header"), context.texts());
-    TextBlock block = TextBlock.layout(label, style, context.fonts(), contentWidthPx(index, false), true, cell.string("align", "left"));
+    TextBlock block = TextBlock.layout(label, style, context.fonts(), contentWidthPx(index, false), true, cell.string("align", Defaults.HORIZONTAL_ALIGN));
     return new Cell(index, tier, block, null, null, block.heightPx());
   }
 
@@ -221,7 +221,7 @@ final class FlowTable {
   /** 文字のセル（上段か下段）。cell は列そのもの（上段）か lower（下段）。 */
   private Cell textCell(int index, Tier tier, JsonObject cell, Map<String, Object> data, TextStyle style) {
     String text = ValueFormatter.format(ValueResolver.rowValue(data, cell.string("field")), cell, context.formats());
-    TextBlock block = TextBlock.layout(text, style, context.fonts(), contentWidthPx(index, false), true, cell.string("align", "left"));
+    TextBlock block = TextBlock.layout(text, style, context.fonts(), contentWidthPx(index, false), true, cell.string("align", Defaults.HORIZONTAL_ALIGN));
     return new Cell(index, tier, block, null, null, block.heightPx());
   }
 

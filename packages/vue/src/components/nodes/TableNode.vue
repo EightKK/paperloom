@@ -35,7 +35,7 @@ const tableStyle = computed(() => ({
 <template>
   <table
     class="pl-table"
-    :class="`pl-table--${node.borders ?? 'all'}`"
+    :class="`pl-table--${node.borders ?? DEFAULTS.tableBorders}`"
     :style="tableStyle"
     :data-pl-path="path"
   >

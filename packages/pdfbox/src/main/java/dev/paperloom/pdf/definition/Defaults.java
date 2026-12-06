@@ -43,6 +43,34 @@ public final class Defaults {
   public static final double LABEL_OFFSET_MM = 0;
   /** 帳票定義に font がないときの書体。 */
   public static final String FONT = "gothic";
+  /** labelSheet でラベルを並べる順。 */
+  public static final String LABEL_ORDER = "across";
+  /** ページ番号（pagination.pageNumber）の表し方。 */
+  public static final String PAGE_NUMBER_FORMAT = "current-total";
+  /** 文字の横方向の揃え（text・cells・表の列）。 */
+  public static final String HORIZONTAL_ALIGN = "left";
+  /** 文字の縦方向の揃え（text）と、row の子の縦方向の揃え。 */
+  public static final String VERTICAL_ALIGN = "top";
+  /** text が枠に収まらないときの扱い。 */
+  public static final String TEXT_FIT = "wrap";
+  /** 固定行数の表（fixedTable）のセルに収まらないときの扱い。 */
+  public static final String FIXED_TABLE_CELL_FIT = "shrink";
+  /** text の書く向き。 */
+  public static final String WRITING_MODE = "horizontal";
+  /** 縦書きでの英数字の向き。 */
+  public static final String TEXT_ORIENTATION = "mixed";
+  /** 表の罫線の引き方。 */
+  public static final String TABLE_BORDERS = "all";
+  /** line・rule の線の種類。 */
+  public static final String LINE_STYLE = "solid";
+  /** image の枠への収め方。 */
+  public static final String IMAGE_FIT = "contain";
+  /** 部品を回す角度（度）。 */
+  public static final double ROTATE_DEG = 0;
+  /** 下地（background）の濃さ。 */
+  public static final double BACKGROUND_OPACITY = 1;
+  /** 日付の書式の暦。 */
+  public static final String DATE_CALENDAR = "gregorian";
 
   private Defaults() {}
 }

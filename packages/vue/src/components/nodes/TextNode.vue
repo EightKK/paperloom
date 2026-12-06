@@ -14,7 +14,7 @@ const container = ref<HTMLElement>();
 const content = ref<HTMLElement>();
 
 const text = computed(() => textOf(props.node, context.scope, context.formats));
-const fit = computed(() => props.node.fit ?? 'wrap');
+const fit = computed(() => props.node.fit ?? DEFAULTS.textFit);
 const maxPt = computed(() => props.node.fontPt ?? DEFAULTS.fontPt);
 const fontPt = useShrinkToFit({
   container,

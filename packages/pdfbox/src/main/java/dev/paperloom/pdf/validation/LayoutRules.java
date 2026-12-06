@@ -43,8 +43,6 @@ final class LayoutRules {
   private static final double TOLERANCE_MM = 0.01;
   private static final double EPSILON_MM = 0.001;
   private static final double PAGE_NUMBER_CLEARANCE_MM = 2;
-  private static final double DEFAULT_PAGE_NUMBER_FONT_PT = 9;
-  private static final double FIXED_TABLE_HEADER_HEIGHT_MM = 6;
 
   private LayoutRules() {}
 
@@ -174,11 +172,11 @@ final class LayoutRules {
   }
 
   private static boolean isVertical(JsonObject component) {
-    return "text".equals(component.string("type")) && "vertical".equals(component.string("writingMode", "horizontal"));
+    return "text".equals(component.string("type")) && "vertical".equals(component.string("writingMode", Defaults.WRITING_MODE));
   }
 
   private static boolean isRotated(JsonObject component) {
-    return component.number("rotateDeg", 0) != 0;
+    return component.number("rotateDeg", Defaults.ROTATE_DEG) != 0;
   }
 
   // ---- はみ出し ----
@@ -238,7 +236,7 @@ final class LayoutRules {
         width += column.number("widthMm");
       }
       double height =
-          component.number("headerHeightMm", FIXED_TABLE_HEADER_HEIGHT_MM) + component.number("rowHeightMm") * rowsPerPage;
+          component.number("headerHeightMm", Defaults.FIXED_TABLE_HEADER_HEIGHT_MM) + component.number("rowHeightMm") * rowsPerPage;
       return new double[] {component.number("xMm") + width, component.number("yMm") + height};
     }
     if (!component.has("xMm") || !component.has("yMm") || !component.has("widthMm") || !component.has("heightMm")) {
@@ -281,7 +279,7 @@ final class LayoutRules {
       issues.add(Issue.error("reference.unknown_list", "/pagination/list", "一覧「" + pagination.string("list") + "」が inputs.lists にありません"));
     }
     if ("flow".equals(mode) && pagination.has("pageNumber")) {
-      double fontPt = pagination.object("pageNumber").number("fontPt", DEFAULT_PAGE_NUMBER_FONT_PT);
+      double fontPt = pagination.object("pageNumber").number("fontPt", Defaults.PAGE_NUMBER_FONT_PT);
       double needed = Units.ptToMm(fontPt) + PAGE_NUMBER_CLEARANCE_MM;
       if (definition.object("paper").number("marginMm") < needed) {
         issues.add(

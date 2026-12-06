@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { isAssetPath, resolveFieldValue, type ImageComponent } from '@paperloom/core';
+import { DEFAULTS, isAssetPath, resolveFieldValue, type ImageComponent } from '@paperloom/core';
 import { computed, ref, watch } from 'vue';
 import { nodeProps, useRenderContext } from '../../injection.js';
 import { placementStyle } from '../../layout/placement-style.js';
@@ -31,7 +31,7 @@ watch(source, () => (hasFailed.value = false));
       class="pl-image__content"
       :src="source"
       :alt="node.alt ?? ''"
-      :style="{ objectFit: node.fit ?? 'contain' }"
+      :style="{ objectFit: node.fit ?? DEFAULTS.imageFit }"
       @error="hasFailed = true"
     />
     <div

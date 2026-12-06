@@ -1,4 +1,4 @@
-import type { Component, Placement } from '@paperloom/core';
+import { DEFAULTS, type Component, type Placement } from '@paperloom/core';
 import type { CSSProperties } from 'vue';
 import { mm } from './css-units.js';
 
@@ -61,7 +61,9 @@ function optionalMm(valueMm: number | undefined): string | undefined {
 
 /** 部品を回す角度（時計回り）。回さない部品は 0。 */
 export function rotationOf(component: Component): number {
-  return 'rotateDeg' in component ? (component.rotateDeg ?? 0) : 0;
+  return 'rotateDeg' in component
+    ? (component.rotateDeg ?? DEFAULTS.rotateDeg)
+    : DEFAULTS.rotateDeg;
 }
 
 /**

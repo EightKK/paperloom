@@ -9,7 +9,7 @@ const props = defineProps(nodeProps<RuleComponent>());
 
 // 幅は親いっぱいで mm の数値が決まらないので、SVG の長さに単位付きの値を使う。
 const thicknessMm = computed(() => props.node.thicknessMm ?? DEFAULTS.lineMm);
-const style = computed(() => props.node.style ?? 'solid');
+const style = computed(() => props.node.style ?? DEFAULTS.lineStyle);
 const dashArray = computed(() => {
   const dash = dashArrayOf(style.value, thicknessMm.value);
   return dash

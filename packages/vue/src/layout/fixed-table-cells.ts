@@ -82,7 +82,10 @@ export function fixedTableCells(
 }
 
 function upperFitOf(column: FixedTableColumn): Pick<FixedTableCell, 'align' | 'fit'> {
-  return { align: column.align ?? 'left', fit: column.fit ?? 'shrink' };
+  return {
+    align: column.align ?? DEFAULTS.horizontalAlign,
+    fit: column.fit ?? DEFAULTS.fixedTableCellFit,
+  };
 }
 
 /** 下段のセル。下段のない列では何も描かない。 */
@@ -96,7 +99,14 @@ function lowerCellsOf(
   const lower = column.lower;
   if (lower === undefined || box === undefined) return [];
   return [
-    { ...box, ...style, key, text, align: lower.align ?? 'left', fit: lower.fit ?? 'shrink' },
+    {
+      ...box,
+      ...style,
+      key,
+      text,
+      align: lower.align ?? DEFAULTS.horizontalAlign,
+      fit: lower.fit ?? DEFAULTS.fixedTableCellFit,
+    },
   ];
 }
 

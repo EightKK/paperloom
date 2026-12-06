@@ -45,4 +45,32 @@ export const DEFAULTS = {
   qrErrorCorrection: 'M',
   /** labelSheet で、描ける領域の左上から最初のラベルまでのずらし（mm）。offsetXMm・offsetYMm の既定。 */
   labelOffsetMm: 0,
+  /** labelSheet でラベルを並べる順。 */
+  labelOrder: 'across',
+  /** ページ番号（pagination.pageNumber）の表し方。 */
+  pageNumberFormat: 'current-total',
+  /** 文字の横方向の揃え（text・cells・表の列）。 */
+  horizontalAlign: 'left',
+  /** 文字の縦方向の揃え（text）と、row の子の縦方向の揃え。 */
+  verticalAlign: 'top',
+  /** text が枠に収まらないときの扱い。 */
+  textFit: 'wrap',
+  /** 固定行数の表（fixedTable）のセルに収まらないときの扱い。 */
+  fixedTableCellFit: 'shrink',
+  /** text の書く向き。 */
+  writingMode: 'horizontal',
+  /** 縦書きでの英数字の向き。 */
+  textOrientation: 'mixed',
+  /** 表の罫線の引き方。 */
+  tableBorders: 'all',
+  /** line・rule の線の種類。 */
+  lineStyle: 'solid',
+  /** image の枠への収め方。 */
+  imageFit: 'contain',
+  /** 部品を回す角度（度）。 */
+  rotateDeg: 0,
+  /** 下地（background）の濃さ。 */
+  backgroundOpacity: 1,
+  /** 日付の書式の暦。 */
+  dateCalendar: 'gregorian',
 } as const;

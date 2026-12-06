@@ -29,7 +29,12 @@ export const backgroundSchema = z
       .describe(
         `false にすると、画面での確認にだけ使い、印刷しない（印刷済みの用紙に刷るときの位置合わせ用）。省略すると ${DEFAULTS.backgroundPrint}`,
       ),
-    opacity: z.number().min(0.05).max(1).optional().describe('下地の濃さ（0.05〜1）。省略すると 1'),
+    opacity: z
+      .number()
+      .min(0.05)
+      .max(1)
+      .optional()
+      .describe(`下地の濃さ（0.05〜1）。省略すると ${DEFAULTS.backgroundOpacity}`),
   })
   .strict()
   .describe(

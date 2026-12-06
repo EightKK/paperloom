@@ -78,7 +78,7 @@ export const dateFormatSchema = z
       .enum(['gregorian', 'japanese'])
       .optional()
       .describe(
-        '暦。japanese にすると yyyy が「令和8」のような元号と年になる（最初の年は「令和元」。1873-01-01 より前は西暦）。省略すると gregorian',
+        `暦。japanese にすると yyyy が「令和8」のような元号と年になる（最初の年は「令和元」。1873-01-01 より前は西暦）。省略すると ${DEFAULTS.dateCalendar}`,
       ),
   })
   .strict()

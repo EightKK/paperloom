@@ -149,10 +149,10 @@ function textStyleOf(
       ...fontOf(component.font, definition),
       fontPt,
       bold: component.bold === true,
-      fit: component.fit ?? 'wrap',
+      fit: component.fit ?? DEFAULTS.textFit,
       // 描画（core の findFittingSize）と同じく、下限が文字の大きさを超えるときは文字の大きさで止める。
       minFontPt: Math.min(component.minFontPt ?? DEFAULTS.shrinkMinFontPt, fontPt),
-      align: component.align ?? 'left',
+      align: component.align ?? DEFAULTS.horizontalAlign,
       lineHeight: component.lineHeight ?? DEFAULTS.lineHeight,
       isVertical: component.writingMode === 'vertical',
     };
@@ -187,7 +187,7 @@ function fontOf(
   definition: FormDefinition,
 ): Pick<TextStyleSummary, 'font' | 'isFontSpecified'> {
   const specified = font ?? definition.font;
-  return { font: specified ?? 'gothic', isFontSpecified: specified !== undefined };
+  return { font: specified ?? DEFAULTS.font, isFontSpecified: specified !== undefined };
 }
 
 function geometryOf(json: Readonly<Record<string, unknown>>): Partial<Record<GeometryKey, number>> {
@@ -206,7 +206,7 @@ function columnsOf(component: Component, definition: FormDefinition): ColumnSumm
     field: column.field,
     label: listFieldLabelOf(definition.inputs, column.field, component.source),
     width: 'widthMm' in column ? `${column.widthMm}mm` : `比率 ${column.weight}`,
-    fit: 'widthMm' in column ? (column.fit ?? 'shrink') : 'wrap',
+    fit: 'widthMm' in column ? (column.fit ?? DEFAULTS.fixedTableCellFit) : 'wrap',
     barcode: column.barcode?.symbology,
   }));
 }

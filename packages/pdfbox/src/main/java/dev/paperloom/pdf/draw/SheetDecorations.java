@@ -32,7 +32,7 @@ public final class SheetDecorations {
     }
     Canvas canvas = context.canvas();
     canvas.save();
-    double opacity = background.number("opacity", 1);
+    double opacity = background.number("opacity", Defaults.BACKGROUND_OPACITY);
     if (opacity < 1) {
       canvas.opacity(opacity);
     }

@@ -38,7 +38,7 @@ final class FlexLayout {
     List<JsonObject> children = visibleChildren(row, context);
     double gap = row.number("gapMm", Defaults.GAP_MM);
     double[] widths = rowWidths(children, rect.width() - gap * Math.max(children.size() - 1, 0), context);
-    String align = row.string("verticalAlign", "top");
+    String align = row.string("verticalAlign", Defaults.VERTICAL_ALIGN);
     double[] heights = new double[children.size()];
     for (int index = 0; index < children.size(); index++) {
       heights[index] = intrinsicHeight(children.get(index), widths[index], context);

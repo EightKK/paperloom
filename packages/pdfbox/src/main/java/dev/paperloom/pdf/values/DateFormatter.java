@@ -44,7 +44,7 @@ public final class DateFormatter {
       return value;
     }
     Locale locale = "en".equals(format.string("locale", Defaults.DATE_LOCALE)) ? Locale.US : Locale.JAPAN;
-    boolean japanese = "japanese".equals(format.string("calendar", "gregorian"));
+    boolean japanese = "japanese".equals(format.string("calendar", Defaults.DATE_CALENDAR));
     Matcher matcher = TOKENS.matcher(format.string("pattern"));
     StringBuilder result = new StringBuilder();
     while (matcher.find()) {

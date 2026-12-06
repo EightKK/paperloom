@@ -13,7 +13,7 @@ const line = computed(() => ({
   toYMm: props.node.toYMm,
   thicknessMm: props.node.thicknessMm ?? DEFAULTS.lineMm,
   color: props.node.color ?? DEFAULTS.lineColor,
-  style: props.node.style ?? 'solid',
+  style: props.node.style ?? DEFAULTS.lineStyle,
 }));
 </script>
 

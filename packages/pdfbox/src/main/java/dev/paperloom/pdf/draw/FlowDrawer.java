@@ -85,7 +85,7 @@ public final class FlowDrawer {
       double paperHeightMm,
       double marginMm,
       DrawContext context) {
-    String text = "current".equals(pageNumber.string("format", "current-total")) ? String.valueOf(number) : number + " / " + count;
+    String text = "current".equals(pageNumber.string("format", Defaults.PAGE_NUMBER_FORMAT)) ? String.valueOf(number) : number + " / " + count;
     TextStyle style =
         new TextStyle(context.font(), false, pageNumber.number("fontPt", Defaults.PAGE_NUMBER_FONT_PT), NORMAL_LINE_HEIGHT, 0);
     double widthPx = TextBlock.maxContentWidthPx(text, style, context.fonts());

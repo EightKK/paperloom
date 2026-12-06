@@ -29,7 +29,7 @@ final class VerticalTextDrawer {
   static void draw(JsonObject text, Rect rect, DrawContext context) {
     Canvas canvas = context.canvas();
     TextBlock block = layout(text, rect, context);
-    double startPx = blockOffsetPx(text.string("verticalAlign", "top"), rect.width(), block);
+    double startPx = blockOffsetPx(text.string("verticalAlign", Defaults.VERTICAL_ALIGN), rect.width(), block);
     String color = text.string("color", Defaults.TEXT_COLOR);
     canvas.save();
     canvas.clip(rect);
@@ -46,10 +46,10 @@ final class VerticalTextDrawer {
   static TextBlock layout(JsonObject text, Rect rect, DrawContext context) {
     String content = TextDrawer.contentOf(text, context);
     TextStyle style = TextDrawer.styleOf(text, context);
-    String align = text.string("align", "left");
-    boolean upright = "upright".equals(text.string("textOrientation", "mixed"));
+    String align = text.string("align", Defaults.HORIZONTAL_ALIGN);
+    boolean upright = "upright".equals(text.string("textOrientation", Defaults.TEXT_ORIENTATION));
     double lengthPx = Units.mmToPx(rect.height());
-    return switch (text.string("fit", "wrap")) {
+    return switch (text.string("fit", Defaults.TEXT_FIT)) {
       case "shrink" ->
           TextFitter.shrink(
               size -> TextBlock.layoutVertical(content, size, context.fonts(), lengthPx, false, align, upright),

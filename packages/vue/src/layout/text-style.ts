@@ -30,7 +30,7 @@ export function hasShrinkStrut(component: TextComponent): boolean {
  * 支えを重ねる枠（hasShrinkStrut）は1つの升の grid なので、升の中の位置（align-items）で決める。
  */
 export function textBoxStyle(component: TextComponent): CSSProperties {
-  const alignment = JUSTIFY_BY_VERTICAL_ALIGN[component.verticalAlign ?? 'top'];
+  const alignment = JUSTIFY_BY_VERTICAL_ALIGN[component.verticalAlign ?? DEFAULTS.verticalAlign];
   return {
     color: component.color ?? DEFAULTS.textColor,
     backgroundColor: component.backgroundColor,
@@ -48,7 +48,10 @@ function writingModeStyle(component: TextComponent): CSSProperties {
   if (component.writingMode !== 'vertical') {
     return {};
   }
-  return { writingMode: 'vertical-rl', textOrientation: component.textOrientation ?? 'mixed' };
+  return {
+    writingMode: 'vertical-rl',
+    textOrientation: component.textOrientation ?? DEFAULTS.textOrientation,
+  };
 }
 
 /** 文字そのもののスタイル。 */
@@ -57,7 +60,7 @@ export function textContentStyle(component: TextComponent, fontPt: number): CSSP
     fontSize: pt(fontPt),
     fontWeight: component.bold === true ? 700 : 400,
     lineHeight: component.lineHeight ?? DEFAULTS.lineHeight,
-    ...horizontalAlignStyle(component.align ?? 'left'),
+    ...horizontalAlignStyle(component.align ?? DEFAULTS.horizontalAlign),
   };
 }
 

@@ -55,7 +55,9 @@ export const textCellsSchema = z
     align: z
       .enum(['left', 'right'])
       .optional()
-      .describe('left は左の枠から、right は右の枠から詰める（金額など）。省略すると left'),
+      .describe(
+        `left は左の枠から、right は右の枠から詰める（金額など）。省略すると ${DEFAULTS.horizontalAlign}`,
+      ),
     lineMm: lineMmSchema
       .optional()
       .describe('枠線の太さ（mm）。省略すると枠線を描かない（枠を別に描く場合）'),
@@ -99,19 +101,19 @@ export const textComponentSchema = z
       .enum(['wrap', 'clip', 'shrink', 'wrapShrink'])
       .optional()
       .describe(
-        '枠に収まらないときの扱い。wrap は折り返してはみ出しを診断で知らせる、clip は1行で切る、shrink は1行のまま縮小する、wrapShrink は折り返しても収まらないときに minFontPt まで縮小する（住所・品名など長さの違う文）。省略すると wrap',
+        `枠に収まらないときの扱い。wrap は折り返してはみ出しを診断で知らせる、clip は1行で切る、shrink は1行のまま縮小する、wrapShrink は折り返しても収まらないときに minFontPt まで縮小する（住所・品名など長さの違う文）。省略すると ${DEFAULTS.textFit}`,
       ),
     writingMode: z
       .enum(['horizontal', 'vertical'])
       .optional()
       .describe(
-        '書く向き。vertical は縦書きで、行は右から左へ並ぶ。縦書きでは align が行の中の上下の揃え（left は上、right は下）、verticalAlign が行の並びの左右の揃え（top は右、bottom は左）になる。widthMm・heightMm が必要で、cells は使えない。省略すると horizontal',
+        `書く向き。vertical は縦書きで、行は右から左へ並ぶ。縦書きでは align が行の中の上下の揃え（left は上、right は下）、verticalAlign が行の並びの左右の揃え（top は右、bottom は左）になる。widthMm・heightMm が必要で、cells は使えない。省略すると ${DEFAULTS.writingMode}`,
       ),
     textOrientation: z
       .enum(['mixed', 'upright'])
       .optional()
       .describe(
-        '縦書きでの英数字の向き。mixed は英数字を横に倒す、upright はすべての文字を立てる（住所の番地など）。省略すると mixed',
+        `縦書きでの英数字の向き。mixed は英数字を横に倒す、upright はすべての文字を立てる（住所の番地など）。省略すると ${DEFAULTS.textOrientation}`,
       ),
     ...rotationShape,
   })
@@ -184,7 +186,9 @@ export const imageComponentSchema = z
     fit: z
       .enum(['contain', 'cover'])
       .optional()
-      .describe('枠への収め方。contain は全体を収める、cover は枠を埋める。省略すると contain'),
+      .describe(
+        `枠への収め方。contain は全体を収める、cover は枠を埋める。省略すると ${DEFAULTS.imageFit}`,
+      ),
     alt: z.string().optional().describe('画像の説明'),
     ...rotationShape,
   })
@@ -256,7 +260,7 @@ const rowBaseSchema = z
     verticalAlign: z
       .enum(['top', 'middle', 'bottom', 'stretch'])
       .optional()
-      .describe('子の縦方向の揃え。省略すると top'),
+      .describe(`子の縦方向の揃え。省略すると ${DEFAULTS.verticalAlign}`),
   })
   .strict();
 

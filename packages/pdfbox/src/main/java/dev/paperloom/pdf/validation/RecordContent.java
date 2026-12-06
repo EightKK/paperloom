@@ -95,7 +95,7 @@ final class RecordContent {
       Source source = new Source(table.string("source"), column.string("field"));
       if (column.has("barcode")) {
         JsonObject spec = column.object("barcode");
-        barcodes.add(new BarcodeTarget(source, spec.string("symbology"), spec.string("errorCorrection", "M"), column.raw("format")));
+        barcodes.add(new BarcodeTarget(source, spec.string("symbology"), spec.string("errorCorrection", Defaults.QR_ERROR_CORRECTION), column.raw("format")));
       } else {
         addText(source, table.string("font", formFont));
       }

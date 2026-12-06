@@ -22,7 +22,7 @@ final class TextDrawer {
     if (text.has("backgroundColor")) {
       canvas.fillRect(rect, text.string("backgroundColor"));
     }
-    if ("vertical".equals(text.string("writingMode", "horizontal"))) {
+    if ("vertical".equals(text.string("writingMode", Defaults.WRITING_MODE))) {
       VerticalTextDrawer.draw(text, rect, context);
       return;
     }
@@ -31,7 +31,7 @@ final class TextDrawer {
       return;
     }
     TextBlock block = layout(text, rect, context);
-    double offsetPx = verticalOffsetPx(text.string("verticalAlign", "top"), rect.height(), block);
+    double offsetPx = verticalOffsetPx(text.string("verticalAlign", Defaults.VERTICAL_ALIGN), rect.height(), block);
     canvas.save();
     canvas.clip(rect);
     TextPainter.paint(context, block, rect.x(), rect.y(), offsetPx, text.string("color", Defaults.TEXT_COLOR));
@@ -45,9 +45,9 @@ final class TextDrawer {
   static TextBlock layout(JsonObject text, Rect rect, DrawContext context) {
     String content = contentOf(text, context);
     TextStyle style = styleOf(text, context);
-    String align = text.string("align", "left");
+    String align = text.string("align", Defaults.HORIZONTAL_ALIGN);
     double widthPx = Units.mmToPx(rect.width());
-    return switch (text.string("fit", "wrap")) {
+    return switch (text.string("fit", Defaults.TEXT_FIT)) {
       case "shrink" ->
           TextFitter.shrink(
               content,
@@ -73,7 +73,7 @@ final class TextDrawer {
   static double contentHeightMm(JsonObject text, double widthMm, DrawContext context) {
     TextStyle style = styleOf(text, context);
     String content = contentOf(text, context);
-    String fit = text.string("fit", "wrap");
+    String fit = text.string("fit", Defaults.TEXT_FIT);
     // 高さを決めない文字は、wrapShrink も折り返すだけ（縮める枠がないので、ブラウザでも最大の大きさになる）。
     boolean wrap = ("wrap".equals(fit) || "wrapShrink".equals(fit)) && !text.has("cells");
     TextBlock block =

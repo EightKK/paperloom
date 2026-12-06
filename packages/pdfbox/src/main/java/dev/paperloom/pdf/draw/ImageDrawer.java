@@ -1,6 +1,7 @@
 package dev.paperloom.pdf.draw;
 
 import dev.paperloom.pdf.definition.AssetPaths;
+import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.values.ValueResolver;
 
@@ -24,7 +25,7 @@ final class ImageDrawer {
     double scaleX = rect.width() / picture.width();
     double scaleY = rect.height() / picture.height();
     double scale =
-        "cover".equals(image.string("fit", "contain")) ? Math.max(scaleX, scaleY) : Math.min(scaleX, scaleY);
+        "cover".equals(image.string("fit", Defaults.IMAGE_FIT)) ? Math.max(scaleX, scaleY) : Math.min(scaleX, scaleY);
     double width = picture.width() * scale;
     double height = picture.height() * scale;
     Rect placed =

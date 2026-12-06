@@ -19,7 +19,7 @@ final class CellsDrawer {
     JsonObject cells = text.object("cells");
     int count = cells.integer("count", 1);
     double cellWidth = rect.width() / count;
-    List<String> characters = cellCharacters(content, count, cells.string("align", "left"));
+    List<String> characters = cellCharacters(content, count, cells.string("align", Defaults.HORIZONTAL_ALIGN));
     String color = text.string("color", Defaults.TEXT_COLOR);
     Canvas canvas = context.canvas();
     canvas.save();
@@ -31,7 +31,7 @@ final class CellsDrawer {
       }
       TextBlock block =
           TextBlock.layout(character, style, context.fonts(), Units.mmToPx(cellWidth), false, "center");
-      double offsetPx = TextDrawer.verticalOffsetPx(text.string("verticalAlign", "top"), rect.height(), block);
+      double offsetPx = TextDrawer.verticalOffsetPx(text.string("verticalAlign", Defaults.VERTICAL_ALIGN), rect.height(), block);
       TextPainter.paint(context, block, rect.x() + cellWidth * index, rect.y(), offsetPx, color);
     }
     canvas.restore();
