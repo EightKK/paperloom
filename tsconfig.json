@@ -1,12 +1,16 @@
-// リポジトリ直下のテスト（test/*.ts）と vitest.config.ts の型検査の設定。npm run typecheck に含める。
-// 各パッケージ（packages/*・examples・tools）は、それぞれのフォルダの tsconfig.json で検査する。
+// リポジトリ直下のテスト（test/*.ts）・確認と生成のスクリプト（scripts/**/*.mjs）・vitest.config.ts の型検査の設定。
+// npm run typecheck に含める。各パッケージ（packages/*・examples・tools）は、それぞれのフォルダの tsconfig.json で検査する。
+// スクリプトは JavaScript のまま、JSDoc の型で検査する（checkJs）。テストがスクリプトの関数を型付きで呼べるようにし、
+// 引数の取り違えや undefined の見落としを、実行する前に見つけるため。
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "types": ["node"],
+    "allowJs": true,
+    "checkJs": true,
     "noEmit": true
   },
-  "include": ["test/*.ts", "vitest.config.ts"]
+  "include": ["test/*.ts", "scripts/**/*.mjs", "vitest.config.ts"]
 }

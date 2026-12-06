@@ -5,7 +5,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { validateDefinition, validateRecords, type Issue } from '@paperloom/core';
-// @ts-expect-error 型定義のないスクリプト（scripts/lib）を読み込む
 import { coreSourceHash } from '../scripts/lib/core-source-hash.mjs';
 
 /**

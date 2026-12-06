@@ -1,9 +1,19 @@
 // 確認用のスクリプトが使う、小さな静的ファイルサーバー。127.0.0.1 だけで待ち受ける。
+//
+// 帳票プレビュー（tools/form-preview/server/preview-files.ts）と、作例の開発サーバ
+// （examples/business-app/frontend/forms-middleware.ts）にも、ファイルの種類の表と、ファイルを返す処理がある。
+// まとめないのは、依存の向き（開発標準 2章）のため。表で上の段にある examples と tools は scripts に依存できず、
+// scripts が依存してよいのはビルドした core と作例の画面で、ほかの2つの TypeScript のソースは含まない（node で直接
+// 動かすので、ビルドしていない TypeScript も読み込めない）。3つが依存できる共通の置き場もない（core は Node.js を使わない）。
+// 返すものも違う（ここはビルドした画面全体で、ないファイルは 404。ほかの2つは帳票の置き場だけで、ないものは次の処理へ）。
+// どれかを直すときは、ほかの2つにも同じ問題がないか確かめる。
+import { once } from 'node:events';
 import { open, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, isAbsolute, join, posix, relative } from 'node:path';
 import { pipeline } from 'node:stream';
 
+/** @type {Readonly<Record<string, string>>} */
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -20,9 +30,11 @@ const CONTENT_TYPES = {
 
 /**
  * root のファイルを配信する。mounts で、URL の先頭部分ごとに別のフォルダを割り当てられる。
- * 例：{ '/__check/assets/': 'C:\forms\' }
  *
- * @returns 起動したサーバーと、そのURL（末尾に / 付き）
+ * @param {string} root 配信するフォルダ
+ * @param {Readonly<Record<string, string>>} [mounts] URL の先頭部分ごとに割り当てるフォルダ
+ * @returns {Promise<{ server: import('node:http').Server, url: string }>} 起動したサーバーと、そのURL（末尾に / 付き）
+ * @example await startStaticServer('C:/app/dist', { '/__check/assets/': 'C:/forms' })
  */
 export async function startStaticServer(root, mounts = {}) {
   const server = createServer((request, response) => {
@@ -32,14 +44,27 @@ export async function startStaticServer(root, mounts = {}) {
       else response.writeHead(500).end();
     });
   });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  return { server, url: `http://127.0.0.1:${server.address().port}/` };
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const address = server.address();
+  // 127.0.0.1 のポートで待ち受けたので、アドレスは文字列（パイプの名前）ではなくポートを持つ。
+  if (address === null || typeof address === 'string') {
+    server.close();
+    throw new Error(`静的サーバーのポートを読めません：${address}`);
+  }
+  return { server, url: `http://127.0.0.1:${address.port}/` };
 }
 
+/**
+ * @param {string} root 配信するフォルダ
+ * @param {Readonly<Record<string, string>>} mounts URL の先頭部分ごとに割り当てるフォルダ
+ * @param {import('node:http').IncomingMessage} request 要求
+ * @param {import('node:http').ServerResponse} response 応答
+ */
 async function respond(root, mounts, request, response) {
   let file;
   try {
-    file = resolveFile(root, mounts, new URL(request.url, 'http://localhost').pathname);
+    file = resolveFile(root, mounts, new URL(request.url ?? '/', 'http://localhost').pathname);
   } catch (error) {
     // 「100%-x.json」のような、% の後ろが文字の番号でない URL は読めない。要求の誤りとして返す。
     if (!(error instanceof URIError)) throw error;
@@ -81,7 +106,12 @@ export function mountedFileUrl(prefix, fileName) {
  * URL のパスをファイルの場所にする。割り当てたフォルダの外を指すパスは受け付けない。
  * URL は常に「/」区切りなので posix で正規化し、ファイルの場所は OS の区切りで組み立てる（Windows 対応）。
  *
+ * @param {string} root 配信するフォルダ
+ * @param {Readonly<Record<string, string>>} mounts URL の先頭部分ごとに割り当てるフォルダ
+ * @param {string} urlPathname URL のパス（エスケープされたまま）
+ * @returns {string | undefined} ファイルの場所。割り当てたフォルダの外を指すときは undefined
  * @throws {URIError} % の書き方が誤っているとき
+ * @example resolveFile('C:/app', {}, '/assets/index.js') // 'C:\\app\\assets\\index.js'
  */
 export function resolveFile(root, mounts, urlPathname) {
   const pathname = posix.normalize(decodeURIComponent(urlPathname));
@@ -93,6 +123,11 @@ export function resolveFile(root, mounts, urlPathname) {
   return insideOf(root, pathname.endsWith('/') ? `${pathname}index.html` : pathname);
 }
 
+/**
+ * @param {string} directory フォルダ
+ * @param {string} urlPath フォルダからの「/」区切りのパス
+ * @returns {string | undefined} フォルダの中のファイルの場所。外を指すときは undefined
+ */
 function insideOf(directory, urlPath) {
   const file = join(directory, ...urlPath.split('/').filter(Boolean));
   const fromDirectory = relative(directory, file);

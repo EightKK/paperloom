@@ -1,6 +1,5 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error 型定義のないスクリプト（scripts/lib）を読み込む
 import { buildGs1Syntax, GS1_SYNTAX_FILE, readBwipJs } from '../scripts/lib/gs1-syntax.mjs';
 
 /**
@@ -25,14 +24,14 @@ describe('GS1 の AI の規則の表', () => {
       req: [[['01'], ['02']]],
     });
     // 省略できる部分（opt）と、組で必要な AI（[ (01) (21) ]）。
-    expect(syntax.ais['253'].parts[1]).toEqual({
+    expect(syntax.ais['253']!.parts[1]).toEqual({
       cset: 'X',
       min: 1,
       max: 17,
       opt: true,
       linters: [],
     });
-    expect(syntax.ais['8030'].req[0]).toContainEqual(['01', '21']);
+    expect(syntax.ais['8030']!.req![0]).toContainEqual(['01', '21']);
     // 文字列の中のエスケープ（\( と \)）を戻した文字の集合。
     expect(syntax.characterSets.cset82).toBe(
       '!"%&\'()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz',

@@ -8,6 +8,8 @@
 //   --threshold <%>       ページごとの違う画素の割合の上限（既定 1）。超えたら失敗にする。
 //                         書体の描き方やバーコードの細い線の違いは、ぼかしてから数えるので含まない
 //   --out <フォルダ>       出力先（既定：output/compare-renderers）。両方の PDF と結果の JSON を出す
+// フォルダの相対パス（--fonts・--out）は、コマンドを打った場所から読む（npm run が作業フォルダを変えても同じ）。
+// 環境変数 PAPERLOOM_FONTS の相対パスは、ほかのコマンド（npm run font-coverage）と同じく作業フォルダから読む。
 // 前もって必要なもの：Java 21 と Maven（ライブラリを作る）、Chrome、poppler の pdftoppm と pdfinfo
 // 対象：帳票の一覧（examples/business-app/forms/catalog.json）の、試し刷りのデータがある帳票の、すべての版と
 //       データの組（業務で使う版だけでなく、SKILL の手順で作った新しい版も比べるため）
@@ -17,7 +19,12 @@ import { spawnSync } from 'node:child_process';
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { delimiter, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { numberOption, parseCommandArguments, UsageError } from './lib/arguments.mjs';
+import {
+  numberOption,
+  parseCommandArguments,
+  resolveArgumentPath,
+  runCommand,
+} from './lib/arguments.mjs';
 import { withAppInChrome } from './lib/chrome.mjs';
 import { listCompareCases } from './lib/compare-cases.mjs';
 import { comparePdfPages, hasPdftoppm, pdfPageCount } from './lib/page-diff.mjs';
@@ -44,7 +51,31 @@ const USAGE =
 const MAVEN_COMMAND =
   'mvn -q -B -DskipTests compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt';
 
-/** @throws {UsageError} 知らないオプション・値のないオプション・余分な引数・数でない上限のとき */
+/** @typedef {import('./lib/compare-cases.mjs').CompareCase} CompareCase */
+
+/**
+ * @typedef {object} Options 読んだ引数。パスはすべて絶対パス
+ * @property {string} fonts Java が使う書体（TTF）のフォルダ
+ * @property {string[]} only 比べる帳票の id（空ならすべて）
+ * @property {number} threshold ページごとの違う画素の割合の上限（%）
+ * @property {string} out 出力先
+ */
+
+/**
+ * @typedef {object} CaseResult 1つの組の結果（result.json にこのまま書く）
+ * @property {string} name 組の名前（<帳票の id>-v<版>-<データの id>）
+ * @property {number[]} differences ページごとの違う画素の割合（%）
+ * @property {number} [chromePages] ブラウザの PDF のページ数
+ * @property {number} [javaPages] Java の PDF のページ数
+ * @property {boolean} [ok] 一致したか
+ * @property {string} [error] 描けなかったときの説明
+ */
+
+/**
+ * @param {readonly string[]} argv process.argv.slice(2)
+ * @returns {Options} 読んだ引数
+ * @throws {import('./lib/arguments.mjs').UsageError} 知らないオプション・値のないオプション・余分な引数・数でない上限のとき
+ */
 function parseArguments(argv) {
   const { values } = parseCommandArguments(
     argv,
@@ -57,14 +88,24 @@ function parseArguments(argv) {
     0,
   );
   return {
-    fonts: resolve(values.fonts ?? process.env.PAPERLOOM_FONTS ?? join(ROOT, 'fonts')),
+    fonts:
+      values.fonts === undefined
+        ? resolve(process.env.PAPERLOOM_FONTS ?? join(ROOT, 'fonts'))
+        : resolveArgumentPath(values.fonts),
     only: values.only ?? [],
     threshold: numberOption(values.threshold, '--threshold', { min: 0, max: 100 }) ?? 1,
-    out: values.out === undefined ? join(ROOT, 'output/compare-renderers') : resolve(values.out),
+    out:
+      values.out === undefined
+        ? join(ROOT, 'output/compare-renderers')
+        : resolveArgumentPath(values.out),
   };
 }
 
-/** ライブラリを作り、java コマンドのクラスパスを返す。 */
+/**
+ * ライブラリを作り、java コマンドのクラスパスを返す。
+ *
+ * @returns {Promise<string>} クラスパス
+ */
 async function buildLibrary() {
   const classpathFile = join(LIBRARY_DIRECTORY, 'target/classpath.txt');
   const result = spawnSync(MAVEN_COMMAND, {
@@ -77,12 +118,24 @@ async function buildLibrary() {
   return [join(LIBRARY_DIRECTORY, 'target/classes'), dependencies].join(delimiter);
 }
 
-/** 帳票の一覧の、試し刷りのデータがある帳票の、すべての版とデータの組（--only の帳票だけ）。 */
+/**
+ * 帳票の一覧の、試し刷りのデータがある帳票の、すべての版とデータの組（--only の帳票だけ）。
+ *
+ * @param {readonly string[]} only 比べる帳票の id（空ならすべて）
+ * @returns {Promise<CompareCase[]>} 比べる組
+ */
 async function listCases(only) {
   const catalog = JSON.parse(await readFile(join(FORMS_DIRECTORY, 'catalog.json'), 'utf8'));
   return listCompareCases(catalog, FORMS_DIRECTORY, only);
 }
 
+/**
+ * @param {import('playwright-core').Page} page Chrome のページ
+ * @param {string} baseUrl サンプルアプリの URL
+ * @param {CompareCase} testCase 比べる組
+ * @param {string} file PDF を書き出すファイル
+ * @returns {Promise<number>} ページ数
+ */
 async function renderInChrome(page, baseUrl, testCase, file) {
   const { loadError, pdf } = await renderAppPage(page, `${baseUrl}?${testCase.query}`);
   if (pdf === undefined) {
@@ -94,7 +147,14 @@ async function renderInChrome(page, baseUrl, testCase, file) {
   return pdfPageCount(file);
 }
 
-async function renderInJava(classpath, fonts, testCase, file) {
+/**
+ * @param {string} classpath java コマンドのクラスパス
+ * @param {string} fonts 書体のフォルダ
+ * @param {CompareCase} testCase 比べる組
+ * @param {string} file PDF を書き出すファイル
+ * @returns {number} ページ数
+ */
+function renderInJava(classpath, fonts, testCase, file) {
   const result = spawnSync(
     'java',
     [
@@ -116,6 +176,10 @@ async function renderInJava(classpath, fonts, testCase, file) {
   return pdfPageCount(file);
 }
 
+/**
+ * @param {CaseResult} result 1つの組の結果
+ * @param {number} threshold 違う画素の割合の上限（%）
+ */
 function report(result, threshold) {
   const worst = Math.max(0, ...result.differences);
   const label = result.error ? 'NG  ' : result.ok ? 'OK  ' : 'NG  ';
@@ -125,14 +189,24 @@ function report(result, threshold) {
   console.log(`${label} ${result.name}：${detail}`);
 }
 
-/** 1つの組を両方で描いて比べる。 */
+/**
+ * 1つの組を両方で描いて比べる。
+ *
+ * @param {import('playwright-core').Page} page Chrome のページ
+ * @param {string} url サンプルアプリの URL
+ * @param {string} classpath java コマンドのクラスパス
+ * @param {Options} options 読んだ引数
+ * @param {CompareCase} testCase 比べる組
+ * @returns {Promise<CaseResult>} 結果
+ */
 async function checkCase(page, url, classpath, options, testCase) {
   const chromeFile = join(options.out, `${testCase.name}-browser.pdf`);
   const javaFile = join(options.out, `${testCase.name}-java.pdf`);
+  /** @type {CaseResult} */
   const result = { name: testCase.name, differences: [] };
   try {
     result.chromePages = await renderInChrome(page, url, testCase, chromeFile);
-    result.javaPages = await renderInJava(classpath, options.fonts, testCase, javaFile);
+    result.javaPages = renderInJava(classpath, options.fonts, testCase, javaFile);
     result.differences = await comparePdfPages(chromeFile, javaFile);
     result.ok =
       result.chromePages === result.javaPages &&
@@ -145,6 +219,10 @@ async function checkCase(page, url, classpath, options, testCase) {
   return result;
 }
 
+/**
+ * @param {Options} options 読んだ引数
+ * @throws {Error} サンプルアプリがビルドされていない・書体のフォルダがない・pdftoppm がないとき
+ */
 async function checkPrerequisites(options) {
   if (!(await isAppBuilt())) throw new Error(APP_NOT_BUILT_MESSAGE);
   await access(options.fonts).catch(() => {
@@ -155,8 +233,13 @@ async function checkPrerequisites(options) {
   if (!hasPdftoppm()) throw new Error('pdftoppm（poppler）が見つかりません');
 }
 
-async function main() {
-  const options = parseArguments(process.argv.slice(2));
+/**
+ * すべての組を比べる。
+ *
+ * @param {Options} options 読んだ引数
+ * @returns {Promise<number>} 終了コード。すべて一致なら 0、そうでなければ 1
+ */
+async function compareAll(options) {
   // --only の誤りは、時間のかかるライブラリの作成より前に知らせる。
   const cases = await listCases(options.only);
   await checkPrerequisites(options);
@@ -175,11 +258,15 @@ async function main() {
   console.log(
     `\n${results.length} 件中 ${results.length - failures} 件が一致、${failures} 件が不一致`,
   );
-  process.exitCode = failures === 0 ? 0 : 1;
+  return failures === 0 ? 0 : 1;
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
-  if (error instanceof UsageError) console.error(USAGE);
-  process.exitCode = error instanceof UsageError ? 2 : 1;
+await runCommand(USAGE, async () => {
+  const options = parseArguments(process.argv.slice(2));
+  // 比べられないとき（--only の誤り・前もって必要なものがない・ライブラリを作れない・描けない）は、
+  // 場所ではなく説明だけを出して 1 にする。どれも直し方を説明に書いた、想定した失敗のため。
+  return compareAll(options).catch((/** @type {unknown} */ error) => {
+    console.error(error instanceof Error ? error.message : error);
+    return 1;
+  });
 });

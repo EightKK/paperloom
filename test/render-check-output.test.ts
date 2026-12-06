@@ -1,6 +1,5 @@
 import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error 型定義のないスクリプト（scripts/lib）を読み込む
 import { outputDirectoryOf } from '../scripts/lib/output-directory.mjs';
 
 /**

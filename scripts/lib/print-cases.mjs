@@ -17,8 +17,9 @@ export function printCheckCases(catalogCases, expectedPages) {
   const cases = [];
   const missing = [];
   for (const { name, query } of catalogCases) {
-    if (Object.hasOwn(expectedPages, name)) cases.push({ name, query, pages: expectedPages[name] });
-    else missing.push(name);
+    const pages = Object.hasOwn(expectedPages, name) ? expectedPages[name] : undefined;
+    if (pages === undefined) missing.push(name);
+    else cases.push({ name, query, pages });
   }
   const names = new Set(catalogCases.map((testCase) => testCase.name));
   const unknown = Object.keys(expectedPages).filter((name) => !names.has(name));

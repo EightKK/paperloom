@@ -5,6 +5,14 @@
 const MARK = Symbol('mark');
 const TOKEN = /\s+|%[^\n]*|<<|>>|[[\]{}]|\((?:\\.|[^\\()])*\)|\/?[^\s/[\]{}()<>%]+/y;
 
+/** @typedef {{ procedure: Item[] }} Procedure { } で囲んだ手続き（中の字句と手続きの並び） */
+/** @typedef {string | Procedure} Item 実行する字句か手続き */
+/**
+ * @typedef {object} State 実行中の状態
+ * @property {unknown[]} stack 値と、<< か [ の印（MARK）を積んだもの
+ * @property {Map<string, unknown>} definitions def で定義した名前と値
+ */
+
 /**
  * PostScript の文を実行し、def で定義した名前と値を返す。
  * 辞書は Map、配列は配列、名前と文字列はどちらも文字列（PostScript では辞書のキーとして同じ）、手続きは { procedure } にする。
@@ -14,6 +22,7 @@ const TOKEN = /\s+|%[^\n]*|<<|>>|[[\]{}]|\((?:\\.|[^\\()])*\)|\/?[^\s/[\]{}()<>%
  * @example readPostScriptDefinitions('/a << /b [ (c) ] >> def') // Map { 'a' => Map { 'b' => ['c'] } }
  */
 export function readPostScriptDefinitions(source) {
+  /** @type {State} */
   const state = { stack: [], definitions: new Map() };
   execute(nest(tokenize(source)), state);
   if (state.stack.length !== 0) {
@@ -22,6 +31,10 @@ export function readPostScriptDefinitions(source) {
   return state.definitions;
 }
 
+/**
+ * @param {string} source PostScript の文
+ * @returns {string[]} 字句（空白と注釈を除く）
+ */
 function tokenize(source) {
   const pattern = new RegExp(TOKEN.source, 'y');
   const tokens = [];
@@ -34,27 +47,46 @@ function tokenize(source) {
   return tokens;
 }
 
-/** { } で囲んだ手続きを、中の字句の配列にまとめる。 */
+/**
+ * { } で囲んだ手続きを、中の字句の配列にまとめる。
+ *
+ * @param {readonly string[]} tokens 字句
+ * @returns {Item[]} 字句と手続きの並び
+ */
 function nest(tokens) {
-  const open = [[]];
+  /** @type {Item[]} */
+  const items = [];
+  // 開いている手続きの中身。最後のものに、次の字句を入れる。
+  const open = [items];
   for (const token of tokens) {
+    const current = open.at(-1) ?? items;
     if (token === '{') {
+      /** @type {Item[]} */
       const procedure = [];
-      open.at(-1).push({ procedure });
+      current.push({ procedure });
       open.push(procedure);
     } else if (token === '}') {
       open.pop();
       if (open.length === 0) throw new Error('PostScript の } が多すぎます');
     } else {
-      open.at(-1).push(token);
+      current.push(token);
     }
   }
   if (open.length !== 1) throw new Error('PostScript の { が閉じていません');
-  return open[0];
+  return items;
 }
 
+/**
+ * @param {readonly Item[]} items 実行する字句と手続き
+ * @param {State} state 実行中の状態
+ */
 function execute(items, state) {
   for (const item of items) {
+    // 手続きは、forall などの命令が使う値として積む。
+    if (typeof item === 'object') {
+      state.stack.push(item);
+      continue;
+    }
     const literal = literalOf(item);
     if (literal !== undefined) {
       state.stack.push(literal);
@@ -62,16 +94,21 @@ function execute(items, state) {
     }
     // OPERATORS[item] だけで引くと、constructor や toString のような Object.prototype の名前が
     // 命令として見つかり、例外にならずに違う値を作ってしまう。自分の持つ名前だけを命令とする。
-    if (!Object.hasOwn(OPERATORS, item)) {
+    const operator = Object.hasOwn(OPERATORS, item) ? OPERATORS[item] : undefined;
+    if (operator === undefined) {
       throw new Error(`PostScript の読めない命令「${item}」があります`);
     }
-    OPERATORS[item](state);
+    operator(state);
   }
 }
 
-/** 値を表す字句ならその値。命令なら undefined。 */
+/**
+ * 値を表す字句ならその値。命令なら undefined。
+ *
+ * @param {string} item 字句
+ * @returns {number | boolean | string | undefined} 値
+ */
 function literalOf(item) {
-  if (typeof item === 'object') return item;
   if (/^-?\d+$/.test(item)) return Number(item);
   if (item === 'true' || item === 'false') return item === 'true';
   if (item.startsWith('/')) return item.slice(1);
@@ -79,11 +116,17 @@ function literalOf(item) {
   return undefined;
 }
 
+/**
+ * @param {string} escape エスケープ（\( など）
+ * @param {string} character \ の後ろの文字
+ * @returns {string} 戻した文字
+ */
 function unescapeCharacter(escape, character) {
   if ('()\\'.includes(character)) return character;
   throw new Error(`PostScript の文字列に、読めないエスケープ ${escape} があります`);
 }
 
+/** @type {Readonly<Record<string, (state: State) => void>>} */
 const OPERATORS = {
   '<<': ({ stack }) => stack.push(MARK),
   '[': ({ stack }) => stack.push(MARK),
@@ -99,21 +142,41 @@ const OPERATORS = {
     stack.push(top, top);
   },
   pop: ({ stack }) => pop(stack),
-  add: ({ stack }) => stack.push(pop(stack) + pop(stack)),
+  add: ({ stack }) => stack.push(numberOf(pop(stack), 'add') + numberOf(pop(stack), 'add')),
   readonly: () => undefined,
   def: ({ stack, definitions }) => {
     const value = pop(stack);
-    definitions.set(pop(stack), value);
+    const name = pop(stack);
+    // 名前（/a）でないキーで定義すると、表を読む側が名前で引けないため。
+    if (typeof name !== 'string')
+      throw new Error(`PostScript の def の名前が名前ではありません：${name}`);
+    definitions.set(name, value);
   },
   forall: (state) => {
-    const { procedure } = pop(state.stack);
+    const procedure = pop(state.stack);
+    if (!isProcedure(procedure)) {
+      throw new Error('PostScript の forall に、手続きでない値が渡されました');
+    }
     for (const element of elementsOf(pop(state.stack))) {
       state.stack.push(element);
-      execute(procedure, state);
+      execute(procedure.procedure, state);
     }
   },
 };
 
+/**
+ * @param {unknown} value 値
+ * @returns {value is Procedure} 手続き（{ } で囲んだもの）か
+ */
+function isProcedure(value) {
+  return typeof value === 'object' && value !== null && 'procedure' in value;
+}
+
+/**
+ * @param {unknown[]} stack スタック
+ * @returns {unknown} 一番上の値（取り除く）
+ * @throws {Error} 値がない（空か、一番上が << か [ の印）とき
+ */
 function pop(stack) {
   if (stack.length === 0 || stack.at(-1) === MARK) {
     throw new Error('PostScript を読む途中で、値が足りません');
@@ -121,12 +184,33 @@ function pop(stack) {
   return stack.pop();
 }
 
+/**
+ * @param {unknown} value 値
+ * @param {string} operator 値を使う命令の名前（誤りの説明に使う）
+ * @returns {number} 数
+ * @throws {Error} 数でないとき
+ */
+function numberOf(value, operator) {
+  if (typeof value !== 'number') {
+    throw new Error(`PostScript の ${operator} に、数でない値が渡されました：${value}`);
+  }
+  return value;
+}
+
+/**
+ * @param {unknown[]} stack スタック
+ * @returns {unknown[]} 一番上の印（<< か [）より上の値。印も取り除く
+ */
 function popToMark(stack) {
   const start = stack.lastIndexOf(MARK);
   if (start < 0) throw new Error('PostScript の >> か ] に対応する << か [ がありません');
   return stack.splice(start).slice(1);
 }
 
+/**
+ * @param {readonly unknown[]} items キーと値を交互に並べたもの
+ * @returns {Map<unknown, unknown>} 辞書
+ */
 function dictionaryOf(items) {
   if (items.length % 2 !== 0) throw new Error('PostScript の辞書のキーと値の数が合いません');
   const dictionary = new Map();
@@ -136,7 +220,12 @@ function dictionaryOf(items) {
   return dictionary;
 }
 
-/** forall で順に取り出す要素。文字列は文字コードの並び。 */
+/**
+ * forall で順に取り出す要素。文字列は文字コードの並び。
+ *
+ * @param {unknown} collection 配列か文字列
+ * @returns {readonly unknown[]} 要素
+ */
 function elementsOf(collection) {
   if (Array.isArray(collection)) return collection;
   if (typeof collection === 'string') {

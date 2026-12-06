@@ -3,6 +3,14 @@
 import { join } from 'node:path';
 
 /**
+ * @typedef {object} CompareCase 帳票の版と試し刷りのデータの組
+ * @property {string} name 組の名前（<帳票の id>-v<版>-<データの id>）
+ * @property {string} query サンプルアプリの URL の問い合わせ（form・version・dataset）
+ * @property {string} definition 帳票定義のファイル
+ * @property {string} data 印字データのファイル
+ */
+
+/**
  * 試し刷りのデータ（datasets）がある帳票の、すべての版とデータの組。
  * 公開版（publishedVersion）だけでなく、すべての版を比べる。SKILL の手順で版を上げる（-v2 を作る）ときは
  * 公開版を変えないので、公開版だけでは新しい版が Java と突き合わされないため。
@@ -11,7 +19,7 @@ import { join } from 'node:path';
  * @param {{ forms: readonly { id: string, versions: readonly { version: number, file: string }[], datasets?: readonly { id: string, file: string }[] }[] }} catalog 読み込んだ catalog.json
  * @param {string} formsDirectory catalog.json のあるフォルダ（版とデータのファイルの起点）
  * @param {readonly string[]} only 比べる帳票の id（--only）。空ならすべて
- * @returns {{ name: string, query: string, definition: string, data: string }[]} 比べる組。query はサンプルアプリの URL の指定
+ * @returns {CompareCase[]} 比べる組
  * @throws {Error} only に比べられない帳票（ない id・データのない帳票）があるとき、または比べる組が1つもないとき
  * @example listCompareCases(catalog, 'examples/business-app/forms', ['itemLabel'])
  */

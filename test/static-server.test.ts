@@ -3,7 +3,6 @@ import type { Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-// @ts-expect-error 型定義のないスクリプト（scripts/lib）を読み込む
 import { mountedFileUrl, resolveFile, startStaticServer } from '../scripts/lib/static-server.mjs';
 
 /** 確認用サーバーが、URL を割り当てたフォルダの中のファイルにだけ変換することを確かめる。 */

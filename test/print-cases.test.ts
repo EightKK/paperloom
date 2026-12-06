@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error 型定義のないスクリプト（scripts/lib）を読み込む
 import { printCheckCases } from '../scripts/lib/print-cases.mjs';
 
 /**

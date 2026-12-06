@@ -38,6 +38,11 @@ export async function coreSourceHash(root = ROOT) {
 /**
  * 入っているライブラリの版。npm は、版の違う依存を packages/core/node_modules に置くので、そちらを先に見る。
  * package.json の exports で package.json を公開していないライブラリ（bwip-js）もあるので、require.resolve は使わない。
+ *
+ * @param {string} root リポジトリのフォルダ
+ * @param {string} name ライブラリの名前
+ * @returns {Promise<string>} 版
+ * @throws {Error} 入っていないとき
  */
 async function installedVersion(root, name) {
   for (const directory of ['packages/core/node_modules', 'node_modules']) {

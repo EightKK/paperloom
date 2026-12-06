@@ -1,7 +1,6 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error 型定義のないスクリプト（scripts/lib）を読み込む
-import { listCompareCases } from '../scripts/lib/compare-cases.mjs';
+import { listCompareCases, type CompareCase } from '../scripts/lib/compare-cases.mjs';
 
 /**
  * compare-renderers がブラウザと Java で比べる組（帳票の版と試し刷りのデータ）。
@@ -41,8 +40,6 @@ const catalog = {
   ],
 };
 
-type CompareCase = { name: string; query: string; definition: string; data: string };
-
 describe('listCompareCases', () => {
   it('公開版だけでなく、すべての版とデータの組を比べる', () => {
     const cases: CompareCase[] = listCompareCases(catalog, FORMS, []);
@@ -77,7 +74,7 @@ describe('listCompareCases', () => {
   });
 
   it('比べる組が1つもなければ失敗にする', () => {
-    expect(() => listCompareCases({ forms: [catalog.forms[2]] }, FORMS, [])).toThrow(
+    expect(() => listCompareCases({ forms: [catalog.forms[2]!] }, FORMS, [])).toThrow(
       '比べる組がありません',
     );
   });

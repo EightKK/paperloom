@@ -82,7 +82,14 @@ const EXTRA_CASES = [
   },
 ];
 
-/** 1つの組を描いて、期待するページ数とエラーのなさを確かめる。失敗なら false。 */
+/**
+ * 1つの組を描いて、期待するページ数とエラーのなさを確かめる。
+ *
+ * @param {import('playwright-core').Page} page Chrome のページ
+ * @param {string} baseUrl サンプルアプリの URL
+ * @param {{ name: string, query: string, pages: number }} testCase 描く組と、期待するページ数
+ * @returns {Promise<boolean>} 期待どおりなら true
+ */
 async function checkCase(page, baseUrl, testCase) {
   const { issues, loadError, pdf } = await renderAppPage(page, `${baseUrl}?${testCase.query}`);
   if (pdf === undefined) {
@@ -103,13 +110,20 @@ async function checkCase(page, baseUrl, testCase) {
   return ok;
 }
 
+/** @param {readonly import('./lib/chrome.mjs').ScreenIssue[]} issues 検証結果と描画の診断 */
 function printIssues(issues) {
   for (const issue of issues) {
     console.log(`       ${issue.severity} ${issue.code} ${issue.path} ${issue.message}`);
   }
 }
 
-/** 期待するページ数の書き漏れと書き残しを知らせ、その数を返す。 */
+/**
+ * 期待するページ数の書き漏れと書き残しを知らせる。
+ *
+ * @param {readonly string[]} missing 期待するページ数のない組の名前
+ * @param {readonly string[]} unknown 帳票の一覧にない組の名前
+ * @returns {number} 書き漏れと書き残しの数
+ */
 function reportExpectationGaps(missing, unknown) {
   for (const name of missing) {
     console.log(

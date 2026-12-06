@@ -10,7 +10,6 @@ import {
   encodeCodePoints,
   FONT_SOURCES,
   JAVA_OUTPUT,
-  // @ts-expect-error 型定義のないスクリプト（scripts/lib）を読み込む
 } from '../scripts/lib/font-coverage.mjs';
 
 /**

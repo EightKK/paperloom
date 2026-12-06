@@ -3,13 +3,21 @@ import { chromium } from 'playwright-core';
 import { startStaticServer } from './static-server.mjs';
 
 /**
+ * @typedef {object} ScreenIssue サンプルアプリの画面に出た、検証結果か描画の診断の1件
+ * @property {string} severity error か warning
+ * @property {string} code 検証結果のコード
+ * @property {string} path 場所（JSON Pointer）
+ * @property {string} message 説明
+ */
+
+/**
  * root のファイル（ビルドした画面）を静的サーバーで配信し、Chrome で開いたページを callback に渡す。
  * 終わったら、途中で失敗したときも、Chrome とサーバーの両方を閉じる。Chrome を起動できなかったときに
  * サーバーだけが残ると、エラーを受け止めて終了コードを決めるスクリプトが、いつまでも終わらなくなるため。
  *
  * @template T
  * @param {string} root 配信するフォルダ
- * @param {Record<string, string>} mounts URL の先頭部分ごとに割り当てるフォルダ（startStaticServer と同じ）
+ * @param {Readonly<Record<string, string>>} mounts URL の先頭部分ごとに割り当てるフォルダ（startStaticServer と同じ）
  * @param {(page: import('playwright-core').Page, url: string) => Promise<T>} callback ページと、配信の URL を受け取る
  * @returns {Promise<T>} callback の結果
  * @example await withAppInChrome(APP_DIRECTORY, {}, (page, url) => page.goto(url))
@@ -36,6 +44,9 @@ export async function withAppInChrome(root, mounts, callback) {
  * 2. この PC に入っている Google Chrome（Windows・Mac・Linux の標準の場所）
  * 3. Microsoft Edge
  * 4. /usr/bin/google-chrome
+ *
+ * @returns {Promise<import('playwright-core').Browser>} 起動した Chrome
+ * @throws {Error} どれも起動できなかったとき
  */
 export async function launchChrome() {
   if (process.env.CHROME_PATH) {
@@ -55,7 +66,12 @@ export async function launchChrome() {
   );
 }
 
-/** PDF の中のページの数を数える（/Type /Pages は除く）。 */
+/**
+ * PDF の中のページの数を数える（/Type /Pages は除く）。
+ *
+ * @param {Uint8Array} bytes PDF
+ * @returns {number} ページ数
+ */
 export function countPdfPages(bytes) {
   return (
     Buffer.from(bytes)
@@ -66,15 +82,18 @@ export function countPdfPages(bytes) {
 
 /**
  * サンプルアプリの画面から、検証結果と診断を読み取る。
- * 一覧の各項目は data-severity・data-code・data-path・data-message を持つ。
+ * 一覧の各項目は data-severity・data-code・data-path・data-message を持つ（画面がいつも付ける）。
+ *
+ * @param {import('playwright-core').Page} page サンプルアプリを開いたページ
+ * @returns {Promise<ScreenIssue[]>} 検証結果と診断
  */
 export function readIssues(page) {
   return page.$$eval('.issue', (items) =>
     items.map((item) => ({
-      severity: item.dataset.severity,
-      code: item.dataset.code,
-      path: item.dataset.path,
-      message: item.dataset.message,
+      severity: item.dataset.severity ?? '',
+      code: item.dataset.code ?? '',
+      path: item.dataset.path ?? '',
+      message: item.dataset.message ?? '',
     })),
   );
 }

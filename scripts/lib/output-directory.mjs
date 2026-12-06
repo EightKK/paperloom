@@ -13,11 +13,18 @@ const IDENTIFIER = /^[A-Za-z][A-Za-z0-9_]*$/;
  * @param {unknown} definition 読み込んだままの帳票定義
  * @returns {string} 書き出すフォルダ（絶対パス）
  * @throws {Error} 出力先の中でないとき（形を確かめているので起きないが、フォルダを消す前の確認として残す）
+ * @example outputDirectoryOf('output/render-check', { id: 'deliveryNote', version: 2 }) // '…/output/render-check/deliveryNote-v2'
  */
 export function outputDirectoryOf(outRoot, definition) {
+  /** @type {{ id?: unknown, version?: unknown }} */
   const fields = typeof definition === 'object' && definition !== null ? definition : {};
   const id = typeof fields.id === 'string' && IDENTIFIER.test(fields.id) ? fields.id : 'form';
-  const version = Number.isSafeInteger(fields.version) && fields.version >= 1 ? fields.version : 0;
+  const version =
+    typeof fields.version === 'number' &&
+    Number.isSafeInteger(fields.version) &&
+    fields.version >= 1
+      ? fields.version
+      : 0;
   const root = resolve(outRoot);
   const directory = join(root, `${id}-v${version}`);
   const path = relative(root, directory);

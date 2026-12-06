@@ -53,7 +53,7 @@ export function isAppBuilt() {
  *
  * @param {import('playwright-core').Page} page Chrome のページ
  * @param {string} url 開く URL（問い合わせで帳票とデータを指定する）
- * @returns {Promise<{ issues: { severity: string, code: string, path: string, message: string }[], loadError: string, pdf: Buffer | undefined }>}
+ * @returns {Promise<{ issues: import('./chrome.mjs').ScreenIssue[], loadError: string, pdf: Buffer | undefined }>}
  *   検証結果と描画の診断、読み込みの失敗の説明（なければ空）、PDF（描けなかったときは undefined）
  * @example const { pdf } = await renderAppPage(page, `${url}?form=itemLabel&version=1&dataset=batch`);
  */

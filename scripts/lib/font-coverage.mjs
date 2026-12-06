@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
-/** core の書体のキーと、TTF のファイル名（Java の FontLibrary と同じ）。 */
+/** core の書体のキーと、TTF のファイル名（Java の FontLibrary と同じ。test/font-files.test.ts で一致を確かめる）。 */
 export const FONT_SOURCES = {
   gothic: { stem: 'BIZUDGothic' },
   mincho: { stem: 'BIZUDMincho' },
@@ -30,7 +30,19 @@ export const JAVA_OUTPUT = join(
   'packages/pdfbox/src/main/resources/dev/paperloom/pdf/validation/font-coverage.json',
 );
 
-/** TrueType の cmap から、字形のあるコードポイントを返す（format 12 を優先し、なければ format 4）。 */
+/**
+ * @typedef {object} FontCoverage 書体ごとの描ける文字の表
+ * @property {Record<string, string>} sets 文字の集まりの名前ごとの、描ける文字の範囲（encodeCodePoints の形）
+ * @property {Record<string, string>} fonts 書体のキーごとの、文字の集まりの名前
+ */
+
+/**
+ * TrueType の cmap から、字形のあるコードポイントを返す（format 12 を優先し、なければ format 4）。
+ *
+ * @param {Buffer} buffer TTF のファイルの中身
+ * @returns {Set<number>} 字形のあるコードポイント
+ * @throws {Error} Unicode の cmap がないとき
+ */
 export function readCmapCodePoints(buffer) {
   const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength);
   const cmap = tableOffset(buffer, view, 'cmap');
@@ -54,6 +66,13 @@ export function readCmapCodePoints(buffer) {
   return format4CodePoints(view, basic.offset);
 }
 
+/**
+ * @param {Buffer} buffer TTF のファイルの中身
+ * @param {DataView} view 同じ中身を読む DataView
+ * @param {string} tag 表の名前（cmap など）
+ * @returns {number} 表の位置
+ * @throws {Error} 表がないとき
+ */
 function tableOffset(buffer, view, tag) {
   for (let index = 0; index < view.getUint16(4); index += 1) {
     const record = 12 + index * 16;
@@ -62,7 +81,13 @@ function tableOffset(buffer, view, tag) {
   throw new Error(`${tag} の表がありません`);
 }
 
+/**
+ * @param {DataView} view TTF の中身
+ * @param {number} offset format 12 の表の位置
+ * @returns {Set<number>} 字形のあるコードポイント
+ */
 function format12CodePoints(view, offset) {
+  /** @type {Set<number>} */
   const codePoints = new Set();
   for (let group = 0; group < view.getUint32(offset + 12); group += 1) {
     const base = offset + 16 + group * 12;
@@ -78,7 +103,13 @@ function format12CodePoints(view, offset) {
   return codePoints;
 }
 
+/**
+ * @param {DataView} view TTF の中身
+ * @param {number} offset format 4 の表の位置
+ * @returns {Set<number>} 字形のあるコードポイント
+ */
 function format4CodePoints(view, offset) {
+  /** @type {Set<number>} */
   const codePoints = new Set();
   const segments = view.getUint16(offset + 6) / 2;
   const ends = offset + 14;
@@ -103,27 +134,45 @@ function format4CodePoints(view, offset) {
   return codePoints;
 }
 
-/** 並んだコードポイントを「前の範囲からの空き.範囲の長さ−1」の 36 進の並びにする（表を小さくするため）。 */
+/**
+ * 並んだコードポイントを「前の範囲からの空き.範囲の長さ−1」の 36 進の並びにする（表を小さくするため）。
+ *
+ * @param {Iterable<number>} codePoints コードポイント（同じものを含まない）
+ * @returns {string} 範囲の並び
+ * @example encodeCodePoints(new Set([0x20, 0x21, 0x30])) // 'w.1,e.0'
+ */
 export function encodeCodePoints(codePoints) {
-  const sorted = [...codePoints].sort((a, b) => a - b);
-  const tokens = [];
-  let previousEnd = -1;
-  for (let index = 0; index < sorted.length;) {
-    let end = index;
-    while (end + 1 < sorted.length && sorted[end + 1] === sorted[end] + 1) end += 1;
-    tokens.push(`${(sorted[index] - previousEnd - 1).toString(36)}.${(end - index).toString(36)}`);
-    previousEnd = sorted[end];
-    index = end + 1;
+  /** @type {{ start: number, end: number }[]} */
+  const ranges = [];
+  for (const codePoint of [...codePoints].sort((a, b) => a - b)) {
+    const last = ranges.at(-1);
+    if (last !== undefined && codePoint === last.end + 1) last.end = codePoint;
+    else ranges.push({ start: codePoint, end: codePoint });
   }
+  let previousEnd = -1;
+  const tokens = ranges.map(({ start, end }) => {
+    const token = `${(start - previousEnd - 1).toString(36)}.${(end - start).toString(36)}`;
+    previousEnd = end;
+    return token;
+  });
   return tokens.join(',');
 }
 
-/** encodeCodePoints の逆。テストで使う。 */
+/**
+ * encodeCodePoints の逆。テストで使う。
+ *
+ * @param {string} encoded 範囲の並び
+ * @returns {number[]} コードポイント（小さい順）
+ * @throws {Error} 範囲の書き方が違うとき
+ */
 export function decodeCodePoints(encoded) {
   const codePoints = [];
   let previousEnd = -1;
   for (const token of encoded.split(',')) {
     const [gap, length] = token.split('.').map((part) => parseInt(part, 36));
+    if (gap === undefined || length === undefined) {
+      throw new Error(`範囲の書き方が違います：${token}`);
+    }
     const start = previousEnd + 1 + gap;
     for (let codePoint = start; codePoint <= start + length; codePoint += 1)
       codePoints.push(codePoint);
@@ -132,18 +181,25 @@ export function decodeCodePoints(encoded) {
   return codePoints;
 }
 
-function intersect(...sets) {
-  const [first, ...rest] = sets;
+/**
+ * @param {ReadonlySet<number>} first コードポイント
+ * @param {...ReadonlySet<number>} rest コードポイント
+ * @returns {Set<number>} どれにもあるコードポイント
+ */
+function intersect(first, ...rest) {
   return new Set([...first].filter((item) => rest.every((set) => set.has(item))));
 }
 
 /**
  * 書体ごとの描ける文字の表を作る。同じ文字の集まりの書体は1つの集まりを共有する。
  *
- * @param fontsDirectory Java が使う TTF のフォルダ（packages/pdfbox/scripts/download-fonts.sh で取得）
+ * @param {string} fontsDirectory Java が使う TTF のフォルダ（packages/pdfbox/scripts/download-fonts.sh で取得）
+ * @returns {Promise<FontCoverage>} 書体ごとの描ける文字の表
  */
 export async function buildFontCoverage(fontsDirectory) {
+  /** @type {Record<string, string>} */
   const sets = {};
+  /** @type {Record<string, string>} */
   const fonts = {};
   for (const [key, source] of Object.entries(FONT_SOURCES)) {
     const [regular, bold] = await Promise.all([
@@ -160,7 +216,12 @@ export async function buildFontCoverage(fontsDirectory) {
   return { sets, fonts };
 }
 
-/** core に置く TypeScript のモジュールの中身。 */
+/**
+ * core に置く TypeScript のモジュールの中身。
+ *
+ * @param {FontCoverage} coverage 書体ごとの描ける文字の表
+ * @returns {string} font-coverage-data.ts の中身
+ */
 export function formatTypeScriptModule(coverage) {
   return [
     '// npm run font-coverage（scripts/generate-font-coverage.mjs）が作るファイル。手で直さない。',
@@ -171,7 +232,12 @@ export function formatTypeScriptModule(coverage) {
   ].join('\n');
 }
 
-/** Java のライブラリに置く JSON の中身。 */
+/**
+ * Java のライブラリに置く JSON の中身。
+ *
+ * @param {FontCoverage} coverage 書体ごとの描ける文字の表
+ * @returns {string} font-coverage.json の中身
+ */
 export function formatJson(coverage) {
   return `${JSON.stringify(coverage, null, 2)}\n`;
 }
