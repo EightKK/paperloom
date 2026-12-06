@@ -44,9 +44,10 @@ export function useShrinkToFit(options: ShrinkOptions): Ref<number> {
     if (box == null || element == null) {
       return;
     }
+    // 下限が上限より大きいとき（fontPt 4.5 で minFontPt を省いた 5 など）は、findFittingSize が上限で止める。
     const result = findFittingSize({
       maxPt: options.maxPt(),
-      minPt: Math.min(options.minPt(), options.maxPt()),
+      minPt: options.minPt(),
       stepPt: STEP_PT,
       fits: (sizePt) => {
         element.style.fontSize = pt(sizePt);
