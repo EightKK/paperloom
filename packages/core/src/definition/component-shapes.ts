@@ -13,7 +13,7 @@ import { fontSchema } from './fonts.js';
 import { formatSpecSchema } from './value-format.js';
 
 /**
- * 部品の定義（components.ts・table-components.ts）で共通に使う項目の組。
+ * 部品の定義（components.ts と、種類ごとの text-component.ts・table-components.ts など）で共通に使う項目の組。
  */
 
 /** すべての部品が持つ項目。 */

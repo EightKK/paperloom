@@ -56,8 +56,8 @@ Paperloom は、帳票定義（JSON）と印字データから帳票を描画す
 
 新しい帳票のために部品が足りないときは、帳票専用の処理ではなく汎用の部品を追加します（[ADR 0003](adr/0003-generic-component-tree.md)）。
 
-1. `packages/core/src/definition/components.ts` にスキーマを足し、`componentSchema` の一覧に加える。すべての項目に `describe` で説明を書く。
-2. `validation/rules/placement-rule.ts` に、置ける場所と必須の項目を足す。
+1. `packages/core/src/definition` に部品の種類ごとのファイル（`text-component.ts` などにならう）でスキーマを作り、`components.ts` の `componentSchema` の一覧と `Component` の型に加える。すべての項目に `describe` で説明を書く。
+2. `validation/rules/placement-rule.ts` に置ける場所を、`placement-size-checks.ts` に置き場所ごとに必須の位置と大きさを足す。
 3. 必要なら参照や寸法の検証を `rules/` に足し、新しい検証結果のコードを `validation/issue.ts` とテストの一覧（`issue-codes.test.ts`）に加える。
 4. `packages/vue/src/components/nodes/` に描画コンポーネントを作り、`ComponentNode.vue` の表に加える。
 5. `npm run schema` で JSON Schema と項目一覧を再生成し、[帳票定義の書き方](definition-format.md) の部品の表を更新する。Java のライブラリが使う JSON Schema の写しも、このとき書き出される。
