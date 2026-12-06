@@ -63,13 +63,8 @@ export { referenceTypeOf } from './values/reference-type.js';
 export type { RenderScope, PageScope, CopyScope } from './values/render-scope.js';
 
 // ページ分割・バーコード・枠に収める計算・発行記録
-export {
-  paginate,
-  splitIntoPages,
-  type PaginateOptions,
-  type RenderLabel,
-  type RenderPage,
-} from './pagination/paginate.js';
+export { paginate, splitIntoPages, type PaginateOptions } from './pagination/paginate.js';
+export type { RenderLabel, RenderPage } from './pagination/render-page.js';
 export {
   renderBarcode,
   findBarcodeProblem,
