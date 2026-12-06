@@ -6,7 +6,7 @@ import { createError, createWarning, type Issue } from '../issue.js';
 import { BODY_PATH, type ComponentVisit } from '../../definition/walk-components.js';
 import type { DefinitionRule } from './definition-rule.js';
 import { roundMm, TOLERANCE_MM } from './mm-tolerance.js';
-import { checkListExists } from './reference-checks.js';
+import { checkListExists } from './list-reference-checks.js';
 
 /** ページ番号と本文の間に最低限あける距離（mm）。 */
 const PAGE_NUMBER_CLEARANCE_MM = 2;

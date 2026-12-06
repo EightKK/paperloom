@@ -92,7 +92,7 @@ export interface ExtentMm {
 
 /**
  * box の中に置いた部品の右端と下端。位置や大きさが未指定なら undefined を返す
- * （未指定の誤りは placement-rule.ts が知らせる）。
+ * （未指定の誤りは validation/rules/placement-size-checks.ts が知らせる）。
  */
 export function extentInBox(component: Component, rowsPerPage: number): ExtentMm | undefined {
   if (component.type === 'line') {

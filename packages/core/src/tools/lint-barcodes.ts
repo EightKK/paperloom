@@ -78,7 +78,7 @@ interface Box {
 }
 
 /**
- * box の中での部品の枠。位置か大きさを書いていなければ undefined（その誤りは placement-rule.ts が知らせる）。
+ * box の中での部品の枠。位置か大きさを書いていなければ undefined（その誤りは placement-size-checks.ts が知らせる）。
  * geometry.ts の extentInBox は右端と下端だけを返すので、左端と上端も要るここでは使わない。
  */
 function boxOf(component: PlacedComponent): Box | undefined {

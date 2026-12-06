@@ -1,13 +1,13 @@
 import type { FormDefinition } from '../../definition/form-definition.js';
-import type { ListSpec } from '../../definition/inputs.js';
 import { parseFieldReference, type FieldReference } from '../../values/field-reference.js';
 import { ownValue } from '../../values/own-value.js';
 import { createError, type Issue } from '../issue.js';
+import { checkListExists, checkNumberField } from './list-reference-checks.js';
 
 /**
- * 参照（部品の field・条件の field・一覧の名前・文言の名前）が inputs や texts にあり、その帳票で使えるかを
+ * 参照（部品の field・条件の field・文言の名前）が inputs や texts にあり、その帳票で使えるかを
  * 確かめる関数。部品の参照（reference-rule.ts）のほか、条件・透かし・ページの分け方のルールも同じ決まりと
- * メッセージで知らせるため、ルールから切り離してここに置く。
+ * メッセージで知らせるため、ルールから切り離してここに置く。一覧とその行の項目への参照は list-reference-checks.ts。
  */
 
 /**
@@ -120,82 +120,4 @@ function pageValueUnavailable(text: string, path: string, modes: string): Issue 
     path,
     `「${text}」は ${modes} の帳票でだけ使えます`,
   );
-}
-
-/**
- * 一覧の名前（表の source、pagination.list、$list.一覧.count）が inputs.lists にあるか。
- *
- * @example checkListExists(definition, 'lines', '/pagination/list') // なければ reference.unknown_list
- */
-export function checkListExists(definition: FormDefinition, list: string, path: string): Issue[] {
-  return findList(definition, list) !== undefined
-    ? []
-    : [createError('reference.unknown_list', path, `一覧「${list}」が inputs.lists にありません`)];
-}
-
-function checkNumberField(
-  definition: FormDefinition,
-  list: string,
-  field: string,
-  path: string,
-): Issue[] {
-  const spec = findList(definition, list);
-  if (spec === undefined) {
-    return checkListExists(definition, list, path);
-  }
-  const fieldSpec = ownValue(spec.fields, field);
-  if (fieldSpec === undefined) {
-    return [unknownListField(list, field, path)];
-  }
-  if (fieldSpec.type !== 'number') {
-    return [
-      createError(
-        'reference.not_a_number_field',
-        path,
-        `合計できるのは number の項目だけです。「${list}.${field}」は ${fieldSpec.type} です`,
-      ),
-    ];
-  }
-  return [];
-}
-
-/**
- * 一覧の行の項目名（表の列の field、行の書式・明細の行の条件の field）が、一覧の fields にあるか。
- * 一覧そのものがないときは、表の source などの誤りとして別に知らせるので、ここでは何も返さない。
- *
- * @example checkRowFieldReference(definition, 'lines', 'amount', '/body/children/1/columns/0/field')
- */
-export function checkRowFieldReference(
-  definition: FormDefinition,
-  list: string,
-  field: string,
-  path: string,
-): Issue[] {
-  const spec = findList(definition, list);
-  return spec === undefined ? [] : checkRowField(list, spec, field, path);
-}
-
-function checkRowField(list: string, spec: ListSpec, field: string, path: string): Issue[] {
-  if (field.startsWith('$')) {
-    return [
-      createError(
-        'reference.invalid_syntax',
-        path,
-        '表の列の field と行の書式の条件の field には、一覧の項目名だけを指定できます',
-      ),
-    ];
-  }
-  return ownValue(spec.fields, field) === undefined ? [unknownListField(list, field, path)] : [];
-}
-
-function unknownListField(list: string, field: string, path: string): Issue {
-  return createError(
-    'reference.unknown_list_field',
-    path,
-    `項目「${field}」が一覧「${list}」の fields にありません`,
-  );
-}
-
-function findList(definition: FormDefinition, list: string): ListSpec | undefined {
-  return ownValue(definition.inputs.lists, list);
 }

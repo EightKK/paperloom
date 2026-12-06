@@ -8,7 +8,8 @@ import type { FormDefinition } from '../../definition/form-definition.js';
 import { createError, type Issue } from '../issue.js';
 import type { ComponentVisit } from '../../definition/walk-components.js';
 import type { DefinitionRule } from './definition-rule.js';
-import { checkRowFieldReference, checkScopeReference } from './reference-checks.js';
+import { checkRowFieldReference } from './list-reference-checks.js';
+import { checkScopeReference } from './reference-checks.js';
 
 /** 条件の field の参照を確かめる関数。部品の when と、表の行の書式とで読み方が違う。 */
 type FieldCheck = (field: string, path: string) => Issue[];

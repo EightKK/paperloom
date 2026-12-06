@@ -12,12 +12,8 @@ import { createError, type Issue } from '../issue.js';
 import type { ComponentVisit } from '../../definition/walk-components.js';
 import type { DefinitionRule } from './definition-rule.js';
 import { checkExactlyOneOf } from './exactly-one-of.js';
-import {
-  checkListExists,
-  checkRowFieldReference,
-  checkScopeReference,
-  checkTextExists,
-} from './reference-checks.js';
+import { checkListExists, checkRowFieldReference } from './list-reference-checks.js';
+import { checkScopeReference, checkTextExists } from './reference-checks.js';
 
 /**
  * 部品が参照する項目・一覧・文言が inputs や texts にあるか、参照がその帳票で使えるかを確かめる。

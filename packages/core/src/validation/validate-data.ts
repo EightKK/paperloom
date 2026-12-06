@@ -1,12 +1,5 @@
-import {
-  formDataSchema,
-  type FormData,
-  type Row,
-  type ScalarValue,
-} from '../definition/form-data.js';
+import { formDataSchema, type FormData, type Row } from '../definition/form-data.js';
 import type { FormDefinition } from '../definition/form-definition.js';
-import type { FieldSpec, FieldType } from '../definition/inputs.js';
-import { parseIsoDate } from '../values/iso-date.js';
 import {
   appendPointer,
   createError,
@@ -15,17 +8,12 @@ import {
   type Issue,
   type ValidationResult,
 } from './issue.js';
+import { checkFields } from './field-checks.js';
 import { checkProtoKeyShapes } from './proto-keys.js';
 import { parseWithSchema } from './schema-issues.js';
 import { contentTargetsOf, type ContentTargets } from './content-targets.js';
 import { checkRecordContent } from './record-content.js';
 import { ownValue } from '../values/own-value.js';
-
-const TYPE_NAMES: Readonly<Record<FieldType, string>> = {
-  string: '文字列',
-  number: '数値',
-  date: 'YYYY-MM-DD 形式の日付の文字列',
-};
 
 /**
  * 印字データを、帳票定義の inputs に照らして検証する。
@@ -114,95 +102,4 @@ function checkRowCount(maxRows: number | undefined, count: number, path: string)
   return [
     createError('data.too_many_rows', path, `行が多すぎます（${count} 行。上限は ${maxRows} 行）`),
   ];
-}
-
-/** 項目を確かめる。項目名は印字データのキーで / や ~ も書けるので、場所は JSON Pointer の規則で書く。 */
-function checkFields(
-  specs: Readonly<Record<string, FieldSpec>>,
-  values: Readonly<Record<string, ScalarValue>>,
-  basePath: string,
-): Issue[] {
-  const unknown = Object.keys(values)
-    .filter((key) => ownValue(specs, key) === undefined)
-    .map((key) =>
-      createWarning(
-        'data.unknown_field',
-        appendPointer(basePath, key),
-        `項目「${key}」は帳票の inputs にありません`,
-      ),
-    );
-  const checked = Object.entries(specs).flatMap(([key, spec]) =>
-    checkValue(spec, ownValue(values, key), appendPointer(basePath, key), key),
-  );
-  return [...unknown, ...checked];
-}
-
-function checkValue(
-  spec: FieldSpec,
-  value: ScalarValue | undefined,
-  path: string,
-  key: string,
-): Issue[] {
-  const name = spec.label === undefined ? key : `${spec.label}（${key}）`;
-  if (value === undefined || value === null || value === '') {
-    return spec.required === true
-      ? [createError('data.missing_required', path, `必須の項目「${name}」に値がありません`)]
-      : [];
-  }
-  if (matchesType(value, spec.type)) {
-    return checkLimits(spec, value, path, name);
-  }
-  return [
-    createError(
-      'data.type_mismatch',
-      path,
-      `項目「${name}」には${TYPE_NAMES[spec.type]}を指定してください（値：${JSON.stringify(value)}）`,
-    ),
-  ];
-}
-
-/** inputs の上限・下限（文字数・数値の範囲）。型が合っている値だけを確かめる。 */
-function checkLimits(
-  spec: FieldSpec,
-  value: string | number | boolean,
-  path: string,
-  name: string,
-): Issue[] {
-  if (spec.type === 'string' && typeof value === 'string' && spec.maxLength !== undefined) {
-    const length = [...value].length;
-    return length > spec.maxLength
-      ? [
-          createError(
-            'data.too_long',
-            path,
-            `項目「${name}」が長すぎます（${length} 文字。上限は ${spec.maxLength} 文字）`,
-          ),
-        ]
-      : [];
-  }
-  if (spec.type === 'number' && typeof value === 'number') {
-    const isBelow = spec.min !== undefined && value < spec.min;
-    const isAbove = spec.max !== undefined && value > spec.max;
-    return isBelow || isAbove
-      ? [
-          createError(
-            'data.out_of_range',
-            path,
-            `項目「${name}」の値 ${value} が範囲（${spec.min ?? ''}〜${spec.max ?? ''}）の外です`,
-          ),
-        ]
-      : [];
-  }
-  return [];
-}
-
-function matchesType(value: string | number | boolean, type: FieldType): boolean {
-  switch (type) {
-    case 'string':
-      return typeof value === 'string';
-    case 'number':
-      return typeof value === 'number' && Number.isFinite(value);
-    case 'date':
-      return typeof value === 'string' && parseIsoDate(value) !== undefined;
-  }
 }
