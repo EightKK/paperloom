@@ -1,0 +1,90 @@
+{
+  "description": "バーコードにできない値の理由（data.barcode_invalid・render.barcode_invalid の message の括弧の中）を、core（findBarcodeProblem）と Java（Barcodes.encode の BarcodeException）で突き合わせる。core は bwip-js が受け付けてしまう値や、bwip-js の英語の例外になる値を、Java と同じ決まりと文言で先に断る。𠮷 のような文字は、片割れでなく文字の全体を知らせる",
+  "cases": [
+    {
+      "symbology": "code39",
+      "value": "ab-12",
+      "message": "Code 39 に使えない文字です（a）。数字・英大文字・- . 空白 $ / + % を使えます"
+    },
+    {
+      "symbology": "code39",
+      "value": "A*B",
+      "message": "Code 39 に使えない文字です（*）。数字・英大文字・- . 空白 $ / + % を使えます"
+    },
+    {
+      "symbology": "code39",
+      "value": "A𠮷",
+      "message": "Code 39 に使えない文字です（𠮷）。数字・英大文字・- . 空白 $ / + % を使えます"
+    },
+    {
+      "symbology": "codabar",
+      "value": "123456",
+      "message": "NW-7 の値は、前後にスタート・ストップ文字（A・B・C・D）を付けてください（例：A123456A）"
+    },
+    {
+      "symbology": "codabar",
+      "value": "A",
+      "message": "NW-7 の値は、前後にスタート・ストップ文字（A・B・C・D）を付けてください（例：A123456A）"
+    },
+    {
+      "symbology": "codabar",
+      "value": "a123a",
+      "message": "NW-7 の値は、前後にスタート・ストップ文字（A・B・C・D）を付けてください（例：A123456A）"
+    },
+    {
+      "symbology": "codabar",
+      "value": "A12B34A",
+      "message": "NW-7 に使えない文字です（B）。数字と - $ : / . + を使えます"
+    },
+    {
+      "symbology": "codabar",
+      "value": "A12x4A",
+      "message": "NW-7 に使えない文字です（x）。数字と - $ : / . + を使えます"
+    },
+    {
+      "symbology": "codabar",
+      "value": "A1𠮷A",
+      "message": "NW-7 に使えない文字です（𠮷）。数字と - $ : / . + を使えます"
+    },
+    {
+      "symbology": "code128",
+      "value": "AB𠮷",
+      "message": "Code 128 に使えない文字です（𠮷）。ASCII の文字だけを使えます"
+    },
+    {
+      "symbology": "code128",
+      "value": "Aé",
+      "message": "Code 128 に使えない文字です（é）。ASCII の文字だけを使えます"
+    },
+    {
+      "symbology": "ean13",
+      "value": "12345",
+      "message": "EAN-13 の値は、数字12桁か13桁にしてください"
+    },
+    {
+      "symbology": "upca",
+      "value": "1234567890ab",
+      "message": "UPC-A の値は、数字11桁か12桁にしてください"
+    },
+    {
+      "symbology": "code39",
+      "value": "AB\udc00",
+      "message": "対になっていないサロゲート（文字の片割れ）を含んでいます。文字化けや、文字の途中での切り詰めがないか確かめてください"
+    },
+    {
+      "symbology": "code128",
+      "value": "AB\ud800",
+      "message": "対になっていないサロゲート（文字の片割れ）を含んでいます。文字化けや、文字の途中での切り詰めがないか確かめてください"
+    },
+    {
+      "symbology": "codabar",
+      "value": "A1\ud800A",
+      "message": "対になっていないサロゲート（文字の片割れ）を含んでいます。文字化けや、文字の途中での切り詰めがないか確かめてください"
+    },
+    {
+      "symbology": "ean13",
+      "value": "490123456789\ud800",
+      "message": "対になっていないサロゲート（文字の片割れ）を含んでいます。文字化けや、文字の途中での切り詰めがないか確かめてください"
+    }
+  ]
+}

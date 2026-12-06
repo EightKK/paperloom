@@ -52,6 +52,44 @@ const LONE_SURROGATE = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[
  */
 const NON_ASCII = /[^\x00-\x7f]/u;
 
+/**
+ * Code 39 に使える文字（スタート・ストップ文字の * を除く）。bwip-js はほかの文字を英語の例外で断るので、
+ * Java の描画（Code39.java）と同じ文言で先に断る。
+ */
+const CODE39_CHARACTERS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%';
+
+/** NW-7 のスタート・ストップ文字。値の最初と最後にだけ置ける。 */
+const CODABAR_START_STOP = 'ABCD';
+/** NW-7 のスタート・ストップ文字の間に使える文字（Codabar.java と同じ）。 */
+const CODABAR_CHARACTERS = '0123456789-$:/.+';
+
+/** 値の中で、allowed にない最初の文字（𠮷 のような文字は片割れでなく全体）。すべて使えれば undefined。 */
+function firstCharacterNotIn(value: string, allowed: string): string | undefined {
+  return Array.from(value).find((character) => !allowed.includes(character));
+}
+
+function code39Problem(value: string): string | undefined {
+  const invalid = firstCharacterNotIn(value, CODE39_CHARACTERS);
+  return invalid === undefined
+    ? undefined
+    : `Code 39 に使えない文字です（${invalid}）。数字・英大文字・- . 空白 $ / + % を使えます`;
+}
+
+function codabarProblem(value: string): string | undefined {
+  const characters = Array.from(value);
+  const [first] = characters;
+  const last = characters.at(-1);
+  const isStartStop = (character: string | undefined): boolean =>
+    character !== undefined && character.length === 1 && CODABAR_START_STOP.includes(character);
+  if (characters.length < 2 || !isStartStop(first) || !isStartStop(last)) {
+    return 'NW-7 の値は、前後にスタート・ストップ文字（A・B・C・D）を付けてください（例：A123456A）';
+  }
+  const invalid = firstCharacterNotIn(characters.slice(1, -1).join(''), CODABAR_CHARACTERS);
+  return invalid === undefined
+    ? undefined
+    : `NW-7 に使えない文字です（${invalid}）。数字と - $ : / . + を使えます`;
+}
+
 type ValueRule = (symbology: BarcodeSymbology, value: string) => string | undefined;
 
 const VALUE_RULES: readonly ValueRule[] = [
@@ -65,6 +103,8 @@ const VALUE_RULES: readonly ValueRule[] = [
       ? undefined
       : `Code 128 に使えない文字です（${nonAscii[0]}）。ASCII の文字だけを使えます`;
   },
+  (symbology, value) => (symbology === 'code39' ? code39Problem(value) : undefined),
+  (symbology, value) => (symbology === 'codabar' ? codabarProblem(value) : undefined),
   (symbology, value) => {
     const digits = DIGIT_SYMBOLOGIES.get(symbology);
     return digits === undefined || digits.pattern.test(value)
