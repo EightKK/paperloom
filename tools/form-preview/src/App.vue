@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, reactive, ref, shallowRef } from 'vue';
+import { computed, ref, shallowRef } from 'vue';
+import AppHeader from './components/AppHeader.vue';
 import ComponentInspector from './components/ComponentInspector.vue';
 import FileList from './components/FileList.vue';
 import FormCard from './components/FormCard.vue';
@@ -14,7 +15,7 @@ import { usePaneWidth } from './use-pane-width.js';
 import { usePersistedRef } from './use-persisted-ref.js';
 import { usePreviewSource } from './use-preview-source.js';
 import { useSavedSelection } from './use-saved-selection.js';
-import { parseSavedZoom, ZOOM_RANGE } from './zoom.js';
+import { parseSavedZoom } from './zoom.js';
 
 /**
  * 帳票プレビューの画面。左に帳票定義の一覧、中央に選んだ帳票を並べ、右に選んだ部品の詳しい情報を出す。
@@ -25,9 +26,7 @@ const { source, index, revision, isLoading, hasServer, error, connectServer, ope
 const STORAGE_PREFIX = 'paperloom-preview';
 
 const zoom = usePersistedRef(`${STORAGE_PREFIX}:zoom`, parseSavedZoom);
-const options = reactive<{ -readonly [K in keyof OverlayOptions]: OverlayOptions[K] }>({
-  ...DEFAULT_OVERLAY_OPTIONS,
-});
+const options = shallowRef<OverlayOptions>(DEFAULT_OVERLAY_OPTIONS);
 // 選んだ帳票は置き場ごとに覚えておき、開き直したときに同じ帳票を並べる。
 const selectedPaths = useSavedSelection(
   () => `${STORAGE_PREFIX}:selected:${source.value?.name ?? ''}`,
@@ -44,8 +43,6 @@ const layoutStyle = computed(() => ({
   '--inspector-width': showsInspector.value ? `${inspectorPane.width.value}px` : '0px',
 }));
 const isResizing = computed(() => filesPane.isDragging.value || inspectorPane.isDragging.value);
-const fileInput = ref<HTMLInputElement>();
-const folderInput = ref<HTMLInputElement>();
 
 const selectedEntries = computed(() =>
   selectedEntriesOf(selectedPaths.value, index.value?.definitions ?? []),
@@ -55,15 +52,11 @@ function toggle(path: string): void {
   selectedPaths.value = toggleSelection(selectedPaths.value, path);
 }
 
-function onFilesChosen(event: Event): void {
-  const input = event.target as HTMLInputElement;
-  const files = Array.from(input.files ?? []);
-  input.value = '';
-  if (files.length > 0) void openLocal(files);
+function onDrop(event: DragEvent): void {
+  onFilesOpened(Array.from(event.dataTransfer?.files ?? []));
 }
 
-function onDrop(event: DragEvent): void {
-  const files = Array.from(event.dataTransfer?.files ?? []);
+function onFilesOpened(files: readonly File[]): void {
   if (files.length > 0) void openLocal(files);
 }
 
@@ -73,12 +66,6 @@ async function openLocal(files: readonly File[]): Promise<void> {
   await openFiles(files);
   // ファイルを開いたときは、見つかった帳票定義をすべて並べる（ファイルを選んだ意図に合わせる）。
   selectedPaths.value = index.value?.definitions.map((entry) => entry.path) ?? [];
-}
-
-function openFolderPicker(): void {
-  if (folderInput.value === undefined) return;
-  folderInput.value.webkitdirectory = true;
-  folderInput.value.click();
 }
 </script>
 
@@ -94,60 +81,16 @@ function openFolderPicker(): void {
     @dragover.prevent
     @drop.prevent="onDrop"
   >
-    <header class="app__header">
-      <h1 class="app__name">Paperloom 帳票プレビュー</h1>
-      <div class="app__source" :title="source?.name">
-        {{ source?.name ?? '帳票定義のファイルかフォルダを開いてください' }}
-        <span v-if="source?.isLive" class="badge badge--live">保存すると描き直す</span>
-      </div>
-      <div class="app__controls">
-        <label class="control">
-          拡大
-          <input
-            v-model.number="zoom"
-            type="range"
-            :min="ZOOM_RANGE.min"
-            :max="ZOOM_RANGE.max"
-            :step="ZOOM_RANGE.step"
-          />
-          <span class="control__value">{{ Math.round(zoom * 100) }}%</span>
-        </label>
-        <label class="control"><input v-model="options.outlines" type="checkbox" />枠</label>
-        <label class="control"><input v-model="options.labels" type="checkbox" />項目名</label>
-        <label class="control"><input v-model="options.capacity" type="checkbox" />文字数</label>
-        <label class="control"
-          ><input v-model="options.structure" type="checkbox" />入れ物・線</label
-        >
-        <button
-          type="button"
-          class="button"
-          :class="{ 'button--on': showsFiles }"
-          @click="showsFiles = !showsFiles"
-        >
-          一覧
-        </button>
-        <button
-          type="button"
-          class="button"
-          :class="{ 'button--on': showsInspector }"
-          @click="showsInspector = !showsInspector"
-        >
-          詳細
-        </button>
-        <button type="button" class="button" @click="fileInput?.click()">ファイルを開く</button>
-        <button type="button" class="button" @click="openFolderPicker">フォルダを開く</button>
-        <button
-          v-if="hasServer && source?.isLive === false"
-          type="button"
-          class="button"
-          @click="connectServer"
-        >
-          サーバのフォルダに戻る
-        </button>
-        <input ref="fileInput" type="file" multiple hidden @change="onFilesChosen" />
-        <input ref="folderInput" type="file" multiple hidden @change="onFilesChosen" />
-      </div>
-    </header>
+    <AppHeader
+      v-model:zoom="zoom"
+      v-model:options="options"
+      v-model:shows-files="showsFiles"
+      v-model:shows-inspector="showsInspector"
+      :source="source"
+      :has-server="hasServer"
+      @open="onFilesOpened"
+      @connect-server="connectServer"
+    />
     <FileList
       v-if="index"
       class="app__files"
