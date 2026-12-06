@@ -17,44 +17,15 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
-/** PaperloomPdf の描く手順（しおりの計算、描ける領域のない用紙）。 */
+/** PaperloomPdf の描く手順（描ける領域のない用紙）。しおりの計算は DocumentOutlineTest。 */
 class PaperloomPdfTest {
-
-  @Test
-  void しおりは件ごとに最初に描いたページを指す() {
-    FormJob job = FormJob.of(new FormDefinition(Json.parseObject("{\"title\":\"ラベル\"}")), records(3));
-    DocumentOutline.FormMarks marks =
-        PaperloomPdf.formMarks(job, 5, List.of(List.of(1), List.of(1), List.of(2, 3)), RenderOptions.DEFAULT);
-    assertEquals(
-        List.of(
-            new DocumentOutline.RecordMark("1 件目", 5),
-            new DocumentOutline.RecordMark("2 件目", 7),
-            new DocumentOutline.RecordMark("3 件目", 7)),
-        marks.records());
-  }
-
-  @Test
-  @Timeout(10)
-  void しおりの計算は件数とページ数が多くても長くかからない() {
-    // 件ごとに全ページを探していたので、件数×ページ数（5万件 × 10万ページ）の手間になっていた。
-    int count = 50_000;
-    List<List<Integer>> pages = new ArrayList<>();
-    for (int number = 1; number <= count; number++) {
-      pages.add(List.of(number));
-      pages.add(List.of(number));
-    }
-    FormJob job = FormJob.of(new FormDefinition(Json.parseObject("{\"title\":\"伝票\"}")), records(count));
-    DocumentOutline.FormMarks marks = PaperloomPdf.formMarks(job, 0, pages, RenderOptions.DEFAULT);
-    assertEquals(count, marks.records().size());
-    assertEquals((count - 1) * 2, marks.records().get(count - 1).page());
-  }
 
   @Test
   @Timeout(30)
   void 描ける領域のない_flow_の帳票も検証を止めれば描き終える() throws IOException {
     // 余白が用紙の高さの半分以上（検証では layout.out_of_bounds）。ページの高さが 0 以下になり、
     // 部品を送る先のページを作り続けてメモリを使い果たしていた。
-    Path fonts = LibraryCheckTest.TestPaths.fonts();
+    Path fonts = TestPaths.fonts();
     assumeTrue(fonts != null, "書体のフォルダ（PAPERLOOM_FONTS）がないので飛ばす");
     FormDefinition definition =
         new FormDefinition(

@@ -17,6 +17,12 @@ import java.util.Set;
  */
 public record LineMetrics(double heightPx, double baselinePx) {
 
+  /**
+   * Chrome の長さの単位（LayoutUnit）の、1px あたりの数。Chrome は配置の長さを 1/64 px の固定小数点で持つので、
+   * 同じ位置に描くには、行の高さ・揃え・表の列の幅などを同じ単位に丸める。
+   */
+  public static final int LAYOUT_UNITS_PER_PX = 64;
+
   /** 行の高さを決める。primary は文字の枠の書体（文字がなくても行の高さに効く）。 */
   public static LineMetrics of(ShapedText line, FontFace primary, TextStyle style) {
     Set<FontFace> faces = new LinkedHashSet<>();
@@ -60,6 +66,11 @@ public record LineMetrics(double heightPx, double baselinePx) {
 
   /** 長さを 1/64 px の単位に切り捨てる（計算の誤差で 1/64 px 足りなくならないよう、わずかに足してから）。 */
   public static double toLayoutUnit(double px) {
-    return Math.floor(px * 64 + 1e-6) / 64;
+    return Math.floor(px * LAYOUT_UNITS_PER_PX + 1e-6) / LAYOUT_UNITS_PER_PX;
+  }
+
+  /** mm の長さを px にして、1/64 px の単位に切り捨てる（帳票定義の長さを、Chrome の配置と同じ値にする）。 */
+  public static double mmToLayoutUnit(double mm) {
+    return toLayoutUnit(Units.mmToPx(mm));
   }
 }

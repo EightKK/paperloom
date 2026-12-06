@@ -29,12 +29,13 @@ final class VerticalTextDrawer {
   static void draw(JsonObject text, Rect rect, DrawContext context) {
     Canvas canvas = context.canvas();
     TextBlock block = layout(text, rect, context);
-    double startPx = blockOffsetPx(text.string("verticalAlign", Defaults.VERTICAL_ALIGN), rect.width(), block);
+    // 縦書きの行（列）は右から左へ並ぶので、列の並びの揃えは枠の幅の中で、右端から測る。
+    double startPx = TextDrawer.verticalOffsetPx(text.string("verticalAlign", Defaults.VERTICAL_ALIGN), rect.width(), block);
     String color = text.string("color", Defaults.TEXT_COLOR);
     canvas.save();
     canvas.clip(rect);
     double origin = context.pixelOriginY();
-    double rightPx = LineMetrics.toLayoutUnit(Units.mmToPx(rect.right() - origin));
+    double rightPx = LineMetrics.mmToLayoutUnit(rect.right() - origin);
     for (TextBlock.Line column : block.lines()) {
       double centerX = origin + Units.pxToMm(rightPx - startPx - column.baselinePx());
       paintColumn(context, block.style(), column, centerX, rect.y(), color);
@@ -45,38 +46,17 @@ final class VerticalTextDrawer {
   /** 縦書きで並べる。fit の扱いは横書きと同じで、向きだけが入れ替わる。 */
   static TextBlock layout(JsonObject text, Rect rect, DrawContext context) {
     String content = TextDrawer.contentOf(text, context);
-    TextStyle style = TextDrawer.styleOf(text, context);
     String align = text.string("align", Defaults.HORIZONTAL_ALIGN);
     boolean upright = "upright".equals(text.string("textOrientation", Defaults.TEXT_ORIENTATION));
     double lengthPx = Units.mmToPx(rect.height());
-    return switch (text.string("fit", Defaults.TEXT_FIT)) {
-      case "shrink" ->
-          TextFitter.shrink(
-              size -> TextBlock.layoutVertical(content, size, context.fonts(), lengthPx, false, align, upright),
-              style,
-              text.number("minFontPt", Defaults.SHRINK_MIN_FONT_PT),
-              lengthPx,
-              Units.mmToPx(rect.width()));
-      case "wrapShrink" ->
-          TextFitter.shrink(
-              size -> TextBlock.layoutVertical(content, size, context.fonts(), lengthPx, true, align, upright),
-              style,
-              text.number("minFontPt", Defaults.SHRINK_MIN_FONT_PT),
-              lengthPx,
-              Units.mmToPx(rect.width()));
-      case "clip" -> TextBlock.layoutVertical(content, style, context.fonts(), lengthPx, false, align, upright);
-      default -> TextBlock.layoutVertical(content, style, context.fonts(), lengthPx, true, align, upright);
-    };
-  }
-
-  /** 列の並びの、枠の右端からの位置（px）。top は右寄せ、middle は中央、bottom は左寄せ。 */
-  private static double blockOffsetPx(String verticalAlign, double boxWidthMm, TextBlock block) {
-    double free = LineMetrics.toLayoutUnit(Units.mmToPx(boxWidthMm)) - block.heightPx();
-    return switch (verticalAlign) {
-      case "middle" -> Math.floor(free * 64 / 2) / 64;
-      case "bottom" -> free;
-      default -> 0;
-    };
+    // 行の長さは枠の高さ、行の並びは枠の幅と比べる。
+    return TextFitter.fit(
+        text.string("fit", Defaults.TEXT_FIT),
+        (size, wrap) -> TextBlock.layoutVertical(content, size, context.fonts(), lengthPx, wrap, align, upright),
+        TextDrawer.styleOf(text, context),
+        text.number("minFontPt", Defaults.SHRINK_MIN_FONT_PT),
+        lengthPx,
+        Units.mmToPx(rect.width()));
   }
 
   /**
@@ -90,7 +70,7 @@ final class VerticalTextDrawer {
     double sizePx = style.sizePx();
     double origin = context.pixelOriginY();
     // 列の書き始めは px の整数にそろえ、字はそこから送りの和だけ下に置く（Chrome と同じ）。
-    double yPx = Math.round(LineMetrics.toLayoutUnit(Units.mmToPx(top - origin)) + column.xPx());
+    double yPx = Math.round(LineMetrics.mmToLayoutUnit(top - origin) + column.xPx());
     List<ShapedText.Glyph> glyphs = column.text().glyphs();
     for (int index = 0; index < glyphs.size(); index++) {
       ShapedText.Glyph glyph = glyphs.get(index);
@@ -108,11 +88,7 @@ final class VerticalTextDrawer {
           canvas.text(glyph.text(), face.pdfFont(), style.sizePt(), baselineX, y, color, 0, syntheticBold, 90);
         }
       }
-      yPx += glyph.advancePx() + gapOf(column.gapsPx(), index);
+      yPx += glyph.advancePx() + column.gapPx(index);
     }
-  }
-
-  private static double gapOf(double[] gaps, int index) {
-    return gaps == null ? 0 : gaps[index];
   }
 }

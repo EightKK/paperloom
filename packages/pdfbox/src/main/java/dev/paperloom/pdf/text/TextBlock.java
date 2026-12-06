@@ -22,7 +22,13 @@ public record TextBlock(List<Line> lines, double heightPx, double maxLineWidthPx
    * @param xPx 行の左端
    * @param gapsPx 文字の後ろに足す間隔（均等割付。文字ごと）
    */
-  public record Line(ShapedText text, double topPx, double baselinePx, double xPx, double[] gapsPx) {}
+  public record Line(ShapedText text, double topPx, double baselinePx, double xPx, double[] gapsPx) {
+
+    /** index 番目の文字の後ろに足す間隔。均等割付でない行では 0。 */
+    public double gapPx(int index) {
+      return gapsPx == null ? 0 : gapsPx[index];
+    }
+  }
 
   /**
    * 文字を並べる。

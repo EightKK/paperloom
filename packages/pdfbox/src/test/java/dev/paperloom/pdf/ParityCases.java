@@ -14,11 +14,11 @@ public final class ParityCases {
 
   /** test/parity のファイルを読む。 */
   public static JsonObject read(String name) {
-    return JsonObject.of(Json.read(LibraryCheckTest.TestPaths.root().resolve("test/parity").resolve(name)));
+    return JsonObject.of(Json.read(directory().resolve(name)));
   }
 
   /** test/parity のフォルダ。 */
   public static Path directory() {
-    return LibraryCheckTest.TestPaths.root().resolve("test/parity");
+    return TestPaths.root().resolve("test/parity");
   }
 }

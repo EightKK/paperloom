@@ -1,6 +1,7 @@
 package dev.paperloom.pdf.text;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +16,7 @@ public final class FontSession implements AutoCloseable {
   private final PDDocument document;
   private final Map<byte[], FontFace> loaded = new IdentityHashMap<>();
   private final Map<byte[], FontFace> loadedVertical = new IdentityHashMap<>();
-  private final Map<String, List<FontFace>> fallbacks = new java.util.HashMap<>();
+  private final Map<String, List<FontFace>> fallbacks = new HashMap<>();
 
   public FontSession(FontLibrary library, PDDocument document) {
     this.library = library;

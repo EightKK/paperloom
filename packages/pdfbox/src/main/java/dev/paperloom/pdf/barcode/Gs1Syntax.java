@@ -2,10 +2,6 @@ package dev.paperloom.pdf.barcode;
 
 import dev.paperloom.pdf.json.Json;
 import dev.paperloom.pdf.json.JsonObject;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -65,22 +61,11 @@ final class Gs1Syntax {
   }
 
   private static Gs1Syntax load() {
-    JsonObject root = Json.parseObject(readResource());
+    JsonObject root = JsonObject.of(Json.readResource(Gs1Syntax.class, RESOURCE));
     Gs1Linters linters = new Gs1Linters(root.object("characterSets"), root.object("codeLists"));
     Map<String, Rule> rules = new HashMap<>();
     root.object("ais").asMap().forEach((ai, rule) -> rules.put(ai, ruleOf(JsonObject.of(rule), linters)));
     return new Gs1Syntax(Map.copyOf(rules), Set.copyOf(strings(root.list("fixedLengthPrefixes"))));
-  }
-
-  private static String readResource() {
-    try (InputStream input = Gs1Syntax.class.getResourceAsStream(RESOURCE)) {
-      if (input == null) {
-        throw new IllegalStateException("GS1 の AI の規則の表 " + RESOURCE + " がありません");
-      }
-      return new String(input.readAllBytes(), StandardCharsets.UTF_8);
-    } catch (IOException error) {
-      throw new UncheckedIOException(error);
-    }
   }
 
   private static Rule ruleOf(JsonObject rule, Gs1Linters linters) {

@@ -5,9 +5,8 @@ import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.TextBlock;
 import dev.paperloom.pdf.text.TextStyle;
 import dev.paperloom.pdf.text.Units;
+import dev.paperloom.pdf.values.ComponentText;
 import dev.paperloom.pdf.values.Conditions;
-import dev.paperloom.pdf.values.ScalarValues;
-import dev.paperloom.pdf.values.ValueResolver;
 
 /**
  * 用紙全体にかかわる描画：下地（background）と透かし（watermark）。
@@ -49,7 +48,7 @@ public final class SheetDecorations {
     if (!Conditions.isVisible(watermark, context.scope())) {
       return;
     }
-    String text = watermarkText(watermark, context);
+    String text = ComponentText.unformattedTextOf(watermark, context.scope());
     if (text.isEmpty()) {
       return;
     }
@@ -80,13 +79,5 @@ public final class SheetDecorations {
         0,
         watermark.string("color", Defaults.WATERMARK_COLOR));
     canvas.restore();
-  }
-
-  private static String watermarkText(JsonObject watermark, DrawContext context) {
-    if (watermark.has("text")) {
-      return watermark.string("text");
-    }
-    Object value = watermark.has("field") ? ValueResolver.resolve(watermark.string("field"), context.scope()) : null;
-    return value == null ? "" : ScalarValues.toJsString(value);
   }
 }

@@ -106,7 +106,7 @@ final class FlexLayout {
    * （row は途中で分けない部品なので、Web の印刷でも行の途中で分かれない）。
    */
   static FlowTable tableOf(JsonObject table, double widthMm, DrawContext context) {
-    return new FlowTable(table, LineMetrics.toLayoutUnit(Units.mmToPx(widthMm)), context);
+    return new FlowTable(table, LineMetrics.mmToLayoutUnit(widthMm), context);
   }
 
   /** row の子の幅。flex の伸び縮みの規則（flex-grow・flex-shrink）で決める。 */

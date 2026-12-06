@@ -7,8 +7,8 @@ import dev.paperloom.pdf.text.LineMetrics;
 import dev.paperloom.pdf.text.TextBlock;
 import dev.paperloom.pdf.text.TextStyle;
 import dev.paperloom.pdf.text.Units;
+import dev.paperloom.pdf.values.ComponentText;
 import dev.paperloom.pdf.values.RowStyles;
-import dev.paperloom.pdf.values.ValueFormatter;
 import dev.paperloom.pdf.values.ValueResolver;
 import java.util.ArrayList;
 import java.util.List;
@@ -80,7 +80,7 @@ final class FlowTable {
     this.twoTier = columns.stream().anyMatch(column -> column.has("lower"));
     this.widthPx = widthPx;
     this.borders = table.string("borders", Defaults.TABLE_BORDERS);
-    this.paddingPx = LineMetrics.toLayoutUnit(Units.mmToPx(table.number("cellPaddingMm", Defaults.TABLE_CELL_PADDING_MM)));
+    this.paddingPx = LineMetrics.mmToLayoutUnit(table.number("cellPaddingMm", Defaults.TABLE_CELL_PADDING_MM));
     this.borderPx = "none".equals(borders) ? 0 : snapBorder(Units.mmToPx(table.number("lineMm", Defaults.LINE_MM)));
     this.columnXs = columnPositions();
     this.header = twoTier ? twoTierHeaderRow() : headerRow();
@@ -148,7 +148,7 @@ final class FlowTable {
     double width = columnXs[columnIndex + 1] - columnXs[columnIndex];
     double inset = paddingPx * 2 + verticalBorderInsetPx(columnIndex, true) + verticalBorderInsetPx(columnIndex, false);
     if (linearBarcode) {
-      inset += LineMetrics.toLayoutUnit(Units.mmToPx(LINEAR_BARCODE_EXTRA_MM)) * 2;
+      inset += LineMetrics.mmToLayoutUnit(LINEAR_BARCODE_EXTRA_MM) * 2;
     }
     return Math.max(width - inset, 0);
   }
@@ -208,11 +208,10 @@ final class FlowTable {
   /** 行の上段（列そのもの）のセル。バーコードの列は、値（format だけを当てたもの）が空ならバーコードを描かない。 */
   private Cell upperBodyCell(int index, Tier tier, Map<String, Object> data, TextStyle style) {
     JsonObject column = columns.get(index);
-    Object value = ValueResolver.rowValue(data, column.string("field"));
     if (column.has("barcode")) {
       JsonObject spec = column.object("barcode");
-      String text = ValueFormatter.formatOnly(value, column.raw("format"), context.formats());
-      double height = LineMetrics.toLayoutUnit(Units.mmToPx(spec.number("heightMm", Defaults.TABLE_BARCODE_HEIGHT_MM)));
+      String text = ComponentText.cellBarcodeValueOf(column, data, context.formats());
+      double height = LineMetrics.mmToLayoutUnit(spec.number("heightMm", Defaults.TABLE_BARCODE_HEIGHT_MM));
       return text.isEmpty() ? new Cell(index, tier, null, null, null, 0) : new Cell(index, tier, null, spec, text, height);
     }
     return textCell(index, tier, column, data, style);
@@ -220,7 +219,7 @@ final class FlowTable {
 
   /** 文字のセル（上段か下段）。cell は列そのもの（上段）か lower（下段）。 */
   private Cell textCell(int index, Tier tier, JsonObject cell, Map<String, Object> data, TextStyle style) {
-    String text = ValueFormatter.format(ValueResolver.rowValue(data, cell.string("field")), cell, context.formats());
+    String text = ComponentText.cellTextOf(cell, data, context.formats());
     TextBlock block = TextBlock.layout(text, style, context.fonts(), contentWidthPx(index, false), true, cell.string("align", Defaults.HORIZONTAL_ALIGN));
     return new Cell(index, tier, block, null, null, block.heightPx());
   }
@@ -444,7 +443,7 @@ final class FlowTable {
       boolean linear = cell.barcodeSpec() != null && !Barcodes.isTwoDimensional(cell.barcodeSpec().string("symbology"));
       double insetPx = paddingPx + verticalBorderInsetPx(index, true);
       if (linear) {
-        insetPx += LineMetrics.toLayoutUnit(Units.mmToPx(LINEAR_BARCODE_EXTRA_MM));
+        insetPx += LineMetrics.mmToLayoutUnit(LINEAR_BARCODE_EXTRA_MM);
       }
       double x = leftMm + Units.pxToMm(columnXs[index] + insetPx);
       double top = cell.tier() == Tier.LOWER ? lowerContentTop : contentTop;
@@ -511,20 +510,12 @@ final class FlowTable {
     String color = table.string("lineColor", Defaults.TABLE_LINE_COLOR);
     double border = Units.pxToMm(borderPx);
     double extend = "all".equals(borders) ? border / 2 : 0;
-    for (int start = 0; start < columns.size(); start++) {
-      if (!columns.get(start).has("lower")) {
-        continue;
-      }
-      int end = start;
-      while (end + 1 < columns.size() && columns.get(end + 1).has("lower")) {
-        end++;
-      }
-      double from = leftMm + Units.pxToMm(columnXs[start]) - extend;
-      double width = Units.pxToMm(columnXs[end + 1] - columnXs[start]) + extend * 2;
+    for (LowerColumnRun run : LowerColumnRun.of(columns)) {
+      double from = leftMm + Units.pxToMm(columnXs[run.first()]) - extend;
+      double width = Units.pxToMm(columnXs[run.end()] - columnXs[run.first()]) + extend * 2;
       for (double top : tierLines) {
         canvas.fillRect(new Rect(from, top, width, border), color);
       }
-      start = end;
     }
   }
 }

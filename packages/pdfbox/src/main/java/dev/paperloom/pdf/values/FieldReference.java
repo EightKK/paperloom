@@ -1,17 +1,32 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.values;
 
 import java.util.regex.Pattern;
 
 /**
- * 部品の field に書く参照を解釈したもの（帳票定義の形式の参照の文法）。
+ * 部品の field に書く参照を解釈したもの（帳票定義の形式の参照の文法）。core の values/field-reference.ts と同じ規則。
+ * 値を取り出す描画（{@link ValueResolver}）と、参照を確かめる検証が同じ解釈を使う。文法に合わない参照は、
+ * 検証では reference.invalid_syntax、描画では値なし（null）になる。
+ *
+ * <table>
+ *   <tr><th>書き方</th><th>意味</th></tr>
+ *   <tr><td>項目名</td><td>印字データの values の項目</td></tr>
+ *   <tr><td>$page.number・$page.count・$page.isLast</td><td>ページ番号・総ページ数・最後のページか</td></tr>
+ *   <tr><td>$page.sum.項目名</td><td>このページの行の合計（頁計）</td></tr>
+ *   <tr><td>$page.carriedSum.項目名</td><td>前のページまでの行の合計（繰越）</td></tr>
+ *   <tr><td>$list.一覧名.count・$list.一覧名.sum.項目名</td><td>一覧全体の行数・合計</td></tr>
+ *   <tr><td>$record.number・$record.count</td><td>何件目か・全件数</td></tr>
+ *   <tr><td>$text.名前</td><td>帳票定義の texts の文言</td></tr>
+ *   <tr><td>$copy.label・$copy.id・$copy.number・$copy.count</td><td>複写式の部の表示名・名前・何部目か・部数</td></tr>
+ * </table>
  *
  * @param kind 参照の種類
- * @param name 項目名・一覧名・文言の名前（種類によって使わない）
- * @param field 一覧の項目名（合計の参照だけ）
+ * @param name 項目名・一覧名・文言の名前、$copy の後ろの名前（種類によって使わない）
+ * @param field 合計する一覧の項目名（$page.sum・$page.carriedSum・$list.一覧名.sum だけ）
  */
-record FieldReference(Kind kind, String name, String field) {
+public record FieldReference(Kind kind, String name, String field) {
 
-  enum Kind {
+  /** 参照の種類。 */
+  public enum Kind {
     VALUE,
     PAGE_NUMBER,
     PAGE_COUNT,
@@ -29,7 +44,7 @@ record FieldReference(Kind kind, String name, String field) {
   private static final Pattern IDENTIFIER = Pattern.compile("^[A-Za-z][A-Za-z0-9_]*$");
 
   /** 参照を解釈する。文法に合わないときは null。 */
-  static FieldReference parse(String reference) {
+  public static FieldReference parse(String reference) {
     if (!reference.startsWith("$")) {
       return isIdentifier(reference) ? new FieldReference(Kind.VALUE, reference, null) : null;
     }
@@ -45,6 +60,15 @@ record FieldReference(Kind kind, String name, String field) {
               : null;
       default -> null;
     };
+  }
+
+  /**
+   * 固定の文言（表の列の見出しなど）に「$text.名前」と書かれていれば、その名前。それ以外の文言なら null
+   * （core の values/resolve-label.ts の textNameOf と同じ）。
+   */
+  public static String textNameOf(String label) {
+    FieldReference reference = parse(label);
+    return reference != null && reference.kind() == Kind.TEXT ? reference.name() : null;
   }
 
   private static FieldReference page(String[] parts) {
@@ -91,7 +115,7 @@ record FieldReference(Kind kind, String name, String field) {
     };
   }
 
-  static boolean isIdentifier(String text) {
+  private static boolean isIdentifier(String text) {
     return IDENTIFIER.matcher(text).matches();
   }
 }

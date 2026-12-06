@@ -15,25 +15,32 @@ public final class TextFitter {
 
   private TextFitter() {}
 
-  /**
-   * 1行のまま（改行文字だけで改行して）枠に収まる最大の大きさで並べる。
-   * 下限まで小さくしても収まらないときは、下限の大きさで並べる。
-   */
-  public static TextBlock shrink(
-      String text,
-      TextStyle style,
-      double minPt,
-      FontSession fonts,
-      double widthPx,
-      double heightPx,
-      String align) {
-    return shrink(
-        size -> TextBlock.layout(text, size, fonts, widthPx, false, align), style, minPt, widthPx, heightPx);
+  /** 文字の見た目（大きさ）と、枠の幅で折り返すかから、文字を並べる関数。横書きと縦書きで並べ方が違う。 */
+  @FunctionalInterface
+  public interface Layout {
+    TextBlock layout(TextStyle style, boolean wrap);
   }
 
   /**
-   * 並べ方（layout）を渡して縮める。縦書きでは、行の長さを枠の高さ、行の並びを枠の幅と比べるよう
-   * widthPx・heightPx を入れ替えて渡す。
+   * fit の指定で並べる。shrink は1行のまま（改行文字だけで改行して）、wrapShrink は折り返したうえで、枠に収まる
+   * 最大の大きさまで縮める。clip は折り返さず、それ以外（wrap）は折り返す。縦書きでは、行の長さを枠の高さ、
+   * 行の並びを枠の幅と比べるよう widthPx・heightPx を入れ替えて渡す。
+   *
+   * @param widthPx 行の長さと比べる枠の長さ
+   * @param heightPx 行の並びと比べる枠の長さ
+   */
+  public static TextBlock fit(String fit, Layout layout, TextStyle style, double minPt, double widthPx, double heightPx) {
+    return switch (fit) {
+      case "shrink" -> shrink(size -> layout.layout(size, false), style, minPt, widthPx, heightPx);
+      case "wrapShrink" -> shrink(size -> layout.layout(size, true), style, minPt, widthPx, heightPx);
+      case "clip" -> layout.layout(style, false);
+      default -> layout.layout(style, true);
+    };
+  }
+
+  /**
+   * 並べ方（layout）を渡して、枠に収まる最大の大きさまで縮める。下限まで小さくしても収まらないときは、
+   * 下限の大きさで並べる。
    */
   public static TextBlock shrink(
       Function<TextStyle, TextBlock> layout, TextStyle style, double minPt, double widthPx, double heightPx) {

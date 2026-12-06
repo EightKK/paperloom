@@ -3,8 +3,6 @@ package dev.paperloom.pdf.validation;
 import dev.paperloom.pdf.definition.FormData;
 import dev.paperloom.pdf.definition.FormDefinition;
 import dev.paperloom.pdf.json.JsonObject;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,11 +16,11 @@ import java.util.Map;
  * List<Issue> issues = PaperloomValidator.validateDefinition(definition);
  * if (PaperloomValidator.hasErrors(issues)) { ... }
  * }</pre>
+ *
+ * <p>帳票定義の意味の規則は1つずつのクラス（PaperRule・PlacementRule など。core の validation/rules と同じ分け方）、
+ * 印字データの規則は {@link RecordRules} と {@link RecordContent} にある。
  */
 public final class PaperloomValidator {
-
-  private static final Map<String, String> TYPE_NAMES =
-      Map.of("string", "文字列", "number", "数値", "date", "YYYY-MM-DD 形式の日付の文字列");
 
   private PaperloomValidator() {}
 
@@ -64,11 +62,19 @@ public final class PaperloomValidator {
     }
     JsonObject root = JsonObject.of(definition);
     List<ComponentVisit> visits = ComponentVisit.walk(root);
+    // 意味の規則。core の validate-definition.ts の DEFINITION_RULES と同じ順に並べる（問題の順も公開の振る舞い）。
     List<Issue> issues = new ArrayList<>();
     issues.addAll(PaperRule.check(root));
     issues.addAll(InputsRule.check(root));
-    issues.addAll(LayoutRules.check(root, visits));
-    issues.addAll(ReferenceRules.check(root, visits));
+    issues.addAll(PaginationRule.check(root, visits));
+    issues.addAll(LabelSheetRule.check(root));
+    issues.addAll(PlacementRule.check(visits));
+    issues.addAll(BoundsRule.check(root, visits));
+    issues.addAll(ReferenceRule.check(root, visits));
+    issues.addAll(DuplicateIdRule.check(visits));
+    issues.addAll(ConditionRule.check(root, visits));
+    issues.addAll(FormatRule.check(root, visits));
+    issues.addAll(SheetOptionsRule.check(root));
     return issues;
   }
 
@@ -96,7 +102,7 @@ public final class PaperloomValidator {
     RecordContent content = new RecordContent(definition);
     List<Issue> issues = new ArrayList<>();
     for (int index = 0; index < records.size(); index++) {
-      issues.addAll(validateRecord(definition, content, rawOf(records.get(index)), "/" + index));
+      issues.addAll(RecordRules.check(definition, content, rawOf(records.get(index)), "/" + index));
     }
     return issues;
   }
@@ -109,11 +115,11 @@ public final class PaperloomValidator {
   public static List<Issue> validateRecordsJson(FormDefinition definition, Object json) {
     RecordContent content = new RecordContent(definition);
     if (!(json instanceof List<?> items)) {
-      return validateRecord(definition, content, json, "");
+      return RecordRules.check(definition, content, json, "");
     }
     List<Issue> issues = new ArrayList<>();
     for (int index = 0; index < items.size(); index++) {
-      issues.addAll(validateRecord(definition, content, items.get(index), "/" + index));
+      issues.addAll(RecordRules.check(definition, content, items.get(index), "/" + index));
     }
     return issues;
   }
@@ -124,11 +130,11 @@ public final class PaperloomValidator {
    */
   public static List<Issue> validateRecordsShape(Object json) {
     if (!(json instanceof List<?> items)) {
-      return validateShape(json, "");
+      return RecordRules.shape(json, "");
     }
     List<Issue> issues = new ArrayList<>();
     for (int index = 0; index < items.size(); index++) {
-      issues.addAll(validateShape(items.get(index), "/" + index));
+      issues.addAll(RecordRules.shape(items.get(index), "/" + index));
     }
     return issues;
   }
@@ -142,133 +148,5 @@ public final class PaperloomValidator {
     raw.put("values", data.values());
     raw.put("lists", data.lists());
     return raw;
-  }
-
-  private static List<Issue> validateShape(Object raw, String basePath) {
-    return SchemaValidator.of("form-data.schema.json", "data.invalid").validate(raw).stream()
-        .map(issue -> new Issue(issue.severity(), issue.code(), basePath + issue.path(), issue.message()))
-        .toList();
-  }
-
-  private static List<Issue> validateRecord(
-      FormDefinition definition, RecordContent content, Object raw, String basePath) {
-    List<Issue> schema = validateShape(raw, basePath);
-    if (!schema.isEmpty()) {
-      return schema;
-    }
-    FormData data = FormData.from(JsonObject.of(raw));
-    JsonObject inputs = definition.json().object("inputs");
-    List<Issue> issues = new ArrayList<>();
-    issues.addAll(fields(inputs.optionalObject("values").orElse(JsonObject.empty()), data.values(), basePath + "/values"));
-    JsonObject specs = inputs.optionalObject("lists").orElse(JsonObject.empty());
-    for (String name : data.lists().keySet()) {
-      if (!specs.has(name)) {
-        issues.add(
-            Issue.warning(
-                "data.unknown_list", JsonPointer.append(basePath + "/lists", name), "一覧「" + name + "」は帳票の inputs にありません"));
-      }
-    }
-    for (String name : specs.asMap().keySet()) {
-      JsonObject fields = specs.object(name).object("fields");
-      List<Map<String, Object>> rows = data.lists().getOrDefault(name, List.of());
-      if (specs.object(name).has("maxRows") && rows.size() > specs.object(name).integer("maxRows", Integer.MAX_VALUE)) {
-        int maxRows = specs.object(name).integer("maxRows", Integer.MAX_VALUE);
-        issues.add(
-            Issue.error(
-                "data.too_many_rows",
-                JsonPointer.append(basePath + "/lists", name),
-                "行が多すぎます（" + rows.size() + " 行。上限は " + maxRows + " 行）"));
-      }
-      for (int index = 0; index < rows.size(); index++) {
-        issues.addAll(fields(fields, rows.get(index), JsonPointer.append(JsonPointer.append(basePath + "/lists", name), index)));
-      }
-    }
-    issues.addAll(content.check(data, basePath));
-    return issues;
-  }
-
-  private static List<Issue> fields(JsonObject specs, Map<String, Object> values, String basePath) {
-    List<Issue> issues = new ArrayList<>();
-    for (String key : values.keySet()) {
-      if (!specs.has(key)) {
-        // 項目名は印字データのキーで、/ や ~ も書けるので、JSON Pointer の規則で場所に書く（core と同じ）。
-        issues.add(
-            Issue.warning("data.unknown_field", JsonPointer.append(basePath, key), "項目「" + key + "」は帳票の inputs にありません"));
-      }
-    }
-    for (String key : specs.asMap().keySet()) {
-      JsonObject spec = specs.object(key);
-      Object value = values.get(key);
-      String name = spec.has("label") ? spec.string("label") + "（" + key + "）" : key;
-      String path = JsonPointer.append(basePath, key);
-      if (value == null || "".equals(value)) {
-        if (spec.bool("required", false)) {
-          issues.add(Issue.error("data.missing_required", path, "必須の項目「" + name + "」に値がありません"));
-        }
-      } else if (!matchesType(value, spec.string("type"))) {
-        issues.add(
-            Issue.error(
-                "data.type_mismatch",
-                path,
-                "項目「" + name + "」には" + TYPE_NAMES.get(spec.string("type")) + "を指定してください（値：" + describe(value) + "）"));
-      } else {
-        limits(spec, value, path, name, issues);
-      }
-    }
-    return issues;
-  }
-
-  /** inputs の上限・下限（文字数・数値の範囲）。型が合っている値だけを確かめる（core と同じ）。 */
-  private static void limits(JsonObject spec, Object value, String path, String name, List<Issue> issues) {
-    if (value instanceof String text && spec.has("maxLength")) {
-      int length = text.codePointCount(0, text.length());
-      int maxLength = spec.integer("maxLength", Integer.MAX_VALUE);
-      if (length > maxLength) {
-        issues.add(
-            Issue.error("data.too_long", path, "項目「" + name + "」が長すぎます（" + length + " 文字。上限は " + maxLength + " 文字）"));
-      }
-      return;
-    }
-    if (value instanceof Number number) {
-      double amount = number.doubleValue();
-      boolean below = spec.has("min") && amount < spec.number("min");
-      boolean above = spec.has("max") && amount > spec.number("max");
-      if (below || above) {
-        issues.add(
-            Issue.error(
-                "data.out_of_range",
-                path,
-                "項目「" + name + "」の値 " + describe(value) + " が範囲（" + bound(spec, "min") + "〜" + bound(spec, "max") + "）の外です"));
-      }
-    }
-  }
-
-  private static String bound(JsonObject spec, String key) {
-    return spec.has(key) ? dev.paperloom.pdf.values.ScalarValues.toJsString(spec.raw(key)) : "";
-  }
-
-  private static boolean matchesType(Object value, String type) {
-    return switch (type) {
-      case "string" -> value instanceof String;
-      case "number" -> value instanceof Number number && Double.isFinite(number.doubleValue());
-      case "date" -> value instanceof String text && isIsoDate(text);
-      default -> true;
-    };
-  }
-
-  private static boolean isIsoDate(String text) {
-    if (!text.matches("\\d{4}-\\d{2}-\\d{2}")) {
-      return false;
-    }
-    try {
-      LocalDate.parse(text);
-      return true;
-    } catch (DateTimeParseException error) {
-      return false;
-    }
-  }
-
-  private static String describe(Object value) {
-    return value instanceof String text ? "\"" + text + "\"" : String.valueOf(value);
   }
 }

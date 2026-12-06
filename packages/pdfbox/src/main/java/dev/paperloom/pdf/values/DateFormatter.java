@@ -13,7 +13,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 日付（YYYY-MM-DD）を、書式の pattern に従って文字にする。
+ * 日付（YYYY-MM-DD）を、書式の pattern に従って文字にする。core の values/format-date.ts と同じ規則
+ * （YYYY-MM-DD の読み方は values/iso-date.ts と同じ）。
  *
  * <table>
  *   <tr><th>記号</th><th>意味</th><th>ja</th><th>en</th></tr>

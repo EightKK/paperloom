@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 印字データの仕様（inputs）のうち、スキーマ（項目ごとの形）では表せない決まりを確かめる（core の inputs-rule.ts と同じ）。
+ * 印字データの仕様（inputs）のうち、スキーマ（項目ごとの形）では表せない決まりを確かめる（core の validation/rules/inputs-rule.ts と同じ規則）。
  * 数値の項目の min は max 以下にする。どの値も範囲に入らない仕様は、値のあるすべての印字データを
  * data.out_of_range にしてしまうので、形の誤りとして schema.invalid で知らせる。
  */
@@ -16,10 +16,9 @@ final class InputsRule {
   private InputsRule() {}
 
   static List<Issue> check(JsonObject definition) {
-    JsonObject inputs = definition.object("inputs");
     List<Issue> issues = new ArrayList<>();
-    issues.addAll(fieldSpecs(inputs.optionalObject("values").orElse(JsonObject.empty()), "/inputs/values"));
-    JsonObject lists = inputs.optionalObject("lists").orElse(JsonObject.empty());
+    issues.addAll(fieldSpecs(InputSpecs.valuesOf(definition), "/inputs/values"));
+    JsonObject lists = InputSpecs.listsOf(definition);
     for (String name : lists.asMap().keySet()) {
       String path = JsonPointer.append(JsonPointer.append("/inputs/lists", name), "fields");
       issues.addAll(fieldSpecs(lists.object(name).object("fields"), path));

@@ -38,9 +38,9 @@ class OutputOptionsTest {
 
   @BeforeEach
   void setUp() {
-    Path fonts = LibraryCheckTest.TestPaths.fonts();
+    Path fonts = TestPaths.fonts();
     assumeTrue(fonts != null, "書体のフォルダ（PAPERLOOM_FONTS）がないので飛ばす");
-    Path forms = LibraryCheckTest.TestPaths.samples();
+    Path forms = TestPaths.samples();
     renderer = PaperloomPdf.builder().fonts(FontLibrary.fromDirectory(fonts)).assetDirectory(forms).build();
     labels = DefinitionLoader.load(forms.resolve("definitions/item-label-v2.json"));
     labelRecords = FormData.listFromFile(forms.resolve("data/item-label-batch.json"));

@@ -60,7 +60,7 @@ final class CellsDrawer {
     canvas.roundRect(rect.inset(lineMm / 2), 0, null, color, lineMm);
     for (int index = 1; index < count; index++) {
       double x = rect.x() + rect.width() / count * index;
-      canvas.line(x, rect.y(), x, rect.bottom(), lineMm, color, new double[0], 0);
+      canvas.line(x, rect.y(), x, rect.bottom(), lineMm, color, new double[0], Canvas.CAP_BUTT);
     }
   }
 }

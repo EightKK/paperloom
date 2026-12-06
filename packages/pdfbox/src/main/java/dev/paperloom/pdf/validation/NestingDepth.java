@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * JSON の入れ子（オブジェクトと配列）の深さを確かめる（core の nesting-depth.ts と同じ規則）。
+ * JSON の入れ子（オブジェクトと配列）の深さを確かめる（core の validation/nesting-depth.ts と同じ規則）。
  * いちばん外側のオブジェクトを1段目と数え、上限を超える段のオブジェクトか配列を、文書の順にたどって
  * 最初に見つかった場所で schema.invalid にする。形の検証（SchemaValidator）・部品の巡回（ComponentVisit）は
  * 入れ子を再帰でたどるので、その前に確かめて、深すぎる入力で StackOverflowError を起こさないようにする。

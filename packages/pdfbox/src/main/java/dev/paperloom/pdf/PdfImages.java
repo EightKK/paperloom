@@ -1,5 +1,6 @@
 package dev.paperloom.pdf;
 
+import dev.paperloom.pdf.text.Units;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -56,7 +57,6 @@ public final class PdfImages {
   /** 解像度の範囲。72dpi 未満は文字が読めず、1200dpi を超える画像は帳票では使わない。 */
   private static final int MIN_DPI = 72;
   private static final int MAX_DPI = 1200;
-  private static final double MM_PER_INCH = 25.4;
 
   /** 描いた1ページの画像を受け取る処理。 */
   @FunctionalInterface
@@ -129,7 +129,7 @@ public final class PdfImages {
       ImageWriteParam param = writer.getDefaultWriteParam();
       IIOMetadata metadata = writer.getDefaultImageMetadata(ImageTypeSpecifier.createFromRenderedImage(image), param);
       IIOMetadataNode physical = new IIOMetadataNode("pHYs");
-      String perMeter = Integer.toString((int) Math.round(dpi / MM_PER_INCH * 1000));
+      String perMeter = Integer.toString((int) Math.round(dpi / Units.MM_PER_INCH * 1000));
       physical.setAttribute("pixelsPerUnitXAxis", perMeter);
       physical.setAttribute("pixelsPerUnitYAxis", perMeter);
       physical.setAttribute("unitSpecifier", "meter");

@@ -8,6 +8,7 @@ import com.fasterxml.jackson.core.StreamReadConstraints;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
@@ -59,6 +60,24 @@ public final class Json {
   /** JSON のオブジェクトとして読み込む。 */
   public static JsonObject parseObject(String text) {
     return JsonObject.of(parse(text));
+  }
+
+  /**
+   * jar に同梱した JSON（スキーマ・GS1 の AI の表・書体の字形の表）を読み込む。
+   *
+   * @param owner 同梱のファイルと同じパッケージのクラス（resource はそのパッケージからの相対パス）
+   * @throws IllegalStateException 同梱のファイルがないとき（作り方の誤りなので、検証の問題ではなく例外にする）
+   */
+  public static Object readResource(Class<?> owner, String resource) {
+    try (InputStream input = owner.getResourceAsStream(resource)) {
+      if (input == null) {
+        throw new IllegalStateException(
+            "同梱のファイル " + owner.getPackageName().replace('.', '/') + "/" + resource + " がありません");
+      }
+      return parse(new String(input.readAllBytes(), StandardCharsets.UTF_8));
+    } catch (IOException error) {
+      throw new UncheckedIOException(error);
+    }
   }
 
   /**

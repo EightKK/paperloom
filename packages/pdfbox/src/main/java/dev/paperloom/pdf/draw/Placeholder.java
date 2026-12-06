@@ -13,20 +13,26 @@ final class Placeholder {
   private static final String COLOR = "#b00020";
   private static final String FILL = "#fde8e8";
   private static final double FONT_PT = 6;
+  /** 理由の文字の行の高さ（文字の大きさに対する倍率）。 */
+  private static final double LINE_HEIGHT = 1.2;
+  /** 破線の枠の太さ（mm）。枠は、線の太さの半分だけ内側を通す（線の部品と同じ）。 */
+  private static final double BORDER_MM = 0.2;
+  /** 枠と理由の文字の間隔（mm）。 */
+  private static final double TEXT_INSET_MM = 0.5;
 
   private Placeholder() {}
 
   static void draw(Rect rect, String message, DrawContext context) {
     Canvas canvas = context.canvas();
     canvas.fillRect(rect, FILL);
-    Rect border = rect.inset(0.1);
-    double[] dash = {1, 0.6};
-    canvas.line(border.x(), border.y(), border.right(), border.y(), 0.2, COLOR, dash, 0);
-    canvas.line(border.right(), border.y(), border.right(), border.bottom(), 0.2, COLOR, dash, 0);
-    canvas.line(border.right(), border.bottom(), border.x(), border.bottom(), 0.2, COLOR, dash, 0);
-    canvas.line(border.x(), border.bottom(), border.x(), border.y(), 0.2, COLOR, dash, 0);
-    Rect inner = rect.inset(0.5);
-    TextStyle style = new TextStyle(context.font(), false, FONT_PT, 1.2, 0);
+    Rect border = rect.inset(BORDER_MM / 2);
+    double[] dash = ShapeDrawer.dashOf("dashed", BORDER_MM);
+    canvas.line(border.x(), border.y(), border.right(), border.y(), BORDER_MM, COLOR, dash, Canvas.CAP_BUTT);
+    canvas.line(border.right(), border.y(), border.right(), border.bottom(), BORDER_MM, COLOR, dash, Canvas.CAP_BUTT);
+    canvas.line(border.right(), border.bottom(), border.x(), border.bottom(), BORDER_MM, COLOR, dash, Canvas.CAP_BUTT);
+    canvas.line(border.x(), border.bottom(), border.x(), border.y(), BORDER_MM, COLOR, dash, Canvas.CAP_BUTT);
+    Rect inner = rect.inset(TEXT_INSET_MM);
+    TextStyle style = new TextStyle(context.font(), false, FONT_PT, LINE_HEIGHT, 0);
     TextBlock block =
         TextBlock.layout(message, style, context.fonts(), Units.mmToPx(inner.width()), true, "center");
     double offsetPx = TextDrawer.verticalOffsetPx("middle", inner.height(), block);

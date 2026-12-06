@@ -8,8 +8,8 @@ import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.TextBlock;
 import dev.paperloom.pdf.text.TextStyle;
 import dev.paperloom.pdf.text.Units;
+import dev.paperloom.pdf.values.ComponentText;
 import dev.paperloom.pdf.values.ScalarValues;
-import dev.paperloom.pdf.values.ValueResolver;
 
 /**
  * バーコードを描く。
@@ -25,13 +25,9 @@ final class BarcodeDrawer {
 
   private BarcodeDrawer() {}
 
-  static boolean isTwoDimensional(String symbology) {
-    return Barcodes.isTwoDimensional(symbology);
-  }
-
   /** barcode 部品。値はバーコードにそのまま使う（表示用の書式は当てない）。 */
   static void drawComponent(JsonObject component, Rect rect, DrawContext context) {
-    draw(component, valueOf(component, context), rect, context);
+    draw(component, ComponentText.unformattedTextOf(component, context.scope()), rect, context);
   }
 
   /**
@@ -120,14 +116,6 @@ final class BarcodeDrawer {
     // 既定のロケールの小数点（ドイツ語なら 12,5）を使い、丸め方も違う。
     return "moduleMm " + ScalarValues.toJsString(moduleMm) + " mm では枠に収まりません（必要な幅 "
         + ScalarValues.toFixed(barcode.widthModules() * moduleMm, 1) + "mm、枠の幅 " + ScalarValues.toFixed(rect.width(), 1) + "mm）";
-  }
-
-  private static String valueOf(JsonObject component, DrawContext context) {
-    if (component.has("text")) {
-      return component.string("text");
-    }
-    Object value = component.has("field") ? ValueResolver.resolve(component.string("field"), context.scope()) : null;
-    return value == null ? "" : ScalarValues.toJsString(value);
   }
 
   /** 1次元バーコード。モジュールの幅を枠の幅に合わせ、続くバーは1つの四角形にまとめる。 */

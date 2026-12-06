@@ -27,6 +27,11 @@ public final class ScalarValues {
     return value == null || "".equals(value);
   }
 
+  /** 値を文字にする。null は空文字（JavaScript の value === null ? '' : String(value) と同じ）。 */
+  public static String toStringOrEmpty(Object value) {
+    return value == null ? "" : toJsString(value);
+  }
+
   /** 値を文字にする。数は余分な 0 を付けない（1.0 は "1"、0.5 は "0.5"）。 */
   public static String toJsString(Object value) {
     if (value == null) {

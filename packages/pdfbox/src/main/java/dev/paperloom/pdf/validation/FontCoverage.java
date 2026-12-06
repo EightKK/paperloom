@@ -3,10 +3,6 @@ package dev.paperloom.pdf.validation;
 import dev.paperloom.pdf.json.Json;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.InvisibleCharacters;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -31,15 +27,9 @@ final class FontCoverage {
 
   private FontCoverage() {}
 
+  /** 表は npm run font-coverage で作り、jar に同梱する。 */
   private static JsonObject load() {
-    try (InputStream input = FontCoverage.class.getResourceAsStream(RESOURCE)) {
-      if (input == null) {
-        throw new IllegalStateException(RESOURCE + " がありません（npm run font-coverage で作る）");
-      }
-      return Json.parseObject(new String(input.readAllBytes(), StandardCharsets.UTF_8));
-    } catch (IOException error) {
-      throw new UncheckedIOException(error);
-    }
+    return JsonObject.of(Json.readResource(FontCoverage.class, RESOURCE));
   }
 
   private static synchronized int[] rangesOf(String font) {

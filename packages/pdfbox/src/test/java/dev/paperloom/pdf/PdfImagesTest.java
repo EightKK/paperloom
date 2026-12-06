@@ -7,6 +7,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
@@ -63,7 +64,7 @@ class PdfImagesTest {
   void ページを1枚描くごとに書き出す() throws IOException {
     // 全ページの画像を先に作ると、ページの数だけ大きな画像を持ち続ける（A4 300dpi で1ページ約 35MB）。
     // 書き出しが途中で失敗したら、残りのページは描かない。
-    List<Integer> widths = new java.util.ArrayList<>();
+    List<Integer> widths = new ArrayList<>();
     assertThrows(
         java.io.UncheckedIOException.class,
         () ->

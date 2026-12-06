@@ -24,7 +24,7 @@ public record TextStyle(
    * 1行の高さ（px）。文字の大きさを 1/64 px に丸めてから倍率を掛け、1/64 px に切り捨てる。
    */
   public double lineHeightPx() {
-    double roundedSize = Math.round(sizePx() * 64) / 64.0;
-    return Math.floor(roundedSize * lineHeight * 64) / 64;
+    double roundedSize = Math.round(sizePx() * LineMetrics.LAYOUT_UNITS_PER_PX) / (double) LineMetrics.LAYOUT_UNITS_PER_PX;
+    return Math.floor(roundedSize * lineHeight * LineMetrics.LAYOUT_UNITS_PER_PX) / LineMetrics.LAYOUT_UNITS_PER_PX;
   }
 }

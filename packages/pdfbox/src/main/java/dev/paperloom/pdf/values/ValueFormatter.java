@@ -7,7 +7,8 @@ import java.math.RoundingMode;
 import java.util.Map;
 
 /**
- * 値を、書式・前後の文言を付けた表示用の文字にする。
+ * 値を、書式・前後の文言を付けた表示用の文字にする。core の values/format-value.ts と同じ規則（名前の書式の探し方は
+ * values/resolve-format.ts と同じ）。
  */
 public final class ValueFormatter {
 

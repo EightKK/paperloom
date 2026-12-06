@@ -13,9 +13,6 @@ final class ShapeDrawer {
   private static final double MIN_DASH_MM = 1;
   private static final double MIN_DASH_GAP_MM = 0.6;
   private static final double MIN_DOT_GAP_MM = 0.5;
-  private static final int CAP_BUTT = 0;
-  private static final int CAP_ROUND = 1;
-  private static final int CAP_SQUARE = 2;
 
   private ShapeDrawer() {}
 
@@ -56,7 +53,7 @@ final class ShapeDrawer {
         thickness,
         line.string("color", Defaults.LINE_COLOR),
         dashOf(style, thickness),
-        "dotted".equals(style) ? CAP_ROUND : CAP_BUTT);
+        "dotted".equals(style) ? Canvas.CAP_ROUND : Canvas.CAP_BUTT);
   }
 
   /** rule 部品。高さは線の太さで、縦の中央に横線を引く。 */
@@ -72,13 +69,13 @@ final class ShapeDrawer {
         thickness,
         rule.string("color", Defaults.LINE_COLOR),
         dashOf(style, thickness),
-        "dotted".equals(style) ? CAP_ROUND : CAP_BUTT);
+        "dotted".equals(style) ? Canvas.CAP_ROUND : Canvas.CAP_BUTT);
   }
 
   /** 固定行数の表の罫線。端は線の太さの半分だけ伸ばす（SVG の stroke-linecap: square）。 */
   static void gridLine(
       double x1, double y1, double x2, double y2, double thickness, String color, Canvas canvas) {
-    canvas.line(x1, y1, x2, y2, thickness, color, new double[0], CAP_SQUARE);
+    canvas.line(x1, y1, x2, y2, thickness, color, new double[0], Canvas.CAP_SQUARE);
   }
 
   /** 破線・点線の長さと間隔（mm）。実線は空。 */

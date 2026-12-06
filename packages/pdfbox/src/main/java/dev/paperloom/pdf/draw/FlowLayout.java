@@ -190,6 +190,6 @@ final class FlowLayout {
   }
 
   private static double toPx(double mm) {
-    return LineMetrics.toLayoutUnit(Units.mmToPx(mm));
+    return LineMetrics.mmToLayoutUnit(mm);
   }
 }

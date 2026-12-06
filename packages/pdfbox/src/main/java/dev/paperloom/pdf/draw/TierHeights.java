@@ -1,5 +1,7 @@
 package dev.paperloom.pdf.draw;
 
+import dev.paperloom.pdf.text.LineMetrics;
+
 /**
  * 流し込み型の表（table）の2段の明細で、1件（または見出し）の上段と下段の行の高さ（px）。
  *
@@ -11,9 +13,6 @@ package dev.paperloom.pdf.draw;
  * @param lowerPx 下段の行の高さ
  */
 record TierHeights(double upperPx, double lowerPx) {
-
-  /** LayoutUnit の 1px あたりの数。 */
-  private static final int LAYOUT_UNITS_PER_PX = 64;
 
   /**
    * 上段と下段の行の高さを決める。高さはどれも、セルの上下の罫線のうちセルに入る分（罫線の半分）と余白を含む。
@@ -29,11 +28,11 @@ record TierHeights(double upperPx, double lowerPx) {
     }
     long total = toLayoutUnits(upperPx + lowerPx);
     long upperShare = total == 0 ? 0 : toLayoutUnits(excess) * toLayoutUnits(upperPx) / total;
-    double upper = upperPx + (double) upperShare / LAYOUT_UNITS_PER_PX;
+    double upper = upperPx + (double) upperShare / LineMetrics.LAYOUT_UNITS_PER_PX;
     return new TierHeights(upper, spanningPx - upper);
   }
 
   private static long toLayoutUnits(double px) {
-    return Math.round(px * LAYOUT_UNITS_PER_PX);
+    return Math.round(px * LineMetrics.LAYOUT_UNITS_PER_PX);
   }
 }

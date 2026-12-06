@@ -7,15 +7,17 @@ import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.definition.FormData;
 import dev.paperloom.pdf.definition.FormDefinition;
 import dev.paperloom.pdf.json.JsonObject;
+import dev.paperloom.pdf.values.FieldReference;
 import dev.paperloom.pdf.values.ScalarValues;
 import dev.paperloom.pdf.values.ValueFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
- * 印字データの中身を、帳票定義の描き方に照らして確かめる（core の record-content.ts と同じ規則・同じ順）。
+ * 印字データの中身を、帳票定義の描き方に照らして確かめる（core の validation/record-content.ts と同じ規則・同じ順）。
  *
  * <ul>
  *   <li>data.barcode_invalid：バーコードにする値が、その種類のバーコードにできない（qrcode・datamatrix・pdf417 は確かめない）
@@ -40,7 +42,7 @@ final class RecordContent {
    * どんな文字でも受け付け、入りきらないときだけ描けないバーコード。値の検査は描画のとき（render.barcode_invalid）に
    * 任せる（core の CAPACITY_ONLY と同じ）。
    */
-  private static final java.util.Set<String> CAPACITY_ONLY = java.util.Set.of("qrcode", "datamatrix", "pdf417");
+  private static final Set<String> CAPACITY_ONLY = Set.of("qrcode", "datamatrix", "pdf417");
 
   private final FormDefinition definition;
   /** 画像のパスを持つ values の項目（image の field）。 */
@@ -174,7 +176,7 @@ final class RecordContent {
   private void checkBarcode(BarcodeTarget target, Located located, List<Issue> issues) {
     String text =
         target.source().list() == null
-            ? (located.value() == null ? "" : ScalarValues.toJsString(located.value()))
+            ? ScalarValues.toStringOrEmpty(located.value())
             : ValueFormatter.formatOnly(located.value(), target.format(), definition.formats());
     if (text.isEmpty() || CAPACITY_ONLY.contains(target.symbology())) {
       return;

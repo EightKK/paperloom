@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 印字データの一覧から、描画するページの一覧を作る。
+ * 印字データの一覧から、描画するページの一覧を作る。core の pagination/paginate.ts と同じ規則。
  * flow の帳票は1件（複写式なら1部）を1つの RenderPage にし、改ページは描くときに決める（FlowLayout）。
  */
 public final class Paginator {
@@ -39,6 +39,14 @@ public final class Paginator {
       }
     }
     return pages;
+  }
+
+  /**
+   * fixedTable に描く1ページの行数。fixedRows の帳票では rowsPerPage、ほかのページの分け方では 0（fixedTable は
+   * fixedRows の帳票にだけ置ける）。検証で表のはみ出しを測るときと、描くときに同じ値を使う。
+   */
+  public static int fixedTableRows(JsonObject pagination) {
+    return "fixedRows".equals(pagination.string("mode")) ? pagination.integer("rowsPerPage", 0) : 0;
   }
 
   /**

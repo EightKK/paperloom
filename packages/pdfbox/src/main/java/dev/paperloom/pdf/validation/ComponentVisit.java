@@ -6,6 +6,7 @@ import java.util.List;
 
 /**
  * 部品1つと、その置き場所。置き場所は page（single・fixedRows・labelSheet の body）・box・stack・row。
+ * core の definition/walk-components.ts と同じたどり方（親から子の順）。
  *
  * @param parent 親の部品。body のときは null
  */

@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import dev.paperloom.pdf.json.Json;
 import dev.paperloom.pdf.text.LineMetrics;
-import dev.paperloom.pdf.text.Units;
 import dev.paperloom.pdf.values.RenderScope;
 import java.util.List;
 import java.util.Map;
@@ -114,7 +113,7 @@ class FlowLayoutTest {
   }
 
   private static double px(double mm) {
-    return LineMetrics.toLayoutUnit(Units.mmToPx(mm));
+    return LineMetrics.mmToLayoutUnit(mm);
   }
 
   private static DrawContext context() {

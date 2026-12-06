@@ -33,14 +33,14 @@ final class TextPainter {
     boolean syntheticBold = fonts.needsSyntheticBold(style.fontKey(), style.bold());
     double spacingMm = Units.pxToMm(style.letterSpacingEm() * style.sizePx());
     for (TextBlock.Line line : block.lines()) {
-      double topPx = LineMetrics.toLayoutUnit(Units.mmToPx(boxTop - context.pixelOriginY()));
+      double topPx = LineMetrics.mmToLayoutUnit(boxTop - context.pixelOriginY());
       double baselinePx = topPx + offsetPx + line.baselinePx();
       double baseline = context.pixelOriginY() + Units.pxToMm(Math.round(baselinePx));
       double cursorPx = line.xPx();
       List<ShapedText.Glyph> glyphs = line.text().glyphs();
       int start = 0;
       while (start < glyphs.size()) {
-        int end = runEnd(glyphs, start, line.gapsPx());
+        int end = runEnd(line, start);
         String text = textOf(glyphs, start, end);
         FontFace face = glyphs.get(start).face();
         // どの書体にもない文字は描かない（幅だけ空ける）。書式の文字（幅 0）も描かない。
@@ -56,7 +56,7 @@ final class TextPainter {
               syntheticBold);
         }
         for (int index = start; index < end; index++) {
-          cursorPx += glyphs.get(index).advancePx() + gapOf(line.gapsPx(), index);
+          cursorPx += glyphs.get(index).advancePx() + line.gapPx(index);
         }
         start = end;
       }
@@ -64,12 +64,13 @@ final class TextPainter {
   }
 
   /** 同じ書体で、途中に間隔を足さずに続く文字の終わり。 */
-  private static int runEnd(List<ShapedText.Glyph> glyphs, int start, double[] gaps) {
+  private static int runEnd(TextBlock.Line line, int start) {
+    List<ShapedText.Glyph> glyphs = line.text().glyphs();
     int end = start + 1;
     while (end < glyphs.size()
         && glyphs.get(end).face() == glyphs.get(start).face()
         && isDrawable(glyphs.get(end)) == isDrawable(glyphs.get(start))
-        && gapOf(gaps, end - 1) == 0) {
+        && line.gapPx(end - 1) == 0) {
       end++;
     }
     return end;
@@ -81,10 +82,6 @@ final class TextPainter {
    */
   private static boolean isDrawable(ShapedText.Glyph glyph) {
     return !glyph.isInvisible() && glyph.face().hasGlyph(glyph.codePoint());
-  }
-
-  private static double gapOf(double[] gaps, int index) {
-    return gaps == null ? 0 : gaps[index];
   }
 
   private static String textOf(List<ShapedText.Glyph> glyphs, int start, int end) {

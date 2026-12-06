@@ -55,10 +55,6 @@ public final class JsonObject {
     return has(key) ? string(key) : fallback;
   }
 
-  public Optional<String> optionalString(String key) {
-    return has(key) ? Optional.of(string(key)) : Optional.empty();
-  }
-
   public double number(String key) {
     Object value = map.get(key);
     if (value instanceof Number number) {

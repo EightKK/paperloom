@@ -32,4 +32,12 @@ public final class Units {
   public static double mmToPt(double mm) {
     return mm * PT_PER_MM;
   }
+
+  /**
+   * 長さを px の整数に丸めた長さ（mm）。Web の印刷は用紙の大きさと余白を px の整数に丸めて領域を決めるので、
+   * flow の帳票の描ける領域とページ番号の位置、文字のベースラインをそろえる原点に使う。
+   */
+  public static double snapToPxMm(double mm) {
+    return pxToMm(Math.round(mmToPx(mm)));
+  }
 }

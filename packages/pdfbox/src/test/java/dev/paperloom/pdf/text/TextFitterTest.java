@@ -3,8 +3,8 @@ package dev.paperloom.pdf.text;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import dev.paperloom.pdf.TestPaths;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +17,7 @@ class TextFitterTest {
   @Test
   void 下限が文字の大きさより大きくても元の大きさより大きくしない() throws IOException {
     // fontPt 4.5 で minFontPt を省いた（既定の 5pt）定義。収まらなくても 4.5pt より大きくしない。
-    Path fonts = fontDirectory();
+    Path fonts = TestPaths.fonts();
     assumeTrue(fonts != null, "書体のフォルダ（PAPERLOOM_FONTS）がないので飛ばす");
     TextStyle style = new TextStyle("gothic", false, 4.5, 1.2, 0);
     List<Double> tried = new ArrayList<>();
@@ -36,14 +36,5 @@ class TextFitterTest {
       assertEquals(4.5, block.style().sizePt());
       assertEquals(true, tried.stream().allMatch(size -> size <= 4.5), "試した大きさ " + tried);
     }
-  }
-
-  private static Path fontDirectory() {
-    String value = System.getenv("PAPERLOOM_FONTS");
-    if (value == null || value.isBlank()) {
-      return null;
-    }
-    Path directory = Path.of(value);
-    return Files.isDirectory(directory) ? directory : null;
   }
 }

@@ -6,6 +6,7 @@ import java.util.Map;
 
 /**
  * 表の行に使う書式（rowStyles）を選ぶ。上から順に確かめ、最初に条件を満たしたものだけを使う。
+ * core の values/row-style.ts と同じ規則。
  */
 public final class RowStyles {
 

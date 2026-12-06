@@ -1,13 +1,14 @@
 package dev.paperloom.pdf.draw;
 
+import dev.paperloom.pdf.barcode.Barcodes;
 import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.TextBlock;
 import dev.paperloom.pdf.text.TextFitter;
 import dev.paperloom.pdf.text.TextStyle;
 import dev.paperloom.pdf.text.Units;
+import dev.paperloom.pdf.values.ComponentText;
 import dev.paperloom.pdf.values.RowStyles;
-import dev.paperloom.pdf.values.ValueFormatter;
 import dev.paperloom.pdf.values.ValueResolver;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,10 +25,13 @@ final class FixedTableDrawer {
 
   /** セルの文字の行の高さ（文字の大きさに対する倍率）。 */
   private static final double CELL_LINE_HEIGHT = 1.15;
-  /** バーコードとセルの縁の間隔（mm）。1次元バーコードは読み取りに要る余白を取る。 */
-  private static final double LINEAR_INSET_X = 2;
-  private static final double SQUARE_INSET_X = 0.8;
-  private static final double INSET_Y = 0.8;
+  /**
+   * バーコードとセルの縁の間隔（mm。vue の layout/fixed-table-barcodes.ts の BARCODE_INSET_MM と同じ）。
+   * 1次元バーコードは、読み取りに要る左右の余白を取る。
+   */
+  private static final double LINEAR_BARCODE_INSET_X_MM = 2;
+  private static final double SQUARE_BARCODE_INSET_X_MM = 0.8;
+  private static final double BARCODE_INSET_Y_MM = 0.8;
 
   private FixedTableDrawer() {}
 
@@ -82,16 +86,11 @@ final class FixedTableDrawer {
     for (Map<String, Object> row : rows) {
       List<CellTexts> cells = new ArrayList<>();
       for (JsonObject column : columns) {
-        Object value = ValueResolver.rowValue(row, column.string("field"));
         String upper =
             column.has("barcode")
-                ? ValueFormatter.formatOnly(value, column.raw("format"), context.formats())
-                : ValueFormatter.format(value, column, context.formats());
-        String lower = null;
-        if (column.has("lower")) {
-          JsonObject cell = column.object("lower");
-          lower = ValueFormatter.format(ValueResolver.rowValue(row, cell.string("field")), cell, context.formats());
-        }
+                ? ComponentText.cellBarcodeValueOf(column, row, context.formats())
+                : ComponentText.cellTextOf(column, row, context.formats());
+        String lower = column.has("lower") ? ComponentText.cellTextOf(column.object("lower"), row, context.formats()) : null;
         cells.add(new CellTexts(upper, lower));
       }
       texts.add(cells);
@@ -192,27 +191,13 @@ final class FixedTableDrawer {
     }
     double padding = Defaults.TABLE_CELL_PADDING_MM;
     double innerWidthPx = Units.mmToPx(Math.max(cell.width() - padding * 2, 0));
+    TextFitter.Layout layout = (size, wrap) -> TextBlock.layout(text, size, context.fonts(), innerWidthPx, wrap, align);
+    // 縮めるセルは text 部品と同じ（wrapShrink は折り返してから縮める。core の CellText と同じ）。縮めないセル（clip）は
+    // 折り返さない（fixedTable のセルの fit に wrap はない）。
     TextBlock block =
-        switch (fit) {
-          case "shrink" ->
-              TextFitter.shrink(
-                  text,
-                  style,
-                  Defaults.SHRINK_MIN_FONT_PT,
-                  context.fonts(),
-                  innerWidthPx,
-                  Units.mmToPx(cell.height()),
-                  align);
-          // 折り返したうえで、セルに収まるまで縮める（core の CellText の wrapShrink と同じ）。
-          case "wrapShrink" ->
-              TextFitter.shrink(
-                  size -> TextBlock.layout(text, size, context.fonts(), innerWidthPx, true, align),
-                  style,
-                  Defaults.SHRINK_MIN_FONT_PT,
-                  innerWidthPx,
-                  Units.mmToPx(cell.height()));
-          default -> TextBlock.layout(text, style, context.fonts(), innerWidthPx, false, align);
-        };
+        "shrink".equals(fit) || "wrapShrink".equals(fit)
+            ? TextFitter.fit(fit, layout, style, Defaults.SHRINK_MIN_FONT_PT, innerWidthPx, Units.mmToPx(cell.height()))
+            : layout.layout(style, false);
     double offsetPx = TextDrawer.verticalOffsetPx("middle", cell.height(), block);
     Canvas canvas = context.canvas();
     canvas.save();
@@ -228,14 +213,14 @@ final class FixedTableDrawer {
       return;
     }
     JsonObject spec = column.object("barcode");
-    boolean square = BarcodeDrawer.isTwoDimensional(spec.string("symbology"));
-    double insetX = square ? SQUARE_INSET_X : LINEAR_INSET_X;
+    boolean square = Barcodes.isTwoDimensional(spec.string("symbology"));
+    double insetX = square ? SQUARE_BARCODE_INSET_X_MM : LINEAR_BARCODE_INSET_X_MM;
     Rect inner =
         new Rect(
             cell.x() + insetX,
-            cell.y() + INSET_Y,
+            cell.y() + BARCODE_INSET_Y_MM,
             cell.width() - insetX * 2,
-            cell.height() - INSET_Y * 2);
+            cell.height() - BARCODE_INSET_Y_MM * 2);
     BarcodeDrawer.draw(spec, text, inner, context);
   }
 
@@ -304,19 +289,11 @@ final class FixedTableDrawer {
     for (int row = 0; row < context.rowsPerPage(); row++) {
       tiers.add(headerHeight + row * rowHeight + rowHeight / 2);
     }
-    for (int start = 0; start < columns.size(); start++) {
-      if (!columns.get(start).has("lower")) {
-        continue;
-      }
-      int end = start;
-      while (end + 1 < columns.size() && columns.get(end + 1).has("lower")) {
-        end++;
-      }
+    for (LowerColumnRun run : LowerColumnRun.of(columns)) {
       for (double y : tiers) {
         ShapeDrawer.gridLine(
-            area.x() + columnXs[start], area.y() + y, area.x() + columnXs[end + 1], area.y() + y, thickness, color, context.canvas());
+            area.x() + columnXs[run.first()], area.y() + y, area.x() + columnXs[run.end()], area.y() + y, thickness, color, context.canvas());
       }
-      start = end;
     }
   }
 }

@@ -3,52 +3,38 @@ package dev.paperloom.pdf.values;
 import dev.paperloom.pdf.json.JsonObject;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 /**
- * 部品の field に書いた参照から値を取り出す。
- *
- * <table>
- *   <tr><th>書き方</th><th>意味</th></tr>
- *   <tr><td>項目名</td><td>印字データの values の項目</td></tr>
- *   <tr><td>$page.number・$page.count</td><td>ページ番号・総ページ数</td></tr>
- *   <tr><td>$page.sum.項目名</td><td>このページの行の合計（頁計）</td></tr>
- *   <tr><td>$page.carriedSum.項目名</td><td>前のページまでの行の合計（繰越）</td></tr>
- *   <tr><td>$list.一覧名.count・$list.一覧名.sum.項目名</td><td>一覧全体の行数・合計</td></tr>
- *   <tr><td>$record.number・$record.count</td><td>何件目か・全件数</td></tr>
- *   <tr><td>$text.名前</td><td>帳票定義の texts の文言</td></tr>
- *   <tr><td>$copy.label・$copy.id・$copy.number・$copy.count</td><td>複写式の部の表示名・名前・何部目か・部数</td></tr>
- * </table>
+ * 部品の field に書いた参照から値を取り出す。core の values/resolve-value.ts と同じ規則。
+ * 参照の書き方は {@link FieldReference}。
  */
 public final class ValueResolver {
 
-  private static final Pattern IDENTIFIER = Pattern.compile("^[A-Za-z][A-Za-z0-9_]*$");
-  private static final Pattern TEXT_LABEL = Pattern.compile("^\\$text\\.([A-Za-z][A-Za-z0-9_]*)$");
-
   private ValueResolver() {}
 
-  /** 参照の値。値がない・文法に合わない参照のときは null。 */
+  /** 参照の値。値がない・文法に合わない参照のときは null（参照の誤りは帳票定義の検証で見つける）。 */
   public static Object resolve(String reference, RenderScope scope) {
-    if (!reference.startsWith("$")) {
-      return IDENTIFIER.matcher(reference).matches() ? scope.values().get(reference) : null;
+    FieldReference parsed = FieldReference.parse(reference);
+    if (parsed == null) {
+      return null;
     }
-    String[] parts = reference.substring(1).split("\\.", -1);
-    return switch (parts[0]) {
-      case "page" -> pageValue(parts, scope);
-      case "list" -> listValue(parts, scope);
-      case "record" -> recordValue(parts, scope);
-      case "text" -> parts.length == 2 ? scope.texts().get(parts[1]) : null;
-      case "copy" -> copyValue(parts, scope);
-      default -> null;
+    return switch (parsed.kind()) {
+      case VALUE -> scope.values().get(parsed.name());
+      case PAGE_NUMBER, PAGE_COUNT, PAGE_IS_LAST, PAGE_SUM, PAGE_CARRIED_SUM -> pageValue(parsed, scope);
+      case LIST_COUNT, LIST_SUM -> listValue(parsed, scope);
+      case RECORD_NUMBER -> scope.record().number();
+      case RECORD_COUNT -> scope.record().count();
+      case TEXT -> scope.texts().get(parsed.name());
+      case COPY -> copyValue(parsed.name(), scope);
     };
   }
 
-  private static Object copyValue(String[] parts, RenderScope scope) {
+  private static Object copyValue(String name, RenderScope scope) {
     RenderScope.CopyScope copy = scope.copy();
-    if (copy == null || parts.length != 2) {
+    if (copy == null) {
       return null;
     }
-    return switch (parts[1]) {
+    return switch (name) {
       case "label" -> copy.label();
       case "id" -> copy.id();
       case "number" -> copy.number();
@@ -62,10 +48,10 @@ public final class ValueResolver {
     return row.get(field);
   }
 
-  /** 固定の文言。「$text.名前」なら texts の文言（なければ空）にする。 */
+  /** 固定の文言。「$text.名前」なら texts の文言（なければ空）にする（core の values/resolve-label.ts と同じ）。 */
   public static String resolveLabel(String label, Map<String, String> texts) {
-    var matcher = TEXT_LABEL.matcher(label);
-    return matcher.matches() ? texts.getOrDefault(matcher.group(1), "") : label;
+    String name = FieldReference.textNameOf(label);
+    return name == null ? label : texts.getOrDefault(name, "");
   }
 
   /** 数値の項目を合計する。数値でない値は数えない。 */
@@ -79,25 +65,18 @@ public final class ValueResolver {
     return total;
   }
 
-  private static Object pageValue(String[] parts, RenderScope scope) {
+  /** $page で始まる参照の値。ページを分ける帳票（page のある scope）でだけ値がある。 */
+  private static Object pageValue(FieldReference reference, RenderScope scope) {
     RenderScope.PageScope page = scope.page();
     if (page == null) {
       return null;
     }
-    if (parts.length == 2) {
-      return switch (parts[1]) {
-        case "number" -> page.number();
-        case "count" -> page.count();
-        case "isLast" -> page.number() == page.count();
-        default -> null;
-      };
-    }
-    if (parts.length != 3) {
-      return null;
-    }
-    return switch (parts[1]) {
-      case "sum" -> sumOf(detailRows(page.rows(), page.list(), scope), parts[2]);
-      case "carriedSum" -> sumOf(detailRows(rowsBefore(page, scope), page.list(), scope), parts[2]);
+    return switch (reference.kind()) {
+      case PAGE_NUMBER -> page.number();
+      case PAGE_COUNT -> page.count();
+      case PAGE_IS_LAST -> page.number() == page.count();
+      case PAGE_SUM -> sumOf(detailRows(page.rows(), page.list(), scope), reference.field());
+      case PAGE_CARRIED_SUM -> sumOf(detailRows(rowsBefore(page, scope), page.list(), scope), reference.field());
       default -> null;
     };
   }
@@ -115,29 +94,13 @@ public final class ValueResolver {
     return rows.stream().filter(row -> Conditions.evaluateRow(condition, row)).toList();
   }
 
-  private static Object listValue(String[] parts, RenderScope scope) {
-    if (parts.length < 3) {
-      return null;
-    }
-    List<Map<String, Object>> rows = detailRows(scope.lists().getOrDefault(parts[1], List.of()), parts[1], scope);
-    if (parts.length == 3 && "count".equals(parts[2])) {
+  private static Object listValue(FieldReference reference, RenderScope scope) {
+    String list = reference.name();
+    List<Map<String, Object>> rows = detailRows(scope.lists().getOrDefault(list, List.of()), list, scope);
+    if (reference.kind() == FieldReference.Kind.LIST_COUNT) {
       return rows.size();
     }
-    if (parts.length == 4 && "sum".equals(parts[2])) {
-      return sumOf(rows, parts[3]);
-    }
-    return null;
-  }
-
-  private static Object recordValue(String[] parts, RenderScope scope) {
-    if (parts.length != 2) {
-      return null;
-    }
-    return switch (parts[1]) {
-      case "number" -> scope.record().number();
-      case "count" -> scope.record().count();
-      default -> null;
-    };
+    return sumOf(rows, reference.field());
   }
 
   private static List<Map<String, Object>> rowsBefore(RenderScope.PageScope page, RenderScope scope) {

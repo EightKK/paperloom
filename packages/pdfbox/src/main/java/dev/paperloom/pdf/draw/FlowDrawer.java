@@ -35,7 +35,7 @@ public final class FlowDrawer {
    * @param heightPx 描ける領域の高さ（px）
    */
   public static List<Page> paginate(JsonObject body, double widthMm, double heightPx, DrawContext context) {
-    double widthPx = LineMetrics.toLayoutUnit(Units.mmToPx(widthMm));
+    double widthPx = LineMetrics.mmToLayoutUnit(widthMm);
     return FlowLayout.paginate(body, widthPx, heightPx, context).stream().map(Page::new).toList();
   }
 
@@ -93,8 +93,8 @@ public final class FlowDrawer {
     String position = pageNumber.string("position");
     double widthMm = Units.pxToMm(widthPx);
     // 用紙の大きさと余白は px の整数に丸めて、余白の領域を決める（Web の印刷と同じ規則）。
-    double paperMm = Units.pxToMm(Math.round(Units.mmToPx(paperWidthMm)));
-    double edgeMm = Units.pxToMm(Math.round(Units.mmToPx(marginMm)));
+    double paperMm = Units.snapToPxMm(paperWidthMm);
+    double edgeMm = Units.snapToPxMm(marginMm);
     double x =
         position.endsWith("left")
             ? edgeMm

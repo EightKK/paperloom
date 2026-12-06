@@ -17,8 +17,20 @@ import org.apache.pdfbox.util.Matrix;
  */
 public final class Canvas {
 
-  /** 角を丸めるときの、円弧をベジェ曲線で近似する係数。 */
+  /** 線の端の形（PDF の線端の様式）：切り落とし。 */
+  public static final int CAP_BUTT = 0;
+  /** 線の端の形：丸（点線の点を丸くする）。 */
+  public static final int CAP_ROUND = 1;
+  /** 線の端の形：線の太さの半分だけ伸ばした四角。 */
+  public static final int CAP_SQUARE = 2;
+
+  /** 角を丸めるときの、円弧をベジェ曲線で近似する係数（svg の SvgShapes と同じ値）。 */
   private static final double KAPPA = 0.5522847498;
+
+  /**
+   * 太字の書体がないときに、字の輪郭に引く線の太さ（文字の大きさに対する比）。字を少し太らせて、太字の代わりにする。
+   */
+  private static final double SYNTHETIC_BOLD_STROKE_EM = 0.03;
 
   private final PDPageContentStream stream;
   private final double pageHeightMm;
@@ -41,9 +53,9 @@ public final class Canvas {
   public void rotate(double cx, double cy, double degrees) {
     run(
         () -> {
-          Matrix matrix = Matrix.getTranslateInstance(px(cx), py(cy));
+          Matrix matrix = Matrix.getTranslateInstance(pdfX(cx), pdfY(cy));
           matrix.concatenate(Matrix.getRotateInstance(Math.toRadians(-degrees), 0, 0));
-          matrix.concatenate(Matrix.getTranslateInstance(-px(cx), -py(cy)));
+          matrix.concatenate(Matrix.getTranslateInstance(-pdfX(cx), -pdfY(cy)));
           stream.transform(matrix);
         });
   }
@@ -107,7 +119,7 @@ public final class Canvas {
    * 線を引く。
    *
    * @param dashMm 破線の長さと間隔（mm）。実線なら空
-   * @param cap 線の端の形（0：切り落とし、1：丸、2：四角）
+   * @param cap 線の端の形（CAP_BUTT・CAP_ROUND・CAP_SQUARE）
    */
   public void line(
       double x1, double y1, double x2, double y2, double widthMm, String color, double[] dashMm, int cap) {
@@ -120,11 +132,11 @@ public final class Canvas {
             dash[index] = (float) Units.mmToPt(dashMm[index]);
           }
           stream.setLineDashPattern(dash, 0);
-          stream.moveTo(px(x1), py(y1));
-          stream.lineTo(px(x2), py(y2));
+          stream.moveTo(pdfX(x1), pdfY(y1));
+          stream.lineTo(pdfX(x2), pdfY(y2));
           stream.stroke();
           stream.setLineDashPattern(new float[0], 0);
-          stream.setLineCapStyle(0);
+          stream.setLineCapStyle(CAP_BUTT);
         });
   }
 
@@ -135,14 +147,14 @@ public final class Canvas {
           stream.saveGraphicsState();
           float sx = pt(rect.width()) / form.getBBox().getWidth();
           float sy = pt(rect.height()) / form.getBBox().getHeight();
-          stream.transform(new Matrix(sx, 0, 0, sy, px(rect.x()), py(rect.bottom())));
+          stream.transform(new Matrix(sx, 0, 0, sy, pdfX(rect.x()), pdfY(rect.bottom())));
           stream.drawForm(form);
           stream.restoreGraphicsState();
         });
   }
 
   public void image(PDImageXObject image, Rect rect) {
-    run(() -> stream.drawImage(image, px(rect.x()), py(rect.bottom()), pt(rect.width()), pt(rect.height())));
+    run(() -> stream.drawImage(image, pdfX(rect.x()), pdfY(rect.bottom()), pt(rect.width()), pt(rect.height())));
   }
 
   /**
@@ -188,10 +200,10 @@ public final class Canvas {
             stream.setCharacterSpacing(pt(letterSpacingMm));
           }
           if (syntheticBold) {
-            setStroke(color, sizePt * 0.03 / Units.PT_PER_MM);
+            setStroke(color, sizePt * SYNTHETIC_BOLD_STROKE_EM / Units.PT_PER_MM);
             stream.setRenderingMode(RenderingMode.FILL_STROKE);
           }
-          Matrix matrix = Matrix.getTranslateInstance(px(x), py(baseline));
+          Matrix matrix = Matrix.getTranslateInstance(pdfX(x), pdfY(baseline));
           if (angleDeg != 0) {
             matrix.concatenate(Matrix.getRotateInstance(Math.toRadians(-angleDeg), 0, 0));
           }
@@ -208,7 +220,7 @@ public final class Canvas {
   }
 
   private void addRect(Rect rect) throws IOException {
-    stream.addRect(px(rect.x()), py(rect.bottom()), pt(rect.width()), pt(rect.height()));
+    stream.addRect(pdfX(rect.x()), pdfY(rect.bottom()), pt(rect.width()), pt(rect.height()));
   }
 
   private void addRoundRect(Rect rect, double radiusMm) throws IOException {
@@ -222,15 +234,15 @@ public final class Canvas {
     double top = rect.y();
     double right = rect.right();
     double bottom = rect.bottom();
-    stream.moveTo(px(left + r), py(top));
-    stream.lineTo(px(right - r), py(top));
-    stream.curveTo(px(right - r + k), py(top), px(right), py(top + r - k), px(right), py(top + r));
-    stream.lineTo(px(right), py(bottom - r));
-    stream.curveTo(px(right), py(bottom - r + k), px(right - r + k), py(bottom), px(right - r), py(bottom));
-    stream.lineTo(px(left + r), py(bottom));
-    stream.curveTo(px(left + r - k), py(bottom), px(left), py(bottom - r + k), px(left), py(bottom - r));
-    stream.lineTo(px(left), py(top + r));
-    stream.curveTo(px(left), py(top + r - k), px(left + r - k), py(top), px(left + r), py(top));
+    stream.moveTo(pdfX(left + r), pdfY(top));
+    stream.lineTo(pdfX(right - r), pdfY(top));
+    stream.curveTo(pdfX(right - r + k), pdfY(top), pdfX(right), pdfY(top + r - k), pdfX(right), pdfY(top + r));
+    stream.lineTo(pdfX(right), pdfY(bottom - r));
+    stream.curveTo(pdfX(right), pdfY(bottom - r + k), pdfX(right - r + k), pdfY(bottom), pdfX(right - r), pdfY(bottom));
+    stream.lineTo(pdfX(left + r), pdfY(bottom));
+    stream.curveTo(pdfX(left + r - k), pdfY(bottom), pdfX(left), pdfY(bottom - r + k), pdfX(left), pdfY(bottom - r));
+    stream.lineTo(pdfX(left), pdfY(top + r));
+    stream.curveTo(pdfX(left), pdfY(top + r - k), pdfX(left + r - k), pdfY(top), pdfX(left + r), pdfY(top));
     stream.closePath();
   }
 
@@ -245,11 +257,13 @@ public final class Canvas {
     stream.setLineWidth(pt(widthMm));
   }
 
-  private float px(double xMm) {
+  /** 用紙の左端からの位置（mm）を、PDF の座標（左下が原点の pt）の x にする。 */
+  private float pdfX(double xMm) {
     return pt(xMm);
   }
 
-  private float py(double yMm) {
+  /** 用紙の上端からの位置（mm）を、PDF の座標（左下が原点の pt。上が正）の y にする。 */
+  private float pdfY(double yMm) {
     return pt(pageHeightMm - yMm);
   }
 

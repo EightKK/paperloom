@@ -5,13 +5,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 1ページ（ラベル用紙では1枚のラベル）を描くときに参照できる値の集まり。
+ * 1ページ（ラベル用紙では1枚のラベル）を描くときに参照できる値の集まり。core の values/render-scope.ts と同じもの。
  *
  * @param values 1枚に1つずつある項目の値
  * @param lists 明細などの一覧
  * @param texts 帳票定義の texts（名前を付けた文言）
  * @param record まとめて印刷するときの、何件目か（1から）と全件数
- * @param page ページの情報（flow の帳票では描くページが決まってから設定する）
+ * @param page ページの情報。flow の帳票では null（改ページは描くときに決まるので、$page の参照は使えない。
+ *     ページ番号は FlowDrawer が用紙の余白に描く）
  * @param copy 複写式（copies）の帳票で、いま描いている部。copies がなければ null
  * @param detailConditions 一覧の名前と、その一覧の明細の行の条件（inputs.lists の detailWhen）。
  *     条件のある一覧は、満たす行だけを合計と件数に数える
@@ -34,11 +35,6 @@ public record RenderScope(
       PageScope page,
       CopyScope copy) {
     this(values, lists, texts, record, page, copy, Map.of());
-  }
-
-  /** ページの情報を差し替えた scope。 */
-  public RenderScope withPage(PageScope newPage) {
-    return new RenderScope(values, lists, texts, record, newPage, copy, detailConditions);
   }
 
   /**

@@ -1,10 +1,6 @@
 package dev.paperloom.pdf.validation;
 
 import dev.paperloom.pdf.json.Json;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -47,14 +43,7 @@ final class SchemaValidator {
 
   @SuppressWarnings("unchecked")
   private static Map<String, Object> load(String resource) {
-    try (InputStream input = SchemaValidator.class.getResourceAsStream(resource)) {
-      if (input == null) {
-        throw new IllegalStateException("スキーマ " + resource + " がありません");
-      }
-      return (Map<String, Object>) Json.parse(new String(input.readAllBytes(), StandardCharsets.UTF_8));
-    } catch (IOException error) {
-      throw new UncheckedIOException(error);
-    }
+    return (Map<String, Object>) Json.readResource(SchemaValidator.class, resource);
   }
 
   List<Issue> validate(Object instance) {

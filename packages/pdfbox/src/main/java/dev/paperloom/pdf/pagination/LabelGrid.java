@@ -4,7 +4,7 @@ import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.json.JsonObject;
 
 /**
- * ラベル用紙の面の並び。
+ * ラベル用紙の面の並び。core の definition/geometry.ts の labelPositionOf・labelPitchOf と同じ計算。
  *
  * @param pitchXMm 左のラベルの左端から、右隣のラベルの左端までの距離
  * @param pitchYMm 上のラベルの上端から、下のラベルの上端までの距離
@@ -47,5 +47,12 @@ public record LabelGrid(
     int column = down ? index / rows : index % columns;
     int row = down ? index % rows : index / columns;
     return new double[] {offsetXMm + column * pitchXMm, offsetYMm + row * pitchYMm};
+  }
+
+  /** 全部の面を囲む範囲の右端と下端 [x, y]。描ける領域の左上からの距離（core の labelGridExtentOf と同じ）。 */
+  public double[] extentMm() {
+    // 最後の面は、並べる順によらず右下の面になる。
+    double[] last = positionOf(perSheet() - 1);
+    return new double[] {last[0] + labelWidthMm, last[1] + labelHeightMm};
   }
 }

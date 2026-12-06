@@ -4,11 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import dev.paperloom.pdf.PaperloomPdf;
+import dev.paperloom.pdf.TestPaths;
 import dev.paperloom.pdf.definition.FormData;
 import dev.paperloom.pdf.definition.FormDefinition;
 import dev.paperloom.pdf.json.Json;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -31,7 +31,7 @@ class InvisibleCharactersTest {
 
   @BeforeEach
   void setUp() {
-    fonts = fontDirectory();
+    fonts = TestPaths.fonts();
     assumeTrue(fonts != null, "書体のフォルダ（PAPERLOOM_FONTS）がないので飛ばす");
   }
 
@@ -73,14 +73,5 @@ class InvisibleCharactersTest {
     assertEquals(true, INVISIBLE.codePoints().allMatch(InvisibleCharacters::contains));
     assertEquals(false, InvisibleCharacters.contains('-'));
     assertEquals(false, InvisibleCharacters.contains(0x2065));
-  }
-
-  private static Path fontDirectory() {
-    String value = System.getenv("PAPERLOOM_FONTS");
-    if (value == null || value.isBlank()) {
-      return null;
-    }
-    Path directory = Path.of(value);
-    return Files.isDirectory(directory) ? directory : null;
   }
 }

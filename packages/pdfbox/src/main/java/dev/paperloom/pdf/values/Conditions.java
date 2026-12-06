@@ -6,7 +6,8 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
- * 部品を表示する条件（when）と、表の行の書式（rowStyles）の条件を判定する。
+ * 部品を表示する条件（when）と、表の行の書式（rowStyles）の条件を判定する。core の values/evaluate-condition.ts・
+ * row-condition.ts・condition-evaluator.ts と同じ規則。
  */
 public final class Conditions {
 
