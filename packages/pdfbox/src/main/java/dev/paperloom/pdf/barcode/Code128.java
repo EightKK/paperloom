@@ -31,11 +31,12 @@ final class Code128 {
 
   static Barcode encode(String value) {
     List<Integer> items = new ArrayList<>();
-    for (char character : value.toCharArray()) {
+    // 1文字ずつ（コードポイントで）読む。char で読むと、𠮷 のような文字の片割れだけを知らせてしまう。
+    for (int character : value.codePoints().toArray()) {
       if (character > 127) {
-        throw new BarcodeException("Code 128 に使えない文字です（" + character + "）。ASCII の文字だけを使えます");
+        throw new BarcodeException("Code 128 に使えない文字です（" + Character.toString(character) + "）。ASCII の文字だけを使えます");
       }
-      items.add((int) character);
+      items.add(character);
     }
     return symbol(items);
   }

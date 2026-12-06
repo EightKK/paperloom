@@ -29,7 +29,9 @@ final class Codabar {
       int index = ALPHABET.indexOf(character);
       boolean isEdge = position == 0 || position == value.length() - 1;
       if (index < 0 || (!isEdge && START_STOP.indexOf(character) >= 0)) {
-        throw new BarcodeException("NW-7 に使えない文字です（" + character + "）。数字と - $ : / . + を使えます");
+        // 𠮷 のような文字は、片割れ（char）ではなく文字の全体を知らせる。
+        throw new BarcodeException(
+            "NW-7 に使えない文字です（" + Character.toString(value.codePointAt(position)) + "）。数字と - $ : / . + を使えます");
       }
       StringBuilder widths = new StringBuilder();
       for (int bit = 6; bit >= 0; bit--) {

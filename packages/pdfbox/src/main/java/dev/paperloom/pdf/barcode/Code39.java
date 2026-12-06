@@ -22,12 +22,14 @@ final class Code39 {
   static Barcode encode(String value) {
     BarBuilder builder = new BarBuilder();
     append(builder, '*');
-    for (char character : value.toCharArray()) {
+    // 1文字ずつ（コードポイントで）読む。char で読むと、𠮷 のような文字の片割れだけを知らせてしまう。
+    for (int character : value.codePoints().toArray()) {
       int index = ALPHABET.indexOf(character);
       if (index < 0 || character == '*') {
-        throw new BarcodeException("Code 39 に使えない文字です（" + character + "）。数字・英大文字・- . 空白 $ / + % を使えます");
+        throw new BarcodeException(
+            "Code 39 に使えない文字です（" + Character.toString(character) + "）。数字・英大文字・- . 空白 $ / + % を使えます");
       }
-      append(builder, character);
+      append(builder, (char) character);
     }
     append(builder, '*');
     return builder.build();
