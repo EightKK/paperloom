@@ -1,20 +1,19 @@
 import type { FormDefinition } from '../definition/form-definition.js';
 import type { FieldSpec } from '../definition/inputs.js';
+import { describeField, headerOf, pascalCaseOf, titleOf } from './generate-types-common.js';
+import { isJavaPackageName } from './java-names.js';
 import {
-  describeField,
-  headerOf,
-  listLabelOf,
-  pascalCaseOf,
-  rowTypeNamesOf,
-  titleOf,
-  uniqueName,
-} from './generate-types-common.js';
-import { isJavaPackageName, JAVA_RESERVED } from './java-names.js';
+  listPlansOf,
+  nameIn,
+  recordPlanOf,
+  type ListPlan,
+  type RecordPlan,
+} from './java-record-plan.js';
 
 /**
  * 帳票定義の inputs から、印字データの Java の record を作る（npm run generate-types の --java）。
- * 項目・一覧の名前は英字で始まれば何でも書けるので、Java で使えない名前や、生成する名前と重なる名前は、
- * 後ろに _ を付けて部品の名前にする。印字データのキーには、元の名前を使う。
+ * record と部品の名前は java-record-plan.ts で決め、ここではその名前で Java のコードを書く。
+ * 印字データのキーには、項目・一覧の元の名前を使う。
  */
 
 const JAVA_TYPES: Readonly<Record<FieldSpec['type'], string>> = {
@@ -22,9 +21,6 @@ const JAVA_TYPES: Readonly<Record<FieldSpec['type'], string>> = {
   number: 'Number',
   date: 'LocalDate',
 };
-
-/** 1件の record の部品（values）と、引数のないメソッド（toFormData）。一覧の部品の名前はこれと重ねない。 */
-const DATA_RECORD_MEMBERS = ['values', 'toFormData'];
 
 /**
  * Paperloom の FormData。帳票の id が form だと、作る record の名前も FormData になるので、
@@ -35,24 +31,6 @@ const PAPERLOOM_FORM_DATA = 'dev.paperloom.pdf.definition.FormData';
 export interface JavaTypeOptions {
   /** パッケージの名前（例：com.example.forms）。Java のパッケージの名前でなければ例外にする。 */
   readonly packageName: string;
-}
-
-/** 作る record 1つ分（Values か、一覧の1行）。 */
-interface RecordPlan {
-  readonly typeName: string;
-  readonly comment: string;
-  readonly fields: readonly (readonly [string, FieldSpec])[];
-  /** 項目名から部品の名前。 */
-  readonly names: ReadonlyMap<string, string>;
-}
-
-/** 一覧1つ分。 */
-interface ListPlan {
-  readonly list: string;
-  readonly label: string;
-  /** 1件の record での、この一覧の部品の名前。 */
-  readonly component: string;
-  readonly row: RecordPlan;
 }
 
 /**
@@ -95,42 +73,6 @@ export function generateJavaRecord(definition: FormDefinition, options: JavaType
     '',
   ];
   return lines.join('\n');
-}
-
-/** 項目名から部品の名前への対応（帳票定義の順に決める）。 */
-function componentNamesOf(
-  keys: readonly string[],
-  used: readonly string[] = [],
-): ReadonlyMap<string, string> {
-  const taken = new Set(used);
-  return new Map(keys.map((key) => [key, uniqueName(key, taken, JAVA_RESERVED)]));
-}
-
-function nameIn(names: ReadonlyMap<string, string>, key: string): string {
-  return names.get(key) ?? key;
-}
-
-function recordPlanOf(
-  typeName: string,
-  comment: string,
-  fields: Readonly<Record<string, FieldSpec>>,
-): RecordPlan {
-  const entries = Object.entries(fields);
-  const names = componentNamesOf(entries.map(([key]) => key));
-  return { typeName, comment, fields: entries, names };
-}
-
-function listPlansOf(definition: FormDefinition): ListPlan[] {
-  const lists = Object.entries(definition.inputs.lists ?? {});
-  const keys = lists.map(([list]) => list);
-  const components = componentNamesOf(keys, DATA_RECORD_MEMBERS);
-  const rowTypes = rowTypeNamesOf('', keys);
-  return lists.map(([list, spec]) => ({
-    list,
-    label: listLabelOf(spec, list),
-    component: nameIn(components, list),
-    row: recordPlanOf(nameIn(rowTypes, list), `${listLabelOf(spec, list)}の1行。`, spec.fields),
-  }));
 }
 
 /** パッケージ・作ったことの説明・import。 */
