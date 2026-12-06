@@ -1,9 +1,9 @@
-import { cpSync, createReadStream, statSync } from 'node:fs';
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import { extname, join, relative, resolve } from 'node:path';
+import { cpSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig, type Plugin } from 'vite';
+import { createFormsMiddleware } from './forms-middleware.js';
 
 /**
  * ライブラリは、ビルドした dist ではなくソースを直接読み込む。
@@ -19,29 +19,6 @@ const FORMS_DIRECTORY = fileURLToPath(new URL('../forms/', import.meta.url));
 /** サーバ（backend）の場所。開発中は /api をここへ中継する。 */
 const BACKEND = process.env['BUSINESS_APP_BACKEND'] ?? 'http://localhost:8080';
 
-const CONTENT_TYPES: Readonly<Record<string, string>> = {
-  '.json': 'application/json',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-};
-
-/** 帳票の置き場のファイルを /forms/ で返す。置き場の外のファイルは返さない。 */
-function serveForms(request: IncomingMessage, response: ServerResponse, next: () => void): void {
-  const path = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
-  const file = resolve(FORMS_DIRECTORY, `.${path}`);
-  const inside = !relative(FORMS_DIRECTORY, file).startsWith('..');
-  if (!inside || !statSync(file, { throwIfNoEntry: false })?.isFile()) {
-    next();
-    return;
-  }
-  response.setHeader('content-type', CONTENT_TYPES[extname(file)] ?? 'application/octet-stream');
-  response.setHeader('cache-control', 'no-cache');
-  createReadStream(file).pipe(response);
-}
-
 /**
  * 帳票の置き場（examples/business-app/forms）を、画面から /forms/ で読めるようにする。
  * 開発中はそのまま返し、ビルドでは dist/forms に写す（サーバがなくても帳票の見本を開けるように）。
@@ -54,7 +31,7 @@ function sharedForms(): Plugin {
       outDirectory = resolve(config.root, config.build.outDir);
     },
     configureServer(server) {
-      server.middlewares.use('/forms', serveForms);
+      server.middlewares.use('/forms', createFormsMiddleware(FORMS_DIRECTORY));
     },
     closeBundle() {
       cpSync(FORMS_DIRECTORY, join(outDirectory, 'forms'), { recursive: true });
