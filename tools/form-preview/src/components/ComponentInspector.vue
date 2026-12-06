@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, type PropType } from 'vue';
-import { fontNameOf } from '../inspect/describe-component.js';
+import { formatBoxMm, formatGeometry } from '../inspect/format.js';
+import { ALIGN_LABELS, FIT_LABELS, fontNameOf } from '../inspect/labels.js';
 import { countCharacters, formatCapacity, formatCharacterCount } from '../inspect/text-capacity.js';
 import type { SelectedComponent } from '../overlay-options.js';
 
@@ -9,28 +10,6 @@ const props = defineProps({
   selected: { type: Object as PropType<SelectedComponent>, default: undefined },
 });
 
-const FIT_LABELS: Readonly<Record<string, string>> = {
-  wrap: '折り返す（wrap）',
-  shrink: '1行のまま縮小（shrink）',
-  clip: '1行のまま切る（clip）',
-  wrapShrink: '折り返してから縮小（wrapShrink）',
-};
-
-const ALIGN_LABELS: Readonly<Record<string, string>> = {
-  left: '左',
-  center: '中央',
-  right: '右',
-  distribute: '均等割付',
-};
-
-const GEOMETRY_LABELS: Readonly<Record<string, string>> = {
-  xMm: 'x',
-  yMm: 'y',
-  widthMm: '幅',
-  heightMm: '高さ',
-  weight: '比率',
-};
-
 const item = computed(() => props.selected?.item);
 const summary = computed(() => item.value?.summary);
 const textCount = computed(() =>
@@ -38,16 +17,10 @@ const textCount = computed(() =>
     ? undefined
     : formatCharacterCount(countCharacters(item.value.text)),
 );
-const geometryText = computed(() =>
-  Object.entries(summary.value?.geometry ?? {})
-    .map(([key, value]) => `${GEOMETRY_LABELS[key] ?? key} ${value}`)
-    .join(' / '),
-);
+const geometryText = computed(() => formatGeometry(summary.value?.geometry ?? {}));
 const drawnText = computed(() => {
   const box = item.value?.boxMm;
-  if (box === undefined) return '';
-  const fixed = (value: number) => value.toFixed(1);
-  return `左上 ${fixed(box.x)}, ${fixed(box.y)} / 幅 ${fixed(box.width)} × 高さ ${fixed(box.height)}`;
+  return box === undefined ? '' : formatBoxMm(box);
 });
 function columnCapacityText(index: number): string | undefined {
   const capacity = item.value?.columnCapacities[index];
@@ -131,7 +104,7 @@ const json = computed(() => JSON.stringify(summary.value?.json ?? {}, null, 2));
             <template v-if="summary.textStyle.bold"> · 太字</template>
             · {{ FIT_LABELS[summary.textStyle.fit] }}
             <template v-if="summary.type === 'text'">
-              · {{ ALIGN_LABELS[summary.textStyle.align] ?? summary.textStyle.align }}揃え
+              · {{ ALIGN_LABELS[summary.textStyle.align] }}揃え
             </template>
             <template v-if="summary.textStyle.isVertical"> · 縦書き</template>
           </dd>

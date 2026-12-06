@@ -1,19 +1,37 @@
-import { onBeforeUnmount, ref, watch } from 'vue';
+import { onBeforeUnmount, ref, type Ref } from 'vue';
 import {
   clampPaneWidth,
   draggedPaneWidth,
   PANE_KEY_STEP_PX,
   parseSavedWidth,
 } from './pane-width.js';
+import { usePersistedRef } from './use-persisted-ref.js';
+
+/** 欄の幅と、境目（PaneSplitter.vue）の操作。 */
+export interface PaneWidthControl {
+  /** 欄の幅（px）。 */
+  readonly width: Readonly<Ref<number>>;
+  /** 境目をドラッグしている間 true。 */
+  readonly isDragging: Readonly<Ref<boolean>>;
+  readonly startDrag: (event: PointerEvent) => void;
+  readonly onKeydown: (event: KeyboardEvent) => void;
+  /** 既定の幅に戻す。 */
+  readonly reset: () => void;
+}
 
 /**
  * 欄の幅を、境目のドラッグ（またはキーボードの ←→）で変える。幅は次に開いたときのために覚えておく。
  * 境目をダブルクリックすると既定の幅に戻す。
  */
-export function usePaneWidth(storageKey: string, defaultPx: number, side: 'left' | 'right') {
-  const width = ref(parseSavedWidth(localStorage.getItem(storageKey), defaultPx, innerWidth));
+export function usePaneWidth(
+  storageKey: string,
+  defaultPx: number,
+  side: 'left' | 'right',
+): PaneWidthControl {
+  const width = usePersistedRef(storageKey, (saved) =>
+    parseSavedWidth(saved, defaultPx, innerWidth),
+  );
   const isDragging = ref(false);
-  watch(width, (value) => localStorage.setItem(storageKey, String(value)));
 
   function startDrag(event: PointerEvent): void {
     if (event.button !== 0) return;

@@ -1,15 +1,20 @@
 <script setup lang="ts">
-import { computed, reactive, ref, shallowRef, watch } from 'vue';
+import { computed, reactive, ref, shallowRef } from 'vue';
 import ComponentInspector from './components/ComponentInspector.vue';
 import FileList from './components/FileList.vue';
 import FormCard from './components/FormCard.vue';
+import PaneSplitter from './components/PaneSplitter.vue';
+import { selectedEntriesOf, toggleSelection } from './form-selection.js';
 import {
   DEFAULT_OVERLAY_OPTIONS,
   type OverlayOptions,
   type SelectedComponent,
 } from './overlay-options.js';
 import { usePaneWidth } from './use-pane-width.js';
+import { usePersistedRef } from './use-persisted-ref.js';
 import { usePreviewSource } from './use-preview-source.js';
+import { useSavedSelection } from './use-saved-selection.js';
+import { parseSavedZoom, ZOOM_RANGE } from './zoom.js';
 
 /**
  * 帳票プレビューの画面。左に帳票定義の一覧、中央に選んだ帳票を並べ、右に選んだ部品の詳しい情報を出す。
@@ -18,14 +23,16 @@ const { source, index, revision, isLoading, hasServer, error, connectServer, ope
   usePreviewSource();
 
 const STORAGE_PREFIX = 'paperloom-preview';
-const ZOOM_RANGE = { min: 0.25, max: 1.5, step: 0.05 } as const;
-const DEFAULT_ZOOM = 0.6;
 
-const zoom = ref(Number(localStorage.getItem(`${STORAGE_PREFIX}:zoom`)) || DEFAULT_ZOOM);
+const zoom = usePersistedRef(`${STORAGE_PREFIX}:zoom`, parseSavedZoom);
 const options = reactive<{ -readonly [K in keyof OverlayOptions]: OverlayOptions[K] }>({
   ...DEFAULT_OVERLAY_OPTIONS,
 });
-const selectedPaths = ref<string[]>([]);
+// 選んだ帳票は置き場ごとに覚えておき、開き直したときに同じ帳票を並べる。
+const selectedPaths = useSavedSelection(
+  () => `${STORAGE_PREFIX}:selected:${source.value?.name ?? ''}`,
+  index,
+);
 const selected = shallowRef<SelectedComponent>();
 const showsFiles = ref(true);
 const showsInspector = ref(true);
@@ -37,43 +44,15 @@ const layoutStyle = computed(() => ({
   '--inspector-width': showsInspector.value ? `${inspectorPane.width.value}px` : '0px',
 }));
 const isResizing = computed(() => filesPane.isDragging.value || inspectorPane.isDragging.value);
-const SPLITTER_TITLE = 'ドラッグで幅を変える（ダブルクリックで元の幅に戻す）';
 const fileInput = ref<HTMLInputElement>();
 const folderInput = ref<HTMLInputElement>();
 
-// 選んだ帳票は置き場ごとに覚えておき、開き直したときに同じ帳票を並べる。
-const selectionKey = computed(() => `${STORAGE_PREFIX}:selected:${source.value?.name ?? ''}`);
-watch(index, (current) => {
-  if (current === undefined) return;
-  const saved = parseSaved(localStorage.getItem(selectionKey.value));
-  const known = new Set(current.definitions.map((entry) => entry.path));
-  const kept = (selectedPaths.value.length > 0 ? selectedPaths.value : saved).filter((path) =>
-    known.has(path),
-  );
-  selectedPaths.value = kept;
-});
-watch(selectedPaths, (paths) => localStorage.setItem(selectionKey.value, JSON.stringify(paths)));
-watch(zoom, (value) => localStorage.setItem(`${STORAGE_PREFIX}:zoom`, String(value)));
-
-function parseSaved(text: string | null): string[] {
-  try {
-    const value: unknown = JSON.parse(text ?? '[]');
-    return Array.isArray(value) ? value.filter((item) => typeof item === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
 const selectedEntries = computed(() =>
-  selectedPaths.value.flatMap(
-    (path) => index.value?.definitions.find((entry) => entry.path === path) ?? [],
-  ),
+  selectedEntriesOf(selectedPaths.value, index.value?.definitions ?? []),
 );
 
 function toggle(path: string): void {
-  selectedPaths.value = selectedPaths.value.includes(path)
-    ? selectedPaths.value.filter((item) => item !== path)
-    : [...selectedPaths.value, path];
+  selectedPaths.value = toggleSelection(selectedPaths.value, path);
 }
 
 function onFilesChosen(event: Event): void {
@@ -184,19 +163,12 @@ function openFolderPicker(): void {
           : 'JSON ファイルをここにドロップするか、上のボタンで開いてください。'
       }}
     </div>
-    <div
+    <PaneSplitter
       v-if="showsFiles"
-      class="splitter splitter--files"
-      role="separator"
-      aria-orientation="vertical"
-      aria-label="帳票定義の一覧の幅"
-      :aria-valuenow="filesPane.width.value"
-      tabindex="0"
-      :title="SPLITTER_TITLE"
-      @pointerdown="filesPane.startDrag"
-      @keydown="filesPane.onKeydown"
-      @dblclick="filesPane.reset"
-    ></div>
+      class="splitter--files"
+      :pane="filesPane"
+      label="帳票定義の一覧の幅"
+    />
     <main class="app__cards" @click="selected = undefined">
       <p v-if="error" class="card__error">{{ error }}</p>
       <div v-if="index && selectedEntries.length === 0" class="app__hint">
@@ -219,19 +191,12 @@ function openFolderPicker(): void {
         />
       </template>
     </main>
-    <div
+    <PaneSplitter
       v-if="showsInspector"
-      class="splitter splitter--inspector"
-      role="separator"
-      aria-orientation="vertical"
-      aria-label="部品の詳しい情報の幅"
-      :aria-valuenow="inspectorPane.width.value"
-      tabindex="0"
-      :title="SPLITTER_TITLE"
-      @pointerdown="inspectorPane.startDrag"
-      @keydown="inspectorPane.onKeydown"
-      @dblclick="inspectorPane.reset"
-    ></div>
+      class="splitter--inspector"
+      :pane="inspectorPane"
+      label="部品の詳しい情報の幅"
+    />
     <ComponentInspector class="app__inspector" :selected="selected" />
   </div>
 </template>

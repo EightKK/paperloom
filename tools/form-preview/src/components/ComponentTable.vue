@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, type PropType } from 'vue';
 import { componentRowsOf } from '../inspect/component-rows.js';
+import { formatBoxMmShort } from '../inspect/format.js';
 import type { OverlayItem } from '../inspect/measure-sheet.js';
 import { contentNameOf } from '../inspect/overlay-label.js';
 
@@ -14,11 +15,6 @@ const props = defineProps({
 const emit = defineEmits<{ select: [item: OverlayItem] }>();
 
 const rows = computed(() => componentRowsOf(props.items));
-
-function placeOf(item: OverlayItem): string {
-  const { x, y, width, height } = item.boxMm;
-  return `${x.toFixed(1)}, ${y.toFixed(1)} / ${width.toFixed(1)}×${height.toFixed(1)}`;
-}
 
 function referenceOf(item: OverlayItem): string {
   const content = item.summary.content;
@@ -55,7 +51,7 @@ function referenceOf(item: OverlayItem): string {
             referenceOf(row.item)
           }}</code>
         </td>
-        <td class="component-table__number">{{ placeOf(row.item) }}</td>
+        <td class="component-table__number">{{ formatBoxMmShort(row.item.boxMm) }}</td>
         <td>
           <template v-if="row.item.summary.textStyle">
             {{ row.item.summary.textStyle.fontPt }}pt

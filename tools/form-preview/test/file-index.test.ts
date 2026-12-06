@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { classifyJson } from '../src/forms/classify-json.js';
-import { dataOptionsOf, defaultDataKeyOf } from '../src/forms/data-options.js';
+import { dataOptionsOf, defaultDataKeyOf, optgroupsOf } from '../src/forms/data-options.js';
 import { assetBaseOf, buildFileIndex, dataCandidatesOf } from '../src/forms/file-index.js';
 import { directoryOf, fileNameOf, joinPath } from '../src/sources/relative-path.js';
 
@@ -112,6 +112,17 @@ describe('dataOptionsOf', () => {
 
   it('候補がなければ見本を選ぶ', () => {
     expect(defaultDataKeyOf(dataOptionsOf([], index.dataFiles))).toBe('sample:label');
+  });
+
+  it('選択肢の欄は候補・見本・ほかのデータの順に並べ、選択肢のない欄は出さない', () => {
+    const labelsOf = (candidates: readonly string[], dataFiles: readonly string[]) =>
+      optgroupsOf(dataOptionsOf(candidates, dataFiles)).map((optgroup) => optgroup.label);
+    expect(labelsOf(['forms/data/batch.json'], index.dataFiles)).toEqual([
+      'この帳票のデータ',
+      '見本（inputs から作る）',
+      'ほかのデータ',
+    ]);
+    expect(labelsOf([], [])).toEqual(['見本（inputs から作る）']);
   });
 });
 

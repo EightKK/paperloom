@@ -55,6 +55,22 @@ export function defaultDataKeyOf(groups: DataOptionGroups): string {
   return (groups.candidates[0] ?? SAMPLES[0])?.key ?? 'sample:label';
 }
 
+/** 選択肢の欄（select の optgroup）1つ。 */
+export interface DataOptgroup {
+  readonly label: string;
+  readonly options: readonly DataOption[];
+}
+
+/** 画面に出す順の選択肢の欄。選択肢のない欄は出さない。 */
+export function optgroupsOf(groups: DataOptionGroups): DataOptgroup[] {
+  const optgroups: DataOptgroup[] = [
+    { label: 'この帳票のデータ', options: groups.candidates },
+    { label: '見本（inputs から作る）', options: groups.samples },
+    { label: 'ほかのデータ', options: groups.others },
+  ];
+  return optgroups.filter((optgroup) => optgroup.options.length > 0);
+}
+
 export function findDataOption(groups: DataOptionGroups, key: string): DataOption | undefined {
   return [...groups.candidates, ...groups.samples, ...groups.others].find(
     (option) => option.key === key,

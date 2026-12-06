@@ -42,7 +42,7 @@ const groups = computed(() => {
       </button>
     </div>
     <p v-if="index.definitions.length === 0" class="file-list__empty">
-      帳票定義（formatVersion と body を持つ JSON）が見つかりません。
+      帳票定義（formatVersion と、body か extends を持つ JSON）が見つかりません。
     </p>
     <section v-for="group in groups" :key="group.folder" class="file-list__group">
       <h3 class="file-list__folder">{{ group.folder || '（直下）' }}</h3>

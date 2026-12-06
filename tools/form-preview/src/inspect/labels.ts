@@ -1,0 +1,57 @@
+import { FONTS, type ComponentType, type FontKey } from '@paperloom/core';
+import type { GeometryKey } from './describe-component.js';
+import type { TextAlign, TextFit } from './text-style-summary.js';
+
+/**
+ * 帳票定義の値（部品の種類・収め方・揃えなど）を、画面に出す日本語の名前にする表。
+ */
+
+/** 部品の種類の名前。 */
+export const TYPE_LABELS: Readonly<Record<ComponentType, string>> = {
+  box: '座標の領域',
+  stack: '縦並び',
+  row: '横並び',
+  text: '文字',
+  line: '線',
+  rect: '四角形',
+  rule: '横線',
+  spacer: '空白',
+  image: '画像',
+  barcode: 'バーコード',
+  table: '表',
+  fixedTable: '固定行数の表',
+};
+
+/** 文字の収め方（fit）。定義に書く値も添える。 */
+export const FIT_LABELS: Readonly<Record<TextFit, string>> = {
+  wrap: '折り返す（wrap）',
+  shrink: '1行のまま縮小（shrink）',
+  clip: '1行のまま切る（clip）',
+  wrapShrink: '折り返してから縮小（wrapShrink）',
+};
+
+/** 横方向の揃え（align）。 */
+export const ALIGN_LABELS: Readonly<Record<TextAlign, string>> = {
+  left: '左',
+  center: '中央',
+  right: '右',
+  distribute: '均等割付',
+};
+
+/** 定義に書く位置と大きさの項目。 */
+export const GEOMETRY_LABELS: Readonly<Record<GeometryKey, string>> = {
+  xMm: 'x',
+  yMm: 'y',
+  widthMm: '幅',
+  heightMm: '高さ',
+  weight: '比率',
+};
+
+/**
+ * 書体の表示名。
+ *
+ * @example fontNameOf('gothic') // 'BIZ UDGothic'
+ */
+export function fontNameOf(font: FontKey): string {
+  return FONTS[font].family;
+}

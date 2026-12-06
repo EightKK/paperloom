@@ -2,15 +2,23 @@
 import type { Issue } from '@paperloom/core';
 import { PaperloomDocument, type AssetResolver } from '@paperloom/vue';
 import { computed, ref, shallowRef, watch, type PropType } from 'vue';
-import { dataOptionsOf, defaultDataKeyOf, findDataOption } from '../forms/data-options.js';
+import {
+  dataOptionsOf,
+  defaultDataKeyOf,
+  findDataOption,
+  optgroupsOf,
+} from '../forms/data-options.js';
 import {
   assetBaseOf,
   dataCandidatesOf,
   type DefinitionEntry,
   type FileIndex,
 } from '../forms/file-index.js';
+import { formSummaryOf } from '../forms/form-summary.js';
 import { loadPreview, type LoadedPreview } from '../forms/load-preview.js';
 import { measureDocument, type OverlayItem } from '../inspect/measure-sheet.js';
+import { VUE_DOM } from '../inspect/vue-dom.js';
+import { createLatestRunner } from '../latest-runner.js';
 import type { OverlayOptions, SelectedComponent } from '../overlay-options.js';
 import type { FileSource } from '../sources/file-source.js';
 import { joinPath } from '../sources/relative-path.js';
@@ -36,28 +44,25 @@ const emit = defineEmits<{ select: [selected: SelectedComponent]; close: [] }>()
 const dataGroups = computed(() =>
   dataOptionsOf(dataCandidatesOf(props.entry.path, props.index), props.index.dataFiles),
 );
+const optgroups = computed(() => optgroupsOf(dataGroups.value));
 const dataKey = ref(defaultDataKeyOf(dataGroups.value));
 const loaded = shallowRef<LoadedPreview>();
 const loadError = ref<string>();
-let loadCount = 0;
+// 印字データを選び直したり保存したりして続けて読み込むと、前の読み込みが後から終わることがある。
+const runLatest = createLatestRunner();
 
 async function load(): Promise<void> {
-  const current = ++loadCount;
   const option = findDataOption(dataGroups.value, dataKey.value);
-  try {
-    const result = await loadPreview(
+  const outcome = await runLatest(() =>
+    loadPreview(
       props.source,
       props.entry.path,
       option?.choice ?? { kind: 'sample', style: 'label' },
-    );
-    if (current !== loadCount) return;
-    loaded.value = result;
-    loadError.value = undefined;
-  } catch (error) {
-    if (current !== loadCount) return;
-    loaded.value = undefined;
-    loadError.value = error instanceof Error ? error.message : String(error);
-  }
+    ),
+  );
+  if (outcome.kind === 'superseded') return;
+  loaded.value = outcome.kind === 'done' ? outcome.value : undefined;
+  loadError.value = outcome.kind === 'failed' ? outcome.message : undefined;
 }
 watch([() => props.entry.path, dataKey, () => props.revision, () => props.source], load, {
   immediate: true,
@@ -93,11 +98,11 @@ const selectedPath = computed(() =>
 /** 描画が終わったら、部品の位置と大きさを測る。 */
 function onRendered(issues: Issue[]): void {
   renderIssues.value = issues;
-  const root = scaled.value?.querySelector<HTMLElement>('.pl-document');
+  const root = scaled.value?.querySelector<HTMLElement>(VUE_DOM.document);
   const definition = loaded.value?.definition;
   if (root === undefined || root === null || definition === undefined) return;
   items.value = measureDocument(root, definition, props.zoom);
-  sheetCount.value = root.querySelectorAll('.pl-sheet').length;
+  sheetCount.value = root.querySelectorAll(VUE_DOM.sheet).length;
 }
 
 function select(item: OverlayItem): void {
@@ -115,10 +120,9 @@ function selectPath(path: string): void {
 }
 
 const summary = computed(() => {
-  const definition = loaded.value?.definition;
-  if (definition === undefined) return '';
-  const { paper, pagination } = definition;
-  return `${paper.widthMm}×${paper.heightMm}mm · ${pagination.mode} · ${loaded.value?.records.length ?? 0}件 · ${sheetCount.value}面`;
+  const preview = loaded.value;
+  if (preview?.definition === undefined) return '';
+  return formSummaryOf(preview.definition, preview.records.length, sheetCount.value);
 });
 </script>
 
@@ -139,18 +143,8 @@ const summary = computed(() => {
       <label class="card__data">
         印字データ
         <select v-model="dataKey">
-          <optgroup v-if="dataGroups.candidates.length > 0" label="この帳票のデータ">
-            <option v-for="option in dataGroups.candidates" :key="option.key" :value="option.key">
-              {{ option.label }}
-            </option>
-          </optgroup>
-          <optgroup label="見本（inputs から作る）">
-            <option v-for="option in dataGroups.samples" :key="option.key" :value="option.key">
-              {{ option.label }}
-            </option>
-          </optgroup>
-          <optgroup v-if="dataGroups.others.length > 0" label="ほかのデータ">
-            <option v-for="option in dataGroups.others" :key="option.key" :value="option.key">
+          <optgroup v-for="optgroup in optgroups" :key="optgroup.label" :label="optgroup.label">
+            <option v-for="option in optgroup.options" :key="option.key" :value="option.key">
               {{ option.label }}
             </option>
           </optgroup>

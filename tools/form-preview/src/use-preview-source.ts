@@ -1,5 +1,6 @@
 import { onBeforeUnmount, onMounted, ref, shallowRef, type Ref, type ShallowRef } from 'vue';
 import { readFileIndex, type FileIndex } from './forms/file-index.js';
+import { createLatestRunner } from './latest-runner.js';
 import type { FileSource } from './sources/file-source.js';
 import { createLocalSource } from './sources/local-source.js';
 import { PREVIEW_CHANGE_EVENT } from './sources/preview-protocol.js';
@@ -53,22 +54,15 @@ interface SourceState {
 /**
  * 読み先を切り替え、索引を作り直す関数を作る。
  * 続けて切り替えると（ファイルを開き直す・保存の知らせで読み直す）、前の索引が後から読み終わることがある。
- * 最後に頼んだ読み先の結果だけを使い、新しい読み先と古い索引を組み合わせない（FormCard の loadCount と同じ）。
+ * 最後に頼んだ読み先の結果だけを使い、新しい読み先と古い索引を組み合わせない（createLatestRunner）。
  */
 function createSourceSwitcher(state: SourceState): (next: FileSource) => Promise<void> {
-  let loadCount = 0;
+  const runLatest = createLatestRunner();
   let requested: FileSource | undefined;
   return async (next) => {
-    const current = ++loadCount;
     requested = next;
-    let nextIndex: FileIndex | undefined;
-    let failure: string | undefined;
-    try {
-      nextIndex = await readFileIndex(next);
-    } catch (cause) {
-      failure = cause instanceof Error ? cause.message : String(cause);
-    }
-    if (current !== loadCount) {
+    const outcome = await runLatest(() => readFileIndex(next));
+    if (outcome.kind === 'superseded') {
       if (next !== state.source.value && next !== requested) next.dispose();
       return;
     }
@@ -76,8 +70,8 @@ function createSourceSwitcher(state: SourceState): (next: FileSource) => Promise
     // 古い索引のパスを新しい読み先から読もうとして失敗するため。
     if (state.source.value !== next) state.source.value?.dispose();
     state.source.value = next;
-    if (nextIndex !== undefined) state.index.value = nextIndex;
-    state.error.value = failure;
+    if (outcome.kind === 'done') state.index.value = outcome.value;
+    state.error.value = outcome.kind === 'failed' ? outcome.message : undefined;
     state.revision.value += 1;
   };
 }
