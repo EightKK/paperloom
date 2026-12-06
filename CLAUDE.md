@@ -11,7 +11,7 @@ A library for issuing labels and business forms from line-of-business systems. F
 
 | Purpose                               | Command                                                                                                   |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Definition of done (all TS checks)    | `npm run check` (format, lint, typecheck, test, build)                                                    |
+| Definition of done (all TS checks)    | `npm run check` (format, lint, build, typecheck, test)                                                    |
 | Test a single file                    | `npx vitest run packages/core/test/format-value.test.ts`                                                  |
 | Test a single project                 | `npx vitest run --project core` (`core`, `vue`, `examples`, `form-preview`, `repo`)                       |
 | Format                                | `npm run format`                                                                                          |

@@ -12,11 +12,13 @@
     "node": ">=22"
   },
   "scripts": {
-    "prepare": "npm run build -w @paperloom/core && npm run build -w @paperloom/vue",
-    "build": "npm run build -w @paperloom/core && npm run build -w @paperloom/vue && npm run build -w paperloom-example-business-app && npm run build:skill",
+    "prepare": "npm run build:packages",
+    "build": "npm run build:packages && npm run build -w paperloom-example-business-app && npm run build:skill",
+    "build:packages": "npm run build -w @paperloom/core && npm run build -w @paperloom/vue",
     "build:skill": "node scripts/build-skill-validator.mjs",
     "test": "vitest run",
-    "typecheck": "npm run build -w @paperloom/core && npm run typecheck -w @paperloom/core && tsc -p tsconfig.json && npm run typecheck -w @paperloom/vue && npm run build -w @paperloom/vue && npm run typecheck -w paperloom-example-business-app && npm run typecheck -w paperloom-form-preview",
+    "typecheck": "npm run build:packages && npm run typecheck:sources",
+    "typecheck:sources": "npm run typecheck -w @paperloom/core && tsc -p tsconfig.json && npm run typecheck -w @paperloom/vue && npm run typecheck -w paperloom-example-business-app && npm run typecheck -w paperloom-form-preview",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -30,7 +32,7 @@
     "print-check": "node scripts/print-check.mjs",
     "compare-renderers": "node scripts/compare-renderers.mjs",
     "form-preview": "node scripts/form-preview.mjs",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build"
+    "check": "npm run format:check && npm run lint && npm run build && npm run typecheck:sources && npm run test"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
