@@ -40,8 +40,8 @@ class MesSimulatorTest {
       mes = next;
     }
     MesData.ProductionOrder order = mes.order(orderNo);
-    assertThat(ShopfloorFormData.orderStatusOf(mes, order)).isEqualTo("DONE");
-    assertThat(ShopfloorFormData.currentOperation(mes, order)).isEmpty();
+    assertThat(mes.orderStatusOf(order)).isEqualTo("DONE");
+    assertThat(mes.currentOperation(order)).isEmpty();
     assertThat(order.issueOf("MAT-S45C-40")).isNotNull();
     for (MesData.InspectionPlan plan : mes.itemOf(order).inspections()) {
       MesData.Measurement measurement = order.measurementOf(plan.id());

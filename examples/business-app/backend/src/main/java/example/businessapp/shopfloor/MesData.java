@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 /**
  * 製造実行システム（MES）から受け取るデータ。作例では data/orders.json を読む。
@@ -38,6 +39,29 @@ public record MesData(String updatedAt, Map<String, Item> items, List<Production
       throw new NoSuchElementException("品目 " + order.itemCode() + " がありません（指図 " + order.orderNo() + "）");
     }
     return item;
+  }
+
+  /** 作業中の工程。なければ、まだ終わっていない最初の工程。すべて完了なら空。 */
+  public Optional<Operation> currentOperation(ProductionOrder order) {
+    List<Operation> routing = itemOf(order).routing();
+    return routing.stream()
+        .filter(op -> order.progressOf(op.seq()).isRunning())
+        .findFirst()
+        .or(() -> routing.stream().filter(op -> !order.progressOf(op.seq()).isDone()).findFirst());
+  }
+
+  /** 指図の状態（PLANNED・RUNNING・DONE）。工程表のすべての工程の実績から決める。 */
+  public String orderStatusOf(ProductionOrder order) {
+    List<OperationProgress> all = itemOf(order).routing().stream().map(op -> order.progressOf(op.seq())).toList();
+    if (all.stream().allMatch(OperationProgress::isDone)) {
+      return "DONE";
+    }
+    return all.stream().anyMatch(progress -> !"PLANNED".equals(progress.status())) ? "RUNNING" : "PLANNED";
+  }
+
+  /** 完了した工程の数。 */
+  public int completedCountOf(ProductionOrder order) {
+    return (int) itemOf(order).routing().stream().filter(op -> order.progressOf(op.seq()).isDone()).count();
   }
 
   /** 品目。工程表（routing）・使用材料・検査項目を持つ。 */

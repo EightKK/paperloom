@@ -73,8 +73,8 @@ public class ShopfloorController {
   private static OrderSummary summary(MesData mes, ProductionOrder order) {
     Item item = mes.itemOf(order);
     return new OrderSummary(order.orderNo(), item.itemCode(), item.itemName(), order.quantity(), item.unit(),
-        order.lotNo(), order.dueDate(), order.priority(), ShopfloorFormData.orderStatusOf(mes, order),
-        ShopfloorFormData.completedCountOf(mes, order), item.routing().size(),
+        order.lotNo(), order.dueDate(), order.priority(), mes.orderStatusOf(order),
+        mes.completedCountOf(order), item.routing().size(),
         ShopfloorDocuments.current(mes, order).orElse(null),
         item.routing().stream().map(OperationRef::of).toList());
   }

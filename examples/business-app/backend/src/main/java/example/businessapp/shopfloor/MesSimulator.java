@@ -73,7 +73,7 @@ public final class MesSimulator {
   /** 製造指図1件の実績を、clock の時刻まで1回分進める。すべての工程が完了していれば、そのまま返す。 */
   private static ProductionOrder stepOrder(MesData mes, ProductionOrder order, String clock) {
     Item item = mes.itemOf(order);
-    Operation op = ShopfloorFormData.currentOperation(mes, order).orElse(null);
+    Operation op = mes.currentOperation(order).orElse(null);
     if (op == null) {
       return order;
     }

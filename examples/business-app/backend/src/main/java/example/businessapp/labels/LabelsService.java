@@ -1,43 +1,29 @@
 package example.businessapp.labels;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.paperloom.pdf.definition.FormData;
 import example.businessapp.AppProperties;
 import example.businessapp.forms.PdfRenderer;
 import example.businessapp.labels.business.SampleBusinessData;
 import example.businessapp.labels.business.Shipment;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 
 /**
  * 得意先ごとのラベル。業務の処理（{@link LabelIssuer}）は得意先を知らず、帳票定義と割り当てのマスタで決まる。
  *
- * <p>作例では、帳票定義（forms/labels）とマスタ（data/labels）を作業用のフォルダに写して使う。
+ * <p>作例では、帳票定義（forms/labels）とマスタ（data/labels）を作業用のフォルダ（{@link LabelWorkFolder}）に写して使う。
  * 「得意先 E を足す」操作は、写しにファイルとマスタの行を足して読み直す（元のファイルは変えない）。
  */
 @Service
 public class LabelsService {
 
-  private static final ObjectMapper JSON = new ObjectMapper();
-
   /** 作業用のフォルダの段階。 */
   public enum Stage { INITIAL, CUSTOMER_E_ADDED, BROKEN_ADDED }
 
-  private final Path sourceForms;
-  private final Path sourceConfig;
-  private final Path workForms;
-  private final Path workConfig;
+  private final LabelWorkFolder workFolder;
   private final SampleBusinessData data = new SampleBusinessData();
   private final DataItemCatalog catalog = DataItemCatalog.standard();
   private final LabelIssuer issuer;
@@ -46,18 +32,11 @@ public class LabelsService {
   private boolean lastReloadRefused;
 
   public LabelsService(AppProperties properties, PdfRenderer renderer) {
-    this.sourceForms = properties.formsDir().resolve("labels");
-    this.sourceConfig = properties.dataDir().resolve("labels");
-    this.workForms = properties.workDir().resolve("labels/forms");
-    this.workConfig = properties.workDir().resolve("labels/config");
-    copyOriginals();
-    LabelSetup setup = load();
+    this.workFolder = new LabelWorkFolder(properties);
+    workFolder.reset();
+    LabelSetup setup = workFolder.load(catalog);
     this.lastProblems = LabelSetupCheck.check(setup);
     this.issuer = new LabelIssuer(data, renderer, setup);
-  }
-
-  private LabelSetup load() {
-    return LabelSetup.load(workForms, workConfig, catalog);
   }
 
   // ---- 出荷とラベル ----
@@ -166,10 +145,7 @@ public class LabelsService {
     if (stage != Stage.INITIAL) {
       return setup();
     }
-    Path additions = sourceConfig.resolve("additions");
-    copy(additions.resolve("customerE_partsTag-v1.json"), workForms.resolve("customerE_partsTag-v1.json"));
-    appendAssignment(workConfig.resolve("label-assignments.json"), additions.resolve("assignment-E.json"));
-    addDerivedItems(workConfig.resolve("derived-items.json"), additions.resolve("derived-items-E.json"));
+    workFolder.addCustomerE();
     reload(Stage.CUSTOMER_E_ADDED);
     return setup();
   }
@@ -188,80 +164,21 @@ public class LabelsService {
     if (stage != Stage.CUSTOMER_E_ADDED) {
       throw new IllegalStateException("先に得意先 E のラベルを足してください");
     }
-    copy(sourceConfig.resolve("additions/broken/customerE_partsTag-v2.json"),
-        workForms.resolve("customerE_partsTag-v2.json"));
+    workFolder.addBrokenDefinition();
     reload(Stage.BROKEN_ADDED);
     return setup();
   }
 
   /** 作業用のフォルダを元に戻して読み直す。 */
   public synchronized SetupView reset() {
-    copyOriginals();
+    workFolder.reset();
     reload(Stage.INITIAL);
     return setup();
   }
 
   private void reload(Stage next) {
-    lastProblems = issuer.replaceSetup(load());
+    lastProblems = issuer.replaceSetup(workFolder.load(catalog));
     lastReloadRefused = LabelSetupCheck.hasErrors(lastProblems);
     stage = next;
-  }
-
-  // ---- ファイルの操作（実際のシステムでは、帳票定義の置き場への登録と、マスタの画面からの登録にあたる） ----
-
-  private void copyOriginals() {
-    try {
-      for (Path directory : List.of(workForms, workConfig)) {
-        if (Files.exists(directory)) {
-          try (Stream<Path> files = Files.walk(directory)) {
-            for (Path file : files.sorted(Comparator.reverseOrder()).toList()) {
-              Files.delete(file);
-            }
-          }
-        }
-        Files.createDirectories(directory);
-      }
-      try (Stream<Path> files = Files.list(sourceForms)) {
-        for (Path file : files.filter(path -> path.toString().endsWith(".json")).toList()) {
-          copy(file, workForms.resolve(file.getFileName()));
-        }
-      }
-      copy(sourceConfig.resolve("label-assignments.json"), workConfig.resolve("label-assignments.json"));
-      copy(sourceConfig.resolve("derived-items.json"), workConfig.resolve("derived-items.json"));
-    } catch (IOException error) {
-      throw new UncheckedIOException("ラベルの設定を作業用のフォルダに写せません", error);
-    }
-  }
-
-  private static void copy(Path from, Path to) {
-    try {
-      Files.copy(from, to, StandardCopyOption.REPLACE_EXISTING);
-    } catch (IOException error) {
-      throw new UncheckedIOException(error);
-    }
-  }
-
-  /** マスタに行を足す。最後の行（すべての得意先に使う既定のラベル）の前に入れる。 */
-  private static void appendAssignment(Path masterFile, Path rowFile) {
-    try {
-      ObjectNode master = (ObjectNode) JSON.readTree(masterFile.toFile());
-      ArrayNode rows = (ArrayNode) master.get("assignments");
-      rows.insert(rows.size() - 1, JSON.readTree(rowFile.toFile()));
-      JSON.writerWithDefaultPrettyPrinter().writeValue(masterFile.toFile(), master);
-    } catch (IOException error) {
-      throw new UncheckedIOException(error);
-    }
-  }
-
-  private static void addDerivedItems(Path derivedFile, Path additionFile) {
-    try {
-      ObjectNode derived = (ObjectNode) JSON.readTree(derivedFile.toFile());
-      ObjectNode items = (ObjectNode) derived.get("items");
-      JSON.readTree(additionFile.toFile()).path("items").properties()
-          .forEach(entry -> items.set(entry.getKey(), entry.getValue()));
-      JSON.writerWithDefaultPrettyPrinter().writeValue(derivedFile.toFile(), derived);
-    } catch (IOException error) {
-      throw new UncheckedIOException(error);
-    }
   }
 }

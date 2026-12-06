@@ -110,7 +110,7 @@ public class MesStore {
     }
     MesData mes = current.data();
     advance(mes.orders().stream()
-        .filter(order -> "RUNNING".equals(ShopfloorFormData.orderStatusOf(mes, order)))
+        .filter(order -> "RUNNING".equals(mes.orderStatusOf(order)))
         .map(MesData.ProductionOrder::orderNo)
         .toList());
   }

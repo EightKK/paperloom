@@ -81,7 +81,7 @@ public class ShopfloorDocuments {
   private static List<Operation> operations(MesData mes, ProductionOrder order, String op) {
     List<Operation> routing = mes.itemOf(order).routing();
     if (op == null || "current".equals(op)) {
-      return List.of(ShopfloorFormData.currentOperation(mes, order).orElse(routing.getLast()));
+      return List.of(mes.currentOperation(order).orElse(routing.getLast()));
     }
     if ("all".equals(op)) {
       return routing;
@@ -134,7 +134,7 @@ public class ShopfloorDocuments {
   public byte[] openTravelers(MesData mes) {
     List<FormData> records = new ArrayList<>();
     for (ProductionOrder order : mes.orders()) {
-      if (!"DONE".equals(ShopfloorFormData.orderStatusOf(mes, order))) {
+      if (!"DONE".equals(mes.orderStatusOf(order))) {
         records.add(ShopfloorFormData.traveler(mes, order));
       }
     }
@@ -159,6 +159,6 @@ public class ShopfloorDocuments {
 
   /** 製造指図の作業中の工程（なければ空）。 */
   public static Optional<OperationRef> current(MesData mes, ProductionOrder order) {
-    return ShopfloorFormData.currentOperation(mes, order).map(OperationRef::of);
+    return mes.currentOperation(order).map(OperationRef::of);
   }
 }

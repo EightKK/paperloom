@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -33,28 +32,6 @@ public final class ShopfloorFormData {
   /** 工程の QR の中身。現場の端末で読み取り、着手・完了の記録や作業指示書の印刷に使う。 */
   public static String scanCodeOf(ProductionOrder order, int seq) {
     return "OP:" + order.orderNo() + ":" + seq;
-  }
-
-  /** 作業中の工程。なければ、まだ終わっていない最初の工程。すべて完了なら空。 */
-  public static Optional<Operation> currentOperation(MesData mes, ProductionOrder order) {
-    List<Operation> routing = mes.itemOf(order).routing();
-    return routing.stream()
-        .filter(op -> order.progressOf(op.seq()).isRunning())
-        .findFirst()
-        .or(() -> routing.stream().filter(op -> !order.progressOf(op.seq()).isDone()).findFirst());
-  }
-
-  /** 指図の状態（PLANNED・RUNNING・DONE）。 */
-  public static String orderStatusOf(MesData mes, ProductionOrder order) {
-    List<OperationProgress> all = mes.itemOf(order).routing().stream().map(op -> order.progressOf(op.seq())).toList();
-    if (all.stream().allMatch(OperationProgress::isDone)) {
-      return "DONE";
-    }
-    return all.stream().anyMatch(progress -> !"PLANNED".equals(progress.status())) ? "RUNNING" : "PLANNED";
-  }
-
-  public static int completedCountOf(MesData mes, ProductionOrder order) {
-    return (int) mes.itemOf(order).routing().stream().filter(op -> order.progressOf(op.seq()).isDone()).count();
   }
 
   /** 2026-12-05T08:30 を 12/5 08:30 にする。帳票の欄が狭いので年は省く。 */
@@ -97,9 +74,9 @@ public final class ShopfloorFormData {
     values.put("issuedOn", order.issuedOn());
     values.put("issuedBy", order.issuedBy());
     values.put("changeNotice", order.changeNotice());
-    values.put("orderStatus", orderStatusOf(mes, order));
-    values.put("completedOps", completedCountOf(mes, order));
-    values.put("currentOp", currentOperation(mes, order).map(op -> op.seq() + "　" + op.name()).orElse("全工程 完了"));
+    values.put("orderStatus", mes.orderStatusOf(order));
+    values.put("completedOps", mes.completedCountOf(order));
+    values.put("currentOp", mes.currentOperation(order).map(op -> op.seq() + "　" + op.name()).orElse("全工程 完了"));
     values.put("goodQty", latestGoodQty(item, order));
     values.put("defectQty", item.routing().stream().mapToInt(op -> orZero(order.progressOf(op.seq()).ngQty())).sum());
     values.put("updatedAt", fullDateTime(mes.updatedAt()));
