@@ -1,20 +1,20 @@
 import {
-  findPublishedVersion,
   resolveDefinition,
   validateCatalog,
   validateDefinition,
   validateRecords,
   type Catalog,
-  type CatalogForm,
   type FormData,
   type FormDefinition,
   type Issue,
 } from '@paperloom/core';
+import type { Selection } from './form-selection.js';
 
 /**
  * 帳票の置き場（/forms/）から、帳票の一覧・帳票定義・見本の印字データを読み込む。
  * 帳票の置き場は examples/business-app/forms の1か所で、サーバ（Spring Boot）も同じファイルで PDF を作る。
  * 実際の業務では、置き場を S3 などにして、デプロイなしで帳票定義を差し替える。
+ * どの帳票・版・データを読むか（URL の指定の読み取り）は form-selection.ts で決める。
  */
 
 export const FORMS_BASE_URL = new URL('forms/', document.baseURI);
@@ -45,12 +45,6 @@ export async function loadCatalog(): Promise<Catalog> {
     );
   }
   return result.value;
-}
-
-export interface Selection {
-  readonly form: CatalogForm;
-  readonly version: number;
-  readonly datasetId: string | undefined;
 }
 
 export interface LoadedForm {
@@ -104,75 +98,6 @@ export async function loadFiles(definitionUrl: URL, dataUrl: URL | undefined): P
     definitionIssues: definition.issues,
     dataIssues: data.issues,
   };
-}
-
-/**
- * カタログを通さずに、ファイルを直接指定して開くときの指定（?definition=&data=&assets=）。
- * 描画確認のコマンド（scripts/render-check.mjs）が使う。同じオリジンのファイルだけを開く。
- */
-export interface DirectFiles {
-  readonly definition: URL;
-  readonly data: URL | undefined;
-  readonly assetBase: URL;
-}
-
-export function directFilesFromUrl(params: URLSearchParams): DirectFiles | undefined {
-  const definition = sameOriginUrl(params.get('definition'));
-  if (definition === undefined) {
-    return undefined;
-  }
-  return {
-    definition,
-    data: sameOriginUrl(params.get('data')),
-    assetBase: sameOriginUrl(params.get('assets')) ?? new URL('./', definition),
-  };
-}
-
-function sameOriginUrl(value: string | null): URL | undefined {
-  if (value === null || value === '') return undefined;
-  const url = new URL(value, document.baseURI);
-  return url.origin === location.origin ? url : undefined;
-}
-
-/** URL の指定（?form=&version=&dataset=）を、カタログに合う選択にする。 */
-export function selectionFromUrl(catalog: Catalog, params: URLSearchParams): Selection {
-  const form = catalog.forms.find((entry) => entry.id === params.get('form')) ?? catalog.forms[0];
-  if (form === undefined) {
-    throw new Error('catalog.json に帳票がありません');
-  }
-  return selectionOf(
-    form,
-    Number(params.get('version')) || undefined,
-    params.get('dataset') ?? undefined,
-  );
-}
-
-/** 帳票と、指定があれば版・印字データを選ぶ。指定がないか見つからなければ、公開版と最初のデータにする。 */
-export function selectionOf(form: CatalogForm, version?: number, datasetId?: string): Selection {
-  const hasVersion = form.versions.some((entry) => entry.version === version);
-  const hasDataset = form.datasets?.some((entry) => entry.id === datasetId) ?? false;
-  return {
-    form,
-    version: hasVersion && version !== undefined ? version : defaultVersionOf(form),
-    datasetId: hasDataset ? datasetId : form.datasets?.[0]?.id,
-  };
-}
-
-function defaultVersionOf(form: CatalogForm): number {
-  const entry = findPublishedVersion(form) ?? form.versions[0];
-  if (entry === undefined) {
-    throw new Error(`帳票「${form.id}」に版がありません`);
-  }
-  return entry.version;
-}
-
-export function selectionToUrl(selection: Selection): string {
-  const params = new URLSearchParams({
-    form: selection.form.id,
-    version: String(selection.version),
-  });
-  if (selection.datasetId !== undefined) params.set('dataset', selection.datasetId);
-  return `?${params.toString()}`;
 }
 
 const definitionCache = new Map<string, Promise<FormDefinition>>();

@@ -3,12 +3,13 @@ import { printDocument } from '@paperloom/vue';
 import { computed, onMounted, ref, watch, type PropType } from 'vue';
 import type { ServerStatus } from '../api/types.js';
 import type { FitMode } from '../components/fit-mode.js';
-import IssueSummary from '../components/IssueSummary.vue';
 import SheetViewer from '../components/SheetViewer.vue';
 import OrderList from './OrderList.vue';
 import { updatedAtText } from './order-text.js';
 import { documentPdfPath, OPEN_TRAVELERS_PDF_PATH, workPackPdfPath } from './pdf-paths.js';
 import { routeToSearch, type DocumentKind, type OperationChoice, type Route } from './route.js';
+import ShopfloorSimulator from './ShopfloorSimulator.vue';
+import ShopfloorToolbar from './ShopfloorToolbar.vue';
 import { useDocument } from './use-document.js';
 import { shopfloorPdfUrl, useShopfloor } from './use-shopfloor.js';
 
@@ -20,11 +21,6 @@ const props = defineProps({
   route: { type: Object as PropType<Route>, required: true },
   server: { type: Object as PropType<ServerStatus>, default: undefined },
 });
-
-const DOCUMENTS: readonly { readonly kind: DocumentKind; readonly title: string }[] = [
-  { kind: 'traveler', title: '工程管理票' },
-  { kind: 'instruction', title: '作業指示書' },
-];
 
 const shopfloor = useShopfloor();
 const orderNo = ref(props.route.orderNo);
@@ -86,36 +82,15 @@ onMounted(() => {
 
 <template>
   <div class="shopfloor">
-    <div class="simulator pl-screen-only" aria-label="実績の模擬">
-      <span class="simulator__clock">製造実行システム（模擬） 最終更新 {{ updatedAt }}</span>
-      <span
-        class="connection"
-        :class="{ 'connection--on': shopfloor.connected.value }"
-        :title="
-          shopfloor.connected.value
-            ? 'サーバから実績の更新を受け取っています'
-            : 'サーバからの更新を受け取れていません'
-        "
-        >{{ shopfloor.connected.value ? '更新の配信：接続中' : '更新の配信：未接続' }}</span
-      >
-      <span class="toolbar__spacer"></span>
-      <button
-        type="button"
-        :disabled="orderNo === undefined"
-        @click="orderNo && shopfloor.advance(orderNo)"
-      >
-        この指図の実績を進める（+20分）
-      </button>
-      <label class="toggle">
-        <input
-          type="checkbox"
-          :checked="shopfloor.state.value?.simulating ?? false"
-          @change="shopfloor.simulate(($event.target as HTMLInputElement).checked)"
-        />
-        生産中の指図を自動で進める
-      </label>
-      <button type="button" class="button--quiet" @click="shopfloor.reset()">初期状態に戻す</button>
-    </div>
+    <ShopfloorSimulator
+      :updated-at="updatedAt"
+      :is-connected="shopfloor.connected.value"
+      :is-simulating="shopfloor.state.value?.simulating ?? false"
+      :can-advance="orderNo !== undefined"
+      @advance="orderNo && shopfloor.advance(orderNo)"
+      @simulate="shopfloor.simulate($event)"
+      @reset="shopfloor.reset()"
+    />
 
     <aside class="shopfloor__orders pl-screen-only">
       <h2>製造指図</h2>
@@ -140,66 +115,21 @@ onMounted(() => {
     </aside>
 
     <main class="shopfloor__main">
-      <div class="toolbar pl-screen-only">
-        <div class="tabs" role="tablist" aria-label="帳票">
-          <button
-            v-for="entry in DOCUMENTS"
-            :key="entry.kind"
-            type="button"
-            role="tab"
-            class="tab"
-            :aria-selected="doc === entry.kind"
-            @click="doc = entry.kind"
-          >
-            {{ entry.title }}
-          </button>
-        </div>
-        <label v-if="doc === 'instruction'" class="field">
-          工程
-          <select v-model="op">
-            <option value="current">作業中の工程に合わせる</option>
-            <option v-for="entry in order?.routing ?? []" :key="entry.seq" :value="entry.seq">
-              {{ entry.seq }}　{{ entry.name }}
-            </option>
-            <option value="all">全工程（まとめて印刷する用）</option>
-          </select>
-        </label>
-        <label class="field">
-          表示
-          <select v-model="fit">
-            <option value="width">幅に合わせる</option>
-            <option value="page">1ページ全体</option>
-          </select>
-        </label>
-        <IssueSummary :issues="issues" />
-        <span class="toolbar__spacer"></span>
-        <button type="button" @click="openMonitor">別タブでモニタ表示</button>
-        <button
-          type="button"
-          :disabled="!canPdf"
-          :title="pdfTitle"
-          @click="openPdf(documentPdfUrl)"
-        >
-          サーバで PDF
-        </button>
-        <button
-          type="button"
-          :disabled="!canPdf || orderNo === undefined"
-          :title="pdfTitle ?? '工程管理票と全工程の作業指示書を1つの PDF に'"
-          @click="openPdf(workPackPdfUrl)"
-        >
-          作業パック（PDF）
-        </button>
-        <!-- 印刷できるのは、今選んでいる帳票が届き、エラーがなく、描画が終わってから。 -->
-        <button
-          type="button"
-          class="button--primary"
-          :disabled="!sheet.canPrint.value"
-          @click="printDocument()"
-        >
-          ブラウザで印刷
-        </button>
-      </div>
+      <ShopfloorToolbar
+        v-model:doc="doc"
+        v-model:op="op"
+        v-model:fit="fit"
+        :routing="order?.routing ?? []"
+        :issues="issues"
+        :can-pdf="canPdf"
+        :pdf-title="pdfTitle"
+        :has-order="orderNo !== undefined"
+        :can-print="sheet.canPrint.value"
+        @open-monitor="openMonitor"
+        @open-document-pdf="openPdf(documentPdfUrl)"
+        @open-work-pack-pdf="openPdf(workPackPdfUrl)"
+        @print="printDocument()"
+      />
       <p v-if="order" class="screen-title pl-screen-only">
         {{ order.orderNo }}　{{ sheet.title.value }}
       </p>

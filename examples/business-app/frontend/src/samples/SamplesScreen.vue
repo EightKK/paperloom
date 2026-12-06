@@ -1,28 +1,29 @@
 <script setup lang="ts">
 import { createPrintRecord, type Catalog, type PrintRecord } from '@paperloom/core';
-import { PaperloomDocument, printDocument } from '@paperloom/vue';
+import { printDocument } from '@paperloom/vue';
 import { computed, onMounted, ref, shallowRef, type PropType } from 'vue';
 import { apiUrl, messageOf } from '../api/http.js';
 import type { ServerStatus } from '../api/types.js';
 import IssueList from '../components/IssueList.vue';
-import ServerPdfPane from '../components/ServerPdfPane.vue';
-import SheetViewer from '../components/SheetViewer.vue';
+import {
+  directFilesFromUrl,
+  selectionFromUrl,
+  selectionToUrl,
+  type Selection,
+} from '../form-selection.js';
 import {
   assetResolverFor,
-  directFilesFromUrl,
   FORMS_BASE_URL,
   loadCatalog,
   loadFiles,
   loadForm,
-  selectionFromUrl,
-  selectionOf,
-  selectionToUrl,
   type LoadedForm,
-  type Selection,
 } from '../forms-source.js';
 import { useLatestLoad } from '../use-latest-load.js';
 import { labelSkipOf } from './label-skip.js';
-import { previewZoomOf, samplesPdfPath } from './samples-view.js';
+import SampleSelector from './SampleSelector.vue';
+import SamplesPreview from './SamplesPreview.vue';
+import { samplesPdfPath } from './samples-view.js';
 
 /**
  * 帳票の見本。帳票の一覧（forms/catalog.json）の帳票を、版と試し刷りのデータを選んで画面に描き、
@@ -66,30 +67,14 @@ const serverPdfUrl = computed(() => {
   const path = samplesPdfPath(selection.value, labelSkip.value);
   return path === undefined ? undefined : apiUrl(path);
 });
-const previewZoom = computed(() => previewZoomOf(definition.value?.paper.widthMm));
+/** ブラウザの描画と、サーバの PDF を今並べているか。 */
+const isComparing = computed(() => compares.value && canServerPdf.value);
 
 async function select(next: Selection): Promise<void> {
   selection.value = next;
   printRecord.value = undefined;
   history.replaceState(null, '', selectionToUrl(next) + (compares.value ? '&compare=1' : ''));
   await sheet.load(() => loadForm(next));
-}
-
-function selectForm(formId: string): void {
-  const form = catalog.value?.forms.find((entry) => entry.id === formId);
-  if (form !== undefined) void select(selectionOf(form));
-}
-
-function selectVersion(version: number): void {
-  if (selection.value !== undefined) {
-    void select(selectionOf(selection.value.form, version, selection.value.datasetId));
-  }
-}
-
-function selectDataset(datasetId: string): void {
-  if (selection.value !== undefined) {
-    void select(selectionOf(selection.value.form, selection.value.version, datasetId));
-  }
 }
 
 function inputLabelSkip(event: Event): void {
@@ -137,52 +122,12 @@ onMounted(async () => {
     <aside class="controls pl-screen-only">
       <p v-if="loadError" class="load-error" role="alert">{{ loadError }}</p>
 
-      <template v-if="catalog && selection">
-        <label>
-          帳票
-          <select
-            :value="selection.form.id"
-            @change="selectForm(($event.target as HTMLSelectElement).value)"
-          >
-            <option v-for="form in catalog.forms" :key="form.id" :value="form.id">
-              {{ form.title }}
-            </option>
-          </select>
-        </label>
-        <label>
-          版
-          <select
-            :value="selection.version"
-            @change="selectVersion(Number(($event.target as HTMLSelectElement).value))"
-          >
-            <option
-              v-for="entry in selection.form.versions"
-              :key="entry.version"
-              :value="entry.version"
-            >
-              第{{ entry.version }}版{{
-                entry.version === selection.form.publishedVersion ? '（公開版）' : ''
-              }}
-              {{ entry.note ? `― ${entry.note}` : '' }}
-            </option>
-          </select>
-        </label>
-        <label v-if="selection.form.datasets">
-          印字データ
-          <select
-            :value="selection.datasetId"
-            @change="selectDataset(($event.target as HTMLSelectElement).value)"
-          >
-            <option
-              v-for="dataset in selection.form.datasets"
-              :key="dataset.id"
-              :value="dataset.id"
-            >
-              {{ dataset.name }}
-            </option>
-          </select>
-        </label>
-      </template>
+      <SampleSelector
+        v-if="catalog && selection"
+        :catalog="catalog"
+        :selection="selection"
+        @select="select"
+      />
       <label v-if="isLabelSheet">
         使用済みの面の数
         <input
@@ -233,47 +178,16 @@ onMounted(async () => {
       }}</pre>
     </aside>
 
-    <section class="preview" :class="{ 'preview--compare': compares && canServerPdf }">
-      <div class="preview__browser">
-        <p v-if="compares && canServerPdf" class="preview__label pl-screen-only">
-          ブラウザ（@paperloom/vue）
-        </p>
-        <!-- 並べて見比べるときは、列の幅に合わせて縮める（画面だけ。印刷は原寸）。
-             rendered には関数をそのまま渡す。描いた帳票の読み込みの番号を閉じ込めた関数なので、
-             前の帳票の描画の完了を、新しい帳票の完了と取り違えない（use-latest-load.ts）。 -->
-        <SheetViewer
-          v-if="definition && loaded && compares && canServerPdf"
-          class="preview__fit"
-          :definition="definition"
-          :records="loaded.records"
-          :resolve-asset="resolveAsset"
-          :label-skip="labelSkip"
-          :gutter="0"
-          fit="width"
-          @rendered="onRendered"
-        />
-        <div
-          v-else-if="definition && loaded"
-          class="preview__zoom"
-          :style="{ '--preview-zoom': previewZoom }"
-        >
-          <PaperloomDocument
-            :definition="definition"
-            :records="loaded.records"
-            :resolve-asset="resolveAsset"
-            :label-skip="labelSkip"
-            @rendered="onRendered"
-          />
-        </div>
-        <p v-else-if="isLoading" class="preview__empty pl-screen-only">読み込んでいます…</p>
-        <p v-else-if="loaded" class="preview__empty pl-screen-only" data-load-state="invalid">
-          帳票定義か印字データにエラーがあるため、表示できません。
-        </p>
-      </div>
-      <div v-if="compares && canServerPdf && serverPdfUrl" class="preview__server pl-screen-only">
-        <p class="preview__label">サーバ（Java・PDFBox）</p>
-        <ServerPdfPane :url="serverPdfUrl" />
-      </div>
-    </section>
+    <!-- rendered には関数をそのまま渡す。描いた帳票の読み込みの番号を閉じ込めた関数なので、
+         前の帳票の描画の完了を、新しい帳票の完了と取り違えない（use-latest-load.ts）。 -->
+    <SamplesPreview
+      :loaded="loaded"
+      :is-loading="isLoading"
+      :resolve-asset="resolveAsset"
+      :label-skip="labelSkip"
+      :is-comparing="isComparing"
+      :server-pdf-url="serverPdfUrl"
+      @rendered="onRendered"
+    />
   </div>
 </template>

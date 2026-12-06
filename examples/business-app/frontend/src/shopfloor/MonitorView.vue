@@ -3,6 +3,7 @@ import type { Issue } from '@paperloom/core';
 import { printDocument } from '@paperloom/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue';
 import SheetViewer from '../components/SheetViewer.vue';
+import MonitorFacts from './MonitorFacts.vue';
 import type { Route } from './route.js';
 import { orderHeadlineOf, updatedAtText } from './order-text.js';
 import { evenStarts, useAutoPaging } from './use-auto-paging.js';
@@ -142,24 +143,7 @@ watch(
           <span v-if="summary?.isUrgent" class="badge badge--urgent">特急</span>
         </span>
       </div>
-      <dl v-if="summary" class="monitor__facts">
-        <div>
-          <dt>品目</dt>
-          <dd>{{ summary.item }}</dd>
-        </div>
-        <div>
-          <dt>ロット・数量</dt>
-          <dd>{{ summary.lot }}</dd>
-        </div>
-        <div>
-          <dt>進捗</dt>
-          <dd>{{ summary.progress }}</dd>
-        </div>
-        <div>
-          <dt>現在の工程</dt>
-          <dd class="monitor__current">{{ summary.current }}</dd>
-        </div>
-      </dl>
+      <MonitorFacts v-if="summary" :headline="summary" />
       <div class="monitor__status">
         <span class="monitor__clock">{{ clockText }}</span>
         <span

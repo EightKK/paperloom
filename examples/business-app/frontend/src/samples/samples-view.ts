@@ -1,4 +1,4 @@
-import type { Selection } from '../forms-source.js';
+import type { Selection } from '../form-selection.js';
 
 /**
  * 帳票の見本の画面で使う値。画面のコンポーネントは表示だけにし、値の決め方はここでテストする。
