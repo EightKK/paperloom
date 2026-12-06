@@ -10,7 +10,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 印字データ1件を、帳票定義の inputs に照らして確かめる（core の validation/validate-data.ts と同じ規則・同じ順）。
+ * 印字データ1件を、帳票定義の inputs に照らして確かめる（core の validation/validate-data.ts・field-checks.ts と同じ規則・
+ * 同じ順）。
  * 形（スキーマ）、values の項目、一覧の行の数と項目、描き方に照らした中身（{@link RecordContent}）の順に確かめる。
  */
 final class RecordRules {

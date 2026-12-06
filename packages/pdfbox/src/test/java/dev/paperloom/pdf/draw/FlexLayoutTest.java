@@ -54,7 +54,7 @@ class FlexLayoutTest {
         "{\"type\":\"stack\",\"children\":[{\"type\":\"table\",\"source\":\"lines\","
             + "\"columns\":[{\"header\":\"品名\",\"field\":\"name\",\"weight\":1}]}]}";
     assertEquals(
-        Units.pxToMm(1_000_000), FlexLayout.maxContentWidth(Json.parseObject(stack), context()), TOLERANCE_MM);
+        Units.pxToMm(1_000_000), MaxContentWidth.of(Json.parseObject(stack), context()), TOLERANCE_MM);
   }
 
   private static DrawContext context() {

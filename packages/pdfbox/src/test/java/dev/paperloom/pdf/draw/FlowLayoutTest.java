@@ -8,6 +8,9 @@ import dev.paperloom.pdf.values.RenderScope;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** flow の帳票の本体のページ分け。画面（@paperloom/vue）と同じ幅で組む。 */
 class FlowLayoutTest {
@@ -86,9 +89,9 @@ class FlowLayoutTest {
     assertEquals(px(60), last.yPx(), POSITION_TOLERANCE_PX);
   }
 
-  @org.junit.jupiter.params.ParameterizedTest
-  @org.junit.jupiter.params.provider.ValueSource(doubles = {-37.8, 0})
-  @org.junit.jupiter.api.Timeout(10)
+  @ParameterizedTest
+  @ValueSource(doubles = {-37.8, 0})
+  @Timeout(10)
   void 描ける領域の高さがなくてもページ分けを終える(double pageHeightPx) {
     // 余白が用紙の高さの半分以上ある定義（検証では layout.out_of_bounds）を、検証を止めて描いたとき。
     // ページの高さが 0 以下だと、部品を送る先のページがいつまでも足りず、ページを作り続けてメモリを使い果たしていた。

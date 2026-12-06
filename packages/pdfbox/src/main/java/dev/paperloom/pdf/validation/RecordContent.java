@@ -3,15 +3,14 @@ package dev.paperloom.pdf.validation;
 import dev.paperloom.pdf.barcode.BarcodeException;
 import dev.paperloom.pdf.barcode.Barcodes;
 import dev.paperloom.pdf.definition.AssetPaths;
-import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.definition.FormData;
 import dev.paperloom.pdf.definition.FormDefinition;
-import dev.paperloom.pdf.json.JsonObject;
-import dev.paperloom.pdf.values.FieldReference;
+import dev.paperloom.pdf.validation.ContentTargets.BarcodeTarget;
+import dev.paperloom.pdf.validation.ContentTargets.Source;
+import dev.paperloom.pdf.validation.ContentTargets.TextTarget;
 import dev.paperloom.pdf.values.ScalarValues;
 import dev.paperloom.pdf.values.ValueFormatter;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -25,18 +24,9 @@ import java.util.Set;
  * </ul>
  *
  * どちらも警告。あわせて、画像（image の field）の値が画像の相対パスの形でなければ data.invalid_asset_path（エラー）。
- * 帳票定義から確かめる値の一覧を1回だけ作り、印字データの件数だけ使う。
+ * 帳票定義から確かめる値の一覧（{@link ContentTargets}）を1回だけ作り、印字データの件数だけ使う。
  */
 final class RecordContent {
-
-  /** 値の在りか。list が null なら帳票の values の項目。 */
-  private record Source(String list, String field) {
-    String key() {
-      return list == null ? "values/" + field : "lists/" + list + "/" + field;
-    }
-  }
-
-  private record BarcodeTarget(Source source, String symbology, String errorCorrection, Object format) {}
 
   /**
    * どんな文字でも受け付け、入りきらないときだけ描けないバーコード。値の検査は描画のとき（render.barcode_invalid）に
@@ -45,102 +35,29 @@ final class RecordContent {
   private static final Set<String> CAPACITY_ONLY = Set.of("qrcode", "datamatrix", "pdf417");
 
   private final FormDefinition definition;
-  /** 画像のパスを持つ values の項目（image の field）。 */
-  private final List<Source> images = new ArrayList<>();
-  private final List<BarcodeTarget> barcodes = new ArrayList<>();
-  /** 値の在りかごとの、その値を描く書体（部品の出てきた順）。 */
-  private final Map<String, List<String>> textFonts = new LinkedHashMap<>();
-  private final Map<String, Source> textSources = new LinkedHashMap<>();
+  private final ContentTargets targets;
 
   RecordContent(FormDefinition definition) {
     this.definition = definition;
-    JsonObject root = definition.json();
-    String formFont = root.string("font", Defaults.FONT);
-    for (ComponentVisit visit : ComponentVisit.walk(root)) {
-      JsonObject component = visit.component();
-      switch (visit.type()) {
-        case "text" -> {
-          Source source = valueSource(component);
-          if (source != null) {
-            addText(source, component.string("font", formFont));
-          }
-        }
-        case "image" -> {
-          Source source = valueSource(component);
-          if (source != null) {
-            images.add(source);
-          }
-        }
-        case "barcode" -> {
-          Source source = valueSource(component);
-          if (source != null) {
-            barcodes.add(new BarcodeTarget(source, component.string("symbology"), component.string("errorCorrection", Defaults.QR_ERROR_CORRECTION), null));
-          }
-        }
-        case "table", "fixedTable" -> columns(component, formFont);
-        default -> {
-          // 印字データの値を描かない部品。
-        }
-      }
-    }
-    if (root.has("watermark")) {
-      JsonObject watermark = root.object("watermark");
-      Source source = valueSource(watermark);
-      if (source != null) {
-        addText(source, watermark.string("font", formFont));
-      }
-    }
-  }
-
-  private void columns(JsonObject table, String formFont) {
-    for (JsonObject column : table.objects("columns")) {
-      Source source = new Source(table.string("source"), column.string("field"));
-      if (column.has("barcode")) {
-        JsonObject spec = column.object("barcode");
-        barcodes.add(new BarcodeTarget(source, spec.string("symbology"), spec.string("errorCorrection", Defaults.QR_ERROR_CORRECTION), column.raw("format")));
-      } else {
-        addText(source, table.string("font", formFont));
-      }
-      // 下段（2段の明細）はいつも文字で描く。
-      if (column.has("lower")) {
-        addText(new Source(table.string("source"), column.object("lower").string("field")), table.string("font", formFont));
-      }
-    }
-  }
-
-  /** field が帳票の values の項目を指すときだけ、値の在りかにする（$page などは印字データの値ではない）。 */
-  private static Source valueSource(JsonObject component) {
-    if (!component.has("field")) {
-      return null;
-    }
-    FieldReference reference = FieldReference.parse(component.string("field"));
-    return reference != null && reference.kind() == FieldReference.Kind.VALUE ? new Source(null, reference.name()) : null;
-  }
-
-  private void addText(Source source, String font) {
-    textSources.putIfAbsent(source.key(), source);
-    List<String> fonts = textFonts.computeIfAbsent(source.key(), key -> new ArrayList<>());
-    if (!fonts.contains(font)) {
-      fonts.add(font);
-    }
+    this.targets = new ContentTargets(definition.json());
   }
 
   /** 1件の印字データについて、画像・バーコード・文字の問題を、この順で返す。 */
   List<Issue> check(FormData data, String basePath) {
     List<Issue> issues = new ArrayList<>();
-    for (Source source : images) {
+    for (Source source : targets.images()) {
       for (Located located : valuesAt(source, data, basePath)) {
         checkImagePath(located, issues);
       }
     }
-    for (BarcodeTarget target : barcodes) {
+    for (BarcodeTarget target : targets.barcodes()) {
       for (Located located : valuesAt(target.source(), data, basePath)) {
         checkBarcode(target, located, issues);
       }
     }
-    for (Map.Entry<String, Source> entry : textSources.entrySet()) {
-      for (Located located : valuesAt(entry.getValue(), data, basePath)) {
-        checkCharacters(textFonts.get(entry.getKey()), located, issues);
+    for (TextTarget target : targets.texts()) {
+      for (Located located : valuesAt(target.source(), data, basePath)) {
+        checkCharacters(target.fonts(), located, issues);
       }
     }
     return issues;

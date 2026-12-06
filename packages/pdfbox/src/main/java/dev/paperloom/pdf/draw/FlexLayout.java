@@ -12,7 +12,8 @@ import java.util.List;
  * stack（上から順に並べる）と row（左から順に並べる）の子の位置を決める。
  *
  * <ul>
- *   <li>row の子の幅：widthMm は固定、weight は残りの幅を比率で分ける、どちらもなければ中身の幅（max-content）
+ *   <li>row の子の幅：widthMm は固定、weight は残りの幅を比率で分ける、どちらもなければ中身の幅（max-content。
+ *       {@link MaxContentWidth}）
  *   <li>stack の子の幅：widthMm がなければ全幅
  *   <li>高さ：heightMm がなければ中身の高さ（row の stretch なら row の高さ）
  *   <li>表示の条件（when）を満たさない子は、場所も詰める
@@ -22,15 +23,6 @@ final class FlexLayout {
 
   /** 位置を決めた子。 */
   record Placed(JsonObject component, Rect rect) {}
-
-  /** 幅を決めない置き換え要素（区切り線の SVG）の幅（px）。CSS の置き換え要素の既定の幅。 */
-  private static final double REPLACED_ELEMENT_DEFAULT_WIDTH_PX = 300;
-
-  /**
-   * 幅を割合（width: 100%）で決めた表の、中身の幅（px）。Chrome は表の幅の上限（Blink の kTableMaxWidth）として数える
-   * （Chrome で測った値）。
-   */
-  private static final double TABLE_MAX_WIDTH_PX = 1_000_000;
 
   private FlexLayout() {}
 
@@ -123,7 +115,7 @@ final class FlexLayout {
         grow[index] = child.number("weight");
         shrinkable[index] = true;
       } else {
-        widths[index] = maxContentWidth(child, context);
+        widths[index] = MaxContentWidth.of(child, context);
         shrinkable[index] = true;
       }
     }
@@ -147,47 +139,8 @@ final class FlexLayout {
     return widths;
   }
 
-  /**
-   * 折り返さないときの幅（mm。CSS の max-content の幅）。row の中で幅も weight もない子は、画面（flex: 0 1 auto）で
-   * この幅になる。widthMm があればそれを使い、なければ Chrome が paperloom.css の stack・row を組むときと同じく求める。
-   *
-   * <ul>
-   *   <li>stack（縦並びの flex）：表示する子の幅の最大
-   *   <li>row（横並びの flex）：表示する子の幅と間隔の和。weight の子も中身の幅で数える（Chrome は中身の幅の計算に
-   *       flex-basis 0 を使わない）
-   *   <li>box：子は位置を決めて置く（position: absolute）ので幅にならず 0
-   *   <li>rule（SVG）：幅を決めないと置き換え要素の既定の幅（300px）
-   *   <li>table（width: 100%）：Chrome は表の幅の上限（1,000,000px）として数える
-   * </ul>
-   */
-  static double maxContentWidth(JsonObject component, DrawContext context) {
-    if (component.has("widthMm")) {
-      return component.number("widthMm");
-    }
-    return switch (component.string("type")) {
-      case "text" -> TextDrawer.maxContentWidthMm(component, context);
-      case "stack" -> {
-        double widest = 0;
-        for (JsonObject child : visibleChildren(component, context)) {
-          widest = Math.max(widest, maxContentWidth(child, context));
-        }
-        yield widest;
-      }
-      case "row" -> {
-        List<JsonObject> children = visibleChildren(component, context);
-        double total = component.number("gapMm", Defaults.GAP_MM) * Math.max(children.size() - 1, 0);
-        for (JsonObject child : children) {
-          total += maxContentWidth(child, context);
-        }
-        yield total;
-      }
-      case "rule" -> Units.pxToMm(REPLACED_ELEMENT_DEFAULT_WIDTH_PX);
-      case "table" -> Units.pxToMm(TABLE_MAX_WIDTH_PX);
-      default -> 0;
-    };
-  }
-
-  private static List<JsonObject> visibleChildren(JsonObject container, DrawContext context) {
+  /** 表示の条件（when）を満たす子。満たさない子は場所も詰める。 */
+  static List<JsonObject> visibleChildren(JsonObject container, DrawContext context) {
     List<JsonObject> visible = new ArrayList<>();
     for (JsonObject child : container.objects("children")) {
       if (Conditions.isVisible(child, context.scope())) {

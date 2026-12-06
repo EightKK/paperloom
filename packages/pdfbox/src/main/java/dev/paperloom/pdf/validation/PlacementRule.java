@@ -8,7 +8,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 部品を置ける場所と、置き場所ごとに必須の項目を確かめる（core の validation/rules/placement-rule.ts と同じ規則・同じ順）。
+ * 部品を置ける場所と、置き場所ごとに必須の項目を確かめる（core の validation/rules/placement-rule.ts・
+ * placement-size-checks.ts と同じ規則・同じ順）。
  * body（page）に置けるのは box だけで、これは {@link PaginationRule} で確かめる。
  */
 final class PlacementRule {

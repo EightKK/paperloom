@@ -1,0 +1,173 @@
+package dev.paperloom.pdf.draw;
+
+import dev.paperloom.pdf.definition.Defaults;
+import dev.paperloom.pdf.json.JsonObject;
+import dev.paperloom.pdf.text.LineMetrics;
+import dev.paperloom.pdf.text.Units;
+import java.util.List;
+
+/**
+ * 流し込み型の表（{@link FlowTable}）の列の位置と罫線。HTML の表（border-collapse）と同じく、罫線の半分はセルの中に入る。
+ * 罫線の太さは px（1/96 インチ）の整数に丸める（1px 未満は 1px。Chrome の印刷と同じ）。長さは px。
+ */
+final class FlowTableGrid {
+
+  /** 1次元バーコードの列で、左右に足す余白（mm）。 */
+  static final double LINEAR_BARCODE_EXTRA_MM = 1;
+
+  private final List<JsonObject> columns;
+  private final double widthPx;
+  private final String borders;
+  private final double paddingPx;
+  private final double borderPx;
+  private final double[] columnXs;
+  private final String lineColor;
+
+  FlowTableGrid(JsonObject table, List<JsonObject> columns, double widthPx) {
+    this.columns = columns;
+    this.widthPx = widthPx;
+    this.borders = table.string("borders", Defaults.TABLE_BORDERS);
+    this.paddingPx = LineMetrics.mmToLayoutUnit(table.number("cellPaddingMm", Defaults.TABLE_CELL_PADDING_MM));
+    this.borderPx = "none".equals(borders) ? 0 : snapBorder(Units.mmToPx(table.number("lineMm", Defaults.LINE_MM)));
+    this.columnXs = columnPositions();
+    this.lineColor = table.string("lineColor", Defaults.TABLE_LINE_COLOR);
+  }
+
+  /** 罫線の太さを px の整数にする。1px 未満は 1px、それ以上は切り捨て。 */
+  private static double snapBorder(double px) {
+    return px < 1 ? 1 : Math.floor(px);
+  }
+
+  /**
+   * 列の境目の位置（px）。左右の外側に縦の罫線があるとき（all・outer）は、外側の罫線の半分が表の幅に
+   * 含まれるので、列はその内側（左右に罫線の半分ずつ狭めた幅）を分ける（border-collapse の規則）。
+   */
+  private double[] columnPositions() {
+    double total = 0;
+    for (JsonObject column : columns) {
+      total += column.number("weight");
+    }
+    double edge = "all".equals(borders) || "outer".equals(borders) ? borderPx / 2 : 0;
+    double inner = widthPx - edge * 2;
+    double[] xs = new double[columns.size() + 1];
+    xs[0] = edge;
+    double sum = 0;
+    for (int index = 0; index < columns.size(); index++) {
+      sum += columns.get(index).number("weight");
+      xs[index + 1] = edge + LineMetrics.toLayoutUnit(inner * sum / total);
+    }
+    return xs;
+  }
+
+  /** 罫線の引き方（all・horizontal・outer・none）。 */
+  String borders() {
+    return borders;
+  }
+
+  double widthPx() {
+    return widthPx;
+  }
+
+  double borderPx() {
+    return borderPx;
+  }
+
+  double paddingPx() {
+    return paddingPx;
+  }
+
+  /** 列の左端の位置（px）。index が列の数なら表の右端。 */
+  double columnXPx(int index) {
+    return columnXs[index];
+  }
+
+  /** 見出しの上下の罫線の太さ（none なら 0）。 */
+  double headerBorderPx() {
+    return "none".equals(borders) ? 0 : borderPx;
+  }
+
+  /** 列の中で文字を置ける幅（px）。罫線の半分と左右の余白を除く。 */
+  double contentWidthPx(int columnIndex, boolean linearBarcode) {
+    double width = columnXs[columnIndex + 1] - columnXs[columnIndex];
+    double inset = paddingPx * 2 + verticalBorderInsetPx(columnIndex, true) + verticalBorderInsetPx(columnIndex, false);
+    if (linearBarcode) {
+      inset += LineMetrics.mmToLayoutUnit(LINEAR_BARCODE_EXTRA_MM) * 2;
+    }
+    return Math.max(width - inset, 0);
+  }
+
+  /** セルの左（left）か右の縦の罫線のうち、セルの中に入る幅（罫線の半分）。 */
+  double verticalBorderInsetPx(int columnIndex, boolean left) {
+    boolean edge = left ? columnIndex == 0 : columnIndex == columns.size() - 1;
+    if ("all".equals(borders) || ("outer".equals(borders) && edge)) {
+      return borderPx / 2;
+    }
+    return 0;
+  }
+
+  /** 行の下の罫線の太さ。outer では最後の行だけが表の外枠を持つ。 */
+  double rowBottomBorderPx(boolean last) {
+    return switch (borders) {
+      case "all", "horizontal" -> borderPx;
+      case "outer" -> last ? borderPx : 0;
+      default -> 0;
+    };
+  }
+
+  /** 上段と下段の間の罫線のうち、片方の段に入る分（罫線の半分）。線を引くのは all と horizontal だけ。 */
+  double tierBorderHalfPx() {
+    return "all".equals(borders) || "horizontal".equals(borders) ? borderPx / 2 : 0;
+  }
+
+  /**
+   * 横の罫線（上端と太さ）と、all なら縦の罫線を描く。
+   *
+   * @param lines 横の罫線の上端（mm）と太さ（px）。outer では2つ目が見出しの下の線
+   */
+  void drawBorders(Canvas canvas, List<double[]> lines, double leftMm, double topMm, double bottomMm) {
+    if ("none".equals(borders)) {
+      return;
+    }
+    double widthMm = Units.pxToMm(widthPx);
+    if ("outer".equals(borders)) {
+      // 外枠と見出しの下の線だけ。
+      double border = Units.pxToMm(borderPx);
+      canvas.fillRect(new Rect(leftMm, topMm, widthMm, border), lineColor);
+      canvas.fillRect(new Rect(leftMm, bottomMm - border, widthMm, border), lineColor);
+      canvas.fillRect(new Rect(leftMm - border / 2, topMm, border, bottomMm - topMm), lineColor);
+      canvas.fillRect(new Rect(leftMm + widthMm - border / 2, topMm, border, bottomMm - topMm), lineColor);
+      double[] headerLine = lines.get(1);
+      canvas.fillRect(new Rect(leftMm, headerLine[0], widthMm, Units.pxToMm(headerLine[1])), lineColor);
+      return;
+    }
+    for (double[] line : lines) {
+      canvas.fillRect(new Rect(leftMm, line[0], widthMm, Units.pxToMm(line[1])), lineColor);
+    }
+    if ("all".equals(borders)) {
+      double border = Units.pxToMm(borderPx);
+      for (double x : columnXs) {
+        canvas.fillRect(new Rect(leftMm + Units.pxToMm(x) - border / 2, topMm, border, bottomMm - topMm), lineColor);
+      }
+    }
+  }
+
+  /**
+   * 上段と下段の間の罫線。下段のある列が続く範囲ごとに引く。縦の罫線がある（all）ときは、その半分まで延ばして継ぎ目を埋める。
+   *
+   * @param tierLines 線の上端（mm）
+   */
+  void drawTierLines(Canvas canvas, List<Double> tierLines, double leftMm) {
+    if (tierLines.isEmpty()) {
+      return;
+    }
+    double border = Units.pxToMm(borderPx);
+    double extend = "all".equals(borders) ? border / 2 : 0;
+    for (LowerColumnRun run : LowerColumnRun.of(columns)) {
+      double from = leftMm + Units.pxToMm(columnXs[run.first()]) - extend;
+      double width = Units.pxToMm(columnXs[run.end()] - columnXs[run.first()]) + extend * 2;
+      for (double top : tierLines) {
+        canvas.fillRect(new Rect(from, top, width, border), lineColor);
+      }
+    }
+  }
+}

@@ -2,9 +2,7 @@ package dev.paperloom.pdf;
 
 import dev.paperloom.pdf.definition.FormData;
 import dev.paperloom.pdf.definition.FormDefinition;
-import dev.paperloom.pdf.draw.ImageStore;
 import dev.paperloom.pdf.text.FontLibrary;
-import dev.paperloom.pdf.text.FontSession;
 import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.validation.PaperloomValidator;
 import dev.paperloom.pdf.validation.ValidationException;
@@ -12,14 +10,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
-import org.apache.pdfbox.io.IOUtils;
-import org.apache.pdfbox.pdmodel.PDDocument;
 
 /**
  * 帳票定義と印字データから PDF を作る。
@@ -33,7 +28,8 @@ import org.apache.pdfbox.pdmodel.PDDocument;
  * }</pre>
  *
  * <p>1つのインスタンスを複数のスレッドから同時に使ってよい（PDF ごとに書体や画像を読み込む）。
- * ページの描き方は {@link PageDrawer}、しおりは {@link DocumentOutline}。
+ * PDF の文書を組み立てて書き出すのは {@link DocumentWriter}、ページの描き方は {@link PageDrawer}、しおりは
+ * {@link DocumentOutline}。
  */
 public final class PaperloomPdf {
 
@@ -84,7 +80,7 @@ public final class PaperloomPdf {
   public void render(
       FormDefinition definition, List<FormData> records, RenderOptions options, OutputStream output) {
     validateOrThrow(definition, records);
-    write(List.of(new FormJob(definition, records, options.labelSkip())), options, definition.title(), output);
+    DocumentWriter.write(List.of(new FormJob(definition, records, options.labelSkip())), fonts, assets, options, definition.title(), output);
   }
 
   /**
@@ -108,7 +104,7 @@ public final class PaperloomPdf {
     for (FormJob job : jobs) {
       validateOrThrow(job.definition(), job.records());
     }
-    write(jobs, options, jobs.get(0).definition().title(), output);
+    DocumentWriter.write(jobs, fonts, assets, options, jobs.get(0).definition().title(), output);
   }
 
   /**
@@ -129,7 +125,7 @@ public final class PaperloomPdf {
       List<FormData> chunk = records.subList(start, Math.min(records.size(), start + recordsPerFile));
       int skip = file == 0 ? options.labelSkip() : 0;
       try (OutputStream output = sink.open(file, chunk)) {
-        write(List.of(new FormJob(definition, chunk, skip)), options, definition.title(), output);
+        DocumentWriter.write(List.of(new FormJob(definition, chunk, skip)), fonts, assets, options, definition.title(), output);
       } catch (IOException error) {
         throw new UncheckedIOException("PDF を書き出せません", error);
       }
@@ -162,45 +158,6 @@ public final class PaperloomPdf {
     }
   }
 
-  private void write(List<FormJob> jobs, RenderOptions options, String title, OutputStream output) {
-    List<PDDocument> appendedSources = new ArrayList<>();
-    try (PDDocument document =
-            options.lowMemory() ? new PDDocument(IOUtils.createTempFileOnlyStreamCache()) : new PDDocument();
-        FontSession session = new FontSession(fonts, document)) {
-      PageDrawer pages = new PageDrawer(document, session, new ImageStore(document, session, assets), options);
-      List<DocumentOutline.FormMarks> marks = new ArrayList<>();
-      for (FormJob job : jobs) {
-        int firstPage = document.getNumberOfPages();
-        List<List<Integer>> pageRecords = pages.drawJob(job);
-        // しおりを付けないときは、件ごとの最初のページを求めない（大量の件数で無駄な計算をしない）。
-        if (options.bookmarks()) {
-          marks.add(DocumentOutline.formMarks(job, firstPage, pageRecords, options));
-        }
-      }
-      List<DocumentOutline.AppendedMark> appended =
-          PdfAppender.append(document, options.appendedPdfs(), appendedSources);
-      if (options.bookmarks()) {
-        DocumentOutline.add(document, marks, appended);
-      }
-      DocumentFinisher.finish(document, options, title);
-      document.save(output);
-    } catch (IOException error) {
-      throw new UncheckedIOException("PDF を書き出せません", error);
-    } finally {
-      closeAll(appendedSources);
-    }
-  }
-
-  private static void closeAll(List<PDDocument> documents) {
-    for (PDDocument document : documents) {
-      try {
-        document.close();
-      } catch (IOException error) {
-        // 読み込んだだけの元の文書。閉じられなくても、書き出した PDF には影響しない。
-      }
-    }
-  }
-
   /** PaperloomPdf を組み立てる。 */
   public static final class Builder {
 
@@ -224,19 +181,7 @@ public final class PaperloomPdf {
 
     /** 画像をフォルダから読む。src はこのフォルダからの相対パス。 */
     public Builder assetDirectory(Path directory) {
-      Path root = directory.toAbsolutePath().normalize();
-      this.assets =
-          src -> {
-            Path file = root.resolve(src).normalize();
-            if (!file.startsWith(root) || !Files.isRegularFile(file)) {
-              return null;
-            }
-            try {
-              return Files.readAllBytes(file);
-            } catch (IOException error) {
-              return null;
-            }
-          };
+      this.assets = new AssetDirectory(directory);
       return this;
     }
 

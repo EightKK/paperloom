@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -50,7 +51,7 @@ class JsonTest {
             + "\"exp\":1e21,\"text\":\"あ\",\"yes\":true,\"none\":null,\"list\":[1,{\"a\":[]}],\"dup\":1,\"dup\":2}");
     assertEquals(Integer.valueOf(1), parsed.get("int"));
     assertEquals(Long.valueOf(12345678901L), parsed.get("long"));
-    assertEquals(new java.math.BigInteger("123456789012345678901234567890"), parsed.get("big"));
+    assertEquals(new BigInteger("123456789012345678901234567890"), parsed.get("big"));
     assertEquals(Double.valueOf(1.5), parsed.get("double"));
     assertEquals(Double.valueOf(1e21), parsed.get("exp"));
     assertEquals("あ", parsed.get("text"));

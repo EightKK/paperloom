@@ -1,5 +1,6 @@
 package dev.paperloom.pdf.draw;
 
+import dev.paperloom.pdf.geometry.BezierArc;
 import dev.paperloom.pdf.text.Units;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -23,9 +24,6 @@ public final class Canvas {
   public static final int CAP_ROUND = 1;
   /** 線の端の形：線の太さの半分だけ伸ばした四角。 */
   public static final int CAP_SQUARE = 2;
-
-  /** 角を丸めるときの、円弧をベジェ曲線で近似する係数（svg の SvgShapes と同じ値）。 */
-  private static final double KAPPA = 0.5522847498;
 
   /**
    * 太字の書体がないときに、字の輪郭に引く線の太さ（文字の大きさに対する比）。字を少し太らせて、太字の代わりにする。
@@ -229,7 +227,7 @@ public final class Canvas {
       addRect(rect);
       return;
     }
-    double k = r * KAPPA;
+    double k = r * BezierArc.KAPPA;
     double left = rect.x();
     double top = rect.y();
     double right = rect.right();

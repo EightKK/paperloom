@@ -7,16 +7,15 @@ import dev.paperloom.pdf.text.TextBlock;
 import dev.paperloom.pdf.text.TextFitter;
 import dev.paperloom.pdf.text.TextStyle;
 import dev.paperloom.pdf.text.Units;
-import dev.paperloom.pdf.values.ComponentText;
 import dev.paperloom.pdf.values.RowStyles;
 import dev.paperloom.pdf.values.ValueResolver;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 /**
  * 固定行数の表（fixedTable）を描く。
- * 罫線はセルの枠ではなく独立した線として、セルとバーコードの上に描く。
+ * 罫線はセルの枠ではなく独立した線として、セルとバーコードの上に描く（{@link FixedTableGrid}）。行ごとの表示の文字と
+ * 隠すセルは {@link FixedTableBody} が決める。
  *
  * <p>2段の明細（下段 lower のある列）では、見出しと行をそれぞれ半分の高さの上段・下段に分け、段の間の横線を
  * 下段のある列にだけ引く（vue の layout/fixed-table-layout.ts と同じ）。下段のない列は上下2段をつないだ1つのセルになる。
@@ -58,57 +57,11 @@ final class FixedTableDrawer {
     }
     List<Map<String, Object>> rows =
         context.scope().page() == null ? List.of() : context.scope().page().rows();
-    List<List<CellTexts>> texts = bodyTexts(columns, rows, context);
-    boolean[][] hidden = hiddenCells(columns, texts);
-    for (int rowIndex = 0; rowIndex < rows.size(); rowIndex++) {
-      Row row = new Row(rows.get(rowIndex), texts.get(rowIndex), hidden[rowIndex]);
-      drawRow(table, columns, columnXs, area, headerHeight + rowIndex * rowHeight, row, context);
+    List<FixedTableBody.Row> body = FixedTableBody.of(columns, rows, context);
+    for (int rowIndex = 0; rowIndex < body.size(); rowIndex++) {
+      drawRow(table, columns, columnXs, area, headerHeight + rowIndex * rowHeight, body.get(rowIndex), context);
     }
-    drawGrid(table, columns, area, columnXs, headerHeight, rowHeight, context);
-  }
-
-  /**
-   * 描く1行。
-   *
-   * @param data 一覧の行の値
-   * @param texts 列ごとの表示の文字（バーコードの列の上段は、バーコードにする値）
-   * @param hidden 列ごとの、hideRepeated で表示しないか（上段と下段をまとめて隠す）
-   */
-  private record Row(Map<String, Object> data, List<CellTexts> texts, boolean[] hidden) {}
-
-  /** 列の1つの行の表示の文字。lower は下段のない列では null。 */
-  private record CellTexts(String upper, String lower) {}
-
-  /** 行ごと・列ごとの表示の文字。バーコードの列の上段は format だけを当てた値。下段はいつも文字。 */
-  private static List<List<CellTexts>> bodyTexts(
-      List<JsonObject> columns, List<Map<String, Object>> rows, DrawContext context) {
-    List<List<CellTexts>> texts = new ArrayList<>();
-    for (Map<String, Object> row : rows) {
-      List<CellTexts> cells = new ArrayList<>();
-      for (JsonObject column : columns) {
-        String upper =
-            column.has("barcode")
-                ? ComponentText.cellBarcodeValueOf(column, row, context.formats())
-                : ComponentText.cellTextOf(column, row, context.formats());
-        String lower = column.has("lower") ? ComponentText.cellTextOf(column.object("lower"), row, context.formats()) : null;
-        cells.add(new CellTexts(upper, lower));
-      }
-      texts.add(cells);
-    }
-    return texts;
-  }
-
-  /** hideRepeated で表示しないセル（core の findRepeatedCells と同じ規則。下段のある列は上段と下段の組で比べる）。 */
-  private static boolean[][] hiddenCells(List<JsonObject> columns, List<List<CellTexts>> texts) {
-    boolean[] flags = new boolean[columns.size()];
-    for (int index = 0; index < flags.length; index++) {
-      flags[index] = columns.get(index).bool("hideRepeated", false);
-    }
-    List<List<List<String>>> parts = new ArrayList<>();
-    for (List<CellTexts> row : texts) {
-      parts.add(row.stream().map(cell -> cell.lower() == null ? List.of(cell.upper()) : List.of(cell.upper(), cell.lower())).toList());
-    }
-    return RepeatedCells.find(flags, parts);
+    FixedTableGrid.draw(table, columns, area, columnXs, headerHeight, rowHeight, context);
   }
 
   /** 列の上段の高さ。下段のある列は、行（見出し）の高さの半分。 */
@@ -123,7 +76,7 @@ final class FixedTableDrawer {
       double[] columnXs,
       Rect area,
       double top,
-      Row row,
+      FixedTableBody.Row row,
       DrawContext context) {
     double rowHeight = table.number("rowHeightMm");
     JsonObject rowStyle = RowStyles.find(table, row.data());
@@ -142,7 +95,7 @@ final class FixedTableDrawer {
       double width = column.number("widthMm");
       double upperHeight = upperHeight(column, rowHeight);
       Rect cell = area.child(columnXs[columnIndex], top, width, upperHeight);
-      CellTexts texts = row.texts().get(columnIndex);
+      FixedTableBody.CellTexts texts = row.texts().get(columnIndex);
       if (column.has("barcode")) {
         drawBarcode(column, texts.upper(), cell, context);
       } else {
@@ -222,78 +175,5 @@ final class FixedTableDrawer {
             cell.width() - insetX * 2,
             cell.height() - BARCODE_INSET_Y_MM * 2);
     BarcodeDrawer.draw(spec, text, inner, context);
-  }
-
-  private static void drawGrid(
-      JsonObject table,
-      List<JsonObject> columns,
-      Rect area,
-      double[] columnXs,
-      double headerHeight,
-      double rowHeight,
-      DrawContext context) {
-    double thickness = table.number("lineMm", Defaults.LINE_MM);
-    String color = table.string("lineColor", Defaults.TABLE_LINE_COLOR);
-    List<Double> horizontal = new ArrayList<>();
-    horizontal.add(0.0);
-    if (headerHeight > 0) {
-      horizontal.add(headerHeight);
-    }
-    for (int row = 1; row < context.rowsPerPage(); row++) {
-      horizontal.add(headerHeight + row * rowHeight);
-    }
-    horizontal.add(area.height());
-    List<Double> vertical = new ArrayList<>();
-    for (double x : columnXs) {
-      vertical.add(x);
-    }
-    String borders = table.string("borders", Defaults.TABLE_BORDERS);
-    if ("outer".equals(borders)) {
-      horizontal = headerHeight > 0 ? List.of(0.0, headerHeight, area.height()) : List.of(0.0, area.height());
-      vertical = List.of(0.0, area.width());
-    }
-    if ("none".equals(borders)) {
-      return;
-    }
-    for (double y : horizontal) {
-      ShapeDrawer.gridLine(area.x(), area.y() + y, area.right(), area.y() + y, thickness, color, context.canvas());
-    }
-    if (!"outer".equals(borders)) {
-      drawTierLines(columns, area, columnXs, headerHeight, rowHeight, thickness, color, context);
-    }
-    if ("horizontal".equals(borders)) {
-      return;
-    }
-    for (double x : vertical) {
-      ShapeDrawer.gridLine(area.x() + x, area.y(), area.x() + x, area.bottom(), thickness, color, context.canvas());
-    }
-  }
-
-  /**
-   * 上段と下段の間の横線。見出しと各行の高さの半分に、下段のある列が続く範囲ごとに1本ずつ引く
-   * （隣り合う列の線を継ぎ目なく引くため）。
-   */
-  private static void drawTierLines(
-      List<JsonObject> columns,
-      Rect area,
-      double[] columnXs,
-      double headerHeight,
-      double rowHeight,
-      double thickness,
-      String color,
-      DrawContext context) {
-    List<Double> tiers = new ArrayList<>();
-    if (headerHeight > 0) {
-      tiers.add(headerHeight / 2);
-    }
-    for (int row = 0; row < context.rowsPerPage(); row++) {
-      tiers.add(headerHeight + row * rowHeight + rowHeight / 2);
-    }
-    for (LowerColumnRun run : LowerColumnRun.of(columns)) {
-      for (double y : tiers) {
-        ShapeDrawer.gridLine(
-            area.x() + columnXs[run.first()], area.y() + y, area.x() + columnXs[run.end()], area.y() + y, thickness, color, context.canvas());
-      }
-    }
   }
 }

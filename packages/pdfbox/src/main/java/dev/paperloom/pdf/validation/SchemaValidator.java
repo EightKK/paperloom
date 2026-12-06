@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -16,12 +15,11 @@ import java.util.stream.Collectors;
  * pattern・anyOf・oneOf・$ref。
  *
  * <p>部品のように type などの値で形が決まる組み合わせ（oneOf）は、その値に合う形だけで確かめ、
- * 分かりやすい問題を返す。
+ * 分かりやすい問題を返す。数と文字列の制約は {@link SchemaScalarRules}、型と値の書き表し方は {@link SchemaTypes}。
  */
 final class SchemaValidator {
 
   private static final Map<String, SchemaValidator> CACHE = new ConcurrentHashMap<>();
-  private static final Map<String, Pattern> PATTERNS = new ConcurrentHashMap<>();
 
   private final Map<String, Object> root;
   private final String code;
@@ -63,23 +61,23 @@ final class SchemaValidator {
       checkUnion(branches, value, path, issues);
       return;
     }
-    if (schema.containsKey("type") && !matchesType(schema.get("type"), value)) {
-      issues.add(Issue.error(code, path, typeName(schema.get("type")) + "を指定してください（" + describe(value) + " が書かれています）"));
+    if (schema.containsKey("type") && !SchemaTypes.matchesType(schema.get("type"), value)) {
+      issues.add(Issue.error(code, path, SchemaTypes.typeName(schema.get("type")) + "を指定してください（" + SchemaTypes.describe(value) + " が書かれています）"));
       return;
     }
-    if (schema.containsKey("const") && !sameValue(schema.get("const"), value)) {
+    if (schema.containsKey("const") && !SchemaTypes.sameValue(schema.get("const"), value)) {
       issues.add(Issue.error(code, path, "「" + schema.get("const") + "」にしてください"));
       return;
     }
-    if (schema.containsKey("enum") && ((List<Object>) schema.get("enum")).stream().noneMatch(item -> sameValue(item, value))) {
+    if (schema.containsKey("enum") && ((List<Object>) schema.get("enum")).stream().noneMatch(item -> SchemaTypes.sameValue(item, value))) {
       String options = ((List<Object>) schema.get("enum")).stream().map(String::valueOf).collect(Collectors.joining("・"));
-      issues.add(Issue.error(code, path, "次のどれかにしてください：" + options + "（" + describe(value) + " が書かれています）"));
+      issues.add(Issue.error(code, path, "次のどれかにしてください：" + options + "（" + SchemaTypes.describe(value) + " が書かれています）"));
       return;
     }
     if (value instanceof Number number) {
-      checkNumber(schema, number.doubleValue(), path, issues);
+      SchemaScalarRules.checkNumber(schema, number.doubleValue(), path, code, issues);
     } else if (value instanceof String text) {
-      checkString(schema, text, path, issues);
+      SchemaScalarRules.checkString(schema, text, path, code, issues);
     } else if (value instanceof List<?> list) {
       checkArray(schema, (List<Object>) list, path, issues);
     } else if (value instanceof Map<?, ?> map) {
@@ -106,23 +104,23 @@ final class SchemaValidator {
       Map<String, Object> schema = (Map<String, Object>) branch;
       resolved.add(schema.containsKey("$ref") ? resolve((String) schema.get("$ref")) : schema);
     }
-    String discriminator = discriminatorOf(resolved);
+    String discriminator = SchemaDiscriminator.of(resolved);
     if (discriminator != null && value instanceof Map<?, ?> map) {
       Object tag = map.get(discriminator);
       for (Map<String, Object> branch : resolved) {
-        if (sameValue(constOf(branch, discriminator), tag)) {
+        if (SchemaTypes.sameValue(SchemaDiscriminator.constOf(branch, discriminator), tag)) {
           check(branch, value, path, issues);
           return;
         }
       }
       String options =
-          resolved.stream().map(branch -> String.valueOf(constOf(branch, discriminator))).collect(Collectors.joining("、"));
+          resolved.stream().map(branch -> String.valueOf(SchemaDiscriminator.constOf(branch, discriminator))).collect(Collectors.joining("、"));
       issues.add(Issue.error(code, JsonPointer.append(path, discriminator), discriminator + " には " + options + " のいずれかを指定してください"));
       return;
     }
     List<Issue> best = null;
     for (Map<String, Object> branch : resolved) {
-      if (branch.containsKey("type") && !matchesType(branch.get("type"), value)) {
+      if (branch.containsKey("type") && !SchemaTypes.matchesType(branch.get("type"), value)) {
         continue;
       }
       List<Issue> attempt = new ArrayList<>();
@@ -140,64 +138,10 @@ final class SchemaValidator {
     }
     String types =
         resolved.stream()
-            .map(branch -> branch.containsKey("type") ? typeName(branch.get("type")) : "値")
+            .map(branch -> branch.containsKey("type") ? SchemaTypes.typeName(branch.get("type")) : "値")
             .distinct()
             .collect(Collectors.joining("か"));
-    issues.add(Issue.error(code, path, types + "を指定してください（" + describe(value) + " が書かれています）"));
-  }
-
-  /** すべての形が同じ項目に const を持つなら、その項目の名前（部品の type、ページ分けの mode）。 */
-  @SuppressWarnings("unchecked")
-  private static String discriminatorOf(List<Map<String, Object>> branches) {
-    if (branches.size() < 2 || !(branches.get(0).get("properties") instanceof Map<?, ?> first)) {
-      return null;
-    }
-    for (Object key : first.keySet()) {
-      boolean everywhere =
-          branches.stream().allMatch(branch -> constOf(branch, (String) key) != null);
-      if (everywhere) {
-        return (String) key;
-      }
-    }
-    return null;
-  }
-
-  @SuppressWarnings("unchecked")
-  private static Object constOf(Map<String, Object> branch, String key) {
-    if (!(branch.get("properties") instanceof Map<?, ?> properties)) {
-      return null;
-    }
-    Object property = properties.get(key);
-    return property instanceof Map<?, ?> map ? ((Map<String, Object>) map).get("const") : null;
-  }
-
-  private void checkNumber(Map<String, Object> schema, double value, String path, List<Issue> issues) {
-    if (schema.get("minimum") instanceof Number minimum && value < minimum.doubleValue()) {
-      issues.add(Issue.error(code, path, format(minimum) + " 以上にしてください（" + format(value) + " が書かれています）"));
-    }
-    if (schema.get("exclusiveMinimum") instanceof Number minimum && value <= minimum.doubleValue()) {
-      issues.add(Issue.error(code, path, format(minimum) + " より大きくしてください（" + format(value) + " が書かれています）"));
-    }
-    if (schema.get("maximum") instanceof Number maximum && value > maximum.doubleValue()) {
-      issues.add(Issue.error(code, path, format(maximum) + " 以下にしてください（" + format(value) + " が書かれています）"));
-    }
-    if (schema.get("exclusiveMaximum") instanceof Number maximum && value >= maximum.doubleValue()) {
-      issues.add(Issue.error(code, path, format(maximum) + " より小さくしてください（" + format(value) + " が書かれています）"));
-    }
-  }
-
-  private void checkString(Map<String, Object> schema, String value, String path, List<Issue> issues) {
-    int length = value.codePointCount(0, value.length());
-    if (schema.get("minLength") instanceof Number minimum && length < minimum.intValue()) {
-      issues.add(Issue.error(code, path, minimum.intValue() + " 文字以上にしてください"));
-    }
-    if (schema.get("maxLength") instanceof Number maximum && length > maximum.intValue()) {
-      issues.add(Issue.error(code, path, maximum.intValue() + " 文字以下にしてください"));
-    }
-    if (schema.get("pattern") instanceof String pattern && !patternOf(pattern).matcher(value).find()) {
-      String hint = schema.get("description") instanceof String description ? "：" + description : "";
-      issues.add(Issue.error(code, path, "書き方が正しくありません" + hint + "（「" + value + "」が書かれています）"));
-    }
+    issues.add(Issue.error(code, path, types + "を指定してください（" + SchemaTypes.describe(value) + " が書かれています）"));
   }
 
   @SuppressWarnings("unchecked")
@@ -233,7 +177,7 @@ final class SchemaValidator {
       String childPath = JsonPointer.append(path, key);
       if (schema.get("propertyNames") instanceof Map<?, ?> names
           && names.get("pattern") instanceof String pattern
-          && !patternOf(pattern).matcher(key).find()) {
+          && !SchemaScalarRules.pattern(pattern).matcher(key).find()) {
         issues.add(Issue.error(code, childPath, "名前は英字で始まり、英数字と _ だけを使ってください（「" + key + "」）"));
       }
       if (properties.containsKey(key)) {
@@ -247,74 +191,5 @@ final class SchemaValidator {
     if (!unknown.isEmpty()) {
       issues.add(Issue.error(code, path, "仕様にない項目です：" + String.join("、", unknown)));
     }
-  }
-
-  @SuppressWarnings("unchecked")
-  private static boolean matchesType(Object type, Object value) {
-    if (type instanceof List<?> types) {
-      return ((List<Object>) types).stream().anyMatch(item -> matchesType(item, value));
-    }
-    return switch ((String) type) {
-      case "string" -> value instanceof String;
-      case "number" -> value instanceof Number number && Double.isFinite(number.doubleValue());
-      case "integer" -> value instanceof Number number && number.doubleValue() == Math.rint(number.doubleValue());
-      case "boolean" -> value instanceof Boolean;
-      case "object" -> value instanceof Map;
-      case "array" -> value instanceof List;
-      case "null" -> value == null;
-      default -> true;
-    };
-  }
-
-  @SuppressWarnings("unchecked")
-  private static String typeName(Object type) {
-    if (type instanceof List<?> types) {
-      return ((List<Object>) types).stream().map(SchemaValidator::typeName).collect(Collectors.joining("か"));
-    }
-    return switch ((String) type) {
-      case "string" -> "文字列";
-      case "number" -> "数値";
-      case "integer" -> "整数";
-      case "boolean" -> "true か false";
-      case "object" -> "オブジェクト（{ }）";
-      case "array" -> "配列（[ ]）";
-      case "null" -> "null";
-      default -> String.valueOf(type);
-    };
-  }
-
-  private static String describe(Object value) {
-    if (value == null) {
-      return "null";
-    }
-    if (value instanceof String text) {
-      return "文字列「" + (text.length() > 30 ? text.substring(0, 30) + "…" : text) + "」";
-    }
-    if (value instanceof Number number) {
-      return "数値 " + format(number.doubleValue());
-    }
-    if (value instanceof Boolean) {
-      return "真偽値 " + value;
-    }
-    if (value instanceof List) {
-      return "配列";
-    }
-    return "オブジェクト";
-  }
-
-  private static boolean sameValue(Object expected, Object actual) {
-    if (expected instanceof Number a && actual instanceof Number b) {
-      return a.doubleValue() == b.doubleValue();
-    }
-    return expected == null ? actual == null : expected.equals(actual);
-  }
-
-  private static String format(Number number) {
-    double value = number.doubleValue();
-    return value == Math.rint(value) && Math.abs(value) < 1e15 ? String.valueOf((long) value) : String.valueOf(value);
-  }
-
-  private static Pattern patternOf(String pattern) {
-    return PATTERNS.computeIfAbsent(pattern, EcmaPatterns::compile);
   }
 }

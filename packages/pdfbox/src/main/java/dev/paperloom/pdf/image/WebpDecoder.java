@@ -2,6 +2,7 @@ package dev.paperloom.pdf.image;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 /**
  * WebP の画像を読む。非可逆（VP8）・可逆（VP8L）・拡張形式（VP8X。透明度の ALPH を含む）に対応する。
@@ -34,7 +35,7 @@ public final class WebpDecoder {
     int alphaBody = -1;
     int alphaLength = 0;
     while (position + 8 <= end) {
-      String id = new String(data, position, 4, java.nio.charset.StandardCharsets.US_ASCII);
+      String id = new String(data, position, 4, StandardCharsets.US_ASCII);
       long length = unsignedLittleEndian(data, position + 4);
       int body = position + 8;
       if (length > end - body) {

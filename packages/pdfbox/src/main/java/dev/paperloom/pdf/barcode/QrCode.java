@@ -1,6 +1,7 @@
 package dev.paperloom.pdf.barcode;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -301,7 +302,7 @@ final class QrCode {
     int offset = 0;
     for (int block = 0; block < blockCount; block++) {
       int length = shortDataLength + (block < shortBlocks ? 0 : 1);
-      blocks[block] = java.util.Arrays.copyOfRange(data, offset, offset + length);
+      blocks[block] = Arrays.copyOfRange(data, offset, offset + length);
       eccs[block] = ReedSolomon.QR.errorCorrection(blocks[block], eccLength);
       offset += length;
     }

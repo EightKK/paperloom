@@ -34,7 +34,7 @@ class Code128ParityTest {
   @ParameterizedTest
   @MethodSource("cases")
   void bwipjsと同じバーにする(String symbology, String value, String bars) {
-    String actual = assertTimeoutPreemptively(LIMIT, () -> Barcodes.encode(symbology, value, "M").barsAsText());
+    String actual = assertTimeoutPreemptively(LIMIT, () -> BarcodeTexts.bars(Barcodes.encode(symbology, value, "M")));
     assertEquals(bars, actual);
   }
 }

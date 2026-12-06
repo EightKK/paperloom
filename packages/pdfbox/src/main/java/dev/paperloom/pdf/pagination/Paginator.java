@@ -14,7 +14,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 印字データの一覧から、描画するページの一覧を作る。core の pagination/paginate.ts と同じ規則。
+ * 印字データの一覧から、描画するページの一覧を作る。core の pagination/paginate.ts・label-sheet-pages.ts・
+ * page-scope.ts と同じ規則。
  * flow の帳票は1件（複写式なら1部）を1つの RenderPage にし、改ページは描くときに決める（FlowLayout）。
  */
 public final class Paginator {

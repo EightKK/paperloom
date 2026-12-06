@@ -1,5 +1,7 @@
 package dev.paperloom.pdf.barcode;
 
+import java.util.Arrays;
+
 /**
  * QR コードのモジュールの配置。機能パターン（位置検出・タイミング・位置合わせ）を描き、
  * コード語をジグザグに置き、8種類のマスクのうち失点が最も少ないものを選ぶ。
@@ -251,7 +253,7 @@ final class QrMatrix {
       }
     }
     runs[count++] = length;
-    return java.util.Arrays.copyOf(runs, count);
+    return Arrays.copyOf(runs, count);
   }
 
   private static int linePenalty(int[] runs) {

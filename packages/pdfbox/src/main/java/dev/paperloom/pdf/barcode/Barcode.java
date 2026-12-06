@@ -80,34 +80,4 @@ public record Barcode(Kind kind, boolean[][] modules, FourState[] states) {
   public int heightModules() {
     return kind == Kind.MATRIX ? modules.length : 1;
   }
-
-  /** 1次元バーコードのモジュールを "1"（バー）と "0"（スペース）の文字列にする（確認用）。 */
-  public String barsAsText() {
-    StringBuilder text = new StringBuilder();
-    for (boolean bar : modules[0]) {
-      text.append(bar ? '1' : '0');
-    }
-    return text.toString();
-  }
-
-  /** 行×列のモジュールを、行を "/" で区切った "1"・"0" の文字列にする（確認用）。 */
-  public String modulesAsText() {
-    StringBuilder text = new StringBuilder();
-    for (boolean[] row : modules) {
-      for (boolean module : row) {
-        text.append(module ? '1' : '0');
-      }
-      text.append('/');
-    }
-    return text.toString();
-  }
-
-  /** 4状態のバーを "F"（上下）・"A"（上）・"D"（下）・"T"（中央）の文字列にする（確認用）。 */
-  public String statesAsText() {
-    StringBuilder text = new StringBuilder();
-    for (FourState state : states) {
-      text.append(state.name().charAt(0));
-    }
-    return text.toString();
-  }
 }

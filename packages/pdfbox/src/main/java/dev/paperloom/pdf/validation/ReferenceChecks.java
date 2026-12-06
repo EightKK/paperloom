@@ -5,7 +5,8 @@ import dev.paperloom.pdf.values.FieldReference;
 import java.util.List;
 
 /**
- * 参照の確かめ方のうち、複数のルールで使うもの（core の validation/rules/reference-checks.ts と同じ規則）。
+ * 参照の確かめ方のうち、複数のルールで使うもの（core の validation/rules/reference-checks.ts・list-reference-checks.ts と
+ * 同じ規則）。
  * 部品・条件・透かしの field（{@link #scopeReference}）と、一覧の行の項目名（{@link #rowField}）を確かめる。
  */
 final class ReferenceChecks {

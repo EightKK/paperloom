@@ -1,0 +1,24 @@
+package dev.paperloom.pdf.draw;
+
+import dev.paperloom.pdf.draw.FlowTableCells.Cell;
+import dev.paperloom.pdf.json.JsonObject;
+import java.util.List;
+
+/**
+ * 流し込み型の表（{@link FlowTable}）の1行（2段の明細では上段と下段を合わせた1件）。cells は列の順（空の表の文言の
+ * 行は1セル）。style は行の書式（rowStyles）で、なければ null。lowerContentTopPx は行の上端から下段の文字の上端まで、
+ * tierLineTopPx は行の上端から段の間の罫線の上端まで（線がなければ負）。
+ */
+record FlowTableRow(
+    List<Cell> cells,
+    double heightPx,
+    boolean spanning,
+    double bottomBorderPx,
+    JsonObject style,
+    double lowerContentTopPx,
+    double tierLineTopPx) {
+
+  static FlowTableRow single(List<Cell> cells, double heightPx, boolean spanning, double bottomBorderPx, JsonObject style) {
+    return new FlowTableRow(cells, heightPx, spanning, bottomBorderPx, style, 0, -1);
+  }
+}

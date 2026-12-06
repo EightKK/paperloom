@@ -55,7 +55,7 @@ final class SvgStyleSheet {
       if (open < 0 || close < 0) {
         return;
       }
-      Map<String, String> declarations = SvgStyle.declarations(cleaned.substring(open + 1, close));
+      Map<String, String> declarations = SvgValues.declarations(cleaned.substring(open + 1, close));
       for (String selector : cleaned.substring(position, open).split(",")) {
         if (!selector.isBlank()) {
           rules.add(new CssRule(selector.trim(), declarations));

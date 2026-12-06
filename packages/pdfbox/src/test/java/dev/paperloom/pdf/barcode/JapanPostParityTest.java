@@ -26,6 +26,6 @@ class JapanPostParityTest {
   @MethodSource("cases")
   void coreと同じバーの形にする(JsonObject item) {
     Barcode barcode = Barcodes.encode("japanpost", item.string("value"), "M");
-    assertEquals(item.string("bars"), barcode.statesAsText());
+    assertEquals(item.string("bars"), BarcodeTexts.states(barcode));
   }
 }

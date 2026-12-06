@@ -7,6 +7,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.imageio.ImageIO;
@@ -66,7 +67,7 @@ class PdfImagesTest {
     // 書き出しが途中で失敗したら、残りのページは描かない。
     List<Integer> widths = new ArrayList<>();
     assertThrows(
-        java.io.UncheckedIOException.class,
+        UncheckedIOException.class,
         () ->
             PdfImages.renderEach(
                 labelPdf(),
