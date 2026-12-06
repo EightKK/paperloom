@@ -21,10 +21,16 @@ import { numberOption, parseCommandArguments, UsageError } from './lib/arguments
 import { withAppInChrome } from './lib/chrome.mjs';
 import { listCompareCases } from './lib/compare-cases.mjs';
 import { comparePdfPages, hasPdftoppm, pdfPageCount } from './lib/page-diff.mjs';
+import {
+  APP_DIRECTORY,
+  APP_NOT_BUILT_MESSAGE,
+  FORMS_DIRECTORY,
+  FORMS_MOUNTS,
+  isAppBuilt,
+  renderAppPage,
+} from './lib/sample-app.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const APP_DIRECTORY = join(ROOT, 'examples/business-app/frontend/dist/');
-const FORMS_DIRECTORY = join(ROOT, 'examples/business-app/forms/');
 const LIBRARY_DIRECTORY = join(ROOT, 'packages/pdfbox/');
 /** 引数の誤りのときに出す使い方。 */
 const USAGE =
@@ -78,9 +84,12 @@ async function listCases(only) {
 }
 
 async function renderInChrome(page, baseUrl, testCase, file) {
-  await page.goto(`${baseUrl}?${testCase.query}`);
-  await page.waitForSelector('.pl-document[data-pl-ready="true"]', { timeout: 20_000 });
-  const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: false });
+  const { loadError, pdf } = await renderAppPage(page, `${baseUrl}?${testCase.query}`);
+  if (pdf === undefined) {
+    throw new Error(
+      `ブラウザで描けません：${loadError || '帳票定義か印字データの検証でエラーになりました'}`,
+    );
+  }
   await writeFile(file, pdf);
   return pdfPageCount(file);
 }
@@ -137,9 +146,7 @@ async function checkCase(page, url, classpath, options, testCase) {
 }
 
 async function checkPrerequisites(options) {
-  await access(join(APP_DIRECTORY, 'index.html')).catch(() => {
-    throw new Error('画面がビルドされていません。先に npm run build を実行してください');
-  });
+  if (!(await isAppBuilt())) throw new Error(APP_NOT_BUILT_MESSAGE);
   await access(options.fonts).catch(() => {
     throw new Error(
       `書体のフォルダがありません：${options.fonts}（packages/pdfbox/scripts/download-fonts.sh で取得）`,
@@ -156,7 +163,7 @@ async function main() {
   const classpath = await buildLibrary();
   await mkdir(options.out, { recursive: true });
   // Chrome を起動できなかったときも、サーバーを閉じてプロセスを終わらせる（withAppInChrome）。
-  const results = await withAppInChrome(APP_DIRECTORY, {}, async (page, url) => {
+  const results = await withAppInChrome(APP_DIRECTORY, FORMS_MOUNTS, async (page, url) => {
     const checked = [];
     for (const testCase of cases) {
       checked.push(await checkCase(page, url, classpath, options, testCase));

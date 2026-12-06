@@ -7,10 +7,11 @@
 //   --no-open   ブラウザを開かない
 // 終了コード：引数の誤り（知らないオプション・ないフォルダなど）は 2
 import { statSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import { numberOption, parseCommandArguments, UsageError } from './lib/arguments.mjs';
+import { findCatalogDirectory } from './lib/catalog-directory.mjs';
 
 const TOOL_DIRECTORY = fileURLToPath(new URL('../tools/form-preview/', import.meta.url));
 const DEFAULT_FOLDER = fileURLToPath(new URL('../examples/business-app/forms/', import.meta.url));
@@ -38,22 +39,6 @@ function parseArguments(argv) {
   return { folder, port: port ?? DEFAULT_PORT, open: values['no-open'] !== true };
 }
 
-/**
- * フォルダから上にたどって最初にある catalog.json のフォルダ（フォルダ自身は除く）。
- * プレビューは開いたフォルダの外のファイルを返さないので、カタログのあるフォルダの下を開くと、
- * カタログに書いた印字データと、カタログのフォルダを起点にした画像が使えない。そのことを知らせるために使う。
- */
-function findAncestorCatalog(folder) {
-  for (let directory = dirname(folder); ; directory = dirname(directory)) {
-    if (hasCatalog(directory)) return directory;
-    if (dirname(directory) === directory) return undefined;
-  }
-}
-
-function hasCatalog(folder) {
-  return statSync(join(folder, 'catalog.json'), { throwIfNoEntry: false })?.isFile() === true;
-}
-
 let options;
 try {
   options = parseArguments(process.argv.slice(2));
@@ -62,8 +47,10 @@ try {
   console.error(`${error.message}\n${USAGE}`);
   process.exit(2);
 }
-const catalogFolder = hasCatalog(options.folder) ? undefined : findAncestorCatalog(options.folder);
-if (catalogFolder !== undefined) {
+// プレビューは開いたフォルダの外のファイルを返さないので、カタログのあるフォルダの下を開くと、
+// カタログに書いた印字データと、カタログのフォルダを起点にした画像が使えない。そのことを知らせる。
+const catalogFolder = findCatalogDirectory(options.folder);
+if (catalogFolder !== undefined && catalogFolder !== options.folder) {
   console.warn(
     `注意：catalog.json は上のフォルダ ${catalogFolder} にあります。開いたフォルダの外のファイルは読まないので、` +
       'カタログの印字データと、カタログのフォルダを起点にした画像は使えません。使うときはそのフォルダを開いてください',

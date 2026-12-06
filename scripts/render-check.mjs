@@ -9,17 +9,21 @@
 //   --json                結果をJSONで出力する
 // 終了コード：エラー・読み込みの失敗・ページ数の違いがあれば 1。引数の誤り（知らないオプションなど）は 2
 import { spawnSync } from 'node:child_process';
-import { access, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { numberOption, parseCommandArguments, UsageError } from './lib/arguments.mjs';
-import { countPdfPages, readIssues, withAppInChrome } from './lib/chrome.mjs';
+import { findCatalogDirectory } from './lib/catalog-directory.mjs';
+import { countPdfPages, withAppInChrome } from './lib/chrome.mjs';
 import { outputDirectoryOf } from './lib/output-directory.mjs';
+import {
+  APP_DIRECTORY,
+  APP_NOT_BUILT_MESSAGE,
+  isAppBuilt,
+  renderAppPage,
+} from './lib/sample-app.mjs';
 import { mountedFileUrl } from './lib/static-server.mjs';
 
-const APP_DIRECTORY = fileURLToPath(
-  new URL('../examples/business-app/frontend/dist/', import.meta.url),
-);
 const DEFAULT_OUTPUT = fileURLToPath(new URL('../output/render-check/', import.meta.url));
 /** 画像にするページの上限。長い一覧で画像が増えすぎないようにする。 */
 const MAX_IMAGES = 6;
@@ -50,21 +54,6 @@ function parseArguments(argv) {
   };
 }
 
-/** 帳票定義のフォルダから上にたどり、catalog.json のある最初のフォルダを返す。 */
-async function findCatalogDirectory(definitionFile) {
-  for (let directory = dirname(definitionFile); ; directory = dirname(directory)) {
-    if (await exists(join(directory, 'catalog.json'))) return directory;
-    if (dirname(directory) === directory) return undefined;
-  }
-}
-
-function exists(file) {
-  return access(file).then(
-    () => true,
-    () => false,
-  );
-}
-
 async function renderInChrome(definitionFile, dataFile, assetDirectory) {
   const mounts = {
     '/__check/definition/': dirname(definitionFile),
@@ -79,20 +68,9 @@ async function renderInChrome(definitionFile, dataFile, assetDirectory) {
     mounts['/__check/data/'] = dirname(dataFile);
     params.set('data', mountedFileUrl('/__check/data/', basename(dataFile)));
   }
-  return withAppInChrome(APP_DIRECTORY, mounts, async (page, url) => {
-    await page.goto(`${url}?${params}`);
-    await page.waitForSelector(
-      '.pl-document[data-pl-ready="true"], [data-load-state="invalid"], .load-error',
-      { timeout: 20_000 },
-    );
-    const issues = await readIssues(page);
-    const loadError = await page.locator('.load-error').allInnerTexts();
-    const isRendered = (await page.locator('.pl-document[data-pl-ready="true"]').count()) > 0;
-    const pdf = isRendered
-      ? await page.pdf({ preferCSSPageSize: true, printBackground: false })
-      : undefined;
-    return { issues, loadError: loadError.join(' '), pdf };
-  });
+  return withAppInChrome(APP_DIRECTORY, mounts, (page, url) =>
+    renderAppPage(page, `${url}?${params}`),
+  );
 }
 
 /**
@@ -148,7 +126,7 @@ async function createReport(definitionFile, dataFile, options) {
   await rm(directory, { recursive: true, force: true });
   await mkdir(directory, { recursive: true });
   const assetDirectory =
-    options.assets ?? (await findCatalogDirectory(definitionFile)) ?? dirname(definitionFile);
+    options.assets ?? findCatalogDirectory(dirname(definitionFile)) ?? dirname(definitionFile);
   const rendered = await renderInChrome(definitionFile, dataFile, assetDirectory);
   const report = {
     definition: definitionFile,
@@ -186,8 +164,8 @@ ${USAGE}`);
     return 2;
   }
   const [definitionFile, dataFile] = options.files;
-  if (!(await exists(join(APP_DIRECTORY, 'index.html')))) {
-    console.error('サンプルアプリがビルドされていません。先に npm run build を実行してください');
+  if (!(await isAppBuilt())) {
+    console.error(APP_NOT_BUILT_MESSAGE);
     return 2;
   }
   const report = await createReport(definitionFile, dataFile, options);

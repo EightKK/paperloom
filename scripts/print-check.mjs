@@ -2,157 +2,144 @@
 // サーバー側でPDFを作る方式（ADR 0001）の試作も兼ねる。
 //
 // 使い方：npm run build && npm run print-check
+// - 確かめる組は、帳票の一覧（examples/business-app/forms/catalog.json）の、試し刷りのデータがある帳票の
+//   すべての版とデータの組（compare-renderers と同じ）。期待するページ数は下の EXPECTED_PAGES に書く
 // - Chrome の場所は環境変数 CHROME_PATH で指定できる
-// - PDF は output/ に書き出す
-// - 終了コード：ページ数が期待と違う、または検証結果・描画の診断にエラーがあれば 1
-import { mkdir, writeFile } from 'node:fs/promises';
+// - PDF は output/print-check/ に書き出す
+// - 終了コード：ページ数が期待と違う、検証結果・描画の診断にエラーがある、描けない、期待するページ数の書き漏れ・
+//   書き残しがあれば 1
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { countPdfPages, readIssues, withAppInChrome } from './lib/chrome.mjs';
+import { countPdfPages, withAppInChrome } from './lib/chrome.mjs';
+import { listCompareCases } from './lib/compare-cases.mjs';
+import { printCheckCases } from './lib/print-cases.mjs';
+import {
+  APP_DIRECTORY,
+  APP_NOT_BUILT_MESSAGE,
+  FORMS_DIRECTORY,
+  FORMS_MOUNTS,
+  isAppBuilt,
+  renderAppPage,
+} from './lib/sample-app.mjs';
 
-const APP_DIRECTORY = fileURLToPath(
-  new URL('../examples/business-app/frontend/dist/', import.meta.url),
-);
-const OUTPUT = fileURLToPath(new URL('../output/', import.meta.url));
+const OUTPUT = fileURLToPath(new URL('../output/print-check/', import.meta.url));
 
-/** 確かめる組み合わせと、期待するページ数。 */
-const CASES = [
-  { name: 'item-label-v1-batch', query: 'form=itemLabel&version=1&dataset=batch', pages: 3 },
-  { name: 'item-label-v2-batch', query: 'form=itemLabel&version=2&dataset=batch', pages: 3 },
-  { name: 'item-label-v2-long-text', query: 'form=itemLabel&version=2&dataset=longText', pages: 1 },
-  { name: 'delivery-note-short', query: 'form=deliveryNote&version=1&dataset=short', pages: 1 },
-  { name: 'delivery-note-long', query: 'form=deliveryNote&version=1&dataset=long', pages: 2 },
-  { name: 'shipping-slip', query: 'form=shippingSlip&version=1&dataset=standard', pages: 4 },
+/** 帳票の一覧の組（<帳票の id>-v<版>-<データの id>）ごとの、期待するページ数。 */
+const EXPECTED_PAGES = {
+  'itemLabel-v1-batch': 3,
+  'itemLabel-v1-longText': 1,
+  'itemLabel-v2-batch': 3,
+  'itemLabel-v2-longText': 1,
+  'deliveryNote-v1-short': 1,
+  'deliveryNote-v1-long': 2,
+  'shippingSlip-v1-standard': 4,
+  'printerCheckScale-v1-standard': 1,
+  'printerCheckBarcode-v1-standard': 1,
+  'printerCheckBarcode-v2-standard': 1,
+  'formatDemoA-v1-standard': 1,
+  'formatDemoB-v1-standard': 1,
+  'chainStoreSlip-v1-standard': 2,
+  'gs1LogisticLabel-v1-standard': 3,
+  'jamaPartsTag-v1-standard': 3,
+  'inspectionCertificate-v1-standard': 2,
+  'inspectionCertificateEn-v1-standard': 2,
+  'inspectionCertificateEn-v1-japaneseData': 2,
+  'qualifiedInvoice-v1-standard': 2,
+  'estimate-v1-standard': 1,
+  'waybill-v1-standard': 2,
+  'payslip-v1-standard': 2,
+  'workOrder-v1-standard': 2,
+  'commercialInvoice-v1-standard': 1,
+  'addressLabels-v1-standard': 2,
+  'envelopeNaga3-v1-standard': 2,
+  'deliverySet-v1-standard': 6,
+  'barcodeCatalog-v1-standard': 1,
+  'cartonLabel-v1-standard': 3,
+  'binLabels-v1-standard': 1,
+  'passCertificate-v1-standard': 2,
+  'bomList-v1-standard': 3,
+  'outsourcingOrder-v1-standard': 2,
+  'processTraveler-v1-running': 2,
+  'processTraveler-v2-running': 2,
+  'workInstruction-v1-allOperations': 12,
+  'salesLedger-v1-standard': 2,
+  'nonconformanceReport-v1-standard': 2,
+  'packingList-v1-standard': 4,
+  'exportCaseMark-v1-standard': 5,
+  'kanbanCards-v1-standard': 2,
+  'shiftProductionReport-v1-standard': 3,
+  'purchaseSlip-v1-standard': 3,
+  'partsQuotation-v1-standard': 2,
+};
+
+/** 帳票の一覧の組のほかに確かめる指定。ラベルを11枚飛ばすと、2枚目の用紙にまたがる。 */
+const EXTRA_CASES = [
   {
-    name: 'printer-check-scale',
-    query: 'form=printerCheckScale&version=1&dataset=standard',
-    pages: 1,
-  },
-  {
-    name: 'printer-check-barcode',
-    query: 'form=printerCheckBarcode&version=1&dataset=standard',
-    pages: 1,
-  },
-  { name: 'format-demo-a', query: 'form=formatDemoA&version=1&dataset=standard', pages: 1 },
-  { name: 'format-demo-b', query: 'form=formatDemoB&version=1&dataset=standard', pages: 1 },
-  { name: 'chain-store-slip', query: 'form=chainStoreSlip&version=1&dataset=standard', pages: 2 },
-  {
-    name: 'gs1-logistic-label',
-    query: 'form=gs1LogisticLabel&version=1&dataset=standard',
-    pages: 3,
-  },
-  { name: 'jama-parts-tag', query: 'form=jamaPartsTag&version=1&dataset=standard', pages: 3 },
-  {
-    name: 'inspection-certificate',
-    query: 'form=inspectionCertificate&version=1&dataset=standard',
-    pages: 2,
-  },
-  {
-    name: 'inspection-certificate-en',
-    query: 'form=inspectionCertificateEn&version=1&dataset=standard',
-    pages: 2,
-  },
-  {
-    name: 'qualified-invoice',
-    query: 'form=qualifiedInvoice&version=1&dataset=standard',
-    pages: 2,
-  },
-  { name: 'estimate', query: 'form=estimate&version=1&dataset=standard', pages: 1 },
-  { name: 'waybill', query: 'form=waybill&version=1&dataset=standard', pages: 2 },
-  { name: 'payslip', query: 'form=payslip&version=1&dataset=standard', pages: 2 },
-  { name: 'work-order', query: 'form=workOrder&version=1&dataset=standard', pages: 2 },
-  {
-    name: 'commercial-invoice',
-    query: 'form=commercialInvoice&version=1&dataset=standard',
-    pages: 1,
-  },
-  { name: 'address-labels', query: 'form=addressLabels&version=1&dataset=standard', pages: 2 },
-  {
-    name: 'address-labels-skip-11',
+    name: 'addressLabels-v1-standard-labelSkip11',
     query: 'form=addressLabels&version=1&dataset=standard&labelSkip=11',
     pages: 3,
   },
-  { name: 'envelope-naga3', query: 'form=envelopeNaga3&version=1&dataset=standard', pages: 2 },
-  { name: 'delivery-set', query: 'form=deliverySet&version=1&dataset=standard', pages: 6 },
-  { name: 'barcode-catalog', query: 'form=barcodeCatalog&version=1&dataset=standard', pages: 1 },
-  { name: 'carton-label', query: 'form=cartonLabel&version=1&dataset=standard', pages: 3 },
-  { name: 'bin-labels', query: 'form=binLabels&version=1&dataset=standard', pages: 1 },
-  { name: 'pass-certificate', query: 'form=passCertificate&version=1&dataset=standard', pages: 2 },
-  { name: 'bom-list', query: 'form=bomList&version=1&dataset=standard', pages: 3 },
-  {
-    name: 'outsourcing-order',
-    query: 'form=outsourcingOrder&version=1&dataset=standard',
-    pages: 2,
-  },
-  {
-    name: 'process-traveler',
-    query: 'form=processTraveler&version=1&dataset=running',
-    pages: 2,
-  },
-  {
-    name: 'work-instruction',
-    query: 'form=workInstruction&version=1&dataset=allOperations',
-    pages: 12,
-  },
-  {
-    name: 'process-traveler-v2',
-    query: 'form=processTraveler&version=2&dataset=running',
-    pages: 2,
-  },
-  { name: 'sales-ledger', query: 'form=salesLedger&version=1&dataset=standard', pages: 2 },
-  {
-    name: 'nonconformance-report',
-    query: 'form=nonconformanceReport&version=1&dataset=standard',
-    pages: 2,
-  },
-  {
-    name: 'printer-check-barcode-v2',
-    query: 'form=printerCheckBarcode&version=2&dataset=standard',
-    pages: 1,
-  },
-  { name: 'packing-list', query: 'form=packingList&version=1&dataset=standard', pages: 4 },
-  { name: 'export-case-mark', query: 'form=exportCaseMark&version=1&dataset=standard', pages: 5 },
-  { name: 'kanban-cards', query: 'form=kanbanCards&version=1&dataset=standard', pages: 2 },
-  {
-    name: 'shift-production-report',
-    query: 'form=shiftProductionReport&version=1&dataset=standard',
-    pages: 3,
-  },
-  { name: 'purchase-slip', query: 'form=purchaseSlip&version=1&dataset=standard', pages: 3 },
-  {
-    name: 'parts-quotation',
-    query: 'form=partsQuotation&version=1&dataset=standard',
-    pages: 2,
-  },
 ];
 
+/** 1つの組を描いて、期待するページ数とエラーのなさを確かめる。失敗なら false。 */
 async function checkCase(page, baseUrl, testCase) {
-  await page.goto(`${baseUrl}?${testCase.query}`);
-  await page.waitForSelector('.pl-document[data-pl-ready="true"]', { timeout: 15_000 });
-  const issues = await readIssues(page);
-  // 背景のグラフィックを印刷しない設定（ブラウザの既定）でも、塗りが出ることを確かめる。
-  const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: false });
+  const { issues, loadError, pdf } = await renderAppPage(page, `${baseUrl}?${testCase.query}`);
+  if (pdf === undefined) {
+    console.log(`NG   ${testCase.name}：描けませんでした ${loadError}`);
+    printIssues(issues);
+    return false;
+  }
   await writeFile(join(OUTPUT, `${testCase.name}.pdf`), pdf);
-  return { pages: countPdfPages(pdf), issues };
+  const pages = countPdfPages(pdf);
+  // ページ数が合っていても、エラー（はみ出し・描けないバーコードなど）のある PDF は期待どおりではない。
+  const errors = issues.filter((issue) => issue.severity === 'error').length;
+  const ok = pages === testCase.pages && errors === 0;
+  const errorNote = errors === 0 ? '' : `、エラー ${errors} 件`;
+  console.log(
+    `${ok ? 'OK  ' : 'NG  '} ${testCase.name}：${pages} ページ（期待 ${testCase.pages}）${errorNote}`,
+  );
+  printIssues(issues);
+  return ok;
 }
 
-await mkdir(OUTPUT, { recursive: true });
-const failures = await withAppInChrome(APP_DIRECTORY, {}, async (page, url) => {
-  let count = 0;
-  for (const testCase of CASES) {
-    const result = await checkCase(page, url, testCase);
-    // ページ数が合っていても、エラー（はみ出し・描けないバーコードなど）のある PDF は期待どおりではない。
-    const errors = result.issues.filter((issue) => issue.severity === 'error').length;
-    const ok = result.pages === testCase.pages && errors === 0;
-    count += ok ? 0 : 1;
-    const errorNote = errors === 0 ? '' : `、エラー ${errors} 件`;
-    console.log(
-      `${ok ? 'OK  ' : 'NG  '} ${testCase.name}：${result.pages} ページ（期待 ${testCase.pages}）${errorNote}`,
-    );
-    for (const issue of result.issues) {
-      console.log(`       ${issue.severity} ${issue.code} ${issue.path} ${issue.message}`);
-    }
+function printIssues(issues) {
+  for (const issue of issues) {
+    console.log(`       ${issue.severity} ${issue.code} ${issue.path} ${issue.message}`);
   }
-  return count;
-});
-process.exitCode = failures === 0 ? 0 : 1;
+}
+
+/** 期待するページ数の書き漏れと書き残しを知らせ、その数を返す。 */
+function reportExpectationGaps(missing, unknown) {
+  for (const name of missing) {
+    console.log(
+      `NG   ${name}：期待するページ数がありません（print-check.mjs の EXPECTED_PAGES に書く）`,
+    );
+  }
+  for (const name of unknown) {
+    console.log(`NG   ${name}：帳票の一覧にない組です（EXPECTED_PAGES から消す）`);
+  }
+  return missing.length + unknown.length;
+}
+
+async function main() {
+  if (!(await isAppBuilt())) {
+    console.error(APP_NOT_BUILT_MESSAGE);
+    return 1;
+  }
+  const catalog = JSON.parse(await readFile(join(FORMS_DIRECTORY, 'catalog.json'), 'utf8'));
+  const catalogCases = listCompareCases(catalog, FORMS_DIRECTORY, []);
+  const { cases, missing, unknown } = printCheckCases(catalogCases, EXPECTED_PAGES);
+  let failures = reportExpectationGaps(missing, unknown);
+  await mkdir(OUTPUT, { recursive: true });
+  failures += await withAppInChrome(APP_DIRECTORY, FORMS_MOUNTS, async (page, url) => {
+    let count = 0;
+    for (const testCase of [...cases, ...EXTRA_CASES]) {
+      count += (await checkCase(page, url, testCase)) ? 0 : 1;
+    }
+    return count;
+  });
+  return failures === 0 ? 0 : 1;
+}
+
+process.exitCode = await main();

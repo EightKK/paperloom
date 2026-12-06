@@ -1,10 +1,11 @@
-// compare-renderers がブラウザと Java で比べる組（帳票の版と試し刷りのデータ）を、帳票の一覧（catalog.json）から作る。
+// compare-renderers がブラウザと Java で比べる組と、print-check が描く組（帳票の版と試し刷りのデータ）を、
+// 帳票の一覧（catalog.json）から作る。
 import { join } from 'node:path';
 
 /**
  * 試し刷りのデータ（datasets）がある帳票の、すべての版とデータの組。
  * 公開版（publishedVersion）だけでなく、すべての版を比べる。SKILL の手順で版を上げる（-v2 を作る）ときは
- * 公開版を変えないので、公開版だけでは新しい版が Java と突き合わされないため（print-check も、すべての版を描く）。
+ * 公開版を変えないので、公開版だけでは新しい版が Java と突き合わされないため。
  * カタログの検証（validate --catalog）も、すべての版とすべてのデータの組を確かめている。
  *
  * @param {{ forms: readonly { id: string, versions: readonly { version: number, file: string }[], datasets?: readonly { id: string, file: string }[] }[] }} catalog 読み込んだ catalog.json
