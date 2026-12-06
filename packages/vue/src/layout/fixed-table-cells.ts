@@ -1,16 +1,19 @@
 import {
   DEFAULTS,
-  findRepeatedCells,
   findRowStyle,
   resolveLabel,
   type FixedTableColumn,
   type FixedTableComponent,
-  type NamedFormats,
   type Row,
   type TextComponent,
 } from '@paperloom/core';
-import { cellBarcodeValueOf, cellTextOf } from '../values/component-text.js';
+import type { FixedTableBody } from './fixed-table-body.js';
 import { tierBoxesOf, type CellBox, type FixedTableLayout } from './fixed-table-layout.js';
+
+/**
+ * 固定行数の表の、文字のセル（見出しと本体）と行の背景の位置と書式を決める。
+ * 本体の表示の文字と隠すセルは fixed-table-body.ts で決めたものを使う。
+ */
 
 /** 固定行数の表に描くセル1つ分の情報。位置は表の左上からの mm。 */
 export interface FixedTableCell extends CellBox {
@@ -32,41 +35,11 @@ export interface FixedTableRowFill {
   readonly fill: string;
 }
 
-/** 1つの行の1つの列の表示の文字。バーコードの列の上段は、バーコードにする値。下段のない列は lower がない。 */
-export interface ColumnTexts {
-  readonly upper: string;
-  readonly lower: string | undefined;
-}
-
-/**
- * 表の本体の、行ごと・列ごとの表示の文字と、hideRepeated で表示しないセル。文字のセル（fixedTableCells）と
- * バーコード（fixedTableBarcodes）が同じものを使い、どのセルを隠すかが2つの間でずれないようにする。
- */
-export interface FixedTableBody {
-  readonly rows: readonly Row[];
-  readonly texts: readonly (readonly ColumnTexts[])[];
-  readonly hidden: readonly (readonly boolean[])[];
-}
-
 /** セルの文字の書式のうち、行で決まるもの（行の書式）。 */
 interface CellStyle {
   readonly fontPt: number;
   readonly bold: boolean;
   readonly color: string | undefined;
-}
-
-/**
- * 表の本体（データのある行）の表示の文字と、隠すセルを決める。
- *
- * @example fixedTableBodyOf(table, scope.page?.rows ?? [], definition.formats)
- */
-export function fixedTableBodyOf(
-  table: FixedTableComponent,
-  rows: readonly Row[],
-  formats: NamedFormats = {},
-): FixedTableBody {
-  const texts = fixedTableTextsOf(table, rows, formats);
-  return { rows, texts, hidden: hiddenCellsOf(table, texts) };
 }
 
 /** 見出し行と、データのある行のセルを作る。データのない行は罫線だけを描く。 */
@@ -130,41 +103,6 @@ function lowerCellsOf(
       fit: lower.fit ?? DEFAULTS.fixedTableCellFit,
     },
   ];
-}
-
-/** 行ごと・列ごとの表示の文字。バーコードの列の上段は、バーコードにする値（format だけを当てたもの）。 */
-function fixedTableTextsOf(
-  table: FixedTableComponent,
-  rows: readonly Row[],
-  formats: NamedFormats,
-): ColumnTexts[][] {
-  return rows.map((row) =>
-    table.columns.map((column) => ({
-      upper:
-        column.barcode === undefined
-          ? cellTextOf(column, row, formats)
-          : cellBarcodeValueOf(column, row, formats),
-      lower: column.lower === undefined ? undefined : cellTextOf(column.lower, row, formats),
-    })),
-  );
-}
-
-/**
- * hideRepeated で表示しないセル（上段と下段をまとめて隠す）。hideRepeated の列がなければ計算しない。
- * 下段のある列は、上段と下段の組で前の行と比べる。
- */
-function hiddenCellsOf(
-  table: FixedTableComponent,
-  texts: readonly (readonly ColumnTexts[])[],
-): boolean[][] {
-  const flags = table.columns.map((column) => column.hideRepeated === true);
-  if (!flags.includes(true)) return [];
-  return findRepeatedCells(
-    flags,
-    texts.map((row) =>
-      row.map(({ upper, lower }) => (lower === undefined ? upper : [upper, lower])),
-    ),
-  );
 }
 
 /** 行の書式に背景（fill）がある行の、背景の位置。2段の明細では上段と下段の両方に敷く。 */

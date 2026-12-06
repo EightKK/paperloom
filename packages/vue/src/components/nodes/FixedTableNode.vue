@@ -5,11 +5,8 @@ import { computed } from 'vue';
 import { nodeProps, useRenderContext } from '../../injection.js';
 import { mm, pt } from '../../layout/css-units.js';
 import { fixedTableBarcodes } from '../../layout/fixed-table-barcodes.js';
-import {
-  fixedTableBodyOf,
-  fixedTableCells,
-  fixedTableRowFills,
-} from '../../layout/fixed-table-cells.js';
+import { fixedTableBodyOf } from '../../layout/fixed-table-body.js';
+import { fixedTableCells, fixedTableRowFills } from '../../layout/fixed-table-cells.js';
 import { layoutFixedTable } from '../../layout/fixed-table-layout.js';
 import { viewBoxOf } from '../../layout/stroke.js';
 import BarcodeNode from './BarcodeNode.vue';

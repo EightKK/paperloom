@@ -1,6 +1,6 @@
 import { isTwoDimensional, type BarcodeComponent, type FixedTableComponent } from '@paperloom/core';
 import { columnBarcodeOf } from './column-barcode.js';
-import type { FixedTableBody } from './fixed-table-cells.js';
+import type { FixedTableBody } from './fixed-table-body.js';
 import { tierBoxesOf, type FixedTableLayout } from './fixed-table-layout.js';
 
 /** 列の値をバーコードで描くセル。BarcodeNode に渡す部品の形にする。 */
