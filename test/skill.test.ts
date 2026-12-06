@@ -27,6 +27,37 @@ function runValidator(...args: string[]) {
   return { status: result.status, stdout: result.stdout };
 }
 
+/** 行末の空白と改行の違いをそろえる（LICENSE は CRLF で取り出されることがある）。 */
+function normalizeLines(text: string): string {
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trimEnd())
+    .join('\n')
+    .trim();
+}
+
+/** 検証スクリプトの、行の先頭から始まる注釈（// の行）の文。 */
+function lineCommentText(source: string): string {
+  const comments = source.split(/\r?\n/).filter((line) => line.startsWith('//'));
+  return normalizeLines(comments.map((line) => line.replace(/^\/\/ ?/, '')).join('\n'));
+}
+
+/** core が依存するライブラリ（検証スクリプトに含まれる）の LICENSE の文。 */
+async function coreDependencyLicenses(): Promise<{ name: string; text: string }[]> {
+  const corePackage = JSON.parse(
+    await readFile(new URL('../packages/core/package.json', import.meta.url), 'utf8'),
+  ) as { dependencies: Record<string, string> };
+  const licenses = [];
+  for (const name of Object.keys(corePackage.dependencies)) {
+    const directory = fileURLToPath(new URL(`../node_modules/${name}/`, import.meta.url));
+    const file = (await readdir(directory)).find((entry) =>
+      /^licen[cs]e(\.md|\.txt)?$/i.test(entry),
+    );
+    licenses.push({ name, text: await readFile(join(directory, file!), 'utf8') });
+  }
+  return licenses;
+}
+
 const templateFiles = (await readdir(new URL('templates/', skillDirectory)))
   .filter((file) => file.endsWith('.json') && !file.endsWith('.data.json'))
   .sort();
@@ -66,6 +97,21 @@ describe('SKILL に同梱した検証スクリプト', () => {
   it('今の core から作られている（古ければ npm run build:skill で作り直す）', async () => {
     const header = (await readFile(validatorPath, 'utf8')).slice(0, 500);
     expect(header).toContain(`source-hash: ${await coreSourceHash()}`);
+  });
+
+  // zod・bwip-js は MIT で、複製には著作権表示と許諾の文を含める条件がある。minify すると元の注釈は消えるので、
+  // ビルドで書き足していることを確かめる。以前は何も書き足しておらず、公開したリポジトリで条件を満たしていなかった。
+  it('まとめたライブラリの LICENSE の文を含む', async () => {
+    const comments = lineCommentText(await readFile(validatorPath, 'utf8'));
+    for (const license of await coreDependencyLicenses()) {
+      expect(comments, license.name).toContain(normalizeLines(license.text));
+    }
+  });
+
+  it('bwip-js が移植した BWIPP と stb_truetype の著作権表示を含む（LICENSE ではなくソースの注釈にある）', async () => {
+    const comments = lineCommentText(await readFile(validatorPath, 'utf8'));
+    expect(comments).toMatch(/Copyright \(c\) [\d-]+ Terry Burton/);
+    expect(comments).toMatch(/Copyright \(c\) [\d-]+ Sean Barrett/);
   });
 
   it('テンプレートを問題なしと判定する', () => {

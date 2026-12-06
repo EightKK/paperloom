@@ -2,6 +2,8 @@
 // SKILL を Paperloom 本体のない場所（業務アプリのリポジトリなど）で使っても、
 // ライブラリと同じ規則で帳票定義を検証できるようにするため。検証の規則は書き直さない。
 //
+// まとめたライブラリ（zod・bwip-js）の著作権表示と許諾の文は、ライセンスの条件なのでファイルの末尾に注釈で書き足す。
+//
 // 使い方：npm run build:skill（npm run build にも含まれる）
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -9,6 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { coreSourceHash } from './lib/core-source-hash.mjs';
+import { thirdPartyNotices } from './lib/third-party-notices.mjs';
 
 const ENTRY = fileURLToPath(new URL('../packages/core/src/cli/validate.ts', import.meta.url));
 const OUTPUT = fileURLToPath(
@@ -18,7 +21,7 @@ const CORE_PACKAGE = fileURLToPath(new URL('../packages/core/package.json', impo
 
 const workDirectory = await mkdtemp(join(tmpdir(), 'paperloom-skill-'));
 try {
-  await build({
+  const result = await build({
     configFile: false,
     logLevel: 'warn',
     ssr: { noExternal: true, target: 'node' },
@@ -31,6 +34,8 @@ try {
       rollupOptions: { output: { format: 'es', entryFileNames: 'validate.mjs' } },
     },
   });
+  const chunk = 'output' in result ? result.output[0] : undefined;
+  if (chunk === undefined) throw new Error('検証スクリプトのビルドの結果がありません');
   const bundle = await readFile(join(workDirectory, 'validate.mjs'), 'utf8');
   const { version } = JSON.parse(await readFile(CORE_PACKAGE, 'utf8'));
   const banner = [
@@ -40,8 +45,11 @@ try {
     '// Usage: node validate.mjs <definition.json> [data.json] [--json] [--quiet]',
     '//        node validate.mjs --catalog <catalog.json> [--json] [--quiet]',
     '// Requires Node.js 18 or later. Exit code: 1 if any error, 0 otherwise, 2 for usage errors.',
+    '// Licenses of the bundled third-party software are at the end of this file.',
   ].join('\n');
-  await writeFile(OUTPUT, `${banner}\n${bundle.replace(/^#!.*\n/, '')}`);
+  const code = bundle.replace(/^#!.*\n/, '');
+  const notices = await thirdPartyNotices(chunk.moduleIds);
+  await writeFile(OUTPUT, `${banner}\n${code}${code.endsWith('\n') ? '' : '\n'}${notices}`);
   console.log(`${OUTPUT} を書き出しました`);
 } finally {
   await rm(workDirectory, { recursive: true, force: true });
