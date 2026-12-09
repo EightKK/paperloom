@@ -1,6 +1,8 @@
 package dev.paperloom.pdf;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -63,10 +65,25 @@ class SplitOutputsTest {
 
   @Test
   void replace_でなければ残りを消さない() throws IOException {
-    touch("out-003.pdf");
+    touch("out-001.pdf", "out-002.pdf");
     SplitOutputs outputs = new SplitOutputs(directory.resolve("out.pdf"));
     outputs.open(1, false).close();
-    assertEquals(List.of(directory.resolve("out-001.pdf"), directory.resolve("out-003.pdf")), outputs.existing());
+    assertEquals(List.of(directory.resolve("out-001.pdf"), directory.resolve("out-002.pdf")), outputs.existing());
+  }
+
+  @Test
+  void 番号付きに見えても_001_から続いていないファイルは残りとみなさず_replace_でも消さない() throws IOException {
+    touch("invoice-2025.pdf", "invoice-005.pdf");
+    SplitOutputs alone = new SplitOutputs(directory.resolve("invoice.pdf"));
+    assertEquals(List.of(), alone.existing());
+
+    touch("invoice-001.pdf", "invoice-002.pdf");
+    SplitOutputs outputs = new SplitOutputs(directory.resolve("invoice.pdf"));
+    assertEquals(List.of(directory.resolve("invoice-001.pdf"), directory.resolve("invoice-002.pdf")), outputs.existing());
+    outputs.open(1, true).close();
+    assertTrue(Files.exists(directory.resolve("invoice-2025.pdf")));
+    assertTrue(Files.exists(directory.resolve("invoice-005.pdf")));
+    assertFalse(Files.exists(directory.resolve("invoice-002.pdf")));
   }
 
   private void touch(String... names) throws IOException {

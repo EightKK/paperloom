@@ -40,7 +40,8 @@ class RenderCommandTest {
 
   /** 出力（out.pdf）の --split の番号付きファイルではないもの。名前・番号の桁・拡張子のどれかが違う。 */
   static final List<String> UNRELATED_FILES =
-      List.of("out.pdf", "out-01.pdf", "other-001.pdf", "out-001.txt", "out-001.pdf.bak", "out-abc.pdf");
+      List.of(
+          "out.pdf", "out-01.pdf", "out-2025.pdf", "other-001.pdf", "out-001.txt", "out-001.pdf.bak", "out-abc.pdf");
 
   @TempDir Path directory;
 
@@ -89,22 +90,21 @@ class RenderCommandTest {
       throws IOException {
     write("definition.json", LABEL);
     write("data.json", THREE_RECORDS);
+    write("out-001.pdf", "前の実行");
     write("out-002.pdf", "前の実行");
-    write("out-0004.pdf", "前の実行");
     writeUnrelatedFiles();
     // 書体のフォルダはない。残りを見つけたら、書体を読む前に止める。
     Result result =
         run("definition.json", "data.json", "out.pdf", "--fonts", directory.resolve("no-fonts").toString(), "--split", "2");
     assertEquals(2, result.exitCode(), result.err());
+    assertTrue(result.err().contains(directory.resolve("out-001.pdf").toString()), result.err());
     assertTrue(result.err().contains(directory.resolve("out-002.pdf").toString()), result.err());
-    assertTrue(result.err().contains(directory.resolve("out-0004.pdf").toString()), result.err());
     assertTrue(result.err().contains("--replace"), result.err());
     for (String unrelated : UNRELATED_FILES) {
       assertFalse(result.err().contains(unrelated), result.err());
     }
-    assertFalse(Files.exists(directory.resolve("out-001.pdf")));
+    assertEquals("前の実行", Files.readString(directory.resolve("out-001.pdf")));
     assertEquals("前の実行", Files.readString(directory.resolve("out-002.pdf")));
-    assertEquals("前の実行", Files.readString(directory.resolve("out-0004.pdf")));
   }
 
   @Test
@@ -112,15 +112,16 @@ class RenderCommandTest {
     Path fonts = fontsOrSkip();
     write("definition.json", LABEL);
     write("data.json", THREE_RECORDS);
+    write("out-001.pdf", "前の実行");
     write("out-002.pdf", "前の実行");
     write("out-003.pdf", "前の実行");
-    write("out-1000.pdf", "前の実行");
     writeUnrelatedFiles();
     Result result =
         run("definition.json", "data.json", "out.pdf", "--fonts", fonts.toString(), "--split", "2", "--replace");
     assertEquals(0, result.exitCode(), result.err());
     assertEquals(
-        List.of("other-001.pdf", "out-001.pdf", "out-002.pdf", "out-01.pdf", "out-abc.pdf", "out.pdf"), pdfFiles());
+        List.of("other-001.pdf", "out-001.pdf", "out-002.pdf", "out-01.pdf", "out-2025.pdf", "out-abc.pdf", "out.pdf"),
+        pdfFiles());
     assertEquals(2, pageCount(directory.resolve("out-001.pdf")));
     assertEquals(1, pageCount(directory.resolve("out-002.pdf")));
     for (String unrelated : UNRELATED_FILES) {

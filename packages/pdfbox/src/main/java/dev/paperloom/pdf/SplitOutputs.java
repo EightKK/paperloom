@@ -4,10 +4,9 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Pattern;
-import java.util.stream.Stream;
 
 /**
  * コマンドラインの --split で書き出すファイル（出力.pdf → 出力-001.pdf・出力-002.pdf …）。
@@ -38,24 +37,17 @@ final class SplitOutputs {
   }
 
   /**
-   * 出力のフォルダに残っている番号付きのファイル（名前の順）。番号は 3 桁以上の数字。
-   * 出力のフォルダがなければ空（書き出すときに、フォルダがないエラーになる）。
+   * 前の実行で書き出した番号付きのファイル（番号の順）。--split は 001 から番号を続けて書き出すので、001 から番号が
+   * 途切れるまでのファイルだけを、前の実行の残りとみなす。出力-2025.pdf のように番号付きに見えても 001 から
+   * 続いていないファイルは、このコマンドが作ったと言えないので、知らせも消しもしない（手で置いたファイルを
+   * --replace で消さないため）。フォルダは数えない。出力のフォルダがなければ空（書き出すときにエラーになる）。
    */
-  List<Path> existing() throws IOException {
-    Path folder = output.toAbsolutePath().getParent();
-    if (folder == null || !Files.isDirectory(folder)) {
-      return List.of();
+  List<Path> existing() {
+    List<Path> found = new ArrayList<>();
+    for (int number = 1; Files.isRegularFile(numbered(number)); number++) {
+      found.add(numbered(number));
     }
-    // 名前の記号（「.」「(」など）は、そのままの文字として比べる。
-    Pattern numbered = Pattern.compile(Pattern.quote(stem) + "-[0-9]{3,}" + Pattern.quote(extension));
-    try (Stream<Path> files = Files.list(folder)) {
-      return files
-          .filter(file -> numbered.matcher(file.getFileName().toString()).matches())
-          .filter(file -> !Files.isDirectory(file))
-          .map(file -> output.resolveSibling(file.getFileName().toString()))
-          .sorted()
-          .toList();
-    }
+    return found;
   }
 
   /**
