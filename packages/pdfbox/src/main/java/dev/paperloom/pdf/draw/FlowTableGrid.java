@@ -123,8 +123,9 @@ final class FlowTableGrid {
    * 横の罫線（上端と太さ）と、all なら縦の罫線を描く。
    *
    * @param lines 横の罫線の上端（mm）と太さ（px）。outer では2つ目が見出しの下の線
+   * @param closed 行の境で終わるか。outer で、行の途中で分けたページ（false）には外枠の下の線を引かない
    */
-  void drawBorders(Canvas canvas, List<double[]> lines, double leftMm, double topMm, double bottomMm) {
+  void drawBorders(Canvas canvas, List<double[]> lines, double leftMm, double topMm, double bottomMm, boolean closed) {
     if ("none".equals(borders)) {
       return;
     }
@@ -133,7 +134,9 @@ final class FlowTableGrid {
       // 外枠と見出しの下の線だけ。
       double border = Units.pxToMm(borderPx);
       canvas.fillRect(new Rect(leftMm, topMm, widthMm, border), lineColor);
-      canvas.fillRect(new Rect(leftMm, bottomMm - border, widthMm, border), lineColor);
+      if (closed) {
+        canvas.fillRect(new Rect(leftMm, bottomMm - border, widthMm, border), lineColor);
+      }
       canvas.fillRect(new Rect(leftMm - border / 2, topMm, border, bottomMm - topMm), lineColor);
       canvas.fillRect(new Rect(leftMm + widthMm - border / 2, topMm, border, bottomMm - topMm), lineColor);
       double[] headerLine = lines.get(1);

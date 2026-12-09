@@ -14,7 +14,8 @@ import java.util.List;
  * <ul>
  *   <li>stack の中の stack は、中の部品を1つずつ流し込む（途中で改ページできる）
  *   <li>表（table）は行の間で改ページし、次のページの先頭に見出しの行を繰り返す。
- *       見出しと最初の行が入らないときは、表ごと次のページへ送る
+ *       見出しと最初の行が入らないときは、表ごと次のページへ送る。1ページより高い行は、文字の行の境で分けて
+ *       続きを次のページに描く（{@link FlowTablePages}）
  *   <li>空白（spacer）は途中で改ページでき、残りを次のページの先頭で空ける。1ページより長い残りは、
  *       さらに次のページへ繰り越す
  *   <li>それ以外の部品（row・text・box など）は途中で分けず、入らなければ次のページへ送る。
@@ -42,8 +43,8 @@ final class FlowLayout {
   record Block(JsonObject component, String path, double xPx, double yPx, double widthPx, double heightPx)
       implements Item {}
 
-  /** 表の見出しと、行 [from, to)。path は表の場所。 */
-  record TableSlice(FlowTable table, String path, int from, int to, double xPx, double yPx) implements Item {}
+  /** 表の見出しと、その下に描く行（1ページより高い行は、そのページに描く部分）。path は表の場所。 */
+  record TableSlice(FlowTable table, String path, List<RowPiece> rows, double xPx, double yPx) implements Item {}
 
   private final DrawContext context;
   private final double pageHeightPx;
@@ -158,21 +159,17 @@ final class FlowLayout {
       gap = 0;
     }
     y += gap;
-    double sliceTop = y;
-    int start = 0;
-    y += table.headerHeightPx();
-    for (int index = 0; index < table.rowCount(); index++) {
-      double height = table.rowHeightPx(index);
-      if (y + height > pageHeightPx + EPSILON_PX && index > start) {
-        current.add(new TableSlice(table, path, start, index, x, sliceTop));
+    List<List<RowPiece>> slices = FlowTablePages.paginate(table, y, pageHeightPx);
+    for (int index = 0; index < slices.size(); index++) {
+      if (index > 0) {
         newPage();
-        sliceTop = 0;
-        start = index;
-        y = table.headerHeightPx();
       }
-      y += height;
+      current.add(new TableSlice(table, path, slices.get(index), x, y));
+      y += table.headerHeightPx();
+      for (RowPiece piece : slices.get(index)) {
+        y += piece.heightPx();
+      }
     }
-    current.add(new TableSlice(table, path, start, table.rowCount(), x, sliceTop));
   }
 
   private double takeGap() {

@@ -78,7 +78,7 @@ public final class ComponentDrawer {
       case "barcode" -> BarcodeDrawer.drawComponent(component, path, rect, context);
       case "table" -> {
         FlowTable table = FlexLayout.tableOf(component, rect.width(), context);
-        table.draw(context, path, 0, table.rowCount(), rect.x(), rect.y());
+        table.draw(context, path, table.wholeRows(), rect.x(), rect.y());
       }
       case "spacer" -> {
         // 空白。何も描かない。

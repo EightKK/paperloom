@@ -61,8 +61,7 @@ public final class FlowDrawer {
                 .draw(
                     context,
                     slice.path(),
-                    slice.from(),
-                    slice.to(),
+                    slice.rows(),
                     area.x() + Units.pxToMm(slice.xPx()),
                     area.y() + Units.pxToMm(slice.yPx()));
       }
