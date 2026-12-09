@@ -2260,6 +2260,87 @@
         "version": 2147483647
       },
       "issues": []
+    },
+    {
+      "name": "数値の項目の min が印字データの数の上限（9007199254740991）を超える",
+      "base": "flow",
+      "with": {
+        "inputs": {
+          "values": {
+            "big": {
+              "type": "number",
+              "required": true,
+              "min": 1e16
+            },
+            "edge": {
+              "type": "number",
+              "min": 9007199254740991
+            },
+            "over": {
+              "type": "number",
+              "min": 9007199254740992,
+              "max": 1e17
+            }
+          },
+          "lists": {
+            "lines": {
+              "fields": {
+                "amount": {
+                  "type": "number",
+                  "min": 1e300
+                }
+              }
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/inputs/values/big/min",
+          "message": "min（10000000000000000）が印字データの数の上限（9007199254740991）を超えており、入れられる値がありません。min を上限以下にしてください"
+        },
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/inputs/values/over/min",
+          "message": "min（9007199254740992）が印字データの数の上限（9007199254740991）を超えており、入れられる値がありません。min を上限以下にしてください"
+        },
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/inputs/lists/lines/fields/amount/min",
+          "message": "min（1e+300）が印字データの数の上限（9007199254740991）を超えており、入れられる値がありません。min を上限以下にしてください"
+        }
+      ]
+    },
+    {
+      "name": "数値の項目の max が印字データの数の下限（-9007199254740991）より小さい",
+      "base": "flow",
+      "with": {
+        "inputs": {
+          "values": {
+            "small": {
+              "type": "number",
+              "required": true,
+              "max": -1e16
+            },
+            "edge": {
+              "type": "number",
+              "max": -9007199254740991
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/inputs/values/small/max",
+          "message": "max（-10000000000000000）が印字データの数の下限（-9007199254740991）より小さく、入れられる値がありません。max を下限以上にしてください"
+        }
+      ]
     }
   ]
 }

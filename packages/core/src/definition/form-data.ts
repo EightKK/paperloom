@@ -9,7 +9,7 @@ import { z } from 'zod';
  * 末尾の桁が変わる（9007199254740993 が …992 になる）。Java は正確に持てるため、同じデータで表示が変わらないよう、
  * どちらでも正確に扱える範囲だけを認める。
  */
-const SAFE_NUMBER_LIMIT = Number.MAX_SAFE_INTEGER;
+export const SAFE_NUMBER_LIMIT = Number.MAX_SAFE_INTEGER;
 
 export const scalarValueSchema = z
   .union([
