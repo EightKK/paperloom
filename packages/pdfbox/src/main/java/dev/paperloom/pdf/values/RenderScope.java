@@ -16,6 +16,8 @@ import java.util.Map;
  * @param copy 複写式（copies）の帳票で、いま描いている部。copies がなければ null
  * @param detailConditions 一覧の名前と、その一覧の明細の行の条件（inputs.lists の detailWhen）。
  *     条件のある一覧は、満たす行だけを合計と件数に数える
+ * @param runningTotals 合計（$list.一覧.sum）と繰越（$page.carriedSum）に使う累計。Paginator が1回の呼び出しに
+ *     1つ作り、すべてのページで共有する
  */
 public record RenderScope(
     Map<String, Object> values,
@@ -24,7 +26,20 @@ public record RenderScope(
     RecordPosition record,
     PageScope page,
     CopyScope copy,
-    Map<String, JsonObject> detailConditions) {
+    Map<String, JsonObject> detailConditions,
+    RunningTotals runningTotals) {
+
+  /** 累計をほかのページと共有しない scope（結果は同じで、合計を参照のたびに数える）。 */
+  public RenderScope(
+      Map<String, Object> values,
+      Map<String, List<Map<String, Object>>> lists,
+      Map<String, String> texts,
+      RecordPosition record,
+      PageScope page,
+      CopyScope copy,
+      Map<String, JsonObject> detailConditions) {
+    this(values, lists, texts, record, page, copy, detailConditions, new RunningTotals());
+  }
 
   /** 明細の行の条件のない scope。 */
   public RenderScope(

@@ -3,7 +3,7 @@
  *
  * 倍精度のまま順に足すと、0.7 + 0.105 が 0.8049999999999999 になり、小数2桁の書式で 0.81 でなく 0.80 と表示される。
  * そこで各値を、その数の最も短い10進の表記（String(n)。0.105 なら 0.105）の値として整数（BigInt）で正確に足し、
- * 和を1回だけ最も近い数に丸める。Java の ValueResolver も、同じ10進の値（ScalarValues.toDecimal）を
+ * 和を1回だけ最も近い数に丸める。Java の ValueResolver・RunningTotals も、同じ10進の値（ScalarValues.toDecimal）を
  * BigDecimal で足すので、両方で同じ数になる。正確な足し算は順序によらないので、どの順に足しても同じ結果になる。
  */
 

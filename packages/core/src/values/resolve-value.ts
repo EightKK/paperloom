@@ -1,9 +1,14 @@
+import type { Condition } from '../definition/condition.js';
 import type { Row, ScalarValue } from '../definition/form-data.js';
 import { sumDecimals } from './decimal-sum.js';
 import { parseFieldReference, type FieldReference } from './field-reference.js';
 import type { PageScope, RenderScope } from './render-scope.js';
 import { ownValue } from './own-value.js';
 import { evaluateRowCondition } from './row-condition.js';
+import { createRunningTotals, type RunningTotals } from './running-totals.js';
+
+/** detailSumBefore の end に渡すと、一覧のすべての行を足す。 */
+const ALL_ROWS = Number.POSITIVE_INFINITY;
 
 /**
  * 参照（field）の値を取り出す。値がない・その帳票で使えない参照のときは null を返す。
@@ -28,10 +33,7 @@ export function resolveFieldValue(reference: string, scope: RenderScope): Scalar
     case 'listCount':
       return detailRowsOf(ownValue(scope.lists, parsed.list) ?? [], parsed.list, scope).length;
     case 'listSum':
-      return sumOf(
-        detailRowsOf(ownValue(scope.lists, parsed.list) ?? [], parsed.list, scope),
-        parsed.field,
-      );
+      return detailSumBefore(parsed.list, parsed.field, ALL_ROWS, scope);
     case 'recordNumber':
       return scope.record.number;
     case 'recordCount':
@@ -70,7 +72,9 @@ function resolvePageValue(
     case 'pageSum':
       return sumOf(detailRowsOf(page.rows, page.list, scope), reference.field);
     case 'pageCarriedSum':
-      return sumOf(detailRowsOf(rowsBefore(page, scope), page.list, scope), reference.field);
+      return page.list === undefined
+        ? 0
+        : detailSumBefore(page.list, reference.field, page.firstRowIndex, scope);
   }
 }
 
@@ -88,17 +92,28 @@ function detailRowsOf(
   list: string | undefined,
   scope: RenderScope,
 ): readonly Row[] {
-  const condition = list === undefined ? undefined : ownValue(scope.detailWhen ?? {}, list);
+  const condition = list === undefined ? undefined : detailConditionOf(list, scope);
   return condition === undefined
     ? rows
     : rows.filter((row) => evaluateRowCondition(condition, row));
 }
 
-function rowsBefore(page: PageScope, scope: RenderScope): readonly Row[] {
-  if (page.list === undefined) {
-    return [];
-  }
-  return (ownValue(scope.lists, page.list) ?? []).slice(0, page.firstRowIndex);
+function detailConditionOf(list: string, scope: RenderScope): Condition | undefined {
+  return ownValue(scope.detailWhen ?? {}, list);
+}
+
+/**
+ * 一覧の先頭から end 行の手前までの、明細の行の合計（ALL_ROWS なら一覧の合計、ページの最初の行なら繰越）。
+ * 繰越はページごとに前のすべての行を足すので、paginate が scope に置いた累計（runningTotals）を使う。
+ */
+function detailSumBefore(list: string, field: string, end: number, scope: RenderScope): number {
+  const rows = ownValue(scope.lists, list) ?? [];
+  return totalsOf(scope).sumBefore(rows, detailConditionOf(list, scope), field, end);
+}
+
+/** scope の累計。paginate を通さずに作った scope には累計がないので、その場で数える（結果は同じ）。 */
+function totalsOf(scope: RenderScope): RunningTotals {
+  return scope.runningTotals ?? createRunningTotals();
 }
 
 /**

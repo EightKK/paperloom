@@ -8,6 +8,7 @@ import dev.paperloom.pdf.values.RenderScope;
 import dev.paperloom.pdf.values.RenderScope.CopyScope;
 import dev.paperloom.pdf.values.RenderScope.PageScope;
 import dev.paperloom.pdf.values.RenderScope.RecordPosition;
+import dev.paperloom.pdf.values.RunningTotals;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -33,10 +34,11 @@ public final class Paginator {
     }
     List<RenderPage> pages = new ArrayList<>();
     List<CopyScope> copies = copiesOf(definition);
+    RunningTotals totals = new RunningTotals();
     for (int index = 0; index < records.size(); index++) {
       RecordPosition record = new RecordPosition(index + 1, records.size());
       for (CopyScope copy : copies) {
-        pages.addAll(recordPages(definition, records.get(index), record, copy));
+        pages.addAll(recordPages(definition, records.get(index), record, copy, totals));
       }
     }
     return pages;
@@ -68,14 +70,14 @@ public final class Paginator {
   }
 
   private static List<RenderPage> recordPages(
-      FormDefinition definition, FormData data, RecordPosition record, CopyScope copy) {
+      FormDefinition definition, FormData data, RecordPosition record, CopyScope copy, RunningTotals totals) {
     if ("flow".equals(definition.mode())) {
       // ページの分け方は描くときに決まる（FlowLayout）。ここでは1件分の値だけを渡す。
-      return List.of(new RenderPage(scopeOf(definition, data, record, null, copy), List.of()));
+      return List.of(new RenderPage(scopeOf(definition, data, record, null, copy, totals), List.of()));
     }
     if (!"fixedRows".equals(definition.mode())) {
       PageScope page = new PageScope(1, 1, null, List.of(), 0);
-      return List.of(new RenderPage(scopeOf(definition, data, record, page, copy), List.of()));
+      return List.of(new RenderPage(scopeOf(definition, data, record, page, copy, totals), List.of()));
     }
     JsonObject pagination = definition.pagination();
     String list = pagination.string("list");
@@ -85,7 +87,7 @@ public final class Paginator {
     List<RenderPage> pages = new ArrayList<>();
     for (int index = 0; index < chunks.size(); index++) {
       PageScope page = new PageScope(index + 1, chunks.size(), list, chunks.get(index), index * rowsPerPage);
-      pages.add(new RenderPage(scopeOf(definition, data, record, page, copy), List.of()));
+      pages.add(new RenderPage(scopeOf(definition, data, record, page, copy, totals), List.of()));
     }
     return pages;
   }
@@ -104,6 +106,7 @@ public final class Paginator {
     int entryCount = records.size() * copies.size();
     int sheetCount = (int) Math.ceil((entryCount + skip) / (double) perSheet);
     List<List<RenderLabel>> sheets = new ArrayList<>();
+    RunningTotals totals = new RunningTotals();
     for (int sheet = 0; sheet < sheetCount; sheet++) {
       sheets.add(new ArrayList<>());
     }
@@ -114,7 +117,7 @@ public final class Paginator {
       PageScope page = new PageScope(sheetIndex + 1, sheetCount, null, List.of(), 0);
       RecordPosition record = new RecordPosition(index + 1, records.size());
       CopyScope copy = copies.get(entry % copies.size());
-      RenderScope scope = scopeOf(definition, records.get(index), record, page, copy);
+      RenderScope scope = scopeOf(definition, records.get(index), record, page, copy, totals);
       double[] position = grid.positionOf(slot % perSheet);
       sheets.get(sheetIndex).add(new RenderLabel(position[0], position[1], scope));
     }
@@ -127,10 +130,18 @@ public final class Paginator {
     return pages;
   }
 
+  /**
+   * @param totals 合計・繰越の累計。一覧の List ごとに覚えるので、1回の呼び出しのすべてのページで共有する
+   */
   private static RenderScope scopeOf(
-      FormDefinition definition, FormData data, RecordPosition record, PageScope page, CopyScope copy) {
+      FormDefinition definition,
+      FormData data,
+      RecordPosition record,
+      PageScope page,
+      CopyScope copy,
+      RunningTotals totals) {
     return new RenderScope(
-        data.values(), data.lists(), definition.texts(), record, page, copy, definition.detailConditions());
+        data.values(), data.lists(), definition.texts(), record, page, copy, definition.detailConditions(), totals);
   }
 
   /** 行を決まった数ずつに分ける。行が0件でも、様式を印刷できるように空のページを1つ返す。 */

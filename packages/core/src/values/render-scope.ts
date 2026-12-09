@@ -1,5 +1,6 @@
 import type { Condition } from '../definition/condition.js';
 import type { Row, ScalarValue } from '../definition/form-data.js';
+import type { RunningTotals } from './running-totals.js';
 
 /**
  * 1ページを描くときに参照できる値の集まり。ページ分割（paginate.ts）が作り、描画側に渡す。
@@ -23,6 +24,11 @@ export interface RenderScope {
    * 条件のある一覧は、満たす行だけを合計と件数に数える。
    */
   readonly detailWhen?: Readonly<Record<string, Condition>> | undefined;
+  /**
+   * 合計（$list.<一覧>.sum）と繰越（$page.carriedSum）に使う累計。paginate が1回の呼び出しに1つ作り、
+   * すべてのページで共有する。なければ、参照のたびに行を足し直す（結果は同じ）。
+   */
+  readonly runningTotals?: RunningTotals | undefined;
 }
 
 export interface CopyScope {

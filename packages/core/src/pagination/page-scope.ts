@@ -2,6 +2,7 @@ import type { Condition } from '../definition/condition.js';
 import type { FormData } from '../definition/form-data.js';
 import type { FormDefinition } from '../definition/form-definition.js';
 import type { CopyScope, PageScope, RenderScope } from '../values/render-scope.js';
+import { createRunningTotals } from '../values/running-totals.js';
 
 /**
  * ページの scope（描画の値の参照先）のうち、ページの分け方によらない部分を作る。
@@ -11,12 +12,19 @@ import type { CopyScope, PageScope, RenderScope } from '../values/render-scope.j
 /** scope のうち、ページによらない部分。 */
 export type BaseScope = Omit<RenderScope, 'page'>;
 
-/** 帳票定義だけで決まり、どの印字データ・ページでも同じ scope の値。帳票ごとに1回だけ作る。 */
-export type SharedScope = Pick<BaseScope, 'texts' | 'detailWhen'>;
+/**
+ * どの印字データ・ページでも同じ scope の値。帳票定義だけで決まる値と、合計・繰越の累計（一覧の配列ごとに覚える）。
+ * paginate の1回の呼び出しで1回だけ作る。
+ */
+export type SharedScope = Pick<BaseScope, 'texts' | 'detailWhen' | 'runningTotals'>;
 
-/** 帳票定義だけで決まる scope の値を作る。 */
+/** どの印字データ・ページでも同じ scope の値を作る。 */
 export function sharedScopeOf(definition: FormDefinition): SharedScope {
-  return { texts: definition.texts ?? {}, detailWhen: detailConditionsOf(definition) };
+  return {
+    texts: definition.texts ?? {},
+    detailWhen: detailConditionsOf(definition),
+    runningTotals: createRunningTotals(),
+  };
 }
 
 /** 1件の印字データ（複写式なら、その1部）を描くときの、ページによらない scope。 */
@@ -33,6 +41,7 @@ export function baseScopeOf(
     record,
     copy,
     detailWhen: shared.detailWhen,
+    runningTotals: shared.runningTotals,
   };
 }
 

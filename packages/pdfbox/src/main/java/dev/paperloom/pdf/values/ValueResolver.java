@@ -83,7 +83,8 @@ public final class ValueResolver {
       case PAGE_COUNT -> page.count();
       case PAGE_IS_LAST -> page.number() == page.count();
       case PAGE_SUM -> sumOf(detailRows(page.rows(), page.list(), scope), reference.field());
-      case PAGE_CARRIED_SUM -> sumOf(detailRows(rowsBefore(page, scope), page.list(), scope), reference.field());
+      case PAGE_CARRIED_SUM ->
+          page.list() == null ? 0.0 : sumBefore(page.list(), reference.field(), page.firstRowIndex(), scope);
       default -> null;
     };
   }
@@ -103,18 +104,18 @@ public final class ValueResolver {
 
   private static Object listValue(FieldReference reference, RenderScope scope) {
     String list = reference.name();
-    List<Map<String, Object>> rows = detailRows(scope.lists().getOrDefault(list, List.of()), list, scope);
-    if (reference.kind() == FieldReference.Kind.LIST_COUNT) {
-      return rows.size();
+    if (reference.kind() == FieldReference.Kind.LIST_SUM) {
+      return sumBefore(list, reference.field(), Integer.MAX_VALUE, scope);
     }
-    return sumOf(rows, reference.field());
+    return detailRows(scope.lists().getOrDefault(list, List.of()), list, scope).size();
   }
 
-  private static List<Map<String, Object>> rowsBefore(RenderScope.PageScope page, RenderScope scope) {
-    if (page.list() == null) {
-      return List.of();
-    }
-    List<Map<String, Object>> rows = scope.lists().getOrDefault(page.list(), List.of());
-    return rows.subList(0, Math.min(page.firstRowIndex(), rows.size()));
+  /**
+   * 一覧の先頭から end 行の手前までの、明細の行の合計（Integer.MAX_VALUE なら一覧の合計、ページの最初の行なら繰越）。
+   * 繰越はページごとに前のすべての行を足すので、Paginator が scope に置いた累計（runningTotals）を使う。
+   */
+  private static double sumBefore(String list, String field, int end, RenderScope scope) {
+    List<Map<String, Object>> rows = scope.lists().getOrDefault(list, List.of());
+    return scope.runningTotals().sumBefore(rows, scope.detailConditions().get(list), field, end);
   }
 }
