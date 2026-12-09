@@ -54,7 +54,7 @@ interface Excess {
 
 function overflowsIn(area: HTMLElement, isLabel: boolean): Issue[] {
   const areaRect = area.getBoundingClientRect();
-  const mmPerPx = MM_PER_PX / zoomOf(area);
+  const mmPerPx = MM_PER_PX / scaleOf(area, areaRect);
   const overflows = Array.from(area.querySelectorAll<HTMLElement>('[data-pl-path]'))
     .filter(isComponent)
     .map((element) => ({
@@ -76,12 +76,13 @@ function isComponent(element: HTMLElement): boolean {
 }
 
 /**
- * 画面で拡大して見せている帳票（CSS の zoom）では、getBoundingClientRect の長さも拡大される。
- * 用紙の上の mm に戻すため、拡大率で割る。currentCSSZoom を持たないブラウザ・テスト環境では拡大しないとみなす。
+ * 画面で拡大・縮小して見せている帳票では、getBoundingClientRect の長さも拡大・縮小される。作例の画面は CSS の
+ * zoom、帳票プレビュー（tools/form-preview）は transform の scale で拡大するので、どちらにも効くように、
+ * 拡大する前の長さ（offsetWidth。zoom も transform も含まない）との比で割って、用紙の上の mm に戻す。
+ * 大きさを持たない環境（テストの happy-dom など）では、拡大しないとみなす。
  */
-function zoomOf(area: HTMLElement): number {
-  const zoom: number | undefined = area.currentCSSZoom;
-  return zoom !== undefined && zoom > 0 ? zoom : 1;
+function scaleOf(area: HTMLElement, areaRect: DOMRect): number {
+  return area.offsetWidth > 0 && areaRect.width > 0 ? areaRect.width / area.offsetWidth : 1;
 }
 
 function excessOf(rect: DOMRect, area: DOMRect, mmPerPx: number): Excess {

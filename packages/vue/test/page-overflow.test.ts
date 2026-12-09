@@ -130,15 +130,24 @@ describe('collectDiagnostics の render.page_overflow', () => {
     ]);
   });
 
-  it('画面で拡大して見せている帳票（CSS の zoom）では、用紙の上の長さに戻して返す', () => {
-    // 2倍に拡大した画面では、要素の位置と大きさも2倍で返る。
+  // 拡大した画面では、getBoundingClientRect の位置と大きさは拡大した後の長さで、offsetWidth は拡大する前の
+  // 長さで返る（CSS の zoom も transform の scale も、Chrome で確かめた）。
+  it.each([
+    ['CSS の zoom（作例の画面）で2倍', 2],
+    ['transform の scale（帳票プレビュー）で半分', 0.5],
+  ])('画面で拡大・縮小して見せている帳票（%s）では、用紙の上の長さに戻して返す', (_, scale) => {
     const root = pagedSheet('<div class="pl-text" data-pl-path="/body/children/0"></div>', {
-      '/body/children/0': { top: 110, left: 0, width: 160, height: 12 },
+      '/body/children/0': { top: 55 * scale, left: 0, width: 80 * scale, height: 6 * scale },
     });
     const content = element(root, '.pl-sheet__content');
-    place(content, { top: 0, left: 0, width: 200, height: 120 });
-    place(element(root, '[data-pl-path="/body"]'), { top: 0, left: 0, width: 200, height: 120 });
-    Object.defineProperty(content, 'currentCSSZoom', { configurable: true, value: 2 });
+    place(content, { top: 0, left: 0, width: 100 * scale, height: 60 * scale });
+    place(element(root, '[data-pl-path="/body"]'), {
+      top: 0,
+      left: 0,
+      width: 100 * scale,
+      height: 60 * scale,
+    });
+    Object.defineProperty(content, 'offsetWidth', { configurable: true, value: 100 * PX_PER_MM });
     expect(collectDiagnostics(root).map(({ message }) => message)).toEqual([
       '用紙の描ける領域から、下に約 1mm はみ出しています。はみ出した部分は印刷されません',
     ]);
