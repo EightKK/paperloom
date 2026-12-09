@@ -1,0 +1,118 @@
+import type { Issue } from '@paperloom/core';
+
+/**
+ * 大きさの決まった帳票（single・fixedRows・labelSheet）で、描ける領域（ラベル用紙では1面）からはみ出した部品を
+ * render.page_overflow（エラー）にする。はみ出した部分は印刷されず、1件1枚の発行でデータが欠けるため、
+ * 印刷できない誤りとして知らせる。Java の描画（PageBounds）も同じ部品を同じ文で知らせる。
+ *
+ * - 部品は、data-pl-path が部品の場所（/body と /children/番号）の要素。表の列（/columns/番号）は表と一緒に確かめる
+ * - はみ出した部品の中に、はみ出した部品があれば、いちばん内側の部品だけを返す（直す部品を指すため）
+ * - line は確かめない。SVG を線の太さの半分だけ外に広げてあり、端の線を誤ってはみ出しにするため。線の座標は
+ *   検証（bounds-rule.ts）で box と比べてあり、box と一緒に確かめる（Java も line は確かめない）
+ */
+
+/** はみ出しを確かめる帳票の用紙。flow の帳票は、ページの境で次のページへ続けるので確かめない。 */
+const PAGED_CONTENT_SELECTOR = '.pl-sheet--paged > .pl-sheet__content';
+/** ラベル用紙の1面。ラベル用紙では、面ごとに確かめる。 */
+const LABEL_SELECTOR = '.pl-label';
+/** 部品の場所（/body・/body/children/0/children/2 など）。表の列の場所（…/columns/1）は含まない。 */
+const COMPONENT_PATH = /^\/body(?:\/children\/\d+)*$/;
+/** line の SVG（LineShape.vue）。 */
+const LINE_SHAPE_CLASS = 'pl-shape';
+
+/**
+ * 計測の丸めとして許すはみ出し（mm）。ブラウザは位置と大きさを 1/64px（約 0.004mm）単位に丸めるので、
+ * 入れ子の部品の丸めが重なっても誤って知らせない幅にする。Java の描画（PageBounds.TOLERANCE_MM）と同じ値。
+ */
+const TOLERANCE_MM = 0.1;
+
+/** 1px あたりの mm（CSS の 96dpi）。 */
+const MM_PER_PX = 25.4 / 96;
+
+export function collectPageOverflows(root: HTMLElement): Issue[] {
+  return Array.from(root.querySelectorAll<HTMLElement>(PAGED_CONTENT_SELECTOR)).flatMap(
+    (content) => {
+      const labels = Array.from(content.querySelectorAll<HTMLElement>(LABEL_SELECTOR));
+      const areas = labels.length > 0 ? labels : [content];
+      return areas.flatMap((area) => overflowsIn(area, labels.length > 0));
+    },
+  );
+}
+
+interface Overflow {
+  readonly element: HTMLElement;
+  readonly excessMm: Excess;
+}
+
+/** 描ける領域の四辺から外に出た長さ（mm）。出ていなければ 0 以下。 */
+interface Excess {
+  readonly top: number;
+  readonly bottom: number;
+  readonly left: number;
+  readonly right: number;
+}
+
+function overflowsIn(area: HTMLElement, isLabel: boolean): Issue[] {
+  const areaRect = area.getBoundingClientRect();
+  const mmPerPx = MM_PER_PX / zoomOf(area);
+  const overflows = Array.from(area.querySelectorAll<HTMLElement>('[data-pl-path]'))
+    .filter(isComponent)
+    .map((element) => ({
+      element,
+      excessMm: excessOf(element.getBoundingClientRect(), areaRect, mmPerPx),
+    }))
+    .filter(({ excessMm }) => Object.values(excessMm).some((value) => value > TOLERANCE_MM));
+  return innermost(overflows).map(({ element, excessMm }) => ({
+    severity: 'error',
+    code: 'render.page_overflow',
+    path: element.getAttribute('data-pl-path') ?? '',
+    message: messageOf(excessMm, isLabel),
+  }));
+}
+
+function isComponent(element: HTMLElement): boolean {
+  const path = element.getAttribute('data-pl-path') ?? '';
+  return COMPONENT_PATH.test(path) && !element.classList.contains(LINE_SHAPE_CLASS);
+}
+
+/**
+ * 画面で拡大して見せている帳票（CSS の zoom）では、getBoundingClientRect の長さも拡大される。
+ * 用紙の上の mm に戻すため、拡大率で割る。currentCSSZoom を持たないブラウザ・テスト環境では拡大しないとみなす。
+ */
+function zoomOf(area: HTMLElement): number {
+  const zoom: number | undefined = area.currentCSSZoom;
+  return zoom !== undefined && zoom > 0 ? zoom : 1;
+}
+
+function excessOf(rect: DOMRect, area: DOMRect, mmPerPx: number): Excess {
+  return {
+    top: (area.top - rect.top) * mmPerPx,
+    bottom: (rect.bottom - area.bottom) * mmPerPx,
+    left: (area.left - rect.left) * mmPerPx,
+    right: (rect.right - area.right) * mmPerPx,
+  };
+}
+
+/** はみ出した部品のうち、中にはみ出した部品を持たないもの。 */
+function innermost(overflows: readonly Overflow[]): Overflow[] {
+  return overflows.filter(
+    ({ element }) =>
+      !overflows.some((other) => other.element !== element && element.contains(other.element)),
+  );
+}
+
+const SIDE_NAMES: Readonly<Record<keyof Excess, string>> = {
+  top: '上',
+  bottom: '下',
+  left: '左',
+  right: '右',
+};
+
+/** Java の描画（PageBounds）と同じ文。長さは 0.1mm 単位に丸める。 */
+function messageOf(excessMm: Excess, isLabel: boolean): string {
+  const sides = (Object.keys(SIDE_NAMES) as (keyof Excess)[])
+    .filter((side) => excessMm[side] > TOLERANCE_MM)
+    .map((side) => `${SIDE_NAMES[side]}に約 ${Math.round(excessMm[side] * 10) / 10}mm`);
+  const area = isLabel ? 'ラベル1面' : '用紙の描ける領域';
+  return `${area}から、${sides.join('・')} はみ出しています。はみ出した部分は印刷されません`;
+}

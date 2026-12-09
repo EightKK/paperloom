@@ -9,7 +9,7 @@
 | `PaperloomDocument`                                                | 帳票を描画する。描画が終わると `data-pl-ready="true"` を付け、`rendered` イベントで診断結果（文字のはみ出し、読み込めない書体など）を通知する |
 | `printDocument(root?)`                                             | 描画の完了を待ってから印刷画面を開く                                                                                                          |
 | `waitUntilReady(root, timeoutMs?)`                                 | 描画の完了（`data-pl-ready="true"`）を待つ。`READY_ATTRIBUTE` はその属性の名前                                                                |
-| `collectDiagnostics(element)`                                      | 描画した帳票の問題（文字のはみ出し、描けないバーコード、読み込めない画像）を調べる                                                            |
+| `collectDiagnostics(element)`                                      | 描画した帳票の問題（文字のはみ出し、用紙からのはみ出し、描けないバーコード、読み込めない画像）を調べる                                        |
 | `findMissingFonts(definition, fontFaces)`                          | 帳票定義が使う書体のうち、アプリが読み込んでいないもの（`render.font_unavailable`）。ブラウザでは `document.fonts` を渡す                     |
 | `buildPageCss(definition, options?)`                               | 印刷用の `@page` の CSS（用紙の大きさと余白、flow の帳票のページ番号）。`PaperloomDocument` が文書に設定するので、通常は呼ばなくてよい        |
 | `DEFAULT_FONT_FAMILY`                                              | 帳票定義に `font` がないときの書体（CSS の font-family）                                                                                      |

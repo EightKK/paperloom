@@ -1,0 +1,40 @@
+{
+  "description": "大きさの決まった帳票で、描ける領域（ラベル用紙では1面）からはみ出した部品を、同じ帳票定義と印字データで、ブラウザ（test/page-overflow.test.ts。Chrome でサンプルアプリを開く）と Java（packages/pdfbox の PageOverflowTest）の両方で確かめる組。pages は PDF のページ数（はみ出しがあっても、用紙1枚を1ページに印刷する）。issues は描画の診断（重さ・コード・場所・文）。ブラウザは同じ部品の問題を1件にまとめ、Java は件ごとに知らせるので、Java では件の違いを除いて比べる",
+  "cases": [
+    {
+      "name": "stack の最後の文字が用紙の下にはみ出す",
+      "definition": "lot-label.json",
+      "data": "lot-label-data.json",
+      "pages": 2,
+      "issues": [
+        {
+          "severity": "error",
+          "code": "render.page_overflow",
+          "path": "/body/children/0/children/2",
+          "message": "用紙の描ける領域から、下に約 1.2mm はみ出しています。はみ出した部分は印刷されません"
+        }
+      ]
+    },
+    {
+      "name": "stack の高さから出ても、用紙の中なら知らせない",
+      "definition": "lot-label-inside.json",
+      "data": "lot-label-data.json",
+      "pages": 2,
+      "issues": []
+    },
+    {
+      "name": "ラベル用紙では、ラベル1面の下へのはみ出しを知らせる",
+      "definition": "lot-label-sheet.json",
+      "data": "lot-label-sheet-data.json",
+      "pages": 2,
+      "issues": [
+        {
+          "severity": "error",
+          "code": "render.page_overflow",
+          "path": "/body/children/0/children/1",
+          "message": "ラベル1面から、下に約 0.7mm はみ出しています。はみ出した部分は印刷されません"
+        }
+      ]
+    }
+  ]
+}
