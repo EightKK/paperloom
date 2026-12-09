@@ -3,6 +3,7 @@ package dev.paperloom.pdf.draw;
 import dev.paperloom.pdf.definition.AssetPaths;
 import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.json.JsonObject;
+import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.values.ValueResolver;
 
 /**
@@ -12,14 +13,16 @@ final class ImageDrawer {
 
   private ImageDrawer() {}
 
-  static void draw(JsonObject image, Rect rect, DrawContext context) {
+  /** @param path 画像の部品の場所（読めないときに知らせる） */
+  static void draw(JsonObject image, String path, Rect rect, DrawContext context) {
     String src = sourceOf(image, context);
     if (src.isEmpty()) {
       return;
     }
     Picture picture = AssetPaths.isAssetPath(src) ? context.images().picture(src) : null;
     if (picture == null) {
-      Placeholder.draw(rect, "画像なし", context);
+      // code と message はブラウザ（ImageNode.vue・AssetImage.vue）と同じにする。
+      Placeholder.draw(rect, Issue.error("render.asset_missing", path, "画像「" + src + "」を読み込めません"), "画像なし", context);
       return;
     }
     double scaleX = rect.width() / picture.width();

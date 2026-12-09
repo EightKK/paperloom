@@ -28,9 +28,14 @@ import java.util.logging.Logger;
  *     [--user-password 開くときのパスワード] [--owner-password 権限者のパスワード]
  *     [--no-print] [--no-copy] [--no-edit]
  *     [--preview-background] [--offset 右mm,下mm] [--check]
+ *     [--strict]                                 … 描けない部品があれば PDF を作らない（終了コード 1）
  * </pre>
  *
- * <p>終了コードは、0 が成功、1 が帳票定義か印字データのエラー、2 が使い方の誤り。引数の読み方は {@link RenderArguments}。
+ * <p>検証の問題と、描くときに見つけた問題（描けなかった部品。{@link RenderIssue}）を標準エラーに出す。
+ * 描けなかった部品は、既定では代わりの印を描いて PDF を作り（終了コード 0）、--strict ではファイルを1つも作らない。
+ *
+ * <p>終了コードは、0 が成功、1 が帳票定義か印字データのエラー（--strict では描けない部品も）、2 が使い方の誤り。
+ * 引数の読み方は {@link RenderArguments}。
  */
 public final class RenderCommand {
 
@@ -57,7 +62,7 @@ public final class RenderCommand {
   static int run(String[] arguments, PrintStream err) throws IOException {
     RenderArguments parsed;
     try {
-      parsed = RenderArguments.parse(arguments);
+      parsed = RenderArguments.parse(arguments, err::println);
     } catch (IllegalStateException error) {
       err.println(error.getMessage());
       return EXIT_USAGE;
@@ -77,8 +82,14 @@ public final class RenderCommand {
     if (failed) {
       return EXIT_INVALID;
     }
-    if (!parsed.checkOnly()) {
+    if (parsed.checkOnly()) {
+      return EXIT_OK;
+    }
+    try {
       write(renderer, jobs, parsed);
+    } catch (RenderException error) {
+      // 問題は描くときに標準エラーへ出した（onRenderIssue）。
+      return EXIT_INVALID;
     }
     return EXIT_OK;
   }
@@ -115,7 +126,7 @@ public final class RenderCommand {
           (index, chunk) -> Files.newOutputStream(numbered(output, index + 1)));
       return;
     }
-    try (OutputStream stream = Files.newOutputStream(output)) {
+    try (OutputStream stream = new LazyFileOutputStream(output)) {
       renderer.renderAll(jobs, parsed.options(), stream);
     }
   }

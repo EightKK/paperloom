@@ -7,9 +7,7 @@ import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.validation.PaperloomValidator;
 import dev.paperloom.pdf.validation.ValidationException;
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.io.OutputStream;
-import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +24,10 @@ import java.util.function.Function;
  *     .build();
  * byte[] pdf = renderer.render(DefinitionLoader.load(definitionFile), FormData.listFromFile(dataFile));
  * }</pre>
+ *
+ * <p>描けない部品（バーコードにできない値、読めない画像など）は、既定では代わりに赤い印と理由を描いて PDF を作る。
+ * 描くときに見つけた問題は {@link RenderOptions.Builder#onRenderIssue} で受け取れ、{@link RenderOptions.Builder#strict}
+ * なら PDF を作らずに {@link RenderException} を投げる。
  *
  * <p>1つのインスタンスを複数のスレッドから同時に使ってよい（PDF ごとに書体や画像を読み込む）。
  * PDF の文書を組み立てて書き出すのは {@link DocumentWriter}、ページの描き方は {@link PageDrawer}、しおりは
@@ -76,11 +78,12 @@ public final class PaperloomPdf {
    * PDF を作り、output に書き出す。output は閉じない。
    *
    * @throws ValidationException 帳票定義か印字データにエラーがあるとき（検証を止めていなければ）
+   * @throws RenderException strict で、描けない部品があったとき（output には何も書かない）
    */
   public void render(
       FormDefinition definition, List<FormData> records, RenderOptions options, OutputStream output) {
     validateOrThrow(definition, records);
-    DocumentWriter.write(List.of(new FormJob(definition, records, options.labelSkip())), fonts, assets, options, definition.title(), output);
+    write(List.of(new FormJob(definition, records, options.labelSkip())), options, output);
   }
 
   /**
@@ -89,6 +92,7 @@ public final class PaperloomPdf {
    * 帳票ごとの {@link FormJob#labelSkip()} を使う。題名を指定しなければ、最初の帳票の title にする。
    *
    * @throws ValidationException どれかの帳票定義か印字データにエラーがあるとき（検証を止めていなければ）
+   * @throws RenderException strict で、描けない部品があったとき
    */
   public byte[] renderAll(List<FormJob> jobs, RenderOptions options) {
     ByteArrayOutputStream output = new ByteArrayOutputStream();
@@ -104,7 +108,7 @@ public final class PaperloomPdf {
     for (FormJob job : jobs) {
       validateOrThrow(job.definition(), job.records());
     }
-    DocumentWriter.write(jobs, fonts, assets, options, jobs.get(0).definition().title(), output);
+    write(jobs, options, output);
   }
 
   /**
@@ -114,6 +118,7 @@ public final class PaperloomPdf {
    *
    * @param sink 分けた PDF ごとに書き出し先を開く関数。開いた出力先は書き終えたら閉じる
    * @throws ValidationException 帳票定義か印字データにエラーがあるとき（検証を止めていなければ）
+   * @throws RenderException strict で、どれかの件に描けない部品があったとき（どの出力先も開かない）
    */
   public void renderEach(
       FormDefinition definition, List<FormData> records, int recordsPerFile, RenderOptions options, PdfSink sink) {
@@ -121,15 +126,7 @@ public final class PaperloomPdf {
       throw new IllegalArgumentException("recordsPerFile は 1 以上にしてください");
     }
     validateOrThrow(definition, records);
-    for (int start = 0, file = 0; start < records.size(); start += recordsPerFile, file++) {
-      List<FormData> chunk = records.subList(start, Math.min(records.size(), start + recordsPerFile));
-      int skip = file == 0 ? options.labelSkip() : 0;
-      try (OutputStream output = sink.open(file, chunk)) {
-        DocumentWriter.write(List.of(new FormJob(definition, chunk, skip)), fonts, assets, options, definition.title(), output);
-      } catch (IOException error) {
-        throw new UncheckedIOException("PDF を書き出せません", error);
-      }
-    }
+    new SplitWriter(fonts, assets).write(definition, records, recordsPerFile, options, sink);
   }
 
   /** 印字データ1件ごとに別の PDF を作り、バイト列を印字データと同じ順に返す。 */
@@ -146,6 +143,12 @@ public final class PaperloomPdf {
           return output;
         });
     return outputs.stream().map(ByteArrayOutputStream::toByteArray).toList();
+  }
+
+  /** 帳票を1つの PDF に描いて書き出す。題名を指定しなければ、最初の帳票の title にする。 */
+  private void write(List<FormJob> jobs, RenderOptions options, OutputStream output) {
+    RenderIssues issues = new RenderIssues(options.renderIssueListener(), 0);
+    DocumentWriter.write(jobs, fonts, assets, options, jobs.get(0).definition().title(), issues, output);
   }
 
   private void validateOrThrow(FormDefinition definition, List<FormData> records) {

@@ -34,7 +34,8 @@ final class FixedTableDrawer {
 
   private FixedTableDrawer() {}
 
-  static void draw(JsonObject table, Rect parent, DrawContext context) {
+  /** @param path 表の場所（列のバーコードが描けないときに、その列の場所を知らせる） */
+  static void draw(JsonObject table, String path, Rect parent, DrawContext context) {
     List<JsonObject> columns = table.objects("columns");
     double headerHeight = table.number("headerHeightMm", Defaults.FIXED_TABLE_HEADER_HEIGHT_MM);
     double rowHeight = table.number("rowHeightMm");
@@ -59,7 +60,7 @@ final class FixedTableDrawer {
         context.scope().page() == null ? List.of() : context.scope().page().rows();
     List<FixedTableBody.Row> body = FixedTableBody.of(columns, rows, context);
     for (int rowIndex = 0; rowIndex < body.size(); rowIndex++) {
-      drawRow(table, columns, columnXs, area, headerHeight + rowIndex * rowHeight, body.get(rowIndex), context);
+      drawRow(table, path, columns, columnXs, area, headerHeight + rowIndex * rowHeight, body.get(rowIndex), context);
     }
     FixedTableGrid.draw(table, columns, area, columnXs, headerHeight, rowHeight, context);
   }
@@ -72,6 +73,7 @@ final class FixedTableDrawer {
   /** データのある1行。行の書式（rowStyles）があれば、背景を敷いてから文字の色と太さを変える。 */
   private static void drawRow(
       JsonObject table,
+      String path,
       List<JsonObject> columns,
       double[] columnXs,
       Rect area,
@@ -97,7 +99,7 @@ final class FixedTableDrawer {
       Rect cell = area.child(columnXs[columnIndex], top, width, upperHeight);
       FixedTableBody.CellTexts texts = row.texts().get(columnIndex);
       if (column.has("barcode")) {
-        drawBarcode(column, texts.upper(), cell, context);
+        drawBarcode(column, ComponentPaths.column(path, columnIndex), texts.upper(), cell, context);
       } else {
         drawCell(texts.upper(), style, column.string("align", Defaults.HORIZONTAL_ALIGN), column.string("fit", Defaults.FIXED_TABLE_CELL_FIT), cell, color, context);
       }
@@ -161,7 +163,7 @@ final class FixedTableDrawer {
   }
 
   /** 列の値をバーコードで描く。値（format だけを当てたもの）が空の行には描かない。 */
-  private static void drawBarcode(JsonObject column, String text, Rect cell, DrawContext context) {
+  private static void drawBarcode(JsonObject column, String path, String text, Rect cell, DrawContext context) {
     if (text.isEmpty()) {
       return;
     }
@@ -174,6 +176,6 @@ final class FixedTableDrawer {
             cell.y() + BARCODE_INSET_Y_MM,
             cell.width() - insetX * 2,
             cell.height() - BARCODE_INSET_Y_MM * 2);
-    BarcodeDrawer.draw(spec, text, inner, context);
+    BarcodeDrawer.draw(spec, text, path, inner, context);
   }
 }

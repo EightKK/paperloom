@@ -6,6 +6,7 @@
 - 依存は PDFBox と Jackson だけです（Jackson は Spring Boot に同梱されています）。
 - バーコード13種類、SVG と WebP の画像の読み込みは自前で実装しています。
 - 帳票定義は、Paperloom の帳票定義の形式（formatVersion 1）で書きます。描く前に、形式の規則で帳票定義と印字データを検証します。
+- 描けなかった部品（バーコードにできない値、読めない画像）は、ブラウザと同じ形の検証結果で知らせます。発行用に、そのときは PDF を作らない指定（`strict`）もあります。
 
 ## できること
 
@@ -138,6 +139,8 @@ byte[] pdf = paperloomPdf.render(definition, records, options);
 | `bookmarks(true)`               | しおりを付ける。印字データ1件ごとに、その最初のページを「N 件目」で指す                 |
 | `bookmarkField(項目名)`         | しおりを付け、1件ごとの題名を `values` の項目の値にする（納品番号・得意先名など）       |
 | `appendPdf(題名, PDF)`          | 帳票の後ろにほかの PDF（約款・図面など）のページをつなぐ。何度でも呼べる                |
+| `onRenderIssue(関数)`           | 描くときに見つけた問題（描けなかった部品）を受け取る（後述）                            |
+| `strict(true)`                  | 描けない部品が1つでもあれば、PDF を作らずに `RenderException` を投げる（発行用）        |
 
 ```java
 PdfProtection protection = PdfProtection.builder()
@@ -231,6 +234,45 @@ for (Issue issue : issues) {
 
 検証済みのものを大量に描くときは、`PaperloomPdf.builder().validate(false)` で検証を止めると、その分だけ速くなります。
 
+### 描けなかった部品
+
+描くときに分かる問題（バーコードにできない値、`moduleMm` では枠に収まらないバーコード、読めない画像）は、既定では部品の代わりに赤い破線の枠と理由を描き、PDF を作ります（画面で確かめるプレビュー用）。問題は、ブラウザの描画の診断（`@paperloom/vue` の `collectDiagnostics`）と同じ `code`・`path`・`message` の検証結果（`RenderIssue`）で受け取れます。
+
+```java
+List<RenderIssue> issues = new ArrayList<>();
+byte[] pdf = paperloomPdf.render(definition, records, RenderOptions.builder().onRenderIssue(issues::add).build());
+issues.forEach(issue -> log.warn(issue.toString()));
+```
+
+| `RenderIssue`   | 内容                                                                                                                        |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `issue()`       | 問題（`Issue`）。`path` は帳票定義の中の部品の場所（`/body/children/1`。表の列のバーコードは `/body/children/2/columns/1`） |
+| `jobIndex()`    | `renderAll` に渡した帳票の何番目か（0 から）。`render`・`renderEach` では 0                                                 |
+| `recordIndex()` | 何件目の印字データか（0 から。印字データの検証結果の場所 `/件の番号` と同じ）。`renderEach` でも分ける前の一覧での位置      |
+| `pageNumber()`  | 出力した PDF の何ページ目か（1 から）。`renderEach` では分けた PDF ごとに数える                                             |
+
+| code の例                 | 内容                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| `render.barcode_invalid`  | バーコードにできない値・空の値、`moduleMm` では枠に収まらない                |
+| `render.asset_missing`    | 画像（`image`・下地）を読めない。パスの形が誤っている値も含む                |
+| `layout.not_allowed_here` | 置けない場所の部品（`stack` の中の `line` など）。検証を止めて描いたときだけ |
+
+- 同じ件の同じ部品の同じ問題は、複写式の部や固定行数の帳票のページが変わっても1件にまとめます。件が違えば別に知らせます。
+- 文字のはみ出し（`render.text_overflow`）と、row の幅からのはみ出し（`render.row_overflow`）は、Java では知らせません。ブラウザの描画（`render-check`）で確かめます。
+
+出荷ラベルや伝票のように、誤った印刷物を出してはいけない発行では `strict(true)` を指定します。描けない部品（エラー）が1つでもあれば、PDF を作らずに `RenderException`（`issues()` で一覧）を投げます。
+
+```java
+try {
+  byte[] pdf = paperloomPdf.render(definition, records, RenderOptions.builder().strict(true).build());
+} catch (RenderException error) {
+  error.issues().forEach(issue -> log.warn(issue.toString()));
+}
+```
+
+- 出力先（`OutputStream`）には何も書きません。
+- `renderEach` では、書き出す前に分けた PDF ごとに描いて確かめ、どれかの件が描けなければどの出力先も開きません（そのため描く手間は2回分かかります）。
+
 ### 書体にない文字
 
 帳票の書体にない文字（記号など）は、次の順に探したフォントで描きます。印字データの検証（`validate`・`validateRecords`）は、書体にない文字を `data.unsupported_character`（警告）で知らせます。
@@ -271,6 +313,19 @@ java -cp "target/classes:$(cat classpath.txt)" \
 | `--preview-background`                 | 印刷しない下地も描く                                                                    |
 | `--low-memory`                         | ページの中身を一時ファイルに置く                                                        |
 | `--check`                              | 検証だけをして、問題を表示する（エラーがあれば終了コード 1）                            |
+| `--strict`                             | 描けない部品が1つでもあれば PDF を作らない（`--split` ではどのファイルも作らない）      |
+
+検証の問題と、描くときに見つけた問題（[描けなかった部品](#描けなかった部品)）を、標準エラーに1行ずつ出します。描けなかった部品の行には、印字データの場所と PDF のページを添えます。
+
+```text
+エラー render.barcode_invalid /body/children/1 moduleMm 1 mm では枠に収まりません（必要な幅 21.0mm、枠の幅 10.0mm）（印字データ /0、PDF の 1 ページ目）
+```
+
+| 終了コード | 意味                                                                                                           |
+| ---------- | -------------------------------------------------------------------------------------------------------------- |
+| 0          | PDF を作った（`--strict` でなければ、描けなかった部品があっても代わりの印を描いて作る）                        |
+| 1          | 帳票定義か印字データにエラーがある、または `--strict` で描けない部品があった。どちらも出力のファイルは作らない |
+| 2          | 使い方の誤り                                                                                                   |
 
 ## 作例
 
@@ -362,7 +417,7 @@ java -cp "target/classes:target/test-classes:$(cat classpath.txt)" \
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
 | `dev.paperloom.pdf`            | 入口（`PaperloomPdf`）、描くときの指定（`RenderOptions`・`PdfProtection`・`FormJob`）、コマンドライン（`RenderCommand`） |
 | `dev.paperloom.pdf.definition` | 帳票定義・印字データの読み込み、派生定義の重ね合わせ、既定値                                                             |
-| `dev.paperloom.pdf.validation` | 帳票定義と印字データの検証（JSON Schema と配置・参照の規則）                                                             |
+| `dev.paperloom.pdf.validation` | 帳票定義と印字データの検証（JSON Schema と配置・参照の規則）。描けなかった部品の問題も同じ `Issue` で表す                |
 | `dev.paperloom.pdf.values`     | 書式、参照の解決、表示の条件                                                                                             |
 | `dev.paperloom.pdf.pagination` | ページ分け、ラベル用紙の面の並び、複写式の部                                                                             |
 | `dev.paperloom.pdf.text`       | フォント、文字の幅の計測、折り返し、行の高さ、縮小、縦書き                                                               |

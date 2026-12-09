@@ -8,6 +8,7 @@ import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.TextBlock;
 import dev.paperloom.pdf.text.TextStyle;
 import dev.paperloom.pdf.text.Units;
+import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.values.ComponentText;
 import dev.paperloom.pdf.values.ScalarValues;
 
@@ -24,24 +25,27 @@ final class BarcodeDrawer {
   private static final double TEXT_LINE_HEIGHT = 1.1;
   private static final double TEXT_LETTER_SPACING_EM = 0.05;
   private static final String DEFAULT_COLOR = "#000000";
+  /** 描けないときに知らせる code（ブラウザの BarcodeNode.vue と同じ）。 */
+  private static final String INVALID = "render.barcode_invalid";
 
   private BarcodeDrawer() {}
 
   /** barcode 部品。値はバーコードにそのまま使う（表示用の書式は当てない）。 */
-  static void drawComponent(JsonObject component, Rect rect, DrawContext context) {
-    draw(component, ComponentText.unformattedTextOf(component, context.scope()), rect, context);
+  static void drawComponent(JsonObject component, String path, Rect rect, DrawContext context) {
+    draw(component, ComponentText.unformattedTextOf(component, context.scope()), path, rect, context);
   }
 
   /**
    * @param spec symbology・showText・textFontPt・errorCorrection・color を持つ指定
+   * @param path 描けないときに知らせる場所（barcode 部品、表の列）
    */
-  static void draw(JsonObject spec, String value, Rect rect, DrawContext context) {
+  static void draw(JsonObject spec, String value, String path, Rect rect, DrawContext context) {
     String symbology = spec.string("symbology");
     Barcode barcode;
     try {
       barcode = Barcodes.encode(symbology, value, spec.string("errorCorrection", Defaults.QR_ERROR_CORRECTION));
     } catch (BarcodeException error) {
-      Placeholder.draw(rect, "バーコードにできない値です（" + error.getMessage() + "）", context);
+      Placeholder.draw(rect, Issue.error(INVALID, path, problemOf(value, error)), context);
       return;
     }
     String color = spec.string("color", DEFAULT_COLOR);
@@ -49,7 +53,7 @@ final class BarcodeDrawer {
     if (spec.has("moduleMm") && barcode.kind() != Barcode.Kind.FOUR_STATE) {
       symbol = moduleArea(barcode, spec.number("moduleMm"), rect);
       if (symbol == null) {
-        Placeholder.draw(rect, overflowMessage(barcode, spec.number("moduleMm"), rect), context);
+        Placeholder.draw(rect, Issue.error(INVALID, path, overflowMessage(barcode, spec.number("moduleMm"), rect)), context);
         return;
       }
     }
@@ -111,6 +115,11 @@ final class BarcodeDrawer {
       return null;
     }
     return new Rect(rect.x() + (rect.width() - width) / 2, rect.y() + (rect.height() - height) / 2, width, height);
+  }
+
+  /** バーコードにできない理由。core の renderBarcode と同じく、空の値だけは理由をそのまま使う。 */
+  private static String problemOf(String value, BarcodeException error) {
+    return value.isEmpty() ? error.getMessage() : "バーコードにできない値です（" + error.getMessage() + "）";
   }
 
   private static String overflowMessage(Barcode barcode, double moduleMm, Rect rect) {

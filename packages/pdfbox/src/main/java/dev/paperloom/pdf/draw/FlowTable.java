@@ -72,17 +72,18 @@ final class FlowTable {
   /**
    * 見出しと行 [from, to) を描く。
    *
+   * @param path 表の場所（列のバーコードが描けないときに、その列の場所を知らせる）
    * @param leftMm 表の左端（mm）
    * @param topMm 見出しの上端（mm）
    */
-  void draw(DrawContext page, int from, int to, double leftMm, double topMm) {
+  void draw(DrawContext page, String path, int from, int to, double leftMm, double topMm) {
     Canvas canvas = page.canvas();
     double y = topMm;
     double headerHeightMm = Units.pxToMm(header.heightPx());
     if (table.has("headerFill")) {
       canvas.fillRect(new Rect(leftMm, y, Units.pxToMm(grid.widthPx()), headerHeightMm), table.string("headerFill"));
     }
-    drawCells(page, header, leftMm, y, Units.pxToMm(grid.headerBorderPx()), table.string("headerColor", Defaults.TEXT_COLOR));
+    drawCells(page, path, header, leftMm, y, Units.pxToMm(grid.headerBorderPx()), table.string("headerColor", Defaults.TEXT_COLOR));
     List<double[]> lines = new ArrayList<>();
     List<Double> tierLines = new ArrayList<>();
     if (!"none".equals(grid.borders())) {
@@ -95,7 +96,7 @@ final class FlowTable {
       FlowTableRow row = rows.get(index);
       double heightMm = Units.pxToMm(row.heightPx());
       fillRow(canvas, row, index, leftMm, y, heightMm);
-      drawCells(page, row, leftMm, y, 0, null);
+      drawCells(page, path, row, leftMm, y, 0, null);
       double bottom = row.bottomBorderPx();
       if (bottom > 0) {
         lines.add(new double[] {y + heightMm - Units.pxToMm(bottom), bottom});
@@ -140,7 +141,7 @@ final class FlowTable {
    * @param headerColor 見出しの文字の色（本文の行では null）
    */
   private void drawCells(
-      DrawContext page, FlowTableRow row, double leftMm, double topMm, double borderTopMm, String headerColor) {
+      DrawContext page, String path, FlowTableRow row, double leftMm, double topMm, double borderTopMm, String headerColor) {
     double contentTop = topMm + borderTopMm + Units.pxToMm(grid.paddingPx());
     double lowerContentTop = topMm + Units.pxToMm(row.lowerContentTopPx());
     for (Cell cell : row.cells()) {
@@ -157,7 +158,7 @@ final class FlowTable {
       } else if (cell.barcodeSpec() != null) {
         double width = Units.pxToMm(grid.contentWidthPx(index, linear));
         Rect area = new Rect(x, top, width, Units.pxToMm(cell.contentHeightPx()));
-        BarcodeDrawer.draw(cell.barcodeSpec(), cell.barcodeValue(), area, page);
+        BarcodeDrawer.draw(cell.barcodeSpec(), cell.barcodeValue(), ComponentPaths.column(path, index), area, page);
       }
     }
   }

@@ -5,6 +5,7 @@ import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.TextBlock;
 import dev.paperloom.pdf.text.TextStyle;
 import dev.paperloom.pdf.text.Units;
+import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.values.ComponentText;
 import dev.paperloom.pdf.values.Conditions;
 
@@ -24,9 +25,12 @@ public final class SheetDecorations {
    * @param paper 用紙全体の枠（mm）
    */
   public static void background(JsonObject background, Rect paper, DrawContext context) {
-    Picture picture = context.images().picture(background.string("src"));
+    String src = background.string("src");
+    Picture picture = context.images().picture(src);
     if (picture == null) {
-      Placeholder.draw(paper, "下地の画像なし：" + background.string("src"), context);
+      // code と message はブラウザ（FormSheet.vue の下地）と同じにする。
+      Issue issue = Issue.error("render.asset_missing", ComponentPaths.BACKGROUND, "下地の画像「" + src + "」を読み込めません");
+      Placeholder.draw(paper, issue, "下地の画像なし：" + src, context);
       return;
     }
     Canvas canvas = context.canvas();

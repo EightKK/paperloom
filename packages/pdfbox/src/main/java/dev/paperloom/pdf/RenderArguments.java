@@ -3,6 +3,7 @@ package dev.paperloom.pdf;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * コマンドライン（{@link RenderCommand}）の引数を読んだもの。
@@ -36,17 +37,19 @@ record RenderArguments(
           + " [--also 帳票定義.json 印字データ.json] [--split 件数]"
           + " [--pdfa] [--title 題名] [--author 作成者] [--low-memory]"
           + " [--user-password PW] [--owner-password PW] [--no-print] [--no-copy] [--no-edit]"
-          + " [--preview-background] [--offset 右mm,下mm] [--check]"
+          + " [--preview-background] [--offset 右mm,下mm] [--check] [--strict]"
           + "（--also と --split は一緒に使えません）";
 
   /**
    * 引数を読む。
    *
+   * @param renderIssues 描くときに見つけた問題を受け取る関数（{@link RenderOptions.Builder#onRenderIssue}）
    * @return 使い方の誤り（帳票定義・印字データ・出力の3つと --fonts がない、--also と --split を一緒に使う）なら null
    * @throws IllegalStateException 一緒に使えない描き方の指定（PDF/A と暗号化など。{@link RenderOptions.Builder#build()}）
    */
-  static RenderArguments parse(String[] arguments) {
+  static RenderArguments parse(String[] arguments, Consumer<RenderIssue> renderIssues) {
     Reader reader = new Reader();
+    reader.options.onRenderIssue(renderIssues);
     for (int index = 0; index < arguments.length; index++) {
       index = reader.read(arguments, index);
     }
@@ -93,6 +96,7 @@ record RenderArguments(
         case "--label-skip" -> options.labelSkip(Integer.parseInt(arguments[++index]));
         case "--preview-background" -> options.previewBackground(true);
         case "--check" -> checkOnly = true;
+        case "--strict" -> options.strict(true);
         case "--offset" -> {
           String[] offset = arguments[++index].split(",", -1);
           options.printOffsetMm(Double.parseDouble(offset[0]), Double.parseDouble(offset[1]));

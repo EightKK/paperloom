@@ -77,6 +77,56 @@ class RenderCommandTest {
     assertEquals(1, pageCount(directory.resolve("out-002.pdf")));
   }
 
+  @Test
+  void 描けない部品は検証結果と同じ形で標準エラーに出し_既定では終了コード_0_でPDFを書き出す() throws IOException {
+    Path fonts = fontsOrSkip();
+    write("definition.json", RenderDiagnosticsTest.QR_LABEL);
+    write("data.json", "[{\"values\":{\"lot\":\"LOT-123\"}}]");
+    Result result = run("definition.json", "data.json", "out.pdf", "--fonts", fonts.toString());
+    assertEquals(0, result.exitCode(), result.err());
+    assertTrue(
+        result.err()
+            .contains(
+                "エラー render.barcode_invalid /body/children/1 moduleMm 1 mm では枠に収まりません（必要な幅 21.0mm、枠の幅 10.0mm）"
+                    + "（印字データ /0、PDF の 1 ページ目）"),
+        result.err());
+    assertEquals(1, pageCount(directory.resolve("out.pdf")));
+  }
+
+  @Test
+  void strict_では描けない部品があれば終了コード_1_でPDFを作らない() throws IOException {
+    Path fonts = fontsOrSkip();
+    write("definition.json", RenderDiagnosticsTest.QR_LABEL);
+    write("data.json", "[{\"values\":{\"lot\":\"LOT-123\"}}]");
+    Result result = run("definition.json", "data.json", "out.pdf", "--fonts", fonts.toString(), "--strict");
+    assertEquals(1, result.exitCode(), result.err());
+    assertTrue(result.err().contains("render.barcode_invalid"), result.err());
+    assertEquals(List.of(), pdfFiles());
+  }
+
+  @Test
+  void strict_と_split_ではどの件が描けなくてもファイルを1つも作らない() throws IOException {
+    Path fonts = fontsOrSkip();
+    write("definition.json", RenderDiagnosticsTest.CODE128_LABEL);
+    write("data.json", "[{\"values\":{\"code\":\"A-1\"}},{\"values\":{\"code\":\"B-2\"}},{\"values\":{\"code\":\"あ\"}}]");
+    Result result =
+        run("definition.json", "data.json", "out.pdf", "--fonts", fonts.toString(), "--split", "1", "--strict");
+    assertEquals(1, result.exitCode(), result.err());
+    assertTrue(result.err().contains("（印字データ /2、PDF の 1 ページ目）"), result.err());
+    assertEquals(List.of(), pdfFiles());
+  }
+
+  @Test
+  void strict_でも描けない部品がなければ終了コード_0_でPDFを書き出す() throws IOException {
+    Path fonts = fontsOrSkip();
+    write("definition.json", RenderDiagnosticsTest.CODE128_LABEL);
+    write("data.json", "[{\"values\":{\"code\":\"A-1\"}}]");
+    Result result = run("definition.json", "data.json", "out.pdf", "--fonts", fonts.toString(), "--strict");
+    assertEquals(0, result.exitCode(), result.err());
+    assertEquals("", result.err());
+    assertEquals(1, pageCount(directory.resolve("out.pdf")));
+  }
+
   /** 終了コードと、標準エラーに出した文。 */
   record Result(int exitCode, String err) {}
 

@@ -3,6 +3,7 @@ package dev.paperloom.pdf;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 /**
  * 描くときの指定。帳票定義ではなく、印刷する環境や用途ごとに変える値を持つ。
@@ -32,6 +33,8 @@ public final class RenderOptions {
   private final boolean bookmarks;
   private final String bookmarkField;
   private final List<AppendedPdf> appendedPdfs;
+  private final boolean strict;
+  private final Consumer<RenderIssue> renderIssueListener;
 
   /**
    * 帳票の後ろにつなぐ PDF（約款・図面など）。
@@ -54,6 +57,8 @@ public final class RenderOptions {
     this.bookmarks = builder.bookmarks;
     this.bookmarkField = builder.bookmarkField;
     this.appendedPdfs = List.copyOf(builder.appendedPdfs);
+    this.strict = builder.strict;
+    this.renderIssueListener = builder.renderIssueListener;
   }
 
   public static Builder builder() {
@@ -120,6 +125,16 @@ public final class RenderOptions {
     return appendedPdfs;
   }
 
+  /** 描けない部品（描くときに見つけたエラー）が1つでもあれば、PDF を作らずに RenderException を投げるか。 */
+  public boolean strict() {
+    return strict;
+  }
+
+  /** 描くときに見つけた問題を受け取る関数。指定がなければ何もしない関数。 */
+  public Consumer<RenderIssue> renderIssueListener() {
+    return renderIssueListener;
+  }
+
   /** RenderOptions を組み立てる。 */
   public static final class Builder {
 
@@ -135,6 +150,8 @@ public final class RenderOptions {
     private boolean bookmarks;
     private String bookmarkField;
     private final List<AppendedPdf> appendedPdfs = new ArrayList<>();
+    private boolean strict;
+    private Consumer<RenderIssue> renderIssueListener = issue -> {};
 
     private Builder() {}
 
@@ -225,6 +242,33 @@ public final class RenderOptions {
      */
     public Builder appendPdf(String title, byte[] pdf) {
       appendedPdfs.add(new AppendedPdf(Objects.requireNonNull(title, "title"), Objects.requireNonNull(pdf, "pdf").clone()));
+      return this;
+    }
+
+    /**
+     * 描けない部品（バーコードにできない値、読めない画像など。描くときに見つけたエラー）が1つでもあれば、PDF を作らずに
+     * {@link RenderException}（{@code issues()} で一覧）を投げる。出荷ラベルや伝票のように、誤った印刷物を出してはいけない
+     * 発行に使う。指定しなければ、描けない部品の代わりに赤い印と理由を描いて PDF を作る（画面での確かめ用）。
+     *
+     * <p>出力先には何も書かない。renderEach では、書き出す前に全件を描いて確かめ、どれかの件が描けなければどの出力先も
+     * 開かない（そのため描く手間は2回分かかる）。
+     */
+    public Builder strict(boolean enabled) {
+      this.strict = enabled;
+      return this;
+    }
+
+    /**
+     * 描くときに見つけた問題（{@link RenderIssue}）を受け取る関数。見つけるたびに、描いているスレッドで呼ぶ。
+     * 同じ件の同じ部品の同じ問題は1回だけ渡す。strict でも、RenderException を投げる前に渡す。
+     *
+     * <pre>{@code
+     * List<RenderIssue> issues = new ArrayList<>();
+     * byte[] pdf = renderer.render(definition, records, RenderOptions.builder().onRenderIssue(issues::add).build());
+     * }</pre>
+     */
+    public Builder onRenderIssue(Consumer<RenderIssue> listener) {
+      this.renderIssueListener = Objects.requireNonNull(listener, "listener");
       return this;
     }
 
