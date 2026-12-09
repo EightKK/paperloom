@@ -28,16 +28,24 @@ const { cases } = JSON.parse(
   await readFile(new URL('page-overflow/cases.json', import.meta.url), 'utf8'),
 ) as { cases: PageOverflowCase[] };
 
-/** Chrome を起動できるか。起動できなければ（Chrome のない環境）確かめない。 */
-async function canLaunchChrome(): Promise<boolean> {
-  const browser = await launchChrome().catch(() => undefined);
-  await browser?.close();
-  return browser !== undefined;
-}
+/**
+ * 1件あたりの待ち時間。Chrome の起動・画面の読み込み・PDF の出力を含むので、単体テストの既定（5秒）では、
+ * 起動の遅い環境（CI の新しいマシン）で足りない。手元では1件 1秒ほど。
+ */
+const CHROME_TEST_TIMEOUT_MS = 60_000;
+
+/** Chrome を起動できるか。起動できなければ（Chrome のない環境）確かめない。ファイルごとに1回だけ確かめる。 */
+const canLaunchChrome = launchChrome().then(
+  async (browser) => {
+    await browser.close();
+    return true;
+  },
+  () => false,
+);
 
 describe.skipIf(!(await isAppBuilt()))('描ける領域からはみ出した部品（Chrome）', () => {
-  it.for(cases)('$name', async (testCase, context) => {
-    if (!(await canLaunchChrome())) {
+  it.for(cases)('$name', { timeout: CHROME_TEST_TIMEOUT_MS }, async (testCase, context) => {
+    if (!(await canLaunchChrome)) {
       context.skip();
       return;
     }

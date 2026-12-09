@@ -41,7 +41,13 @@ function readCss(): Promise<string> {
   return readFile(new URL('../packages/vue/src/paperloom.css', import.meta.url), 'utf8');
 }
 
-describe('印刷用のスタイル', () => {
+/**
+ * 1件あたりの待ち時間。Chrome の起動と PDF の出力を含むので、単体テストの既定（5秒）では、起動の遅い環境
+ * （CI の新しいマシン）で足りない。手元では1件 1秒ほど。
+ */
+const CHROME_TEST_TIMEOUT_MS = 60_000;
+
+describe('印刷用のスタイル', { timeout: CHROME_TEST_TIMEOUT_MS }, () => {
   it('描ける領域の下端までは描き、その外は切る', async (context) => {
     const browser = await launchChrome().catch(() => undefined);
     if (browser === undefined) {
