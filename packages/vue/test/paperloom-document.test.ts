@@ -217,6 +217,45 @@ describe('書体（font）', () => {
       { code: 'render.font_unavailable', path: '/body/children/0/font' },
     ]);
   });
+
+  describe('読み込みに失敗した書体', () => {
+    const definition = () => {
+      const input = copy(labelDefinition) as Record<string, any>;
+      input.font = 'mincho';
+      return input as FormDefinition;
+    };
+    const paths = (faces: { family: string; status?: string }[]) =>
+      findMissingFonts(definition(), faces).map(({ code, path }) => ({ code, path }));
+
+    it('登録した書体がすべて error なら、使えない書体として返す', () => {
+      expect(paths([{ family: '"BIZ UDMincho"', status: 'error' }])).toEqual([
+        { code: 'render.font_unavailable', path: '/font' },
+      ]);
+      const [issue] = findMissingFonts(definition(), [{ family: 'BIZ UDMincho', status: 'error' }]);
+      expect(issue?.message).toContain('読み込みに失敗しました');
+    });
+
+    it('error の断片があっても、読み込めた断片が1つあれば使える', () => {
+      expect(
+        paths([
+          { family: 'BIZ UDMincho', status: 'error' },
+          { family: 'BIZ UDMincho', status: 'loaded' },
+        ]),
+      ).toEqual([]);
+    });
+
+    it('unloaded・loading の断片は使えない扱いにしない（使われない断片は読み込まれない）', () => {
+      for (const status of ['unloaded', 'loading', 'loaded', undefined]) {
+        expect(paths([{ family: 'BIZ UDMincho', status }])).toEqual([]);
+      }
+      expect(
+        paths([
+          { family: 'BIZ UDMincho', status: 'unloaded' },
+          { family: 'BIZ UDMincho', status: 'error' },
+        ]),
+      ).toEqual([]);
+    });
+  });
 });
 
 describe('ラベル用紙（labelSheet）', () => {
