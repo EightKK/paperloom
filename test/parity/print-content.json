@@ -13,6 +13,9 @@
     "pagination": {
       "mode": "flow"
     },
+    "formats": {
+      "statusLabel": { "type": "map", "entries": { "A": "🦄", "B": "通常" } }
+    },
     "inputs": {
       "values": {
         "name": {
@@ -50,7 +53,10 @@
         },
         "photo": {
           "type": "string"
-        }
+        },
+        "status": { "type": "string" },
+        "mark": { "type": "string" },
+        "boxes": { "type": "number" }
       },
       "lists": {
         "lines": {
@@ -65,6 +71,9 @@
               "type": "string"
             }
           }
+        },
+        "slips": {
+          "fields": { "kind": { "type": "string" }, "note": { "type": "string" } }
         }
       }
     },
@@ -166,6 +175,29 @@
                 "header": "製造元",
                 "field": "maker"
               }
+            }
+          ]
+        },
+        { "type": "text", "field": "status", "format": "statusLabel" },
+        { "type": "text", "field": "status", "font": "rounded" },
+        { "type": "text", "field": "mark", "format": { "type": "map", "entries": { "🦄": "OK" } } },
+        {
+          "type": "text",
+          "field": "boxes",
+          "format": { "type": "number" },
+          "prefix": "📦",
+          "suffix": " 箱"
+        },
+        {
+          "type": "table",
+          "source": "slips",
+          "columns": [
+            {
+              "header": "区分",
+              "field": "kind",
+              "weight": 1,
+              "format": "statusLabel",
+              "lower": { "header": "備考", "field": "note", "emptyText": "🈳" }
             }
           ]
         }
@@ -454,6 +486,49 @@
         }
       },
       "issues": []
+    },
+    {
+      "name": "書式（map）で書体にない文字に変わる値は知らせる（印字する文字で確かめる）",
+      "data": { "values": { "status": "A" } },
+      "issues": ["data.unsupported_character /values/status"]
+    },
+    {
+      "name": "書式（map）で書体にある文字に変わる値は知らせない（元の値の文字は印字しない）",
+      "data": { "values": { "mark": "🦄" } },
+      "issues": []
+    },
+    {
+      "name": "同じ値を書体の違う部品でも描くときは、それぞれの書体で確かめる（剝は丸ゴシックにない）",
+      "data": { "values": { "status": "剝" } },
+      "issues": ["data.unsupported_character /values/status"]
+    },
+    {
+      "name": "どの部品の描き方でも書体にない文字は、値ごとに1件だけ知らせる",
+      "data": { "values": { "status": "𠮷" } },
+      "issues": ["data.unsupported_character /values/status"]
+    },
+    {
+      "name": "数値も書式を当て、前後の文言（prefix・suffix）を付けた文字で確かめる",
+      "data": { "values": { "boxes": 3 } },
+      "issues": ["data.unsupported_character /values/boxes"]
+    },
+    {
+      "name": "値が空なら前後の文言は描かないので、知らせない",
+      "data": { "values": { "boxes": null } },
+      "issues": []
+    },
+    {
+      "name": "表の列も書式を当てて確かめ、値が空の段は emptyText を確かめる（下段）",
+      "data": {
+        "values": {},
+        "lists": {
+          "slips": [{ "kind": "B", "note": "済" }, { "kind": "A", "note": "済" }, { "kind": "B" }]
+        }
+      },
+      "issues": [
+        "data.unsupported_character /lists/slips/1/kind",
+        "data.unsupported_character /lists/slips/2/note"
+      ]
     }
   ]
 }

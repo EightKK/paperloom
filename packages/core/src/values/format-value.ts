@@ -74,18 +74,36 @@ function toNumber(value: string | number | boolean): number {
   return Number.NaN;
 }
 
+/**
+ * 書式の指定ごとの Intl.NumberFormat。作るのに時間がかかる（1つ数十マイクロ秒）一方、描画と印字データの検証は
+ * 数値の値ごとに書式を当てる（明細が何万行にもなる）ので、同じ指定のものを使い回す。
+ * 指定の組（区切り・整数部の桁数・小数の桁数）はスキーマで上限があるので、表は大きくならない。
+ */
+const numberFormatters = new Map<string, Intl.NumberFormat>();
+
+function numberFormatterOf(format: NumberFormat): Intl.NumberFormat {
+  const useGrouping = format.grouping ?? DEFAULTS.numberGrouping;
+  const key = `${useGrouping}/${format.minIntegerDigits}/${format.fractionDigits}`;
+  const cached = numberFormatters.get(key);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const formatter = new Intl.NumberFormat('ja-JP', {
+    useGrouping,
+    minimumIntegerDigits: format.minIntegerDigits,
+    minimumFractionDigits: format.fractionDigits,
+    maximumFractionDigits: format.fractionDigits ?? MAX_DISPLAY_FRACTION_DIGITS,
+  });
+  numberFormatters.set(key, formatter);
+  return formatter;
+}
+
 function formatNumber(value: string | number | boolean, format: NumberFormat): string {
   const number = toNumber(value);
   if (!Number.isFinite(number)) {
     return String(value);
   }
-  const formatter = new Intl.NumberFormat('ja-JP', {
-    useGrouping: format.grouping ?? DEFAULTS.numberGrouping,
-    minimumIntegerDigits: format.minIntegerDigits,
-    minimumFractionDigits: format.fractionDigits,
-    maximumFractionDigits: format.fractionDigits ?? MAX_DISPLAY_FRACTION_DIGITS,
-  });
-  const magnitude = formatter.format(Math.abs(number));
+  const magnitude = numberFormatterOf(format).format(Math.abs(number));
   // 丸めた結果が 0 になる負の数（-0.001 を小数0桁など）は、符号を付けない。
   const isNegative = number < 0 && Number(magnitude.replaceAll(',', '')) !== 0;
   return isNegative

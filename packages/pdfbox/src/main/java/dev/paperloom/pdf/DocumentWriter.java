@@ -16,6 +16,8 @@ import org.apache.pdfbox.pdmodel.PDDocument;
  * 帳票（{@link FormJob}）の並びから1つの PDF の文書を作って書き出す。ページを描き（{@link PageDrawer}）、つなぐ PDF
  * （{@link PdfAppender}）としおり（{@link DocumentOutline}）を足し、文書の情報・PDF/A・暗号化（{@link DocumentFinisher}）
  * をそろえてから保存する。検証は呼ぶ側（{@link PaperloomPdf}）が済ませておく。
+ *
+ * <p>描くときに見つけた問題は {@link RenderIssues} に集め、strict なら保存する前に止める（出力先には何も書かない）。
  */
 final class DocumentWriter {
 
@@ -26,6 +28,8 @@ final class DocumentWriter {
    *
    * @param assets 画像（image 部品の src）を読む関数
    * @param title PDF の題名（RenderOptions に題名がないとき）
+   * @param issues 描くときに見つけた問題を集める先
+   * @throws RenderException strict で、描けない部品があったとき（output には何も書かない）
    */
   static void write(
       List<FormJob> jobs,
@@ -33,21 +37,13 @@ final class DocumentWriter {
       Function<String, byte[]> assets,
       RenderOptions options,
       String title,
+      RenderIssues issues,
       OutputStream output) {
     List<PDDocument> appendedSources = new ArrayList<>();
-    try (PDDocument document =
-            options.lowMemory() ? new PDDocument(IOUtils.createTempFileOnlyStreamCache()) : new PDDocument();
+    try (PDDocument document = newDocument(options);
         FontSession session = new FontSession(fonts, document)) {
-      PageDrawer pages = new PageDrawer(document, session, new ImageStore(document, session, assets), options);
-      List<DocumentOutline.FormMarks> marks = new ArrayList<>();
-      for (FormJob job : jobs) {
-        int firstPage = document.getNumberOfPages();
-        List<List<Integer>> pageRecords = pages.drawJob(job);
-        // しおりを付けないときは、件ごとの最初のページを求めない（大量の件数で無駄な計算をしない）。
-        if (options.bookmarks()) {
-          marks.add(DocumentOutline.formMarks(job, firstPage, pageRecords, options));
-        }
-      }
+      List<DocumentOutline.FormMarks> marks = drawJobs(document, session, jobs, assets, options, issues);
+      issues.throwIfStrict(options);
       List<DocumentOutline.AppendedMark> appended =
           PdfAppender.append(document, options.appendedPdfs(), appendedSources);
       if (options.bookmarks()) {
@@ -60,6 +56,46 @@ final class DocumentWriter {
     } finally {
       closeAll(appendedSources);
     }
+  }
+
+  /**
+   * 帳票を描いて問題を集めるだけで、書き出さない。strict の renderEach で、どの出力先も開く前に全件を確かめるときに使う。
+   */
+  static void check(
+      List<FormJob> jobs, FontLibrary fonts, Function<String, byte[]> assets, RenderOptions options, RenderIssues issues) {
+    try (PDDocument document = newDocument(options);
+        FontSession session = new FontSession(fonts, document)) {
+      drawJobs(document, session, jobs, assets, options, issues);
+    } catch (IOException error) {
+      throw new UncheckedIOException("PDF を描けません", error);
+    }
+  }
+
+  private static PDDocument newDocument(RenderOptions options) {
+    return options.lowMemory() ? new PDDocument(IOUtils.createTempFileOnlyStreamCache()) : new PDDocument();
+  }
+
+  /** 帳票を並べた順に描く。@return しおりを付けるときの、帳票ごとの件の最初のページ（付けないときは空） */
+  private static List<DocumentOutline.FormMarks> drawJobs(
+      PDDocument document,
+      FontSession session,
+      List<FormJob> jobs,
+      Function<String, byte[]> assets,
+      RenderOptions options,
+      RenderIssues issues)
+      throws IOException {
+    PageDrawer pages = new PageDrawer(document, session, new ImageStore(document, session, assets), options, issues);
+    List<DocumentOutline.FormMarks> marks = new ArrayList<>();
+    for (int index = 0; index < jobs.size(); index++) {
+      FormJob job = jobs.get(index);
+      int firstPage = document.getNumberOfPages();
+      List<List<Integer>> pageRecords = pages.drawJob(job, index);
+      // しおりを付けないときは、件ごとの最初のページを求めない（大量の件数で無駄な計算をしない）。
+      if (options.bookmarks()) {
+        marks.add(DocumentOutline.formMarks(job, firstPage, pageRecords, options));
+      }
+    }
+    return marks;
   }
 
   private static void closeAll(List<PDDocument> documents) {

@@ -49,6 +49,7 @@ public final class FlowDrawer {
         case FlowLayout.Block block ->
             ComponentDrawer.draw(
                 block.component(),
+                block.path(),
                 new Rect(
                     area.x() + Units.pxToMm(block.xPx()),
                     area.y() + Units.pxToMm(block.yPx()),
@@ -59,8 +60,8 @@ public final class FlowDrawer {
             slice.table()
                 .draw(
                     context,
-                    slice.from(),
-                    slice.to(),
+                    slice.path(),
+                    slice.rows(),
                     area.x() + Units.pxToMm(slice.xPx()),
                     area.y() + Units.pxToMm(slice.yPx()));
       }

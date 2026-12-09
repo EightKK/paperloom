@@ -5,6 +5,7 @@ import { boundsRule } from './rules/bounds-rule.js';
 import type { DefinitionRule } from './rules/definition-rule.js';
 import { conditionRule } from './rules/condition-rule.js';
 import { duplicateIdRule } from './rules/duplicate-id-rule.js';
+import { flexHeightRule } from './rules/flex-height-rule.js';
 import { formatRule } from './rules/format-rule.js';
 import { inputsRule } from './rules/inputs-rule.js';
 import { labelSheetRule } from './rules/label-sheet-rule.js';
@@ -25,6 +26,7 @@ const DEFINITION_RULES: readonly DefinitionRule[] = [
   labelSheetRule,
   placementRule,
   boundsRule,
+  flexHeightRule,
   referenceRule,
   // 検証結果の順は公開の振る舞い。id の重なりは、部品の参照（referenceRule）の結果の続きに知らせる。
   duplicateIdRule,

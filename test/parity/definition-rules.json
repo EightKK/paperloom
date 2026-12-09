@@ -216,6 +216,256 @@
       ]
     },
     {
+      "name": "heightMm の stack より子の高さと間の合計が高い",
+      "base": "single",
+      "with": {
+        "paper": { "widthMm": 100, "heightMm": 60, "marginMm": 0 },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "stack",
+              "xMm": 0,
+              "yMm": 50,
+              "widthMm": 80,
+              "heightMm": 10,
+              "gapMm": 0.5,
+              "children": [
+                { "type": "text", "text": "LOT", "heightMm": 6 },
+                { "type": "text", "text": "LOT", "heightMm": 6 },
+                { "type": "text", "text": "FINAL_LOT_078", "heightMm": 6 }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.out_of_bounds",
+          "path": "/body/children/0",
+          "message": "stack からはみ出しています。子の高さと間（gapMm）の合計 19mm が stack の高さ 10mm を超えています"
+        }
+      ]
+    },
+    {
+      "name": "stack の rule は線の太さを高さに数える（thicknessMm）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "stack",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 80,
+              "heightMm": 7,
+              "gapMm": 0.4,
+              "children": [
+                { "type": "text", "text": "LOT", "heightMm": 3 },
+                { "type": "rule", "thicknessMm": 0.5 },
+                { "type": "text", "text": "LOT", "heightMm": 3 }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.out_of_bounds",
+          "path": "/body/children/0",
+          "message": "stack からはみ出しています。子の高さと間（gapMm）の合計 7.3mm が stack の高さ 7mm を超えています"
+        }
+      ]
+    },
+    {
+      "name": "stack の子の高さと間の合計が高さちょうどなら知らせない（rule の太さの既定と spacer）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "stack",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 80,
+              "heightMm": 7.2,
+              "gapMm": 0.4,
+              "children": [
+                { "type": "text", "text": "LOT", "heightMm": 3 },
+                { "type": "rule" },
+                { "type": "spacer", "heightMm": 0.2 },
+                { "type": "text", "text": "LOT", "heightMm": 2.6 }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "stack の子の高さの合計の小数の誤差では知らせない（0.1 × 3）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "stack",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 80,
+              "heightMm": 0.3,
+              "children": [
+                { "type": "spacer", "heightMm": 0.1 },
+                { "type": "spacer", "heightMm": 0.1 },
+                { "type": "spacer", "heightMm": 0.1 }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "stack に高さの決まらない子があれば比べない（heightMm のない text）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "stack",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 80,
+              "heightMm": 5,
+              "children": [
+                { "type": "text", "text": "LOT", "heightMm": 6 },
+                { "type": "text", "text": "折り返す文" }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "stack の表示の条件（when）のある子は、描かないことがあるので数えない",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "stack",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 80,
+              "heightMm": 6,
+              "gapMm": 1,
+              "children": [
+                {
+                  "type": "text",
+                  "text": "LOT",
+                  "heightMm": 6,
+                  "when": { "field": "code", "equals": "A" }
+                },
+                {
+                  "type": "text",
+                  "text": "LOT",
+                  "heightMm": 6,
+                  "when": { "field": "code", "notEquals": "A" }
+                },
+                { "type": "text", "field": "code", "when": { "field": "code", "isEmpty": false } }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "heightMm のない stack と、stack の中の heightMm の stack",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "stack",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 80,
+              "heightMm": 20,
+              "children": [
+                {
+                  "type": "stack",
+                  "heightMm": 4,
+                  "children": [
+                    { "type": "text", "text": "LOT", "heightMm": 3 },
+                    { "type": "text", "text": "LOT", "heightMm": 3 }
+                  ]
+                },
+                { "type": "stack", "children": [{ "type": "text", "text": "LOT", "heightMm": 30 }] }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.out_of_bounds",
+          "path": "/body/children/0/children/0",
+          "message": "stack からはみ出しています。子の高さと間（gapMm）の合計 6mm が stack の高さ 4mm を超えています"
+        }
+      ]
+    },
+    {
+      "name": "heightMm の row より高い子（when のある子も比べる）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "row",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 80,
+              "heightMm": 5,
+              "verticalAlign": "stretch",
+              "children": [
+                { "type": "text", "text": "A", "widthMm": 20, "heightMm": 8 },
+                { "type": "text", "text": "B", "widthMm": 20, "heightMm": 5 },
+                { "type": "text", "text": "伸ばす", "weight": 1 },
+                {
+                  "type": "barcode",
+                  "symbology": "code128",
+                  "field": "code",
+                  "widthMm": 30,
+                  "heightMm": 6.5,
+                  "when": { "field": "code", "isEmpty": false }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.out_of_bounds",
+          "path": "/body/children/0",
+          "message": "row からはみ出しています。子の高さが row の高さ 5mm を超えています（children/0 は 8mm・children/3 は 6.5mm）"
+        }
+      ]
+    },
+    {
       "name": "隣り合うラベルが重なる",
       "base": "labelSheet",
       "with": {
@@ -2236,6 +2486,109 @@
           "code": "reference.format_type_mismatch",
           "path": "/body/children/0/format",
           "message": "date の書式を number の値に使っています。値がそのまま表示されることがあります"
+        }
+      ]
+    },
+    {
+      "name": "帳票の版が Java の int を超える（4294967297 は Java で 1 に丸まるので認めない）",
+      "base": "single",
+      "with": {
+        "version": 4294967297
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/version"
+        }
+      ]
+    },
+    {
+      "name": "帳票の版は int の最大（2147483647）まで書ける",
+      "base": "single",
+      "with": {
+        "version": 2147483647
+      },
+      "issues": []
+    },
+    {
+      "name": "数値の項目の min が印字データの数の上限（9007199254740991）を超える",
+      "base": "flow",
+      "with": {
+        "inputs": {
+          "values": {
+            "big": {
+              "type": "number",
+              "required": true,
+              "min": 1e16
+            },
+            "edge": {
+              "type": "number",
+              "min": 9007199254740991
+            },
+            "over": {
+              "type": "number",
+              "min": 9007199254740992,
+              "max": 1e17
+            }
+          },
+          "lists": {
+            "lines": {
+              "fields": {
+                "amount": {
+                  "type": "number",
+                  "min": 1e300
+                }
+              }
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/inputs/values/big/min",
+          "message": "min（10000000000000000）が印字データの数の上限（9007199254740991）を超えており、入れられる値がありません。min を上限以下にしてください"
+        },
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/inputs/values/over/min",
+          "message": "min（9007199254740992）が印字データの数の上限（9007199254740991）を超えており、入れられる値がありません。min を上限以下にしてください"
+        },
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/inputs/lists/lines/fields/amount/min",
+          "message": "min（1e+300）が印字データの数の上限（9007199254740991）を超えており、入れられる値がありません。min を上限以下にしてください"
+        }
+      ]
+    },
+    {
+      "name": "数値の項目の max が印字データの数の下限（-9007199254740991）より小さい",
+      "base": "flow",
+      "with": {
+        "inputs": {
+          "values": {
+            "small": {
+              "type": "number",
+              "required": true,
+              "max": -1e16
+            },
+            "edge": {
+              "type": "number",
+              "max": -9007199254740991
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/inputs/values/small/max",
+          "message": "max（-10000000000000000）が印字データの数の下限（-9007199254740991）より小さく、入れられる値がありません。max を下限以上にしてください"
         }
       ]
     }

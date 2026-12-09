@@ -14,7 +14,8 @@ import java.util.List;
  * <ul>
  *   <li>stack の中の stack は、中の部品を1つずつ流し込む（途中で改ページできる）
  *   <li>表（table）は行の間で改ページし、次のページの先頭に見出しの行を繰り返す。
- *       見出しと最初の行が入らないときは、表ごと次のページへ送る
+ *       見出しと最初の行が入らないときは、表ごと次のページへ送る。1ページより高い行は、文字の行の境で分けて
+ *       続きを次のページに描く（{@link FlowTablePages}）
  *   <li>空白（spacer）は途中で改ページでき、残りを次のページの先頭で空ける。1ページより長い残りは、
  *       さらに次のページへ繰り越す
  *   <li>それ以外の部品（row・text・box など）は途中で分けず、入らなければ次のページへ送る。
@@ -38,11 +39,12 @@ final class FlowLayout {
   /** 1ページに描くもの。位置は描ける領域の左上からの px。 */
   sealed interface Item permits Block, TableSlice {}
 
-  /** 部品1つ。 */
-  record Block(JsonObject component, double xPx, double yPx, double widthPx, double heightPx) implements Item {}
+  /** 部品1つ。path は帳票定義の中の部品の場所（{@link ComponentPaths}）。 */
+  record Block(JsonObject component, String path, double xPx, double yPx, double widthPx, double heightPx)
+      implements Item {}
 
-  /** 表の見出しと、行 [from, to)。 */
-  record TableSlice(FlowTable table, int from, int to, double xPx, double yPx) implements Item {}
+  /** 表の見出しと、その下に描く行（1ページより高い行は、そのページに描く部分）。path は表の場所。 */
+  record TableSlice(FlowTable table, String path, List<RowPiece> rows, double xPx, double yPx) implements Item {}
 
   private final DrawContext context;
   private final double pageHeightPx;
@@ -69,18 +71,20 @@ final class FlowLayout {
     if (Conditions.isVisible(body, context.scope())) {
       if ("stack".equals(body.string("type"))) {
         // 画面と同じく、本体の stack も widthMm があればその幅で中を組む（中は途中で改ページできるので流し込む）。
-        layout.flowStack(body, 0, body.has("widthMm") ? toPx(body.number("widthMm")) : widthPx);
+        layout.flowStack(body, ComponentPaths.BODY, 0, body.has("widthMm") ? toPx(body.number("widthMm")) : widthPx);
       } else {
-        layout.flowChild(body, 0, widthPx);
+        layout.flowChild(body, ComponentPaths.BODY, 0, widthPx);
       }
     }
     return layout.pages;
   }
 
-  private void flowStack(JsonObject stack, double x, double width) {
+  private void flowStack(JsonObject stack, String path, double x, double width) {
     double gap = toPx(stack.number("gapMm", Defaults.GAP_MM));
     boolean first = true;
-    for (JsonObject child : stack.objects("children")) {
+    List<JsonObject> children = stack.objects("children");
+    for (int index = 0; index < children.size(); index++) {
+      JsonObject child = children.get(index);
       if (!Conditions.isVisible(child, context.scope())) {
         continue;
       }
@@ -88,43 +92,43 @@ final class FlowLayout {
         pendingGap += gap;
       }
       first = false;
-      flowChild(child, x, width);
+      flowChild(child, ComponentPaths.child(path, index), x, width);
     }
   }
 
-  private void flowChild(JsonObject child, double x, double width) {
+  private void flowChild(JsonObject child, String path, double x, double width) {
     double childWidth = child.has("widthMm") ? toPx(child.number("widthMm")) : width;
     switch (child.string("type")) {
       case "stack" -> {
         if (child.has("heightMm")) {
-          place(child, x, childWidth, toPx(child.number("heightMm")));
+          place(child, path, x, childWidth, toPx(child.number("heightMm")));
         } else {
-          flowStack(child, x, childWidth);
+          flowStack(child, path, x, childWidth);
         }
       }
-      case "table" -> flowTable(child, x, childWidth);
+      case "table" -> flowTable(child, path, x, childWidth);
       case "spacer" -> flowSpace(toPx(child.number("heightMm", 0)));
       default -> {
         double heightMm = FlexLayout.intrinsicHeight(child, Units.pxToMm(childWidth), context);
-        place(child, x, childWidth, toPx(heightMm));
+        place(child, path, x, childWidth, toPx(heightMm));
       }
     }
   }
 
   /** 途中で分けない部品を置く。入らなければ次のページへ送る。1ページより高ければ、続きを次のページに描く。 */
-  private void place(JsonObject component, double x, double width, double height) {
+  private void place(JsonObject component, String path, double x, double width, double height) {
     double gap = takeGap();
     if (y + gap + height > pageHeightPx + EPSILON_PX && !atPageTop()) {
       newPage();
       gap = 0;
     }
     double top = y + gap;
-    current.add(new Block(component, x, top, width, height));
+    current.add(new Block(component, path, x, top, width, height));
     // ページに入りきらない分は、次のページに部品を上へずらして描く（描ける領域で切るので、続きだけが見える）。
     while (top + height > pageHeightPx + EPSILON_PX) {
       newPage();
       top -= pageHeightPx;
-      current.add(new Block(component, x, top, width, height));
+      current.add(new Block(component, path, x, top, width, height));
     }
     y = top + height;
   }
@@ -146,7 +150,7 @@ final class FlowLayout {
     y = carried;
   }
 
-  private void flowTable(JsonObject component, double x, double width) {
+  private void flowTable(JsonObject component, String path, double x, double width) {
     FlowTable table = new FlowTable(component, width, context);
     double gap = takeGap();
     double first = table.rowCount() > 0 ? table.rowHeightPx(0) : 0;
@@ -155,21 +159,17 @@ final class FlowLayout {
       gap = 0;
     }
     y += gap;
-    double sliceTop = y;
-    int start = 0;
-    y += table.headerHeightPx();
-    for (int index = 0; index < table.rowCount(); index++) {
-      double height = table.rowHeightPx(index);
-      if (y + height > pageHeightPx + EPSILON_PX && index > start) {
-        current.add(new TableSlice(table, start, index, x, sliceTop));
+    List<List<RowPiece>> slices = FlowTablePages.paginate(table, y, pageHeightPx);
+    for (int index = 0; index < slices.size(); index++) {
+      if (index > 0) {
         newPage();
-        sliceTop = 0;
-        start = index;
-        y = table.headerHeightPx();
       }
-      y += height;
+      current.add(new TableSlice(table, path, slices.get(index), x, y));
+      y += table.headerHeightPx();
+      for (RowPiece piece : slices.get(index)) {
+        y += piece.heightPx();
+      }
     }
-    current.add(new TableSlice(table, start, table.rowCount(), x, sliceTop));
   }
 
   private double takeGap() {

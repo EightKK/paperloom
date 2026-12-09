@@ -8,7 +8,7 @@ Paperloom は、帳票定義（JSON）と印字データから帳票を描画す
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `@paperloom/core`                                                                  | 帳票定義の形と検証、値の解決と書式、ページ分割、バーコード生成、発行記録。画面に依存しない | `validateDefinition`・`resolveDefinition`・`validateRecords`・`paginate`・`formatValue`・`renderBarcode`・`createPrintRecord` |
 | `@paperloom/vue`                                                                   | Vue の画面部品として描画し、印刷用の CSS と診断を扱う                                      | `PaperloomDocument`・`printDocument`・`collectDiagnostics`                                                                    |
-| `paperloom-pdfbox`（`packages/pdfbox`、Maven の `dev.paperloom:paperloom-pdfbox`） | 帳票定義を Java（PDFBox）で PDF にする。形式の検証も行う                                   | `PaperloomPdf`・`DefinitionLoader`・`FormData`・`PaperloomValidator`                                                          |
+| `paperloom-pdfbox`（`packages/pdfbox`、Maven の `dev.paperloom:paperloom-pdfbox`） | 帳票定義を Java（PDFBox）で PDF にする。形式の検証と、描けなかった部品の診断も行う         | `PaperloomPdf`・`DefinitionLoader`・`FormData`・`PaperloomValidator`                                                          |
 
 ## 2. 処理の流れ
 

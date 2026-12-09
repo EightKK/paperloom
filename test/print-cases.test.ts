@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { printCheckCases } from '../scripts/lib/print-cases.mjs';
+import { printCheckCases, printPagesCases } from '../scripts/lib/print-cases.mjs';
 
 /**
  * print-check が描く組。以前は組を手で書き写していて、帳票の一覧に足した版やデータ（itemLabel v1 の longText など）を
@@ -50,5 +51,52 @@ describe('printCheckCases', () => {
   it('組の名前が Object.prototype の名前でも、期待するページ数があるとは見なさない', () => {
     const result = printCheckCases([{ name: 'toString', query: 'form=toString' }], {});
     expect(result.missing).toEqual(['toString']);
+  });
+});
+
+describe('printPagesCases', () => {
+  it('ブラウザと Java で確かめる組を、割り当てたフォルダのファイルを開く組にする', () => {
+    const cases = printPagesCases(
+      {
+        cases: [
+          {
+            name: 'tallTableRow',
+            definition: 'tall-table-row.json',
+            data: 'tall-table-row-data.json',
+            pages: 3,
+          },
+        ],
+      },
+      '/print-pages/',
+    );
+    expect(cases).toEqual([
+      {
+        name: 'tallTableRow',
+        query:
+          'definition=%2Fprint-pages%2Ftall-table-row.json&data=%2Fprint-pages%2Ftall-table-row-data.json',
+        pages: 3,
+      },
+    ]);
+  });
+
+  it('ファイル名の % や # は、別のファイルを指さないようにエスケープする', () => {
+    const [testCase] = printPagesCases(
+      { cases: [{ name: 'a', definition: '100%#a.json', data: 'a?.json', pages: 1 }] },
+      '/print-pages/',
+    );
+    const params = new URLSearchParams(testCase?.query);
+    expect(params.get('definition')).toBe('/print-pages/100%25%23a.json');
+    expect(params.get('data')).toBe('/print-pages/a%3F.json');
+  });
+
+  it('リポジトリの組は、ページ数とページごとの印の数が合っている', () => {
+    const printPages = JSON.parse(
+      readFileSync(new URL('./print-pages/cases.json', import.meta.url), 'utf8'),
+    ) as {
+      cases: { name: string; pages: number; markersPerPage: number[] }[];
+    };
+    for (const testCase of printPages.cases) {
+      expect(testCase.markersPerPage, testCase.name).toHaveLength(testCase.pages);
+    }
   });
 });

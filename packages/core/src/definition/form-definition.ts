@@ -4,7 +4,12 @@ import { fontSchema } from './fonts.js';
 import { componentSchema } from './components.js';
 import { inputsSchema } from './inputs.js';
 import { paginationSchema } from './pagination.js';
-import { identifierSchema, lengthMmSchema, positiveLengthMmSchema } from './primitives.js';
+import {
+  identifierSchema,
+  lengthMmSchema,
+  MAX_VERSION,
+  positiveLengthMmSchema,
+} from './primitives.js';
 import { valueFormatSchema } from './value-format.js';
 import { backgroundSchema, copiesSchema, watermarkSchema } from './sheet-options.js';
 
@@ -32,7 +37,12 @@ export const definitionHeaderShape = {
   $schema: z.string().optional().describe('エディタ用の JSON Schema の場所。描画には使わない'),
   formatVersion: z.literal(FORMAT_VERSION).describe('帳票定義の形式の版'),
   id: identifierSchema.describe('帳票の識別子。版をまたいで同じにする'),
-  version: z.number().int().min(1).describe('帳票の版。公開した版は変更せず、修正は新しい版にする'),
+  version: z
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_VERSION)
+    .describe('帳票の版。公開した版は変更せず、修正は新しい版にする'),
   title: z.string().min(1).describe('帳票の名前'),
   description: z.string().optional().describe('人やAIのための説明'),
 };

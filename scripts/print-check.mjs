@@ -4,6 +4,8 @@
 // 使い方：npm run build && npm run print-check
 // - 確かめる組は、帳票の一覧（examples/business-app/forms/catalog.json）の、試し刷りのデータがある帳票の
 //   すべての版とデータの組（compare-renderers と同じ）。期待するページ数は下の EXPECTED_PAGES に書く
+// - Java のテストと同じ帳票定義と印字データで改ページを確かめる組（test/print-pages/cases.json）も描く。
+//   期待するページ数は cases.json に書く
 // - Chrome の場所は環境変数 CHROME_PATH で指定できる
 // - PDF は output/print-check/ に書き出す
 // - 終了コード：ページ数が期待と違う、検証結果・描画の診断にエラーがある、描けない、期待するページ数の書き漏れ・
@@ -13,7 +15,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { countPdfPages, withAppInChrome } from './lib/chrome.mjs';
 import { listCompareCases } from './lib/compare-cases.mjs';
-import { printCheckCases } from './lib/print-cases.mjs';
+import { printCheckCases, printPagesCases } from './lib/print-cases.mjs';
 import {
   APP_DIRECTORY,
   APP_NOT_BUILT_MESSAGE,
@@ -24,6 +26,10 @@ import {
 } from './lib/sample-app.mjs';
 
 const OUTPUT = fileURLToPath(new URL('../output/print-check/', import.meta.url));
+/** ブラウザと Java の両方で確かめる組（帳票定義・印字データ・cases.json）のフォルダ。 */
+const PRINT_PAGES_DIRECTORY = fileURLToPath(new URL('../test/print-pages/', import.meta.url));
+/** サンプルアプリの配信で、PRINT_PAGES_DIRECTORY を割り当てる URL の先頭部分。 */
+const PRINT_PAGES_PREFIX = '/print-pages/';
 
 /** 帳票の一覧の組（<帳票の id>-v<版>-<データの id>）ごとの、期待するページ数。 */
 const EXPECTED_PAGES = {
@@ -144,11 +150,14 @@ async function main() {
   const catalog = JSON.parse(await readFile(join(FORMS_DIRECTORY, 'catalog.json'), 'utf8'));
   const catalogCases = listCompareCases(catalog, FORMS_DIRECTORY, []);
   const { cases, missing, unknown } = printCheckCases(catalogCases, EXPECTED_PAGES);
+  const printPages = JSON.parse(await readFile(join(PRINT_PAGES_DIRECTORY, 'cases.json'), 'utf8'));
+  const sharedCases = printPagesCases(printPages, PRINT_PAGES_PREFIX);
   let failures = reportExpectationGaps(missing, unknown);
   await mkdir(OUTPUT, { recursive: true });
-  failures += await withAppInChrome(APP_DIRECTORY, FORMS_MOUNTS, async (page, url) => {
+  const mounts = { ...FORMS_MOUNTS, [PRINT_PAGES_PREFIX]: PRINT_PAGES_DIRECTORY };
+  failures += await withAppInChrome(APP_DIRECTORY, mounts, async (page, url) => {
     let count = 0;
-    for (const testCase of [...cases, ...EXTRA_CASES]) {
+    for (const testCase of [...cases, ...EXTRA_CASES, ...sharedCases]) {
       count += (await checkCase(page, url, testCase)) ? 0 : 1;
     }
     return count;

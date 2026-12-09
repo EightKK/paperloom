@@ -21,13 +21,19 @@ import java.util.List;
  */
 final class FlexLayout {
 
-  /** 位置を決めた子。 */
-  record Placed(JsonObject component, Rect rect) {}
+  /**
+   * 位置を決めた子。
+   *
+   * @param index 親の children の中の位置（表示の条件で描かない子も数える。部品の場所 /children/index に使う）
+   */
+  record Placed(JsonObject component, int index, Rect rect) {}
 
   private FlexLayout() {}
 
   static List<Placed> row(JsonObject row, Rect rect, DrawContext context) {
-    List<JsonObject> children = visibleChildren(row, context);
+    List<JsonObject> all = row.objects("children");
+    List<Integer> indexes = visibleIndexes(all, context);
+    List<JsonObject> children = indexes.stream().map(all::get).toList();
     double gap = row.number("gapMm", Defaults.GAP_MM);
     double[] widths = rowWidths(children, rect.width() - gap * Math.max(children.size() - 1, 0), context);
     String align = row.string("verticalAlign", Defaults.VERTICAL_ALIGN);
@@ -50,7 +56,7 @@ final class FlexLayout {
             case "bottom" -> rowHeight - height;
             default -> 0;
           };
-      placed.add(new Placed(child, new Rect(x, rect.y() + offsetY, widths[index], height)));
+      placed.add(new Placed(child, indexes.get(index), new Rect(x, rect.y() + offsetY, widths[index], height)));
       x += widths[index] + gap;
     }
     return placed;
@@ -60,10 +66,12 @@ final class FlexLayout {
     double gap = stack.number("gapMm", Defaults.GAP_MM);
     List<Placed> placed = new ArrayList<>();
     double y = rect.y();
-    for (JsonObject child : visibleChildren(stack, context)) {
+    List<JsonObject> all = stack.objects("children");
+    for (int index : visibleIndexes(all, context)) {
+      JsonObject child = all.get(index);
       double width = child.number("widthMm", rect.width());
       double height = intrinsicHeight(child, width, context);
-      placed.add(new Placed(child, new Rect(rect.x(), y, width, height)));
+      placed.add(new Placed(child, index, new Rect(rect.x(), y, width, height)));
       y += height + gap;
     }
     return placed;
@@ -141,10 +149,16 @@ final class FlexLayout {
 
   /** 表示の条件（when）を満たす子。満たさない子は場所も詰める。 */
   static List<JsonObject> visibleChildren(JsonObject container, DrawContext context) {
-    List<JsonObject> visible = new ArrayList<>();
-    for (JsonObject child : container.objects("children")) {
-      if (Conditions.isVisible(child, context.scope())) {
-        visible.add(child);
+    List<JsonObject> all = container.objects("children");
+    return visibleIndexes(all, context).stream().map(all::get).toList();
+  }
+
+  /** 表示の条件（when）を満たす子の、children の中の位置。 */
+  private static List<Integer> visibleIndexes(List<JsonObject> children, DrawContext context) {
+    List<Integer> visible = new ArrayList<>();
+    for (int index = 0; index < children.size(); index++) {
+      if (Conditions.isVisible(children.get(index), context.scope())) {
+        visible.add(index);
       }
     }
     return visible;

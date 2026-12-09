@@ -1,0 +1,38 @@
+{
+  "formatVersion": 1,
+  "id": "pageOverflowLotLabelSheet",
+  "version": 1,
+  "title": "はみ出しの確認：ロット番号のラベル用紙",
+  "description": "用紙1枚に 100×30mm のラベルを2面。下端の stack の最後の文字（heightMm なし）が、ラベル1面の下に約 0.7mm はみ出す（用紙の中には収まる）",
+  "paper": { "widthMm": 100, "heightMm": 60, "marginMm": 0 },
+  "pagination": {
+    "mode": "labelSheet",
+    "columns": 1,
+    "rows": 2,
+    "labelWidthMm": 100,
+    "labelHeightMm": 30
+  },
+  "inputs": {
+    "values": {
+      "lot1": { "type": "string", "required": true },
+      "finalLot": { "type": "string", "required": true }
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "stack",
+        "xMm": 2,
+        "yMm": 22,
+        "widthMm": 80,
+        "heightMm": 8,
+        "gapMm": 0.5,
+        "children": [
+          { "type": "text", "field": "lot1", "heightMm": 4, "fontPt": 8 },
+          { "type": "text", "field": "finalLot", "fontPt": 10 }
+        ]
+      }
+    ]
+  }
+}

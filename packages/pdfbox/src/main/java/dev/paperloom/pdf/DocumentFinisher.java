@@ -26,19 +26,22 @@ final class DocumentFinisher {
   private DocumentFinisher() {}
 
   static void finish(PDDocument document, RenderOptions options, String defaultTitle) throws IOException {
-    String title = options.title() != null ? options.title() : defaultTitle;
+    // 文書の情報と XMP は同じ文字列でなければ PDF/A にならない。XML 1.0 に書けない文字は
+    // 定義の title が JSON として正しければ入りうるので、両方に同じ除去を通した文字列を使う。
+    String title = stripInvalidXmlChars(options.title() != null ? options.title() : defaultTitle);
+    String author = options.author() != null ? stripInvalidXmlChars(options.author()) : null;
     OffsetDateTime now = OffsetDateTime.now().truncatedTo(ChronoUnit.SECONDS);
     PDDocumentInformation information = document.getDocumentInformation();
     information.setTitle(title);
-    if (options.author() != null) {
-      information.setAuthor(options.author());
+    if (author != null) {
+      information.setAuthor(author);
     }
     information.setProducer(PRODUCER);
     GregorianCalendar calendar = GregorianCalendar.from(now.toZonedDateTime());
     information.setCreationDate(calendar);
     information.setModificationDate(calendar);
     if (options.pdfA()) {
-      markPdfA(document, title, options.author(), now);
+      markPdfA(document, title, author, now);
     }
     if (options.protection() != null) {
       document.protect(options.protection().toPolicy());
@@ -93,6 +96,28 @@ final class DocumentFinisher {
         .append("</x:xmpmeta>\n")
         .append("<?xpacket end=\"w\"?>");
     return xml.toString();
+  }
+
+  /**
+   * XML 1.0 で許されない文字（制御文字、U+FFFE・U+FFFF、対にならないサロゲート）を取り除く。
+   * 許されるのは タブ・改行・復帰、U+0020–U+D7FF、U+E000–U+FFFD、補助面の文字。
+   */
+  static String stripInvalidXmlChars(String text) {
+    StringBuilder out = new StringBuilder(text.length());
+    for (int i = 0; i < text.length(); ) {
+      int cp = text.codePointAt(i);
+      i += Character.charCount(cp);
+      // 対にならないサロゲートは codePointAt がそのまま返し、0xD800–0xDFFF なので下で外れる。
+      boolean valid =
+          cp == 0x9 || cp == 0xA || cp == 0xD
+              || (cp >= 0x20 && cp <= 0xD7FF)
+              || (cp >= 0xE000 && cp <= 0xFFFD)
+              || (cp >= 0x10000 && cp <= 0x10FFFF);
+      if (valid) {
+        out.appendCodePoint(cp);
+      }
+    }
+    return out.toString();
   }
 
   private static String escape(String text) {

@@ -45,6 +45,20 @@
   </dependencies>
 
   <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <!-- 配る JAR に、MIT の許諾の文と、移植した部分の著作権表示を入れる（条件が「写しに残す」ため）。 -->
+      <resource>
+        <directory>${project.basedir}</directory>
+        <includes>
+          <include>LICENSE</include>
+          <include>THIRD-PARTY-NOTICES.md</include>
+        </includes>
+        <targetPath>META-INF</targetPath>
+      </resource>
+    </resources>
     <plugins>
       <!-- mvn test でライブラリの確認（LibraryCheck など）を動かす。 -->
       <plugin>

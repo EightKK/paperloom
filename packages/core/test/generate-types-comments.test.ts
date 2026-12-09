@@ -65,15 +65,12 @@ describe('生成するコードのコメント', () => {
   const workDirectory = mkdtempSync(join(tmpdir(), 'paperloom-generate-types-'));
   afterAll(() => rmSync(workDirectory, { recursive: true, force: true }));
 
-  it.skipIf(!hasJavac)('Java：javac でコンパイルでき、クラスが紛れ込まない', () => {
-    const sources = join(workDirectory, 'src');
-    const classes = join(workDirectory, 'classes');
+  /** 生成した record を javac でコンパイルし、結果と出力先を返す。 */
+  function compileJava(source: string, name: string, caseName: string) {
+    const sources = join(workDirectory, caseName, 'src');
+    const classes = join(workDirectory, caseName, 'classes');
     writeJavaSource(sources, 'dev/paperloom/pdf/definition/FormData.java', FORM_DATA_STUB);
-    writeJavaSource(
-      sources,
-      'example/forms/TestFlowData.java',
-      generateJavaRecord(definition, { packageName: 'example.forms' }),
-    );
+    writeJavaSource(sources, `example/forms/${name}.java`, source);
     const result = spawnSync(
       'javac',
       [
@@ -82,15 +79,51 @@ describe('生成するコードのコメント', () => {
         '-d',
         classes,
         join(sources, 'dev/paperloom/pdf/definition/FormData.java'),
-        join(sources, 'example/forms/TestFlowData.java'),
+        join(sources, `example/forms/${name}.java`),
       ],
       { encoding: 'utf8' },
+    );
+    return { result, classes };
+  }
+
+  it.skipIf(!hasJavac)('Java：javac でコンパイルでき、クラスが紛れ込まない', () => {
+    const { result, classes } = compileJava(
+      generateJavaRecord(definition, { packageName: 'example.forms' }),
+      'TestFlowData',
+      'comments',
     );
     expect(result.stderr).toBe('');
     expect(result.status).toBe(0);
     for (const injected of ['InjectedTitle', 'InjectedTitleLine', 'InjectedCr', 'InjectedPs']) {
       expect(existsSync(join(classes, 'example/forms', `${injected}.class`))).toBe(false);
     }
+  });
+
+  // 部品の名前が java.util.List などの型の名前と同じでも、式の中の List.of() が部品と取り違えられない
+  it.skipIf(!hasJavac)('Java：java.util の型と同じ名前の一覧・項目でもコンパイルできる', () => {
+    const input = copy(flowDefinition) as Record<string, any>;
+    input.inputs.values = {
+      title: { type: 'string' },
+      List: { type: 'string' },
+      Map: { type: 'string' },
+      LinkedHashMap: { type: 'date' },
+      LocalDate: { type: 'string' },
+      java: { type: 'string' },
+    };
+    input.inputs.lists = {
+      lines: { fields: { name: { type: 'string' }, amount: { type: 'number' } } },
+      List: { fields: { Map: { type: 'string' }, LocalDate: { type: 'date' } } },
+      Map: { fields: { name: { type: 'string' } } },
+      LinkedHashMap: { fields: { name: { type: 'string' } } },
+      java: { fields: { name: { type: 'string' } } },
+    };
+    const { result } = compileJava(
+      generateJavaRecord(validDefinitionOf(input), { packageName: 'example.forms' }),
+      'TestFlowData',
+      'names',
+    );
+    expect(result.stderr).toBe('');
+    expect(result.status).toBe(0);
   });
 });
 

@@ -11,6 +11,7 @@ import {
   type Row,
   type RowStyle,
   type ValueFormat,
+  type ValueTextOptions,
 } from '../src/index.js';
 import { issueSummaryOf } from './helpers.js';
 
@@ -47,9 +48,14 @@ interface DateFormatParity {
 
 interface AggregatesParity {
   readonly definition: unknown;
-  readonly data: unknown;
-  readonly references: readonly string[];
-  readonly pages: readonly (readonly unknown[])[];
+  readonly cases: readonly {
+    name: string;
+    data: unknown;
+    references: string[];
+    pages: unknown[][];
+    textOptions: ValueTextOptions;
+    formatted: string[][];
+  }[];
 }
 
 interface HideRepeatedParity {
@@ -130,17 +136,23 @@ describe('表の行の書式の選び方（Java と同じ結果）', () => {
 
 describe('fixedRows のページ分けと集計（Java と同じ結果）', () => {
   const parity = readParity<AggregatesParity>('aggregates.json');
+  const definition = validateDefinition(parity.definition);
 
-  it('ページごとの参照の値が同じ', () => {
-    const definition = validateDefinition(parity.definition);
+  it('突き合わせ用の帳票定義に問題がない', () => {
+    expect(definition.issues).toEqual([]);
+  });
+
+  it.each(parity.cases)('$name', ({ data, references, pages, textOptions, formatted }) => {
     if (!definition.ok) throw new Error('突き合わせ用の帳票定義が正しくありません');
-    const records = validateRecords(definition.value, parity.data);
+    const records = validateRecords(definition.value, data);
     if (!records.ok) throw new Error('突き合わせ用の印字データが正しくありません');
-    const pages = paginate(definition.value, records.value);
-    const values = pages.map((page) =>
-      parity.references.map((reference) => resolveFieldValue(reference, page.scope)),
+    const values = paginate(definition.value, records.value).map((page) =>
+      references.map((reference) => resolveFieldValue(reference, page.scope)),
     );
-    expect(values).toEqual(parity.pages);
+    expect(values).toEqual(pages);
+    expect(values.map((page) => page.map((value) => formatValue(value, textOptions)))).toEqual(
+      formatted,
+    );
   });
 });
 

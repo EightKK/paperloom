@@ -1,0 +1,19 @@
+{
+  "description": "flow の帳票の改ページを、同じ帳票定義と印字データで、ブラウザ（npm run print-check）と Java（packages/pdfbox の PrintPagesTest）の両方で確かめる組。pages はページ数、markersPerPage は Chrome で印刷したときの、ページごとの印（ROW001〜ROW120）の数。どちらの印刷でも、印はすべて1回だけ、ページの描ける領域の中に描く",
+  "cases": [
+    {
+      "name": "tallTableRow",
+      "definition": "tall-table-row.json",
+      "data": "tall-table-row-data.json",
+      "pages": 3,
+      "markersPerPage": [48, 48, 24]
+    },
+    {
+      "name": "tallTableRowTwoTier",
+      "definition": "tall-table-row-two-tier.json",
+      "data": "tall-table-row-two-tier-data.json",
+      "pages": 3,
+      "markersPerPage": [44, 47, 29]
+    }
+  ]
+}

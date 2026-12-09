@@ -28,6 +28,13 @@ const JAVA_TYPES: Readonly<Record<FieldSpec['type'], string>> = {
  */
 const PAPERLOOM_FORM_DATA = 'dev.paperloom.pdf.definition.FormData';
 
+/**
+ * 一覧が null のときの空の一覧。式の中の List は、同じ名前の部品（一覧の名前が List のとき）に取り違えられ
+ * javac が失敗するので、パッケージから完全な名前で書く（型の名前が使われる new X<>() や X<T> は、部品と取り違えない）。
+ * パッケージの java が部品に取り違えられないよう、部品の名前に java は使わない（java-names.ts）。
+ */
+const EMPTY_LIST = 'java.util.List.of()';
+
 export interface JavaTypeOptions {
   /** パッケージの名前（例：com.example.forms）。Java のパッケージの名前でなければ例外にする。 */
   readonly packageName: string;
@@ -122,7 +129,7 @@ function javaToFormData(name: string, values: RecordPlan, lists: readonly ListPl
     '    Map<String, List<Map<String, Object>>> listMap = new LinkedHashMap<>();',
     ...lists.map(
       (plan) =>
-        `    listMap.put("${plan.list}", this.${plan.component} == null ? List.of() : this.${plan.component}.stream().map(${name}::${plan.list}RowMap).toList());`,
+        `    listMap.put("${plan.list}", this.${plan.component} == null ? ${EMPTY_LIST} : this.${plan.component}.stream().map(${name}::${plan.list}RowMap).toList());`,
     ),
     `    return new ${PAPERLOOM_FORM_DATA}(valueMap, listMap);`,
     '  }',

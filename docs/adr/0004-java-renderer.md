@@ -2,6 +2,7 @@
 
 - 状態：採用
 - 日付：2026-12-05
+- 補足：描けなかった部品（バーコード・画像）は、Java の描画でも検証結果で知らせることにした（[ADR 0006](0006-java-render-diagnostics.md)、2026-12-09）
 
 ## 背景
 
@@ -37,4 +38,4 @@
   - `test/pdfbox-schema.test.ts`：Java の JSON Schema の写しが、core から生成したものと同じであることを確かめる
   - 作例の帳票定義と印字データは1か所だけに置き、Java の確認（`LibraryCheck`・`SampleRenderer`）も同じファイルを使う
 - 帳票定義の形式を変えるときは、core・vue・pdfbox の3つを同じ変更の中で直す（[開発標準](../development-standards.md) 2章）。
-- 画面の診断（文字のはみ出しなど）はブラウザで行う。Java は形式の検証だけを行う。
+- 画面の診断（文字のはみ出しなど）はブラウザで行う。Java は形式の検証と、描けなかった部品の診断（[ADR 0006](0006-java-render-diagnostics.md)）を行う。

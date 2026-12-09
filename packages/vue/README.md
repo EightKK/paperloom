@@ -9,7 +9,7 @@
 | `PaperloomDocument`                                                | 帳票を描画する。描画が終わると `data-pl-ready="true"` を付け、`rendered` イベントで診断結果（文字のはみ出し、読み込めない書体など）を通知する |
 | `printDocument(root?)`                                             | 描画の完了を待ってから印刷画面を開く                                                                                                          |
 | `waitUntilReady(root, timeoutMs?)`                                 | 描画の完了（`data-pl-ready="true"`）を待つ。`READY_ATTRIBUTE` はその属性の名前                                                                |
-| `collectDiagnostics(element)`                                      | 描画した帳票の問題（文字のはみ出し、描けないバーコード、読み込めない画像）を調べる                                                            |
+| `collectDiagnostics(element)`                                      | 描画した帳票の問題（文字のはみ出し、用紙からのはみ出し、描けないバーコード、読み込めない画像）を調べる                                        |
 | `findMissingFonts(definition, fontFaces)`                          | 帳票定義が使う書体のうち、アプリが読み込んでいないもの（`render.font_unavailable`）。ブラウザでは `document.fonts` を渡す                     |
 | `buildPageCss(definition, options?)`                               | 印刷用の `@page` の CSS（用紙の大きさと余白、flow の帳票のページ番号）。`PaperloomDocument` が文書に設定するので、通常は呼ばなくてよい        |
 | `DEFAULT_FONT_FAMILY`                                              | 帳票定義に `font` がないときの書体（CSS の font-family）                                                                                      |
@@ -22,10 +22,17 @@
 | props          | 内容                                                                                                           |
 | -------------- | -------------------------------------------------------------------------------------------------------------- |
 | `definition`   | 帳票定義（`validateDefinition` で検証したもの）。必須                                                          |
-| `records`      | 印字データの一覧（`validateRecords` で検証したもの）。必須                                                     |
+| `records`      | 印字データの一覧（`validateRecords` で検証したもの）。必須。描き直し方は下を参照                               |
 | `resolveAsset` | 画像の相対パスを URL にする関数。省略すると画像は「画像なし」と表示する                                        |
 | `fontFamily`   | 帳票定義に `font` がないときの書体。省略すると `DEFAULT_FONT_FAMILY`                                           |
 | `labelSkip`    | ラベル用紙（labelSheet）の1枚目で、使用済みの面の数。その面を飛ばして並べる                                    |
 | `printOffset`  | 印刷するときだけ内容をずらす距離（mm）。プリンタごとの印字位置のずれを補正する。下地（background）は動かさない |
+
+### 印字データを変えたときの描き直し
+
+- `records` の配列を差し替えても、`reactive`・`ref` にした配列の中身をその場で書き換えても（`records[0].values.name = ...`、行の追加・削除）、描き直します。
+- どちらも `data-pl-ready` をいったん `"false"` にし、ページ分け・合計と繰越・文字の縮小・診断をやり直してから `"true"` に戻し、変更ごとに1回 `rendered` を通知します。同じ時点にいくつ書き換えても、通知は1回です。
+- その場の書き換えに気づくため、印字データが変わるたびにすべての値を1回たどります（`reactive` なラベル 5,000 件・各10項目で 80ms ほど）。`reactive` でない配列の中身を書き換えても Vue は気づかないので、配列を差し替えてください。
+- 書き換えた値は検証を通っていません。印刷の前には `validateRecords` で検証してください。
 
 詳しくはリポジトリの [README](../../README.md) と [docs](../../docs) を参照してください。

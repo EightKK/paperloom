@@ -28,12 +28,13 @@ export interface RenderContext {
 export const renderContextKey: InjectionKey<RenderContext> = Symbol('paperloom.renderContext');
 
 /**
- * 描画の入力のうち、文字の並び（枠の大きさ・書体）に関わるもの（帳票定義・印字データ・書体など）を読む関数。
- * PaperloomDocument が渡す。文字の縮小（useShrinkToFit）は、これが変わったら計り直す。
+ * 描画の入力（帳票定義・印字データ・書体など）が変わった回数を読む関数。PaperloomDocument が渡す。
+ * 印字データの中身をその場で書き換えたときも増える。文字の縮小（useShrinkToFit）は、これが変わったら計り直す。
  * 枠の幅や書体は、その部品の値が同じでも帳票全体の書体や隣の部品（row の中の幅）で変わるため、
- * 部品ごとに見張るより確実に拾える。
+ * 部品ごとに見張るより確実に拾える。部品ごとに印字データを深くたどると、部品の数×印字データの量の手間になるので、
+ * たどるのは PaperloomDocument の1か所にして、部品は回数だけを見る。
  */
-export const layoutInputsKey: InjectionKey<() => unknown> = Symbol('paperloom.layoutInputs');
+export const inputsVersionKey: InjectionKey<() => number> = Symbol('paperloom.inputsVersion');
 
 export function useRenderContext(): RenderContext {
   const context = inject(renderContextKey);

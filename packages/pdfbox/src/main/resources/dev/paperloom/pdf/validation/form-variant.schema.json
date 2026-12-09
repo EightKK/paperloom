@@ -20,7 +20,7 @@
     "version": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 9007199254740991,
+      "maximum": 2147483647,
       "description": "帳票の版。公開した版は変更せず、修正は新しい版にする"
     },
     "title": {

@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 流し込み型の表（{@link FlowTable}）の見出しと行の高さを決める。行の途中では改ページしないので、行は高さを持った
- * まとまりとして並べる。
+ * 流し込み型の表（{@link FlowTable}）の見出しと行の高さを決める。行は行の間で改ページするので、高さを持ったまとまり
+ * として並べる（1ページより高い行だけは {@link FlowTableRowSplit} でページごとの部分に分ける）。
  *
  * <p>2段の明細（下段 lower のある列がある表）では、見出しと1件の行を上段と下段に分け、下段のない列は上下2段を
  * つなぐ（HTML の rowspan="2"）。上段と下段の高さは {@link TierHeights} で決める。
@@ -124,6 +124,7 @@ final class FlowTableRows {
         false,
         grid.headerBorderPx(),
         null,
+        edge + layout.heights().upperPx(),
         edge + layout.lowerContentTopPx(),
         layout.tierLineTopPx() < 0 ? -1 : edge + layout.tierLineTopPx());
   }
@@ -160,6 +161,7 @@ final class FlowTableRows {
         false,
         grid.rowBottomBorderPx(last),
         rowStyle,
+        layout.heights().upperPx() - top,
         layout.lowerContentTopPx() - top,
         layout.tierLineTopPx() < 0 ? -1 : layout.tierLineTopPx() - top);
   }

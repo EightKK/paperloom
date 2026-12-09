@@ -8,7 +8,7 @@ Notation: `name: type = default`. `?` means optional. `mm` and `pt` are numbers.
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `formatVersion`         | `1`                                                                                                                                                                                   |
 | `id`                    | identifier `^[A-Za-z][A-Za-z0-9_]*$`, same across versions                                                                                                                            |
-| `version`               | integer ≥ 1                                                                                                                                                                           |
+| `version`               | integer 1–2147483647 (Java reads it as int)                                                                                                                                           |
 | `title`, `description?` | strings. `description` is for humans and AI and is not rendered                                                                                                                       |
 | `paper`                 | `{ widthMm ≥ 10, heightMm ≥ 10, marginMm }`. Content area = (W − 2m) × (H − 2m); `marginMm` must be less than half of W and H (otherwise `layout.out_of_bounds` at `/paper/marginMm`) |
 | `pagination`            | one of the four modes below                                                                                                                                                           |
@@ -21,7 +21,7 @@ Notation: `name: type = default`. `?` means optional. `mm` and `pt` are numbers.
 | `copies?`               | carbon-copy set: 2–10 `{id, label}` parts, each record is drawn once per part (below)                                                                                                 |
 | `body`                  | one component (the tree root)                                                                                                                                                         |
 
-`Field` = `{ type: "string" | "number" | "date", label?, required? = false, description? }`. A `date` is a `YYYY-MM-DD` string. A `date` before year 1000 is still written with four digits (`0099-01-01`). Limits: `maxLength` (characters, string only, up to 10000), `min`/`max` (number only; `min` ≤ `max`, otherwise `schema.invalid`); a list may have `maxRows` (up to 10000). Data outside them is an error (`data.too_long`, `data.out_of_range`, `data.too_many_rows`). Write the business system's real limits (database column lengths): the worst-case sample generator uses them.
+`Field` = `{ type: "string" | "number" | "date", label?, required? = false, description? }`. A `date` is a `YYYY-MM-DD` string. A `date` before year 1000 is still written with four digits (`0099-01-01`). Limits: `maxLength` (characters, string only, up to 10000), `min`/`max` (number only; `min` ≤ `max`, otherwise `schema.invalid`; print data numbers are limited to ±9007199254740991, so `min` above it or `max` below its negative is also `schema.invalid`); a list may have `maxRows` (up to 10000). Data outside them is an error (`data.too_long`, `data.out_of_range`, `data.too_many_rows`). Write the business system's real limits (database column lengths): the worst-case sample generator uses them.
 
 A list may also have `detailWhen` (a condition on its row keys, same operators as `when`). Only rows that satisfy it count in `$list.L.sum.F`, `$list.L.count`, `$page.sum.F` and `$page.carriedSum.F`; tables still draw every row. Write it whenever the data producer inserts subtotal or heading rows into the list, otherwise those rows are summed twice.
 
@@ -57,7 +57,7 @@ Fonts (`font`, also on `text`, `table`, `fixedTable` and `watermark`). The app m
 
 Data file: `{ values?: {key: scalar}, lists?: {name: [{key: scalar}]} }`, or an array of these to print several records. A scalar is a string, number, boolean or null.
 
-Character coverage: the BIZ UD fonts (`gothic`, `mincho`, `pgothic`, `pmincho`) have about 11,700 characters; `oldmincho` and `rounded` about 7,800 and lack some JIS X 0213 forms such as 剝・頰. Values with characters the component's font lacks give the warning `data.unsupported_character`. Greek letters, Ⅰ–Ⅻ, ⅓ and ≒ are in the fonts but not in the browser web fonts, so the browser draws them in a system font; this is not reported. Invisible format characters (soft hyphen, zero-width space and joiners, direction marks, word joiner, variation selectors including IVS, BOM) are drawn as nothing with zero width by both renderers and are not reported; an IVS does not select the variant glyph.
+Character coverage: the BIZ UD fonts (`gothic`, `mincho`, `pgothic`, `pmincho`) have about 11,700 characters; `oldmincho` and `rounded` about 7,800 and lack some JIS X 0213 forms such as 剝・頰. Values whose printed text (after `format`, with `prefix`/`suffix`, or `emptyText` when empty) has characters the component's font lacks give the warning `data.unsupported_character`, so also keep `map` entries, `prefix`, `suffix` and `emptyText` within the font. Greek letters, Ⅰ–Ⅻ, ⅓ and ≒ are in the fonts but not in the browser web fonts, so the browser draws them in a system font; this is not reported. Invisible format characters (soft hyphen, zero-width space and joiners, direction marks, word joiner, variation selectors including IVS, BOM) are drawn as nothing with zero width by both renderers and are not reported; an IVS does not select the variant glyph.
 
 ## Placement
 
@@ -92,6 +92,8 @@ Every component accepts `when?` (see "Conditional display" below).
 **stack**: `gapMm? = 0`, `children[]`.
 
 **row**: `gapMm? = 0`, `verticalAlign?: top | middle | bottom | stretch = top`, `children[]`.
+
+`heightMm` on a stack or row does not shrink its children: children that do not fit spill out of it, overlap what follows and are cut at the paper edge (in both renderers). Validation reports `layout.out_of_bounds` at the stack when the children's heights plus `gapMm` between them exceed its `heightMm`, and at the row when a child is taller than the row. It counts only heights fixed by the definition (`heightMm`, and a `rule`'s `thicknessMm`); a stack with a child whose height depends on the data (text or table without `heightMm`) is not checked, and stack children with `when` are not counted because they may be hidden. Size a fixed-height stack as the sum of its children plus `gapMm × (n − 1)`. In `single`, `fixedRows` and `labelSheet`, a component that renders outside the content area (or the label) is cut and reported as `render.page_overflow` (an error that blocks printing), so give text inside a fixed-height stack a `heightMm` (with `fit: "shrink"` or `"wrapShrink"`) to let validation check the stack, and render-check the worst-case data.
 
 **text**: exactly one of `text` (fixed wording) or `field` (a reference).
 

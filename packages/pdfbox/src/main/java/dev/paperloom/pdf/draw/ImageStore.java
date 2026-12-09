@@ -1,5 +1,6 @@
 package dev.paperloom.pdf.draw;
 
+import dev.paperloom.pdf.image.ExifOrientation;
 import dev.paperloom.pdf.image.ImageLimits;
 import dev.paperloom.pdf.image.WebpDecoder;
 import dev.paperloom.pdf.svg.SvgRenderer;
@@ -70,7 +71,10 @@ public final class ImageStore {
     }
     // PDFBox は取り込むときに画素の配列を作るので、見出しの大きさを先に確かめる。
     ImageLimits.checkEncoded(data);
-    return new RasterPicture(PDImageXObject.createFromByteArray(document, data, src));
+    PDImageXObject image = PDImageXObject.createFromByteArray(document, data, src);
+    // ブラウザの img は EXIF の向きを直して描くので、JPEG は同じ向きで描く（PNG・WebP の向きの情報は、ブラウザと同じく扱わない）。
+    boolean jpeg = "jpg".equals(image.getSuffix()) || "jpeg".equals(image.getSuffix());
+    return new RasterPicture(image, jpeg ? ExifOrientation.read(data) : 1);
   }
 
   private static boolean isSvg(String src, byte[] data) {

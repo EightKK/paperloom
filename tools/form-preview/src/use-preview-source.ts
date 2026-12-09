@@ -22,16 +22,31 @@ export function usePreviewSource() {
   const error = ref<string>();
   const use = createSourceSwitcher({ source, index, revision, error });
 
+  // 読み込みを頼むたびに増やす番号。サーバの一覧を待っている間にファイルを開かれたら、後から届いた
+  // サーバの結果で読み先を戻さないために、頼んだ時点の番号と比べる（索引の読み込みだけを見る
+  // createLatestRunner では、その手前の一覧の取得を守れない）。
+  let loadGeneration = 0;
+
   /** 開発サーバのフォルダを読む（読み直す）。表示中の帳票はそのまま残して描き直す。 */
   async function connectServer(): Promise<void> {
+    const generation = ++loadGeneration;
     const server = await connectServerSource();
+    // サーバがあるかどうかは、後から頼まれた読み込みがあっても変わらない事実なので、いつでも反映する。
     hasServer.value = server !== undefined;
+    if (generation !== loadGeneration) {
+      // 読み込み中の表示は、後から頼んだ側（ファイルを開く・もう一度サーバを読む）が終えるときに消す。
+      server?.dispose();
+      return;
+    }
     if (server !== undefined) await use(server);
     isLoading.value = false;
   }
 
-  function openFiles(files: readonly File[]): Promise<void> {
-    return use(createLocalSource(files));
+  async function openFiles(files: readonly File[]): Promise<void> {
+    // 読み込み中のサーバの接続は、開いたファイルより古い頼みなので捨てる。
+    loadGeneration += 1;
+    await use(createLocalSource(files));
+    isLoading.value = false;
   }
 
   // ファイルが増えたり消えたりしたときのため、変わったら一覧からサーバに聞き直す。

@@ -4,9 +4,11 @@ import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.definition.FormDefinition;
 import dev.paperloom.pdf.draw.Canvas;
 import dev.paperloom.pdf.draw.ComponentDrawer;
+import dev.paperloom.pdf.draw.ComponentPaths;
 import dev.paperloom.pdf.draw.DrawContext;
 import dev.paperloom.pdf.draw.FlowDrawer;
 import dev.paperloom.pdf.draw.ImageStore;
+import dev.paperloom.pdf.draw.PageBounds;
 import dev.paperloom.pdf.draw.Rect;
 import dev.paperloom.pdf.draw.SheetDecorations;
 import dev.paperloom.pdf.json.JsonObject;
@@ -28,28 +30,30 @@ import org.apache.pdfbox.pdmodel.common.PDRectangle;
 
 /**
  * 帳票のページを PDF に描く。1つの PDF を作る間だけ使う（書体と画像は、その PDF に読み込んだものを使う）。
- * 公開の入り口（検証・出力の指定・しおり）は {@link PaperloomPdf}、ページに分ける規則は {@link Paginator}。
+ * 公開の入り口（検証・出力の指定・しおり）は {@link PaperloomPdf}、ページに分ける規則は {@link Paginator}、
+ * 部品に渡す context と問題の知らせ先は {@link PageContexts}。
  */
 final class PageDrawer {
 
   private final PDDocument document;
-  private final FontSession session;
-  private final ImageStore images;
   private final RenderOptions options;
+  private final PageContexts contexts;
 
-  PageDrawer(PDDocument document, FontSession session, ImageStore images, RenderOptions options) {
+  /** @param issues 部品が知らせた問題を集める先 */
+  PageDrawer(PDDocument document, FontSession session, ImageStore images, RenderOptions options, RenderIssues issues) {
     this.document = document;
-    this.session = session;
-    this.images = images;
     this.options = options;
+    this.contexts = new PageContexts(document, session, images, issues);
   }
 
   /**
    * 帳票1つ分のページを描く。
    *
+   * @param jobIndex PDF にまとめる帳票の何番目か（0 から。問題を知らせるときに付ける）
    * @return 描いたページごとの、そのページに描いた印字データの番号（1 から。ラベル用紙では複数）
    */
-  List<List<Integer>> drawJob(FormJob job) throws IOException {
+  List<List<Integer>> drawJob(FormJob job, int jobIndex) throws IOException {
+    contexts.startJob(jobIndex);
     FormDefinition definition = job.definition();
     List<RenderPage> pages = Paginator.paginate(definition, job.records(), job.labelSkip());
     if ("flow".equals(definition.mode())) {
@@ -76,16 +80,16 @@ final class PageDrawer {
           withPrintOffset(
               canvas,
               () -> {
-                double margin = contentOriginMm(paper);
+                double margin = PageContexts.contentOriginMm(paper);
                 if (page.isLabelSheet()) {
                   LabelGrid grid = LabelGrid.of(definition.pagination());
                   for (RenderPage.RenderLabel label : page.labels()) {
                     Rect area = new Rect(margin + label.xMm(), margin + label.yMm(), grid.labelWidthMm(), grid.labelHeightMm());
-                    drawBody(definition, label.scope(), area, canvas);
+                    drawBody(definition, label.scope(), new PageBounds(area, true), canvas);
                   }
                 } else {
                   Rect area = new Rect(margin, margin, paper.contentWidthMm(), paper.contentHeightMm());
-                  drawBody(definition, page.scope(), area, canvas);
+                  drawBody(definition, page.scope(), new PageBounds(area, false), canvas);
                 }
               });
         });
@@ -99,7 +103,7 @@ final class PageDrawer {
    */
   private List<RenderScope> drawFlow(FormDefinition definition, List<RenderPage> records) throws IOException {
     FormDefinition.Paper paper = definition.paper();
-    double margin = contentOriginMm(paper);
+    double margin = PageContexts.contentOriginMm(paper);
     double areaWidthMm = Units.snapToPxMm(paper.widthMm()) - margin * 2;
     // 描ける領域がない用紙（検証では layout.out_of_bounds）を検証を止めて描いても、ページ分けが終わるよう下限を設ける。
     double areaHeightPx =
@@ -109,7 +113,7 @@ final class PageDrawer {
     List<RenderScope> scopes = new ArrayList<>();
     List<FlowDrawer.Page> flowPages = new ArrayList<>();
     for (RenderPage record : records) {
-      DrawContext layout = contextOf(definition, record.scope(), null);
+      DrawContext layout = contexts.layout(definition, record.scope());
       for (FlowDrawer.Page page : FlowDrawer.paginate(definition.body(), areaWidthMm, areaHeightPx, layout)) {
         scopes.add(record.scope());
         flowPages.add(page);
@@ -124,7 +128,7 @@ final class PageDrawer {
       addPage(
           paper,
           canvas -> {
-            DrawContext context = contextOf(definition, scope, canvas);
+            DrawContext context = contexts.page(definition, scope, canvas);
             withPrintOffset(
                 canvas,
                 () -> {
@@ -163,38 +167,31 @@ final class PageDrawer {
       return;
     }
     FormDefinition.Paper paper = definition.paper();
-    DrawContext context = contextOf(definition, scope, canvas);
+    DrawContext context = contexts.page(definition, scope, canvas);
     SheetDecorations.background(background, new Rect(0, 0, paper.widthMm(), paper.heightMm()), context);
   }
 
-  /** 帳票の本体（box）を、描ける領域（ラベルなら1枚分）に描く。はみ出しは切る。透かしは本体の上に重ねる。 */
-  private void drawBody(FormDefinition definition, RenderScope scope, Rect area, Canvas canvas) {
+  /**
+   * 帳票の本体（box）を、描ける領域（ラベルなら1枚分）に描く。はみ出しは切り、はみ出した部品を知らせる
+   * （render.page_overflow）。透かしは本体の上に重ねる。
+   *
+   * @param bounds 描ける領域（ラベルなら1枚分）
+   */
+  private void drawBody(FormDefinition definition, RenderScope scope, PageBounds bounds, Canvas canvas) {
     JsonObject body = definition.body();
-    DrawContext context = contextOf(definition, scope, canvas);
+    Rect area = bounds.area();
+    DrawContext context = contexts.page(definition, scope, canvas);
     if (Conditions.isVisible(body, scope)) {
+      DrawContext bodyContext = context.withPageBounds(bounds);
       canvas.save();
       canvas.clip(area);
-      ComponentDrawer.draw(body, area, context);
+      ComponentDrawer.draw(body, ComponentPaths.BODY, area, bodyContext);
       canvas.restore();
+      bounds.report(bodyContext);
     }
     JsonObject watermark = definition.watermark();
     if (watermark != null) {
       SheetDecorations.watermark(watermark, area, context);
     }
-  }
-
-  /** @param canvas 描く先のページ。ページに分けるだけ（描かない）ときは null */
-  private DrawContext contextOf(FormDefinition definition, RenderScope scope, Canvas canvas) {
-    int rowsPerPage = Paginator.fixedTableRows(definition.pagination());
-    double pixelOriginY = contentOriginMm(definition.paper());
-    return new DrawContext(canvas, session, images, scope, definition.formats(), definition.font(), rowsPerPage, pixelOriginY);
-  }
-
-  /**
-   * 描ける領域の左上の位置（用紙の端から。mm）。余白を px（1/96 インチ）の整数に丸めた位置に置き、
-   * 文字のベースラインを px の整数にそろえる基準にする。
-   */
-  private static double contentOriginMm(FormDefinition.Paper paper) {
-    return Units.snapToPxMm(paper.marginMm());
   }
 }

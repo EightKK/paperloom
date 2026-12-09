@@ -3,7 +3,7 @@ package dev.paperloom.pdf.draw;
 import dev.paperloom.pdf.barcode.Barcodes;
 import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.draw.FlowTableCells.Cell;
-import dev.paperloom.pdf.draw.FlowTableCells.Tier;
+import dev.paperloom.pdf.draw.RowPiece.PlacedCell;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.LineMetrics;
 import dev.paperloom.pdf.text.Units;
@@ -18,9 +18,10 @@ import java.util.Map;
  *   <li>列の幅は weight の比で表の幅を分ける（{@link FlowTableGrid}）
  *   <li>セルは上下左右に cellPaddingMm の余白を取り、文字は折り返して上に揃える（{@link FlowTableCells}）
  *   <li>罫線の太さは px（1/96 インチ）の整数に丸める（1px 未満は 1px。Chrome の印刷と同じ）
- *   <li>行の途中では改ページしない。改ページしたら見出しの行を繰り返す
+ *   <li>行の途中では改ページしない。改ページしたら見出しの行を繰り返す。1ページより高い行だけは、文字の行の境で
+ *       ページごとの部分に分け、続きを次のページの見出しの下に描く（{@link FlowTableRowSplit}）
  *   <li>2段の明細（下段 lower のある列がある表）では、見出しと1件の行を上段と下段に分ける（{@link FlowTableRows}）。
- *       1件の途中では改ページしない
+ *       1件の途中では改ページしない（1ページより高い1件を除く）
  * </ul>
  *
  * 長さはすべて px（LayoutUnit の 1/64 px に切り捨てた値）。
@@ -60,6 +61,37 @@ final class FlowTable {
     return rows.get(index).heightPx();
   }
 
+  /** 行の全部を1ページに描く部分。 */
+  RowPiece piece(int index) {
+    return RowPiece.whole(index, rows.get(index), grid.paddingPx());
+  }
+
+  /** すべての行を、分けずに描く部分。 */
+  List<RowPiece> wholeRows() {
+    List<RowPiece> pieces = new ArrayList<>();
+    for (int index = 0; index < rows.size(); index++) {
+      pieces.add(piece(index));
+    }
+    return pieces;
+  }
+
+  /**
+   * 1ページの描ける領域（pageHeightPx）より高い行を分けられるか。見出しだけでページが埋まるときは、続きを置く場所がない。
+   */
+  boolean canSplit(double pageHeightPx) {
+    return pageHeightPx - header.heightPx() >= FlowLayout.MIN_PAGE_HEIGHT_PX;
+  }
+
+  /**
+   * 1ページより高い行を、ページごとの部分に分ける（{@link FlowTableRowSplit}）。
+   *
+   * @param topPx 最初のページで行を置く位置（描ける領域の上端から）
+   * @return ページごとの部分。2つ目からは、次のページの見出しの下に置く
+   */
+  List<RowPiece> split(int index, double topPx, double pageHeightPx) {
+    return new FlowTableRowSplit(grid, header.heightPx(), pageHeightPx).split(index, rows.get(index), topPx);
+  }
+
   /** 見出しと全部の行の高さ（px）。 */
   double totalHeightPx() {
     double total = header.heightPx();
@@ -70,46 +102,50 @@ final class FlowTable {
   }
 
   /**
-   * 見出しと行 [from, to) を描く。
+   * 見出しと、行（の部分）を上から順に描く。
    *
+   * @param path 表の場所（列のバーコードが描けないときに、その列の場所を知らせる。続きのページに描くセルも同じ場所）
+   * @param pieces 描く行の全部か一部（{@link #piece}・{@link #split}）
    * @param leftMm 表の左端（mm）
    * @param topMm 見出しの上端（mm）
    */
-  void draw(DrawContext page, int from, int to, double leftMm, double topMm) {
+  void draw(DrawContext page, String path, List<RowPiece> pieces, double leftMm, double topMm) {
     Canvas canvas = page.canvas();
     double y = topMm;
     double headerHeightMm = Units.pxToMm(header.heightPx());
     if (table.has("headerFill")) {
       canvas.fillRect(new Rect(leftMm, y, Units.pxToMm(grid.widthPx()), headerHeightMm), table.string("headerFill"));
     }
-    drawCells(page, header, leftMm, y, Units.pxToMm(grid.headerBorderPx()), table.string("headerColor", Defaults.TEXT_COLOR));
+    RowPiece headerPiece = RowPiece.whole(-1, header, grid.headerBorderPx() + grid.paddingPx());
+    drawCells(page, path, headerPiece, leftMm, y, table.string("headerColor", Defaults.TEXT_COLOR));
     List<double[]> lines = new ArrayList<>();
     List<Double> tierLines = new ArrayList<>();
     if (!"none".equals(grid.borders())) {
       lines.add(new double[] {y, grid.borderPx()});
       lines.add(new double[] {y + headerHeightMm - Units.pxToMm(grid.borderPx()), grid.borderPx()});
     }
-    addTierLine(tierLines, header, y);
+    addTierLine(tierLines, headerPiece, y);
     y += headerHeightMm;
-    for (int index = from; index < to; index++) {
-      FlowTableRow row = rows.get(index);
-      double heightMm = Units.pxToMm(row.heightPx());
-      fillRow(canvas, row, index, leftMm, y, heightMm);
-      drawCells(page, row, leftMm, y, 0, null);
-      double bottom = row.bottomBorderPx();
+    for (RowPiece piece : pieces) {
+      double heightMm = Units.pxToMm(piece.heightPx());
+      fillRow(canvas, piece.row(), piece.index(), leftMm, y, heightMm);
+      drawCells(page, path, piece, leftMm, y, null);
+      double bottom = piece.bottomBorderPx();
       if (bottom > 0) {
         lines.add(new double[] {y + heightMm - Units.pxToMm(bottom), bottom});
       }
-      addTierLine(tierLines, row, y);
+      addTierLine(tierLines, piece, y);
       y += heightMm;
     }
-    grid.drawBorders(canvas, lines, leftMm, topMm, y);
+    // 行の途中で分けたページでは、Chrome と同じく、表の外枠の下の線を引かない。
+    boolean closed = pieces.isEmpty() || pieces.get(pieces.size() - 1).complete();
+    grid.drawBorders(canvas, lines, leftMm, topMm, y, closed);
     grid.drawTierLines(canvas, tierLines, leftMm);
   }
 
-  private static void addTierLine(List<Double> tierLines, FlowTableRow row, double topMm) {
-    if (row.tierLineTopPx() >= 0) {
-      tierLines.add(topMm + Units.pxToMm(row.tierLineTopPx()));
+  private static void addTierLine(List<Double> tierLines, RowPiece piece, double topMm) {
+    if (piece.tierLineTopPx() >= 0) {
+      tierLines.add(topMm + Units.pxToMm(piece.tierLineTopPx()));
     }
   }
 
@@ -134,16 +170,14 @@ final class FlowTable {
   }
 
   /**
-   * 行のセルの中身を描く。
+   * 行（の部分）のセルの中身を描く。
    *
-   * @param borderTopMm 行の上端から、セルの余白が始まるまでの距離（見出しの上の罫線）
+   * @param topMm 行（の部分）の上端
    * @param headerColor 見出しの文字の色（本文の行では null）
    */
-  private void drawCells(
-      DrawContext page, FlowTableRow row, double leftMm, double topMm, double borderTopMm, String headerColor) {
-    double contentTop = topMm + borderTopMm + Units.pxToMm(grid.paddingPx());
-    double lowerContentTop = topMm + Units.pxToMm(row.lowerContentTopPx());
-    for (Cell cell : row.cells()) {
+  private void drawCells(DrawContext page, String path, RowPiece piece, double leftMm, double topMm, String headerColor) {
+    for (PlacedCell placed : piece.cells()) {
+      Cell cell = placed.cell();
       int index = cell.column();
       boolean linear = cell.barcodeSpec() != null && !Barcodes.isTwoDimensional(cell.barcodeSpec().string("symbology"));
       double insetPx = grid.paddingPx() + grid.verticalBorderInsetPx(index, true);
@@ -151,13 +185,13 @@ final class FlowTable {
         insetPx += LineMetrics.mmToLayoutUnit(FlowTableGrid.LINEAR_BARCODE_EXTRA_MM);
       }
       double x = leftMm + Units.pxToMm(grid.columnXPx(index) + insetPx);
-      double top = cell.tier() == Tier.LOWER ? lowerContentTop : contentTop;
+      double top = topMm + Units.pxToMm(placed.topPx());
       if (cell.text() != null) {
-        TextPainter.paint(page, cell.text(), x, top, 0, textColor(row, index, headerColor));
+        TextPainter.paint(page, cell.text(), x, top, 0, textColor(piece.row(), index, headerColor));
       } else if (cell.barcodeSpec() != null) {
         double width = Units.pxToMm(grid.contentWidthPx(index, linear));
         Rect area = new Rect(x, top, width, Units.pxToMm(cell.contentHeightPx()));
-        BarcodeDrawer.draw(cell.barcodeSpec(), cell.barcodeValue(), area, page);
+        BarcodeDrawer.draw(cell.barcodeSpec(), cell.barcodeValue(), ComponentPaths.column(path, index), area, page);
       }
     }
   }

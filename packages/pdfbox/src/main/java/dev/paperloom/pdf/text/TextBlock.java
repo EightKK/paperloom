@@ -100,6 +100,26 @@ public record TextBlock(List<Line> lines, double heightPx, double maxLineWidthPx
     return new TextBlock(lines, rightPx, maxLengthPx, style);
   }
 
+  /** index 番目の行の高さ（次の行の上端まで。最後の行は全体の下端まで）。 */
+  public double lineHeightPx(int index) {
+    double bottomPx = index + 1 < lines.size() ? lines.get(index + 1).topPx() : heightPx;
+    return bottomPx - lines.get(index).topPx();
+  }
+
+  /**
+   * 行 [from, to) だけを取り出す。位置は from の行の上端を 0 にする
+   * （1ページより高い表の行を、文字の行の境で分けて、続きを次のページに描くため）。
+   */
+  public TextBlock slice(int from, int to) {
+    double basePx = lines.get(from).topPx();
+    List<Line> moved = new ArrayList<>();
+    for (Line line : lines.subList(from, to)) {
+      moved.add(new Line(line.text(), line.topPx() - basePx, line.baselinePx() - basePx, line.xPx(), line.gapsPx()));
+    }
+    double bottomPx = to < lines.size() ? lines.get(to).topPx() : heightPx;
+    return new TextBlock(moved, bottomPx - basePx, maxLineWidthPx, style);
+  }
+
   /** いちばん長い行の幅（折り返さないとき。row の中で幅を決めない文字の幅に使う）。 */
   public static double maxContentWidthPx(String text, TextStyle style, FontSession fonts) {
     double max = 0;

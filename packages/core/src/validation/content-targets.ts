@@ -11,6 +11,7 @@ import type { FormDefinition } from '../definition/form-definition.js';
 import type { FormatSpec } from '../definition/value-format.js';
 import { walkComponents } from '../definition/walk-components.js';
 import { parseFieldReference } from '../values/field-reference.js';
+import type { ValueTextOptions } from '../values/format-value.js';
 
 /**
  * 印字データの中身を確かめる対象（record-content.ts）を、帳票定義から集める。
@@ -32,11 +33,24 @@ export interface BarcodeTarget {
   readonly format: FormatSpec | undefined;
 }
 
-/** 文字として描く値と、その書体。 */
+/**
+ * 値を文字として描く1つの描き方。同じ値でも、部品ごとに書体も書式も違うことがあり、印字する文字は描き方ごとに決まる
+ * （map の書式で別の文字に変わる、prefix・suffix が付く、など）。
+ */
+export interface TextUse {
+  readonly font: FontKey;
+  /**
+   * 値を印字する文字にする指定。text 部品と表の段（上段・下段）の format・prefix・suffix・emptyText。
+   * 透かしは書式を使わず値をそのまま描くので、どれも持たない。
+   */
+  readonly options: ValueTextOptions;
+}
+
+/** 文字として描く値と、その描き方。 */
 export interface TextTarget {
   readonly source: ValueSource;
-  /** この値を描く書体（重複なし、部品の出てきた順）。 */
-  readonly fonts: FontKey[];
+  /** この値の描き方（同じ書体・書式のものは1つにまとめ、部品の出てきた順）。 */
+  readonly uses: readonly TextUse[];
 }
 
 /** 帳票定義から集めた、確かめる値の一覧。 */
@@ -59,7 +73,8 @@ export function contentTargetsOf(definition: FormDefinition): ContentTargets {
   }
   const watermark = definition.watermark;
   if (watermark?.field !== undefined) {
-    collector.addText(valueSourceOf(watermark.field), watermark.font);
+    // 透かしは書式を使わず、値をそのまま描く（vue の watermarkTextOf と同じ）。
+    collector.addText(valueSourceOf(watermark.field), watermark.font, {});
   }
   return collector.targets();
 }
@@ -73,17 +88,17 @@ export function sourceKeyOf(source: ValueSource): string {
   return source.kind === 'value' ? `values/${source.key}` : `lists/${source.list}/${source.field}`;
 }
 
-/** 部品をたどりながら、確かめる値を集める。同じ値を描く書体は1つの対象にまとめる。 */
+/** 部品をたどりながら、確かめる値を集める。同じ値の描き方は1つの対象にまとめる。 */
 class TargetCollector {
   private readonly images: ValueSource[] = [];
   private readonly barcodes: BarcodeTarget[] = [];
-  private readonly texts = new Map<string, TextTarget>();
+  private readonly texts = new Map<string, { readonly source: ValueSource; uses: TextUse[] }>();
 
   constructor(private readonly formFont: FontKey) {}
 
   addComponent(component: Component): void {
     if (component.type === 'text' && component.field !== undefined) {
-      this.addText(valueSourceOf(component.field), component.font);
+      this.addText(valueSourceOf(component.field), component.font, component);
     } else if (component.type === 'image' && component.field !== undefined) {
       const source = valueSourceOf(component.field);
       if (source !== undefined) this.images.push(source);
@@ -93,26 +108,45 @@ class TargetCollector {
       const columns: readonly (TableColumn | FixedTableColumn)[] = component.columns;
       for (const column of columns) {
         const source: ValueSource = { kind: 'list', list: component.source, field: column.field };
-        if (column.barcode === undefined) this.addText(source, component.font);
+        if (column.barcode === undefined) this.addText(source, component.font, column);
         else this.addBarcode(source, column.barcode, column.format);
-        // 下段（2段の明細）はいつも文字で描く。
+        // 下段（2段の明細）はいつも文字で描き、下段の書式と前後の文言を当てる。
         if (column.lower !== undefined) {
           this.addText(
             { kind: 'list', list: component.source, field: column.lower.field },
             component.font,
+            column.lower,
           );
         }
       }
     }
   }
 
-  /** 値を描く書体を足す。font を省略した部品は帳票全体の書体。 */
-  addText(source: ValueSource | undefined, font: FontKey | undefined): void {
+  /**
+   * 値の描き方を足す。font を省略した部品は帳票全体の書体。
+   *
+   * @param owner 値を文字にする指定を持つもの（text 部品・表の段）。format・prefix・suffix・emptyText だけを使う
+   */
+  addText(
+    source: ValueSource | undefined,
+    font: FontKey | undefined,
+    owner: ValueTextOptions,
+  ): void {
     if (source === undefined) return;
     const key = sourceKeyOf(source);
-    const target = this.texts.get(key) ?? { source, fonts: [] };
-    const resolved = font ?? this.formFont;
-    if (!target.fonts.includes(resolved)) target.fonts.push(resolved);
+    const target = this.texts.get(key) ?? { source, uses: [] };
+    const use: TextUse = {
+      font: font ?? this.formFont,
+      options: {
+        format: owner.format,
+        prefix: owner.prefix,
+        suffix: owner.suffix,
+        emptyText: owner.emptyText,
+      },
+    };
+    // 同じ描き方を何度も書式に通さないよう、1つにまとめる（同じ値を見出しと本文の両方に描く、など）。
+    const useKey = JSON.stringify(use);
+    if (!target.uses.some((known) => JSON.stringify(known) === useKey)) target.uses.push(use);
     this.texts.set(key, target);
   }
 

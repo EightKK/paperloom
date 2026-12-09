@@ -156,6 +156,36 @@ public final class Canvas {
   }
 
   /**
+   * EXIF の向き（1〜8）を直して、画像を枠いっぱいに描く。枠は直した後の向きの大きさ。
+   * 画素は作り直さず、画像を置く行列で回す・反転する（JPEG のデータをそのまま使うので、画質も大きさも変わらない）。
+   */
+  public void image(PDImageXObject image, Rect rect, int orientation) {
+    if (orientation <= 1 || orientation > 8) {
+      image(image, rect);
+      return;
+    }
+    // 画像の単位の正方形の点（s 右・t 上。保存した向き）が、枠の中の点（u 右・v 上。直した向き）のどこに来るか。
+    // u = a*s + b*t + e、v = c*s + d*t + f。向きごとの係数（a, b, e, c, d, f）。
+    int[] k = ORIENTATION_COEFFICIENTS[orientation - 2];
+    float w = pt(rect.width());
+    float h = pt(rect.height());
+    Matrix matrix =
+        new Matrix(w * k[0], h * k[3], w * k[1], h * k[4], pdfX(rect.x()) + w * k[2], pdfY(rect.bottom()) + h * k[5]);
+    run(() -> stream.drawImage(image, matrix));
+  }
+
+  /** 向き 2〜8 の係数。1 は直さないのでここにない。 */
+  private static final int[][] ORIENTATION_COEFFICIENTS = {
+    {-1, 0, 1, 0, 1, 0}, // 2 左右反転
+    {-1, 0, 1, 0, -1, 1}, // 3 180 度
+    {1, 0, 0, 0, -1, 1}, // 4 上下反転
+    {0, -1, 1, -1, 0, 1}, // 5 左上から右下の線で反転
+    {0, 1, 0, -1, 0, 1}, // 6 時計回りに 90 度
+    {0, 1, 0, 1, 0, 0}, // 7 右上から左下の線で反転
+    {0, -1, 1, 1, 0, 0}, // 8 反時計回りに 90 度
+  };
+
+  /**
    * 文字を描く。
    *
    * @param x 1文字目の左端（mm）

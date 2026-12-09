@@ -1,6 +1,7 @@
 package dev.paperloom.pdf.values;
 
 import dev.paperloom.pdf.json.JsonObject;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -54,15 +55,21 @@ public final class ValueResolver {
     return name == null ? label : texts.getOrDefault(name, "");
   }
 
-  /** 数値の項目を合計する。数値でない値は数えない。 */
+  /**
+   * 数値の項目を合計する。数値でない値は数えない。各行の値を10進の値（{@link ScalarValues#toDecimal}）として
+   * 正確に足し、和を1回だけ最も近い double に丸める（core の values/resolve-value.ts の sumOf と同じ結果）。
+   * double のまま足すと 0.7 + 0.105 が 0.8049999999999999 になり、小数2桁の書式で 0.81 でなく 0.80 と表示されるため
+   * （書式で桁数を決めても、丸める前の値がすでにずれているので直らない）。
+   */
   public static double sumOf(List<Map<String, Object>> rows, String field) {
-    double total = 0;
+    BigDecimal total = BigDecimal.ZERO;
     for (Map<String, Object> row : rows) {
-      if (ScalarValues.isFiniteNumber(row.get(field))) {
-        total += ((Number) row.get(field)).doubleValue();
+      Object value = row.get(field);
+      if (ScalarValues.isFiniteNumber(value)) {
+        total = total.add(ScalarValues.toDecimal((Number) value));
       }
     }
-    return total;
+    return ScalarValues.toNearestDouble(total);
   }
 
   /** $page で始まる参照の値。ページを分ける帳票（page のある scope）でだけ値がある。 */
@@ -76,7 +83,8 @@ public final class ValueResolver {
       case PAGE_COUNT -> page.count();
       case PAGE_IS_LAST -> page.number() == page.count();
       case PAGE_SUM -> sumOf(detailRows(page.rows(), page.list(), scope), reference.field());
-      case PAGE_CARRIED_SUM -> sumOf(detailRows(rowsBefore(page, scope), page.list(), scope), reference.field());
+      case PAGE_CARRIED_SUM ->
+          page.list() == null ? 0.0 : sumBefore(page.list(), reference.field(), page.firstRowIndex(), scope);
       default -> null;
     };
   }
@@ -96,18 +104,18 @@ public final class ValueResolver {
 
   private static Object listValue(FieldReference reference, RenderScope scope) {
     String list = reference.name();
-    List<Map<String, Object>> rows = detailRows(scope.lists().getOrDefault(list, List.of()), list, scope);
-    if (reference.kind() == FieldReference.Kind.LIST_COUNT) {
-      return rows.size();
+    if (reference.kind() == FieldReference.Kind.LIST_SUM) {
+      return sumBefore(list, reference.field(), Integer.MAX_VALUE, scope);
     }
-    return sumOf(rows, reference.field());
+    return detailRows(scope.lists().getOrDefault(list, List.of()), list, scope).size();
   }
 
-  private static List<Map<String, Object>> rowsBefore(RenderScope.PageScope page, RenderScope scope) {
-    if (page.list() == null) {
-      return List.of();
-    }
-    List<Map<String, Object>> rows = scope.lists().getOrDefault(page.list(), List.of());
-    return rows.subList(0, Math.min(page.firstRowIndex(), rows.size()));
+  /**
+   * 一覧の先頭から end 行の手前までの、明細の行の合計（Integer.MAX_VALUE なら一覧の合計、ページの最初の行なら繰越）。
+   * 繰越はページごとに前のすべての行を足すので、Paginator が scope に置いた累計（runningTotals）を使う。
+   */
+  private static double sumBefore(String list, String field, int end, RenderScope scope) {
+    List<Map<String, Object>> rows = scope.lists().getOrDefault(list, List.of());
+    return scope.runningTotals().sumBefore(rows, scope.detailConditions().get(list), field, end);
   }
 }

@@ -1,9 +1,12 @@
 import {
+  checkDefinitionMatchesCatalog,
   resolveDefinition,
   validateCatalog,
   validateDefinition,
   validateRecords,
   type Catalog,
+  type CatalogForm,
+  type CatalogVersion,
   type FormData,
   type FormDefinition,
   type Issue,
@@ -54,9 +57,22 @@ export interface LoadedForm {
   readonly dataIssues: readonly Issue[];
 }
 
-/** 選んだ版の帳票定義と印字データを読み込み、検証する。 */
-export async function loadForm(selection: Selection): Promise<LoadedForm> {
-  const versionEntry = selection.form.versions.find((entry) => entry.version === selection.version);
+/** カタログで選んだ版。読んだ帳票定義の id・版がカタログと合うかの確認に使う（path はカタログの中の場所）。 */
+interface CatalogEntryRef {
+  readonly form: CatalogForm;
+  readonly entry: CatalogVersion;
+  readonly path: string;
+}
+
+/**
+ * 選んだ版の帳票定義と印字データを読み込み、検証する。
+ * 定義の id・版がカタログと違えば、別の帳票・版を描いてしまわないよう、描かずに問題として返す。
+ */
+export async function loadForm(selection: Selection, catalog: Catalog): Promise<LoadedForm> {
+  const versionIndex = selection.form.versions.findIndex(
+    (entry) => entry.version === selection.version,
+  );
+  const versionEntry = selection.form.versions[versionIndex];
   if (versionEntry === undefined) {
     throw new Error(`版 ${selection.version} がカタログにありません`);
   }
@@ -64,14 +80,26 @@ export async function loadForm(selection: Selection): Promise<LoadedForm> {
   return loadFiles(
     new URL(versionEntry.file, FORMS_BASE_URL),
     dataset === undefined ? undefined : new URL(dataset.file, FORMS_BASE_URL),
+    {
+      form: selection.form,
+      entry: versionEntry,
+      path: `/forms/${catalog.forms.indexOf(selection.form)}/versions/${versionIndex}/file`,
+    },
   );
 }
 
 /**
  * 帳票定義と印字データのファイルを読み込み、検証する。印字データがなければ空のデータで描く。
  * 派生定義（extends あり）なら、基の定義を派生定義のURLからの相対パスで読み込んで重ねる。
+ *
+ * @param catalogEntry カタログから選んだときの指定。あれば、重ねたあとの定義の id・版をカタログと突き合わせ、
+ *   食い違えば定義を返さない（印刷もできない）。ファイルを直接指定したとき（カタログなし）は確かめない。
  */
-export async function loadFiles(definitionUrl: URL, dataUrl: URL | undefined): Promise<LoadedForm> {
+export async function loadFiles(
+  definitionUrl: URL,
+  dataUrl: URL | undefined,
+  catalogEntry?: CatalogEntryRef,
+): Promise<LoadedForm> {
   const definition = await resolveDefinition(await fetchJson(definitionUrl), (reference) =>
     fetchJson(new URL(reference, definitionUrl)),
   );
@@ -83,19 +111,40 @@ export async function loadFiles(definitionUrl: URL, dataUrl: URL | undefined): P
       dataIssues: [],
     };
   }
-  if (dataUrl === undefined) {
+  const mismatch =
+    catalogEntry === undefined
+      ? []
+      : checkDefinitionMatchesCatalog(
+          catalogEntry.form,
+          catalogEntry.entry,
+          definition.value,
+          catalogEntry.path,
+        );
+  if (mismatch.length > 0) {
     return {
-      definition: definition.value,
-      records: [{}],
-      definitionIssues: definition.issues,
+      definition: undefined,
+      records: [],
+      definitionIssues: [...definition.issues, ...mismatch],
       dataIssues: [],
     };
   }
-  const data = validateRecords(definition.value, await fetchJson(dataUrl));
+  return withData(definition.value, definition.issues, dataUrl);
+}
+
+/** 検証を通った帳票定義に、印字データ（なければ空のデータ）を結び付ける。 */
+async function withData(
+  definition: FormDefinition,
+  definitionIssues: readonly Issue[],
+  dataUrl: URL | undefined,
+): Promise<LoadedForm> {
+  if (dataUrl === undefined) {
+    return { definition, records: [{}], definitionIssues, dataIssues: [] };
+  }
+  const data = validateRecords(definition, await fetchJson(dataUrl));
   return {
-    definition: data.ok ? definition.value : undefined,
+    definition: data.ok ? definition : undefined,
     records: data.ok ? data.value : [],
-    definitionIssues: definition.issues,
+    definitionIssues,
     dataIssues: data.issues,
   };
 }
@@ -105,8 +154,35 @@ const definitionCache = new Map<string, Promise<FormDefinition>>();
 /**
  * 帳票の置き場の帳票定義を読み、検証して返す（同じファイルは一度だけ読む）。
  * サーバが「この帳票定義で描く」と返したファイル（definitionFile）を読むときに使う。
+ *
+ * @param expected サーバが示した帳票の id と版。中身がこれと違えば、別の帳票・版を描かないよう失敗にする
+ *   （キャッシュ済みの定義も毎回確かめる）。
  */
-export function loadDefinitionFile(file: string): Promise<FormDefinition> {
+export async function loadDefinitionFile(
+  file: string,
+  expected?: { readonly id: string; readonly version: number },
+): Promise<FormDefinition> {
+  const definition = await readDefinitionFile(file);
+  if (expected !== undefined) {
+    const mismatch = checkDefinitionMatchesCatalog(
+      {
+        id: expected.id,
+        title: expected.id,
+        publishedVersion: expected.version,
+        versions: [{ version: expected.version, file }],
+      },
+      { version: expected.version, file },
+      definition,
+      '/definitionFile',
+    );
+    if (mismatch.length > 0) {
+      throw new Error(mismatch.map((issue) => issue.message).join(' / '));
+    }
+  }
+  return definition;
+}
+
+function readDefinitionFile(file: string): Promise<FormDefinition> {
   const url = new URL(file, FORMS_BASE_URL);
   let cached = definitionCache.get(url.href);
   if (cached === undefined) {

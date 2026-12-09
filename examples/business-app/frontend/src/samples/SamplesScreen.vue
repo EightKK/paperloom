@@ -74,7 +74,9 @@ async function select(next: Selection): Promise<void> {
   selection.value = next;
   printRecord.value = undefined;
   history.replaceState(null, '', selectionToUrl(next) + (compares.value ? '&compare=1' : ''));
-  await sheet.load(() => loadForm(next));
+  const current = catalog.value;
+  if (current === undefined) return;
+  await sheet.load(() => loadForm(next, current));
 }
 
 function inputLabelSkip(event: Event): void {

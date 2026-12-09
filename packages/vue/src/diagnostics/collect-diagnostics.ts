@@ -1,11 +1,13 @@
 import { ISSUE_CODES, type Issue, type IssueCode } from '@paperloom/core';
 import { isOverflowing, TOLERANCE_PX } from './measure-overflow.js';
+import { collectPageOverflows } from './page-overflow.js';
 
 /**
  * 描画した帳票を調べ、画面で分かる問題を検証結果（Issue）として返す。
  * - render.text_overflow：文字が枠に収まっていない（縮小の下限でも収まらない場合を含む）
  * - render.row_overflow：row の子が row の幅に収まらず、右端が切れる
  * - render.barcode_invalid / render.asset_missing：部品が描けなかった（要素の属性で知らせる）
+ * - render.page_overflow：大きさの決まった帳票で、部品が描ける領域（ラベル用紙では1面）からはみ出した（page-overflow.ts）
  *
  * 同じ部品の同じ問題は、ページやデータが違っても1件にまとめる。
  */
@@ -26,7 +28,12 @@ const CHECK_OVERFLOW = 'overflow';
 const PREVIEW_LENGTH = 20;
 
 export function collectDiagnostics(root: HTMLElement): Issue[] {
-  const issues = [...collectOverflows(root), ...collectRowOverflows(root), ...collectErrors(root)];
+  const issues = [
+    ...collectOverflows(root),
+    ...collectRowOverflows(root),
+    ...collectErrors(root),
+    ...collectPageOverflows(root),
+  ];
   return uniqueIssues(issues);
 }
 

@@ -76,11 +76,11 @@ public record FormData(Values values, List<ValuesRow> values_, List<ToFormDataRo
     put(valueMap, "valueMap", values.valueMap());
     put(valueMap, "wait", values.wait_());
     Map<String, List<Map<String, Object>>> listMap = new LinkedHashMap<>();
-    listMap.put("values", this.values_ == null ? List.of() : this.values_.stream().map(FormData::valuesRowMap).toList());
-    listMap.put("toFormData", this.toFormData_ == null ? List.of() : this.toFormData_.stream().map(FormData::toFormDataRowMap).toList());
-    listMap.put("item", this.item == null ? List.of() : this.item.stream().map(FormData::itemRowMap).toList());
-    listMap.put("Item", this.Item == null ? List.of() : this.Item.stream().map(FormData::ItemRowMap).toList());
-    listMap.put("valueMap", this.valueMap == null ? List.of() : this.valueMap.stream().map(FormData::valueMapRowMap).toList());
+    listMap.put("values", this.values_ == null ? java.util.List.of() : this.values_.stream().map(FormData::valuesRowMap).toList());
+    listMap.put("toFormData", this.toFormData_ == null ? java.util.List.of() : this.toFormData_.stream().map(FormData::toFormDataRowMap).toList());
+    listMap.put("item", this.item == null ? java.util.List.of() : this.item.stream().map(FormData::itemRowMap).toList());
+    listMap.put("Item", this.Item == null ? java.util.List.of() : this.Item.stream().map(FormData::ItemRowMap).toList());
+    listMap.put("valueMap", this.valueMap == null ? java.util.List.of() : this.valueMap.stream().map(FormData::valueMapRowMap).toList());
     return new dev.paperloom.pdf.definition.FormData(valueMap, listMap);
   }
 
