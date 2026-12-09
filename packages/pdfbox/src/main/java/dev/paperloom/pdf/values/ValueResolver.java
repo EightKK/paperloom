@@ -1,6 +1,7 @@
 package dev.paperloom.pdf.values;
 
 import dev.paperloom.pdf.json.JsonObject;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -54,15 +55,21 @@ public final class ValueResolver {
     return name == null ? label : texts.getOrDefault(name, "");
   }
 
-  /** 数値の項目を合計する。数値でない値は数えない。 */
+  /**
+   * 数値の項目を合計する。数値でない値は数えない。各行の値を10進の値（{@link ScalarValues#toDecimal}）として
+   * 正確に足し、和を1回だけ最も近い double に丸める（core の values/resolve-value.ts の sumOf と同じ結果）。
+   * double のまま足すと 0.7 + 0.105 が 0.8049999999999999 になり、小数2桁の書式で 0.81 でなく 0.80 と表示されるため
+   * （書式で桁数を決めても、丸める前の値がすでにずれているので直らない）。
+   */
   public static double sumOf(List<Map<String, Object>> rows, String field) {
-    double total = 0;
+    BigDecimal total = BigDecimal.ZERO;
     for (Map<String, Object> row : rows) {
-      if (ScalarValues.isFiniteNumber(row.get(field))) {
-        total += ((Number) row.get(field)).doubleValue();
+      Object value = row.get(field);
+      if (ScalarValues.isFiniteNumber(value)) {
+        total = total.add(ScalarValues.toDecimal((Number) value));
       }
     }
-    return total;
+    return ScalarValues.toNearestDouble(total);
   }
 
   /** $page で始まる参照の値。ページを分ける帳票（page のある scope）でだけ値がある。 */

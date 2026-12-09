@@ -90,6 +90,14 @@ public final class ScalarValues {
   }
 
   /**
+   * 10進の値に最も近い double にする（合計を1回だけ丸める。core の values/decimal-sum.ts の decimalToNumber と同じ）。
+   * Double.parseDouble は桁数によらず IEEE 754 の最近接（偶数への）丸めをするので、JavaScript の Number と同じ数になる。
+   */
+  public static double toNearestDouble(BigDecimal decimal) {
+    return Double.parseDouble(decimal.toString());
+  }
+
+  /**
    * 数を JavaScript の String(number)（Number.prototype.toString）と同じ文字にする（core は書式を付けない値をこれで描く）。
    * 値は JavaScript と同じく倍精度の数として扱う（2^53 を超える整数は、JSON.parse と同じく最も近い倍精度の数になる）。
    * 桁は、その数に戻る最も短い10進の数字の並びにし、1e21 以上と 1e-6 未満は指数の形（1e+21・1.5e-7）にする。

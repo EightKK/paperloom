@@ -1,5 +1,5 @@
 {
-  "description": "fixedRows のページ分けと集計の参照を、core（paginate・resolveFieldValue）と Java（Paginator・ValueResolver）で突き合わせる。detailWhen を満たす行（明細）だけを合計と件数に数える。pages はページごとの、references の順の値",
+  "description": "fixedRows のページ分けと集計の参照を、core（paginate・resolveFieldValue・formatValue）と Java（Paginator・ValueResolver・ValueFormatter）で突き合わせる。detailWhen を満たす行（明細）だけを合計と件数に数える。合計は、各行の値を書いたとおりの10進の値（0.105 は 0.105）として正確に足し、その和に最も近い数にする（倍精度のまま足すと 0.7 + 0.105 が 0.8049999999999999 になり、小数2桁で 0.80 と表示される）。pages はページごとの、references の順の値。formatted は、その値を textOptions（text 部品の format などと同じ）で文字にしたもの",
   "definition": {
     "formatVersion": 1,
     "id": "parityAggregates",
@@ -36,31 +36,155 @@
       ]
     }
   },
-  "data": {
-    "lists": {
-      "lines": [
-        { "kind": "detail", "name": "A", "amount": 100 },
-        { "kind": "detail", "name": "B", "amount": 200 },
-        { "kind": "subtotal", "name": "小計", "amount": 300 },
-        { "kind": "detail", "name": "C", "amount": 50.5 },
-        { "kind": "detail", "name": "D", "amount": 25 },
-        { "kind": "subtotal", "name": "小計", "amount": 75.5 },
-        { "kind": "total", "name": "合計", "amount": 375.5 }
+  "cases": [
+    {
+      "name": "小計・合計の行を除いて、頁計・繰越・合計・件数を数える",
+      "data": {
+        "lists": {
+          "lines": [
+            { "kind": "detail", "name": "A", "amount": 100 },
+            { "kind": "detail", "name": "B", "amount": 200 },
+            { "kind": "subtotal", "name": "小計", "amount": 300 },
+            { "kind": "detail", "name": "C", "amount": 50.5 },
+            { "kind": "detail", "name": "D", "amount": 25 },
+            { "kind": "subtotal", "name": "小計", "amount": 75.5 },
+            { "kind": "total", "name": "合計", "amount": 375.5 }
+          ]
+        }
+      },
+      "references": [
+        "$page.number",
+        "$page.count",
+        "$page.isLast",
+        "$page.sum.amount",
+        "$page.carriedSum.amount",
+        "$list.lines.count",
+        "$list.lines.sum.amount"
+      ],
+      "pages": [
+        [1, 3, false, 300, 0, 4, 375.5],
+        [2, 3, false, 75.5, 300, 4, 375.5],
+        [3, 3, true, 0, 375.5, 4, 375.5]
+      ],
+      "textOptions": {},
+      "formatted": [
+        ["1", "3", "false", "300", "0", "4", "375.5"],
+        ["2", "3", "false", "75.5", "300", "4", "375.5"],
+        ["3", "3", "true", "0", "375.5", "4", "375.5"]
+      ]
+    },
+    {
+      "name": "0.7 + 0.105 は 0.805 なので、小数2桁で 0.81 になる",
+      "data": {
+        "lists": {
+          "lines": [
+            { "kind": "detail", "name": "A", "amount": 0.7 },
+            { "kind": "detail", "name": "B", "amount": 0.105 }
+          ]
+        }
+      },
+      "references": ["$list.lines.sum.amount"],
+      "pages": [[0.805]],
+      "textOptions": { "format": { "type": "number", "fractionDigits": 2 } },
+      "formatted": [["0.81"]]
+    },
+    {
+      "name": "負の数も、絶対値を四捨五入して -0.81 になる",
+      "data": {
+        "lists": {
+          "lines": [
+            { "kind": "detail", "name": "A", "amount": -0.7 },
+            { "kind": "detail", "name": "B", "amount": -0.105 }
+          ]
+        }
+      },
+      "references": ["$list.lines.sum.amount"],
+      "pages": [[-0.805]],
+      "textOptions": { "format": { "type": "number", "fractionDigits": 2 } },
+      "formatted": [["-0.81"]]
+    },
+    {
+      "name": "0.1 + 0.2 - 0.3 は 0 になり、書式がなくても 5.551115123125783e-17 と表示しない",
+      "data": {
+        "lists": {
+          "lines": [
+            { "kind": "detail", "name": "A", "amount": 0.1 },
+            { "kind": "detail", "name": "B", "amount": 0.2 },
+            { "kind": "detail", "name": "C", "amount": -0.3 }
+          ]
+        }
+      },
+      "references": ["$page.sum.amount", "$list.lines.sum.amount"],
+      "pages": [[0, 0]],
+      "textOptions": {},
+      "formatted": [["0", "0"]]
+    },
+    {
+      "name": "指数の形で表す小さな数（1e-7・4e-7）も10進の値で足し、小数6桁の境目で切り上げる",
+      "data": {
+        "lists": {
+          "lines": [
+            { "kind": "detail", "name": "A", "amount": 1e-7 },
+            { "kind": "detail", "name": "B", "amount": 4e-7 },
+            { "kind": "detail", "name": "C", "amount": 0.000002 }
+          ]
+        }
+      },
+      "references": ["$list.lines.sum.amount"],
+      "pages": [[0.0000025]],
+      "textOptions": { "format": { "type": "number", "fractionDigits": 6 } },
+      "formatted": [["0.000003"]]
+    },
+    {
+      "name": "2^53 - 1 に近い整数も、和を1回だけ丸める（9007199254740991 + 1 + 1 + 1 は 9007199254740994）",
+      "data": {
+        "lists": {
+          "lines": [
+            { "kind": "detail", "name": "A", "amount": 9007199254740991 },
+            { "kind": "detail", "name": "B", "amount": 1 },
+            { "kind": "detail", "name": "C", "amount": 1 },
+            { "kind": "detail", "name": "D", "amount": 1 }
+          ]
+        }
+      },
+      "references": ["$page.sum.amount", "$page.carriedSum.amount", "$list.lines.sum.amount"],
+      "pages": [
+        [9007199254740992, 0, 9007199254740994],
+        [1, 9007199254740992, 9007199254740994]
+      ],
+      "textOptions": { "format": { "type": "number" } },
+      "formatted": [
+        ["9,007,199,254,740,992", "0", "9,007,199,254,740,994"],
+        ["1", "9,007,199,254,740,992", "9,007,199,254,740,994"]
+      ]
+    },
+    {
+      "name": "頁計・繰越・合計が小数2桁の境目（0.905・1.205・1.905）になっても、小計の行を除いて切り上げる",
+      "data": {
+        "lists": {
+          "lines": [
+            { "kind": "detail", "name": "A", "amount": 0.1 },
+            { "kind": "detail", "name": "B", "amount": 0.7 },
+            { "kind": "detail", "name": "C", "amount": 0.105 },
+            { "kind": "subtotal", "name": "小計", "amount": 0.905 },
+            { "kind": "detail", "name": "D", "amount": 0.1 },
+            { "kind": "detail", "name": "E", "amount": 0.2 },
+            { "kind": "detail", "name": "F", "amount": 0.7 }
+          ]
+        }
+      },
+      "references": ["$page.sum.amount", "$page.carriedSum.amount", "$list.lines.sum.amount"],
+      "pages": [
+        [0.905, 0, 1.905],
+        [0.3, 0.905, 1.905],
+        [0.7, 1.205, 1.905]
+      ],
+      "textOptions": { "format": { "type": "number", "fractionDigits": 2 } },
+      "formatted": [
+        ["0.91", "0.00", "1.91"],
+        ["0.30", "0.91", "1.91"],
+        ["0.70", "1.21", "1.91"]
       ]
     }
-  },
-  "references": [
-    "$page.number",
-    "$page.count",
-    "$page.isLast",
-    "$page.sum.amount",
-    "$page.carriedSum.amount",
-    "$list.lines.count",
-    "$list.lines.sum.amount"
-  ],
-  "pages": [
-    [1, 3, false, 300, 0, 4, 375.5],
-    [2, 3, false, 75.5, 300, 4, 375.5],
-    [3, 3, true, 0, 375.5, 4, 375.5]
   ]
 }

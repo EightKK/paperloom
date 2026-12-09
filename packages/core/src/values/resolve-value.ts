@@ -1,4 +1,5 @@
 import type { Row, ScalarValue } from '../definition/form-data.js';
+import { sumDecimals } from './decimal-sum.js';
 import { parseFieldReference, type FieldReference } from './field-reference.js';
 import type { PageScope, RenderScope } from './render-scope.js';
 import { ownValue } from './own-value.js';
@@ -102,11 +103,21 @@ function rowsBefore(page: PageScope, scope: RenderScope): readonly Row[] {
 
 /**
  * 数値の項目を合計する。数値でない値は数えない。
- * 小数の足し算の誤差（0.1 + 0.2 など）は、表示するときの書式で桁数を決めて吸収する。
+ * 倍精度のまま足すと、0.7 + 0.105 が 0.8049999999999999 になり、小数2桁の書式で 0.81 でなく 0.80 と表示される
+ * （書式で桁数を決めても、丸める前の値がすでにずれているので直らない）。そこで、各行の値を書いたとおりの10進の値
+ * として正確に足し、和を1回だけ丸める（sumDecimals）。
+ *
+ * @example sumOf([{ amount: 0.7 }, { amount: 0.105 }], 'amount') // 0.805
  */
 export function sumOf(rows: readonly Row[], field: string): number {
-  return rows.reduce((total, row) => {
+  return sumDecimals(numbersOf(rows, field));
+}
+
+function* numbersOf(rows: readonly Row[], field: string): Generator<number> {
+  for (const row of rows) {
     const value = ownValue(row, field);
-    return typeof value === 'number' && Number.isFinite(value) ? total + value : total;
-  }, 0);
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      yield value;
+    }
+  }
 }
