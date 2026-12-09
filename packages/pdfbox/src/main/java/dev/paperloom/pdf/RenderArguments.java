@@ -16,6 +16,7 @@ import java.util.function.Consumer;
  * @param fallbackFonts 書体にない文字を描くフォント
  * @param also 同じ PDF の後ろに足す帳票（帳票定義と印字データのファイルの組）
  * @param split 印字データを何件ずつ別の PDF にするか（0 なら分けない）
+ * @param replace --split の出力先に残っている、前の実行の番号付きのファイルを消してから書き出すか
  * @param checkOnly 検証だけをするか
  * @param options 描くときの指定
  */
@@ -28,23 +29,25 @@ record RenderArguments(
     List<Path> fallbackFonts,
     List<Path[]> also,
     int split,
+    boolean replace,
     boolean checkOnly,
     RenderOptions options) {
 
   static final String USAGE =
       "使い方: RenderCommand 帳票定義.json 印字データ.json 出力.pdf --fonts フォントのフォルダ"
           + " [--assets 画像のフォルダ] [--fallback-font TTF] [--label-skip 面の数]"
-          + " [--also 帳票定義.json 印字データ.json] [--split 件数]"
+          + " [--also 帳票定義.json 印字データ.json] [--split 件数 [--replace]]"
           + " [--pdfa] [--title 題名] [--author 作成者] [--low-memory]"
           + " [--user-password PW] [--owner-password PW] [--no-print] [--no-copy] [--no-edit]"
           + " [--preview-background] [--offset 右mm,下mm] [--check] [--strict]"
-          + "（--also と --split は一緒に使えません）";
+          + "（--also と --split は一緒に使えません。--replace は --split と一緒に使います）";
 
   /**
    * 引数を読む。
    *
    * @param renderIssues 描くときに見つけた問題を受け取る関数（{@link RenderOptions.Builder#onRenderIssue}）
-   * @return 使い方の誤り（帳票定義・印字データ・出力の3つと --fonts がない、--also と --split を一緒に使う）なら null
+   * @return 使い方の誤り（帳票定義・印字データ・出力の3つと --fonts がない、--also と --split を一緒に使う、
+   *     --replace を --split なしで使う）なら null
    * @throws IllegalStateException 一緒に使えない描き方の指定（PDF/A と暗号化など。{@link RenderOptions.Builder#build()}）
    */
   static RenderArguments parse(String[] arguments, Consumer<RenderIssue> renderIssues) {
@@ -54,7 +57,10 @@ record RenderArguments(
       index = reader.read(arguments, index);
     }
     List<String> positional = reader.positional;
-    if (positional.size() != 3 || reader.fonts == null || (reader.split > 0 && !reader.also.isEmpty())) {
+    if (positional.size() != 3
+        || reader.fonts == null
+        || (reader.split > 0 && !reader.also.isEmpty())
+        || (reader.replace && reader.split == 0)) {
       return null;
     }
     if (reader.protects) {
@@ -69,6 +75,7 @@ record RenderArguments(
         List.copyOf(reader.fallbacks),
         List.copyOf(reader.also),
         reader.split,
+        reader.replace,
         reader.checkOnly,
         reader.options.build());
   }
@@ -85,6 +92,7 @@ record RenderArguments(
     private Path assets;
     private boolean protects;
     private boolean checkOnly;
+    private boolean replace;
     private int split;
 
     /** @return 読み終えた最後の引数の位置（値を取る指定は、値の位置） */
@@ -103,6 +111,7 @@ record RenderArguments(
         }
         case "--also" -> also.add(new Path[] {Path.of(arguments[++index]), Path.of(arguments[++index])});
         case "--split" -> split = Integer.parseInt(arguments[++index]);
+        case "--replace" -> replace = true;
         case "--pdfa" -> options.pdfA(true);
         case "--title" -> options.title(arguments[++index]);
         case "--author" -> options.author(arguments[++index]);

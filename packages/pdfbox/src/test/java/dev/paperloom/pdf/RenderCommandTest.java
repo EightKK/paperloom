@@ -35,6 +35,13 @@ class RenderCommandTest {
          {"type":"text","field":"name","xMm":2,"yMm":2,"widthMm":46,"heightMm":6}]}}
       """;
 
+  static final String THREE_RECORDS =
+      "[{\"values\":{\"name\":\"A\"}},{\"values\":{\"name\":\"B\"}},{\"values\":{\"name\":\"C\"}}]";
+
+  /** 出力（out.pdf）の --split の番号付きファイルではないもの。名前・番号の桁・拡張子のどれかが違う。 */
+  static final List<String> UNRELATED_FILES =
+      List.of("out.pdf", "out-01.pdf", "other-001.pdf", "out-001.txt", "out-001.pdf.bak", "out-abc.pdf");
+
   @TempDir Path directory;
 
   @Test
@@ -75,6 +82,76 @@ class RenderCommandTest {
     assertEquals(List.of("out-001.pdf", "out-002.pdf"), pdfFiles());
     assertEquals(2, pageCount(directory.resolve("out-001.pdf")));
     assertEquals(1, pageCount(directory.resolve("out-002.pdf")));
+  }
+
+  @Test
+  void split_の出力先に前の番号付きファイルが残っていれば_書体を読む前に終了コード_2_で一覧を出して何も書かない()
+      throws IOException {
+    write("definition.json", LABEL);
+    write("data.json", THREE_RECORDS);
+    write("out-002.pdf", "前の実行");
+    write("out-0004.pdf", "前の実行");
+    writeUnrelatedFiles();
+    // 書体のフォルダはない。残りを見つけたら、書体を読む前に止める。
+    Result result =
+        run("definition.json", "data.json", "out.pdf", "--fonts", directory.resolve("no-fonts").toString(), "--split", "2");
+    assertEquals(2, result.exitCode(), result.err());
+    assertTrue(result.err().contains(directory.resolve("out-002.pdf").toString()), result.err());
+    assertTrue(result.err().contains(directory.resolve("out-0004.pdf").toString()), result.err());
+    assertTrue(result.err().contains("--replace"), result.err());
+    for (String unrelated : UNRELATED_FILES) {
+      assertFalse(result.err().contains(unrelated), result.err());
+    }
+    assertFalse(Files.exists(directory.resolve("out-001.pdf")));
+    assertEquals("前の実行", Files.readString(directory.resolve("out-002.pdf")));
+    assertEquals("前の実行", Files.readString(directory.resolve("out-0004.pdf")));
+  }
+
+  @Test
+  void replace_は残っている番号付きファイルだけを消してから書き出す() throws IOException {
+    Path fonts = fontsOrSkip();
+    write("definition.json", LABEL);
+    write("data.json", THREE_RECORDS);
+    write("out-002.pdf", "前の実行");
+    write("out-003.pdf", "前の実行");
+    write("out-1000.pdf", "前の実行");
+    writeUnrelatedFiles();
+    Result result =
+        run("definition.json", "data.json", "out.pdf", "--fonts", fonts.toString(), "--split", "2", "--replace");
+    assertEquals(0, result.exitCode(), result.err());
+    assertEquals(
+        List.of("other-001.pdf", "out-001.pdf", "out-002.pdf", "out-01.pdf", "out-abc.pdf", "out.pdf"), pdfFiles());
+    assertEquals(2, pageCount(directory.resolve("out-001.pdf")));
+    assertEquals(1, pageCount(directory.resolve("out-002.pdf")));
+    for (String unrelated : UNRELATED_FILES) {
+      assertEquals("別のファイル", Files.readString(directory.resolve(unrelated)), unrelated);
+    }
+  }
+
+  @Test
+  void replace_と_strict_で描けない部品があれば前のファイルを消さない() throws IOException {
+    Path fonts = fontsOrSkip();
+    write("definition.json", RenderDiagnosticsTest.CODE128_LABEL);
+    write("data.json", "[{\"values\":{\"code\":\"A-1\"}},{\"values\":{\"code\":\"あ\"}}]");
+    write("out-001.pdf", "前の実行");
+    write("out-003.pdf", "前の実行");
+    Result result =
+        run(
+            "definition.json", "data.json", "out.pdf", "--fonts", fonts.toString(), "--split", "1", "--replace",
+            "--strict");
+    assertEquals(1, result.exitCode(), result.err());
+    assertEquals(List.of("out-001.pdf", "out-003.pdf"), pdfFiles());
+    assertEquals("前の実行", Files.readString(directory.resolve("out-001.pdf")));
+  }
+
+  @Test
+  void replace_を_split_なしで使えば使い方の誤りで終了コード_2() throws IOException {
+    write("out-001.pdf", "前の実行");
+    Result result =
+        run("definition.json", "data.json", "out.pdf", "--fonts", directory.resolve("no-fonts").toString(), "--replace");
+    assertEquals(2, result.exitCode(), result.err());
+    assertTrue(result.err().contains("使い方"), result.err());
+    assertTrue(Files.exists(directory.resolve("out-001.pdf")));
   }
 
   @Test
@@ -147,6 +224,12 @@ class RenderCommandTest {
 
   void write(String name, String content) throws IOException {
     Files.writeString(directory.resolve(name), content, StandardCharsets.UTF_8);
+  }
+
+  void writeUnrelatedFiles() throws IOException {
+    for (String name : UNRELATED_FILES) {
+      write(name, "別のファイル");
+    }
   }
 
   /** テストのフォルダの PDF の名前（名前の順）。 */

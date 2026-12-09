@@ -8,11 +8,9 @@ import dev.paperloom.pdf.validation.PaperloomValidator;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -24,6 +22,7 @@ import java.util.logging.Logger;
  *     [--assets 画像のフォルダ] [--fallback-font 代わりのフォント.ttf] [--label-skip 3]
  *     [--also 帳票定義2.json 印字データ2.json]   … 別の帳票を同じ PDF の後ろに足す（何度でも）
  *     [--split 件数]                             … 印字データを件数ずつ別の PDF にする（出力-001.pdf など）
+ *     [--replace]                                … --split の出力先に残っている前の番号付きのファイルを消してから作る
  *     [--pdfa] [--title 題名] [--author 作成者] [--low-memory]
  *     [--user-password 開くときのパスワード] [--owner-password 権限者のパスワード]
  *     [--no-print] [--no-copy] [--no-edit]
@@ -34,8 +33,11 @@ import java.util.logging.Logger;
  * <p>検証の問題と、描くときに見つけた問題（描けなかった部品。{@link RenderIssue}）を標準エラーに出す。
  * 描けなかった部品は、既定では代わりの印を描いて PDF を作り（終了コード 0）、--strict ではファイルを1つも作らない。
  *
- * <p>終了コードは、0 が成功、1 が帳票定義か印字データのエラー（--strict では描けない部品も）、2 が使い方の誤り。
- * 引数の読み方は {@link RenderArguments}。
+ * <p>--split の出力先に、前の実行の番号付きのファイル（出力-003.pdf など）が残っていれば、今回の分と混ざらないよう、
+ * 何も書かずに一覧を出して止める（--replace を付けたときだけ、それらを消してから作る。{@link SplitOutputs}）。
+ *
+ * <p>終了コードは、0 が成功、1 が帳票定義か印字データのエラー（--strict では描けない部品も）、2 が使い方の誤り
+ * （--split の出力先に前の番号付きのファイルが残っているときも）。引数の読み方は {@link RenderArguments}。
  */
 public final class RenderCommand {
 
@@ -71,6 +73,9 @@ public final class RenderCommand {
       err.println(RenderArguments.USAGE);
       return EXIT_USAGE;
     }
+    if (staleOutputsRemain(parsed, err)) {
+      return EXIT_USAGE;
+    }
     PaperloomPdf renderer = rendererOf(parsed);
     List<FormJob> jobs = jobsOf(parsed);
     boolean failed = false;
@@ -92,6 +97,25 @@ public final class RenderCommand {
       return EXIT_INVALID;
     }
     return EXIT_OK;
+  }
+
+  /**
+   * --split の出力先に、前の実行の番号付きのファイルが残っているか。残っていれば一覧を出す。
+   * 書体を読む・描くより前に確かめ、何も書かずに止める（--replace なら消すので、--check なら書かないので確かめない）。
+   */
+  private static boolean staleOutputsRemain(RenderArguments parsed, PrintStream err) throws IOException {
+    if (parsed.split() == 0 || parsed.replace() || parsed.checkOnly()) {
+      return false;
+    }
+    List<Path> stale = new SplitOutputs(parsed.output()).existing();
+    if (stale.isEmpty()) {
+      return false;
+    }
+    err.println(
+        "--split の出力先に、前に作った番号付きのファイルが残っています。今回のファイルと混ざらないよう、"
+            + "消すか別の出力先にしてください（--replace を付けると、これらを消してから作ります）");
+    stale.forEach(file -> err.println("  " + file));
+    return true;
   }
 
   private static PaperloomPdf rendererOf(RenderArguments parsed) {
@@ -122,21 +146,13 @@ public final class RenderCommand {
   private static void write(PaperloomPdf renderer, List<FormJob> jobs, RenderArguments parsed) throws IOException {
     Path output = parsed.output();
     if (parsed.split() > 0) {
+      SplitOutputs outputs = new SplitOutputs(output);
       renderer.renderEach(jobs.get(0).definition(), jobs.get(0).records(), parsed.split(), parsed.options(),
-          (index, chunk) -> Files.newOutputStream(numbered(output, index + 1)));
+          (index, chunk) -> outputs.open(index + 1, parsed.replace()));
       return;
     }
     try (OutputStream stream = new LazyFileOutputStream(output)) {
       renderer.renderAll(jobs, parsed.options(), stream);
     }
-  }
-
-  /** 出力.pdf → 出力-001.pdf。 */
-  private static Path numbered(Path output, int number) {
-    String name = output.getFileName().toString();
-    int dot = name.lastIndexOf('.');
-    String stem = dot < 0 ? name : name.substring(0, dot);
-    String extension = dot < 0 ? ".pdf" : name.substring(dot);
-    return output.resolveSibling(String.format(Locale.ROOT, "%s-%03d%s", stem, number, extension));
   }
 }
