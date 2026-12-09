@@ -1,7 +1,7 @@
 import { findFittingSize } from '@paperloom/core';
 import { inject, onMounted, ref, watch, type Ref } from 'vue';
 import { isOverflowing } from '../diagnostics/measure-overflow.js';
-import { layoutInputsKey } from '../injection.js';
+import { inputsVersionKey } from '../injection.js';
 import { pt } from '../layout/css-units.js';
 
 /** 縮小するときの刻み（pt）。0.25pt の違いは印刷で見分けにくく、計測の回数も抑えられる。 */
@@ -26,12 +26,13 @@ export interface ShrinkOptions {
  * （文字の範囲ごとに分かれたWebフォントは、新しい文字を並べたときに読み込みが始まり、読み込むと文字幅が変わる）。
  * - 表示したとき
  * - 文字・大きさの上限と下限・縮小するかが変わったとき
- * - 文字の並びに関わる描画の入力（帳票定義・印字データ・書体など。PaperloomDocument が渡す）が変わったとき。
+ * - 描画の入力（帳票定義・印字データ・書体など。PaperloomDocument が変わった回数を渡す）が変わったとき。
+ *   印字データの中身をその場で書き換えたときも含む。
  *   部品は使い回されるので、枠の幅・書体・太さが変わっても、文字が同じなら上の条件では気づけない
  */
 export function useShrinkToFit(options: ShrinkOptions): Ref<number> {
   const fontPt = ref(options.maxPt());
-  const layoutInputs = inject(layoutInputsKey, () => undefined);
+  const inputsVersion = inject(inputsVersionKey, () => 0);
 
   function fit(): void {
     if (!options.isEnabled()) {
@@ -65,7 +66,7 @@ export function useShrinkToFit(options: ShrinkOptions): Ref<number> {
 
   onMounted(fitAfterFonts);
   watch(
-    [options.text, options.maxPt, options.minPt, options.isEnabled, layoutInputs],
+    [options.text, options.maxPt, options.minPt, options.isEnabled, inputsVersion],
     fitAfterFonts,
     { flush: 'post' },
   );

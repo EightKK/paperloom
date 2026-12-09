@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { mount, type VueWrapper } from '@vue/test-utils';
-import { validateDefinition, type FormDefinition, type Issue } from '@paperloom/core';
+import {
+  validateDefinition,
+  type FormData,
+  type FormDefinition,
+  type Issue,
+} from '@paperloom/core';
+import { reactive } from 'vue';
 import { PaperloomDocument } from '../src/index.js';
 import { copy, fixedRowsDefinition, labelDefinition, settle } from './helpers.js';
 
@@ -137,6 +143,22 @@ describe('fit: shrink の計算し直し', () => {
     // ほかの部品の値で、この文字の枠が半分（20mm 相当）になった。
     boxScale = 0.5;
     await wrapper.setProps({ records: [{ values: { code: 'ABCDEFGHIJ', quantity: 1 } }] });
+    await settle();
+    expect(fontSizeOf(wrapper)).toBe('5.5pt');
+  });
+
+  it('印字データをその場で書き換えて枠の幅が変わったら、この部品の文字が同じでも計算し直す', async () => {
+    const inPlace: FormData[] = reactive([{ values: { code: 'ABCDEFGHIJ' } }]);
+    wrapper = mount(PaperloomDocument, {
+      props: { definition: shrinkLabel(40), records: inPlace },
+      attachTo: document.body,
+    });
+    await settle();
+    expect(fontSizeOf(wrapper)).toBe('10pt');
+
+    // 配列は同じまま、ほかの部品の値を書き換えて、この文字の枠が半分（20mm 相当）になった。
+    boxScale = 0.5;
+    inPlace[0]!.values!.quantity = 1;
     await settle();
     expect(fontSizeOf(wrapper)).toBe('5.5pt');
   });
