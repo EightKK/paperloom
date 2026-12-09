@@ -102,7 +102,7 @@ Paperloom の開発で守る決まりごとをまとめます。人もAIも、�
 | `render.*`    | 描画したときに分かる問題（文字が枠からはみ出す、バーコードにできない値など）                     |
 | `lint.*`      | 形式としては正しいが、印刷して困りやすい書き方（点検。`validate --lint` のときだけ、警告で出す） |
 
-- `render.*` は、ブラウザが描いた画面の診断で知らせます。描けなかった部品（バーコードにできない値・読めない画像）は、Java の描画も同じ code・path・message で知らせます（[ADR 0006](adr/0006-java-render-diagnostics.md)）。
+- `render.*` は、ブラウザが描いた画面の診断で知らせます。描けなかった部品（バーコードにできない値・読めない画像）と、大きさの決まった帳票で描ける領域からはみ出した部品（`render.page_overflow`）は、Java の描画も同じ code・path・message で知らせます（[ADR 0006](adr/0006-java-render-diagnostics.md)）。
 
 ## 8. テスト
 

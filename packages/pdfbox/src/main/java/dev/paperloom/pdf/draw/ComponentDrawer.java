@@ -43,10 +43,12 @@ public final class ComponentDrawer {
 
   /**
    * 位置と大きさを決めた部品を描く。回す部品（rotateDeg）は、枠の中央を中心に回して描く。
+   * 大きさの決まった帳票では、枠が描ける領域からはみ出していないかも確かめる（{@link PageBounds}）。
    *
    * @param path 部品の場所（/body/children/0 など）
    */
   public static void draw(JsonObject component, String path, Rect rect, DrawContext context) {
+    context.checkPageBounds(path, rect);
     int rotation = (int) component.number("rotateDeg", Defaults.ROTATE_DEG);
     if (rotation == 0) {
       drawUnrotated(component, path, rect, context);

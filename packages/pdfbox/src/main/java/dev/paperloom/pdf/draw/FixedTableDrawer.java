@@ -49,6 +49,7 @@ final class FixedTableDrawer {
             table.number("yMm"),
             columnXs[columns.size()],
             headerHeight + rowHeight * context.rowsPerPage());
+    context.checkPageBounds(path, area);
     if (table.has("headerFill") && headerHeight > 0) {
       context.canvas().fillRect(area.withHeight(headerHeight), table.string("headerFill"));
     }

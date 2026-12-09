@@ -8,6 +8,7 @@ import dev.paperloom.pdf.draw.ComponentPaths;
 import dev.paperloom.pdf.draw.DrawContext;
 import dev.paperloom.pdf.draw.FlowDrawer;
 import dev.paperloom.pdf.draw.ImageStore;
+import dev.paperloom.pdf.draw.PageBounds;
 import dev.paperloom.pdf.draw.Rect;
 import dev.paperloom.pdf.draw.SheetDecorations;
 import dev.paperloom.pdf.json.JsonObject;
@@ -84,11 +85,11 @@ final class PageDrawer {
                   LabelGrid grid = LabelGrid.of(definition.pagination());
                   for (RenderPage.RenderLabel label : page.labels()) {
                     Rect area = new Rect(margin + label.xMm(), margin + label.yMm(), grid.labelWidthMm(), grid.labelHeightMm());
-                    drawBody(definition, label.scope(), area, canvas);
+                    drawBody(definition, label.scope(), new PageBounds(area, true), canvas);
                   }
                 } else {
                   Rect area = new Rect(margin, margin, paper.contentWidthMm(), paper.contentHeightMm());
-                  drawBody(definition, page.scope(), area, canvas);
+                  drawBody(definition, page.scope(), new PageBounds(area, false), canvas);
                 }
               });
         });
@@ -170,15 +171,23 @@ final class PageDrawer {
     SheetDecorations.background(background, new Rect(0, 0, paper.widthMm(), paper.heightMm()), context);
   }
 
-  /** 帳票の本体（box）を、描ける領域（ラベルなら1枚分）に描く。はみ出しは切る。透かしは本体の上に重ねる。 */
-  private void drawBody(FormDefinition definition, RenderScope scope, Rect area, Canvas canvas) {
+  /**
+   * 帳票の本体（box）を、描ける領域（ラベルなら1枚分）に描く。はみ出しは切り、はみ出した部品を知らせる
+   * （render.page_overflow）。透かしは本体の上に重ねる。
+   *
+   * @param bounds 描ける領域（ラベルなら1枚分）
+   */
+  private void drawBody(FormDefinition definition, RenderScope scope, PageBounds bounds, Canvas canvas) {
     JsonObject body = definition.body();
+    Rect area = bounds.area();
     DrawContext context = contexts.page(definition, scope, canvas);
     if (Conditions.isVisible(body, scope)) {
+      DrawContext bodyContext = context.withPageBounds(bounds);
       canvas.save();
       canvas.clip(area);
-      ComponentDrawer.draw(body, ComponentPaths.BODY, area, context);
+      ComponentDrawer.draw(body, ComponentPaths.BODY, area, bodyContext);
       canvas.restore();
+      bounds.report(bodyContext);
     }
     JsonObject watermark = definition.watermark();
     if (watermark != null) {

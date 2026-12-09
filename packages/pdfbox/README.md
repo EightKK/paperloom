@@ -251,12 +251,14 @@ issues.forEach(issue -> log.warn(issue.toString()));
 | `recordIndex()` | 何件目の印字データか（0 から。印字データの検証結果の場所 `/件の番号` と同じ）。`renderEach` でも分ける前の一覧での位置      |
 | `pageNumber()`  | 出力した PDF の何ページ目か（1 から）。`renderEach` では分けた PDF ごとに数える                                             |
 
-| code の例                 | 内容                                                                         |
-| ------------------------- | ---------------------------------------------------------------------------- |
-| `render.barcode_invalid`  | バーコードにできない値・空の値、`moduleMm` では枠に収まらない                |
-| `render.asset_missing`    | 画像（`image`・下地）を読めない。パスの形が誤っている値も含む                |
-| `layout.not_allowed_here` | 置けない場所の部品（`stack` の中の `line` など）。検証を止めて描いたときだけ |
+| code の例                 | 内容                                                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `render.barcode_invalid`  | バーコードにできない値・空の値、`moduleMm` では枠に収まらない                                                |
+| `render.asset_missing`    | 画像（`image`・下地）を読めない。パスの形が誤っている値も含む                                                |
+| `layout.not_allowed_here` | 置けない場所の部品（`stack` の中の `line` など）。検証を止めて描いたときだけ                                 |
+| `render.page_overflow`    | 大きさの決まった帳票で、部品が描ける領域（`labelSheet` ではラベル1面）からはみ出す。はみ出した部分は描かない |
 
+- `render.page_overflow` の場所は、はみ出した部品のうちいちばん内側の部品です（ブラウザの診断と同じ）。`single`・`fixedRows`・`labelSheet` で確かめ、`flow` では確かめません。
 - 同じ件の同じ部品の同じ問題は、複写式の部や固定行数の帳票のページが変わっても1件にまとめます。件が違えば別に知らせます。
 - 文字のはみ出し（`render.text_overflow`）と、row の幅からのはみ出し（`render.row_overflow`）は、Java では知らせません。ブラウザの描画（`render-check`）で確かめます。
 
