@@ -40,14 +40,27 @@ public class FormCatalog {
     throw new NoSuchElementException("帳票「" + id + "」は一覧（catalog.json）にありません");
   }
 
-  /** 帳票定義を読む。version が null なら業務で使う版（publishedVersion）。 */
+  /**
+   * 帳票定義を読む。version が null なら業務で使う版（publishedVersion）。
+   *
+   * @throws IllegalStateException 定義の id・version が一覧と食い違うとき（ApiErrors が 409 にする。
+   *     リクエストの指定の誤りではなく、サーバ側の一覧と定義の不整合なので、400 や 404 にはしない）
+   */
   public Resolved definition(String id, Integer version) {
     Form form = form(id);
     int wanted = version == null ? form.publishedVersion() : version;
     for (JsonObject entry : form.json().objects("versions")) {
       if (entry.integer("version", 0) == wanted) {
         String file = entry.string("file");
-        return new Resolved(id, wanted, form.title(), file, DefinitionLoader.load(inside(file)));
+        FormDefinition definition = DefinitionLoader.load(inside(file));
+        // 版を上げたのに定義の version を直し忘れた、別の帳票のファイルを指した、といった一覧の誤りを
+        // 黙って別の帳票・版として使わないよう、派生定義を重ねたあとの id と version を一覧と突き合わせる。
+        if (!definition.id().equals(id) || definition.version() != wanted) {
+          throw new IllegalStateException(
+              "一覧（catalog.json）では「" + id + "」の第" + wanted + "版ですが、" + file
+                  + " の中身は「" + definition.id() + "」の第" + definition.version() + "版です");
+        }
+        return new Resolved(id, wanted, form.title(), file, definition);
       }
     }
     throw new NoSuchElementException("帳票「" + id + "」の第" + wanted + "版は一覧にありません");
