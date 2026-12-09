@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "tallTableRowTwoTier",
+  "version": 1,
+  "title": "1ページより高い2段の明細",
+  "description": "2段の明細（ADR 0005）の下段の備考に ROW001〜ROW120 の印を1行ずつ書いた表。No. は上下2段をつないだ欄。1ページより高い1件の続きを、ブラウザと Java が同じページに描くかを確かめる",
+  "paper": {
+    "widthMm": 100,
+    "heightMm": 200,
+    "marginMm": 4
+  },
+  "pagination": {
+    "mode": "flow"
+  },
+  "inputs": {
+    "lists": {
+      "items": {
+        "label": "明細",
+        "fields": {
+          "no": {
+            "type": "string",
+            "label": "No."
+          },
+          "name": {
+            "type": "string",
+            "label": "品名"
+          },
+          "remarks": {
+            "type": "string",
+            "label": "備考"
+          }
+        }
+      }
+    }
+  },
+  "body": {
+    "type": "stack",
+    "children": [
+      {
+        "type": "table",
+        "source": "items",
+        "columns": [
+          {
+            "header": "No.",
+            "field": "no",
+            "weight": 1
+          },
+          {
+            "header": "品名",
+            "field": "name",
+            "weight": 3,
+            "lower": {
+              "header": "備考",
+              "field": "remarks"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

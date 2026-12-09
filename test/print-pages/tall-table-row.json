@@ -1,0 +1,45 @@
+{
+  "$schema": "../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "tallTableRow",
+  "version": 1,
+  "title": "1ページより高い表の行",
+  "description": "1件の備考に ROW001〜ROW120 の印を1行ずつ書いた、1列の表。1ページより高い行の続きを、ブラウザと Java が同じページに描くかを確かめる",
+  "paper": {
+    "widthMm": 100,
+    "heightMm": 200,
+    "marginMm": 4
+  },
+  "pagination": {
+    "mode": "flow"
+  },
+  "inputs": {
+    "lists": {
+      "items": {
+        "label": "明細",
+        "fields": {
+          "remarks": {
+            "type": "string",
+            "label": "備考"
+          }
+        }
+      }
+    }
+  },
+  "body": {
+    "type": "stack",
+    "children": [
+      {
+        "type": "table",
+        "source": "items",
+        "columns": [
+          {
+            "header": "備考",
+            "field": "remarks",
+            "weight": 1
+          }
+        ]
+      }
+    ]
+  }
+}
