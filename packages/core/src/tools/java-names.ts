@@ -13,10 +13,13 @@ const JAVA_KEYWORDS: readonly string[] = (
 /**
  * record の部品に使えない名前。Java の予約語と、文脈で意味を持つ名前（record・var・yield）と、Object のメソッドと
  * 同じ名前（部品のアクセサが Object のメソッドと重なるので、Java の仕様で禁止されている。JLS 8.10.1）。
+ * java は、生成するコードが java.util.List.of() と書くときに、パッケージの名前でなく部品と読まれないよう避ける。
  */
 export const JAVA_RESERVED: ReadonlySet<string> = new Set([
   ...JAVA_KEYWORDS,
-  ...'record var yield clone finalize getClass hashCode notify notifyAll toString wait'.split(' '),
+  ...'record var yield java clone finalize getClass hashCode notify notifyAll toString wait'.split(
+    ' ',
+  ),
 ]);
 
 const PACKAGE_KEYWORDS: ReadonlySet<string> = new Set(JAVA_KEYWORDS);
