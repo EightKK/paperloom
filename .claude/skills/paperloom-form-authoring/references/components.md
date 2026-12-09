@@ -93,6 +93,8 @@ Every component accepts `when?` (see "Conditional display" below).
 
 **row**: `gapMm? = 0`, `verticalAlign?: top | middle | bottom | stretch = top`, `children[]`.
 
+`heightMm` on a stack or row does not shrink its children: children that do not fit spill out of it, overlap what follows and are cut at the paper edge (in both renderers). Validation reports `layout.out_of_bounds` at the stack when the children's heights plus `gapMm` between them exceed its `heightMm`, and at the row when a child is taller than the row. It counts only heights fixed by the definition (`heightMm`, and a `rule`'s `thicknessMm`); a stack with a child whose height depends on the data (text or table without `heightMm`) is not checked, and stack children with `when` are not counted because they may be hidden. Size a fixed-height stack as the sum of its children plus `gapMm × (n − 1)`.
+
 **text**: exactly one of `text` (fixed wording) or `field` (a reference).
 
 - `format?`, `prefix?`, `suffix?`, `emptyText? = ""`. These apply only to `field`. When the value is empty, prefix and suffix are dropped and `emptyText` is shown.

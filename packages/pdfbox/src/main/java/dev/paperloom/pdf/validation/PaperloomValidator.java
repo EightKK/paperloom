@@ -70,6 +70,7 @@ public final class PaperloomValidator {
     issues.addAll(LabelSheetRule.check(root));
     issues.addAll(PlacementRule.check(visits));
     issues.addAll(BoundsRule.check(root, visits));
+    issues.addAll(FlexHeightRule.check(visits));
     issues.addAll(ReferenceRule.check(root, visits));
     issues.addAll(DuplicateIdRule.check(visits));
     issues.addAll(ConditionRule.check(root, visits));
