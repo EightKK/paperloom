@@ -72,8 +72,19 @@ public final class JsonObject {
     return has(key) ? number(key) : null;
   }
 
+  /**
+   * 整数。int の範囲を超える値は、(int) で黙って丸めると別の値（4294967297 が 1）になるので例外にする。
+   * 定義の検証（JSON Schema）が範囲を確かめてから読むので、ここへ来るのは呼び出し方の誤り。
+   */
   public int integer(String key, int fallback) {
-    return has(key) ? (int) Math.round(number(key)) : fallback;
+    if (!has(key)) {
+      return fallback;
+    }
+    long rounded = Math.round(number(key));
+    if (rounded < Integer.MIN_VALUE || rounded > Integer.MAX_VALUE) {
+      throw new IllegalArgumentException("「" + key + "」は int の範囲を超えています: " + rounded);
+    }
+    return (int) rounded;
   }
 
   public boolean bool(String key, boolean fallback) {

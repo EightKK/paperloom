@@ -2238,6 +2238,28 @@
           "message": "date の書式を number の値に使っています。値がそのまま表示されることがあります"
         }
       ]
+    },
+    {
+      "name": "帳票の版が Java の int を超える（4294967297 は Java で 1 に丸まるので認めない）",
+      "base": "single",
+      "with": {
+        "version": 4294967297
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/version"
+        }
+      ]
+    },
+    {
+      "name": "帳票の版は int の最大（2147483647）まで書ける",
+      "base": "single",
+      "with": {
+        "version": 2147483647
+      },
+      "issues": []
     }
   ]
 }

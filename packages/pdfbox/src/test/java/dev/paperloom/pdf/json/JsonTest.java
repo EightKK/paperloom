@@ -78,4 +78,13 @@ class JsonTest {
     Files.writeString(file, "[{}]\r\n\r\n");
     assertEquals(List.of(Map.of()), Json.read(file));
   }
+
+  @Test
+  void int_の範囲を超える整数は黙って丸めずに例外にする() {
+    JsonObject object = JsonObject.of(Json.parse("{\"ok\":2147483647,\"over\":4294967297,\"under\":-2147483649}"));
+    assertEquals(Integer.MAX_VALUE, object.integer("ok", 0));
+    assertEquals(7, object.integer("none", 7));
+    assertThrows(IllegalArgumentException.class, () -> object.integer("over", 0));
+    assertThrows(IllegalArgumentException.class, () -> object.integer("under", 0));
+  }
 }

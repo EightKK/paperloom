@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { identifierSchema } from './primitives.js';
+import { identifierSchema, MAX_VERSION } from './primitives.js';
 
 /**
  * 帳票の一覧（カタログ）。帳票ごとに、公開中の版と、置いてある版のファイルを持つ。
@@ -16,7 +16,7 @@ const definitionPathSchema = z
 
 export const catalogVersionSchema = z
   .object({
-    version: z.number().int().min(1).describe('帳票の版'),
+    version: z.number().int().min(1).max(MAX_VERSION).describe('帳票の版'),
     file: definitionPathSchema.describe('帳票定義のファイル'),
     note: z.string().optional().describe('変更内容のメモ'),
   })
@@ -37,7 +37,7 @@ export const catalogFormSchema = z
   .object({
     id: identifierSchema.describe('帳票の識別子。帳票定義の id と同じにする'),
     title: z.string().min(1).describe('帳票の名前。一覧の画面に表示する'),
-    publishedVersion: z.number().int().min(1).describe('業務で使う版'),
+    publishedVersion: z.number().int().min(1).max(MAX_VERSION).describe('業務で使う版'),
     versions: z
       .array(catalogVersionSchema)
       .min(1)
