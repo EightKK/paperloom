@@ -137,6 +137,15 @@ Paperloom の開発で守る決まりごとをまとめます。人もAIも、�
 
 ライブラリを1つのファイルにまとめて配るもの（SKILL に同梱する検証スクリプト）には、MIT などの条件に従って、まとめたライブラリの著作権表示と許諾の文を含めます。`npm run build:skill` がパッケージの LICENSE とソースの注釈の著作権表示をファイルの末尾に書き足し、`test/skill.test.ts` で確かめています。
 
+配るもの（npm のパッケージと Java の JAR）には、プロジェクトの LICENSE を含めます。
+
+| 配るもの                            | LICENSE の入れ方                                                                                                   | 確かめるもの                                              |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| `@paperloom/core`・`@paperloom/vue` | npm はパッケージのフォルダの LICENSE しか入れないので、ルートの LICENSE の写しを各パッケージに置く（手で変えない） | `test/package-license.test.ts`（`npm pack --dry-run`）    |
+| `paperloom-pdfbox` の JAR           | `pom.xml` の resources で `LICENSE` と `THIRD-PARTY-NOTICES.md`（移植した部分の表示）を `META-INF` に入れる        | `LicenseResourcesTest`（`META-INF` をクラスパスから読む） |
+
+`@paperloom/vue` は `vue` と `@paperloom/core` をまとめず（external）、第三者のコードを含みません。第三者のコードをまとめる場合は、その表示も配ります。
+
 ## 11. セキュリティ
 
 帳票定義と印字データは、外部から差し替えられる信頼できないデータとして扱います。
