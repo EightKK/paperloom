@@ -83,10 +83,17 @@
    * 白紙のページが挟まることがある。わずかに低くして防ぐ（Chrome で確認した値）。
    * 低くした分で下端の部品（罫線・ラベルの枠など）が欠けないよう、切り抜く範囲は描ける領域の全体にする。
    * overflow: hidden だと箱の高さで切れるので、はみ出しは見せたうえで clip-path で切る。
+   *
+   * 描ける領域からはみ出した部品（診断の render.page_overflow）は、Java の PDF と同じく用紙の端で切る。
+   * 何もしないと、はみ出しが次のページを作り、1件1枚の発行で枚数が件数と合わなくなる。layout の封じ込めで
+   * はみ出しを用紙の大きさの計算に含めず（ページを作らない）、size の封じ込めで中身をページの境で分けない
+   * （分けると、境にかかった行が次のページへ送られ、その用紙では描かれない）。どちらも Chrome で確かめた。
+   * overflow: clip と overflow-clip-margin でも同じ印刷になるが、当たり判定が箱の高さで切れるので使わない。
    */
   .pl-sheet--paged > .pl-sheet__content {
     height: calc(var(--pl-content-height) - var(--pl-print-safety, 0.3mm));
     overflow: visible;
+    contain: size layout;
     clip-path: inset(0 0 calc(-1 * var(--pl-print-safety, 0.3mm)) 0);
   }
 
