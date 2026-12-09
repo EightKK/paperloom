@@ -1,0 +1,93 @@
+# 変更ごとに、TypeScript の検査（npm run check）と Java のビルドとテスト（mvn verify）を回す。
+# 書体と JDK が揃わないと一部のテストはスキップされて合格に見えるため、書体を取得し、スキップが0件であることも確かめる。
+# 手動で実行したとき（workflow_dispatch）だけ、リリース前の確認としてブラウザと Java の全帳票の比較と印刷のページ数も確かめる。
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typescript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      # 型の生成（generate-types）のテストが、生成した Java を javac でコンパイルするため。
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      # 書体にある文字の表（font-coverage）のテストが、TTF から作り直して比べるため。
+      - name: 書体を取得する
+        run: sh packages/pdfbox/scripts/download-fonts.sh fonts
+      - run: npm ci
+      - run: npm run check
+      - name: スキップされたテストがないことを確かめる
+        run: |
+          npx vitest run --reporter=json --outputFile=vitest-report.json > /dev/null
+          node -e '
+            const report = JSON.parse(require("fs").readFileSync("vitest-report.json", "utf8"));
+            const skipped = report.numPendingTests + report.numTodoTests;
+            console.log(`テスト ${report.numTotalTests} 件、スキップ ${skipped} 件`);
+            if (skipped > 0) process.exit(1);
+          '
+
+  java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      # 書体があるときだけ、作例の PDF を作るテストが動く（PAPERLOOM_FONTS）。
+      - name: 書体を取得する
+        run: sh packages/pdfbox/scripts/download-fonts.sh fonts
+      - run: mvn -B verify
+        env:
+          PAPERLOOM_FONTS: ${{ github.workspace }}/fonts
+      - name: スキップされたテストがないことを確かめる
+        run: |
+          skipped=$(find . -path '*/target/surefire-reports/TEST-*.xml' -exec grep -ho '<testsuite [^>]*' {} + \
+            | sed -n 's/.* skipped="\([0-9]*\)".*/\1/p' | awk '{ total += $1 } END { print total + 0 }')
+          echo "スキップ ${skipped} 件"
+          test "$skipped" -eq 0
+
+  # リリース前の確認。全帳票をブラウザと Java で PDF にして比べ、印刷したときのページ数を確かめる（時間がかかるので手動のときだけ）。
+  renderers:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      # compare-renderers は PDF を画像にするのに pdftoppm を使う。
+      - name: pdftoppm を入れる
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: 書体を取得する
+        run: sh packages/pdfbox/scripts/download-fonts.sh fonts
+      - run: npm ci
+      - run: npm run build
+      - run: npm run print-check
+      - run: npm run compare-renderers
