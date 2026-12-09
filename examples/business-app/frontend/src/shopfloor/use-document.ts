@@ -36,7 +36,10 @@ async function fetchDocument(
   const data = await getJson<DocumentData>(
     doc === 'traveler' ? `${base}/traveler` : `${base}/instruction?op=${op}`,
   );
-  const definition = await loadDefinitionFile(data.definitionFile);
+  const definition = await loadDefinitionFile(data.definitionFile, {
+    id: data.formId,
+    version: data.version,
+  });
   return { data, definition, checked: checkRecords(definition, data.records) };
 }
 
