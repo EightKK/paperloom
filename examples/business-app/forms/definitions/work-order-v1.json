@@ -4,7 +4,7 @@
   "id": "workOrder",
   "version": 1,
   "title": "製造指図書（白黒・高コントラスト）",
-  "description": "製造指図書（A4 横）。白黒の高コントラストで、優先度と安全の注意だけを黄色にする。工程は1ページ10行。作業者・時刻・数量・検印は現場で手書きする空欄で、確認欄は空のとき ☐ を出す（emptyText）。実績入力の列は工程ごとのバーコード（列の barcode）、特急の帯は優先度が 1 のときだけ出す（when）。",
+  "description": "製造指図書（A4 横）。白黒の高コントラストで、優先度と安全の注意だけを黄色にする。工程は1ページ10行。作業者・時刻・数量・検印は現場で手書きする空欄で、確認欄は空のとき □ を出す（emptyText）。実績入力の列は工程ごとのバーコード（列の barcode）、特急の帯は優先度が 1 のときだけ出す（when）。",
   "paper": {
     "widthMm": 297,
     "heightMm": 210,
@@ -121,7 +121,7 @@
           },
           "checked": {
             "type": "string",
-            "label": "確認（空欄なら ☐）"
+            "label": "確認（空欄なら □）"
           },
           "opBarcode": {
             "type": "string",
@@ -685,7 +685,7 @@
             "field": "checked",
             "widthMm": 12,
             "align": "center",
-            "emptyText": "☐"
+            "emptyText": "□"
           },
           {
             "header": "実績入力",

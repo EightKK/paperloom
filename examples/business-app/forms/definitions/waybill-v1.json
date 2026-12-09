@@ -137,8 +137,8 @@
     "cool": {
       "type": "map",
       "entries": {
-        "chilled": "❄ 冷蔵",
-        "frozen": "❄ 冷凍"
+        "chilled": "＊ 冷蔵",
+        "frozen": "＊ 冷凍"
       },
       "fallback": ""
     },
