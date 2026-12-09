@@ -7,10 +7,14 @@ import dev.paperloom.pdf.definition.FormData;
 import dev.paperloom.pdf.definition.FormDefinition;
 import dev.paperloom.pdf.validation.ContentTargets.BarcodeTarget;
 import dev.paperloom.pdf.validation.ContentTargets.Source;
+import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.validation.ContentTargets.TextTarget;
+import dev.paperloom.pdf.validation.ContentTargets.TextUse;
 import dev.paperloom.pdf.values.ScalarValues;
 import dev.paperloom.pdf.values.ValueFormatter;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -20,7 +24,7 @@ import java.util.Set;
  *
  * <ul>
  *   <li>data.barcode_invalid：バーコードにする値が、その種類のバーコードにできない（qrcode・datamatrix・pdf417 は確かめない）
- *   <li>data.unsupported_character：値の文字が、その値を描く部品の書体にない
+ *   <li>data.unsupported_character：値を印字する文字（部品の書式・前後の文言を当てたもの）が、その部品の書体にない
  * </ul>
  *
  * どちらも警告。あわせて、画像（image の field）の値が画像の相対パスの形でなければ data.invalid_asset_path（エラー）。
@@ -34,12 +38,13 @@ final class RecordContent {
    */
   private static final Set<String> CAPACITY_ONLY = Set.of("qrcode", "datamatrix", "pdf417");
 
-  private final FormDefinition definition;
   private final ContentTargets targets;
+  /** 帳票定義の formats。FormDefinition.formats() は呼ぶたびに作るので、印字データの値ごとに作らないよう1回だけ読む。 */
+  private final Map<String, JsonObject> formats;
 
   RecordContent(FormDefinition definition) {
-    this.definition = definition;
     this.targets = new ContentTargets(definition.json());
+    this.formats = definition.formats();
   }
 
   /** 1件の印字データについて、画像・バーコード・文字の問題を、この順で返す。 */
@@ -57,7 +62,7 @@ final class RecordContent {
     }
     for (TextTarget target : targets.texts()) {
       for (Located located : valuesAt(target.source(), data, basePath)) {
-        checkCharacters(target.fonts(), located, issues);
+        checkCharacters(target.uses(), located, issues);
       }
     }
     return issues;
@@ -94,7 +99,7 @@ final class RecordContent {
     String text =
         target.source().list() == null
             ? ScalarValues.toStringOrEmpty(located.value())
-            : ValueFormatter.formatOnly(located.value(), target.format(), definition.formats());
+            : ValueFormatter.formatOnly(located.value(), target.format(), formats);
     if (text.isEmpty() || CAPACITY_ONLY.contains(target.symbology())) {
       return;
     }
@@ -109,24 +114,37 @@ final class RecordContent {
     }
   }
 
-  private static void checkCharacters(List<String> fonts, Located located, List<Issue> issues) {
-    if (!(located.value() instanceof String text)) {
-      return;
-    }
+  /**
+   * 印字する文字に、書体にない文字があるか。値そのものではなく、描画と同じ ValueFormatter で描き方ごとに文字にしたもの
+   * （書式を当て、前後の文言を付け、値が空なら emptyText）を確かめる。map で書体にない文字に変わる値・数値の書式の記号・
+   * 前後の文言の文字は印字されるので知らせ、map で別の文字に変わる値の文字は印字されないので知らせない。
+   * 1つの値を描き方の違う部品で描いても、知らせるのは値ごとに1件（書体ごとの理由を並べる）。
+   */
+  private void checkCharacters(List<TextUse> uses, Located located, List<Issue> issues) {
     List<String> reasons = new ArrayList<>();
-    for (String font : fonts) {
-      List<String> missing = FontCoverage.unsupportedCharacters(font, text);
+    missingCharactersByFont(uses, located.value()).forEach((font, missing) -> {
       if (!missing.isEmpty()) {
-        reasons.add(FontCoverage.describe(font, missing));
+        reasons.add(FontCoverage.describe(font, List.copyOf(missing)));
       }
-    }
+    });
     if (!reasons.isEmpty()) {
       issues.add(
           Issue.warning(
               "data.unsupported_character",
               located.path(),
               String.join("。", reasons)
-                  + "。ブラウザでは端末にある別の書体で描き、Java の PDF では読み込んだ他の書体にあればその字形で描き、なければ描きません（幅だけ空けます）。見た目が変わるか文字が欠けるので、字形の近い文字に置き換えるか、その文字のある書体を選んでください"));
+                  + "。ブラウザでは端末にある別の書体で描き、Java の PDF では読み込んだ他の書体にあればその字形で描き、なければ描きません（幅だけ空けます）。見た目が変わるか文字が欠けるので、字形の近い文字に置き換えるか、その文字のある書体を選んでください。書式（map など）・prefix・suffix・emptyText から出た文字なら、帳票定義を直してください"));
     }
+  }
+
+  /** 描き方ごとに印字する文字のうち、書体にない文字。書体ごとにまとめる（書体の出てきた順、文字は重複なし）。 */
+  private Map<String, Set<String>> missingCharactersByFont(List<TextUse> uses, Object value) {
+    Map<String, Set<String>> missingByFont = new LinkedHashMap<>();
+    for (TextUse use : uses) {
+      missingByFont
+          .computeIfAbsent(use.font(), font -> new LinkedHashSet<>())
+          .addAll(FontCoverage.unsupportedCharacters(use.font(), use.printed(value, formats)));
+    }
+    return missingByFont;
   }
 }

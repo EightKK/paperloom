@@ -230,7 +230,7 @@ for (Issue issue : issues) {
 | `data.type_mismatch`                 | 印字データの値の型が `inputs` の型と違う                   |
 | `data.too_long`・`data.out_of_range` | `inputs` の上限・下限（`maxLength`・`min`・`max`）を超える |
 | `data.barcode_invalid`（警告）       | バーコードにできない値（GS1 のチェックデジットなど）       |
-| `data.unsupported_character`（警告） | 値の文字が、その値を描く部品の書体にない                   |
+| `data.unsupported_character`（警告） | 値を印字する文字が、その値を描く部品の書体にない           |
 
 検証済みのものを大量に描くときは、`PaperloomPdf.builder().validate(false)` で検証を止めると、その分だけ速くなります。
 
@@ -275,7 +275,7 @@ try {
 
 ### 書体にない文字
 
-帳票の書体にない文字（記号など）は、次の順に探したフォントで描きます。印字データの検証（`validate`・`validateRecords`）は、書体にない文字を `data.unsupported_character`（警告）で知らせます。
+帳票の書体にない文字（記号など）は、次の順に探したフォントで描きます。印字データの検証（`validate`・`validateRecords`）は、書体にない文字を `data.unsupported_character`（警告）で知らせます。値そのものではなく、描くときと同じく部品の書式（`format`）と前後の文言（`prefix`・`suffix`、値が空なら `emptyText`）を当てた、印字する文字で確かめます。
 
 1. `withFallback(Path)`・`withFallback(byte[])` で足したフォント（足した順）
 2. 読み込んだ他の書体。同じ系統（明朝かゴシックか）の書体を先に探す
