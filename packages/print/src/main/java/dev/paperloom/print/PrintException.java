@@ -1,0 +1,65 @@
+package dev.paperloom.print;
+
+/**
+ * プリンタへ送れなかった、またはプリンタが印刷を断った。
+ *
+ * <p>ネットワークとプリンタの都合で起きるので、呼び出し側は理由（{@link #reason()}）を見て、送り直すか、
+ * 利用者に知らせるかを決める。{@link #documentSent()} が true のときは、印刷されたかもしれないので、
+ * そのまま送り直すと二重に出るおそれがある（ラベルや伝票では、プリンタを確かめてから再発行する）。
+ */
+public final class PrintException extends RuntimeException {
+
+  /** 失敗の理由。 */
+  public enum Reason {
+    /** 接続できない（電源が入っていない、アドレスやポートの誤り、経路がない）。 */
+    UNREACHABLE,
+    /** 時間内に応答がない。 */
+    TIMEOUT,
+    /** 通信の途中で接続が切れた。 */
+    CONNECTION_LOST,
+    /** プリンタが一時的に受け付けない（混んでいる、受け付けを止めている）。時間をおけば送れる見込みがある。 */
+    BUSY,
+    /** プリンタが要求を断った（パスやキューの誤り、権限がない、など）。同じ要求を送り直しても通らない。 */
+    REJECTED,
+    /** プリンタがその文書の形式を印刷できない。 */
+    UNSUPPORTED_FORMAT,
+    /** 印刷の指定を、その送り方では伝えられない。または strict でプリンタが指定を守れない。 */
+    UNSUPPORTED_OPTION,
+    /** 応答を読めない（その送り方のプリンタではないポートにつないだ、など）。 */
+    INVALID_RESPONSE
+  }
+
+  private static final long serialVersionUID = 1L;
+  private final Reason reason;
+  private final boolean documentSent;
+
+  /**
+   * @param reason 理由
+   * @param documentSent 文書を送り始めた後の失敗か
+   * @param message 利用者や運用の担当者が読む説明（日本語）
+   * @param cause もとの例外。なければ null
+   */
+  public PrintException(Reason reason, boolean documentSent, String message, Throwable cause) {
+    super(message, cause);
+    this.reason = reason;
+    this.documentSent = documentSent;
+  }
+
+  /** 文書を送る前の失敗。 */
+  public PrintException(Reason reason, String message) {
+    this(reason, false, message, null);
+  }
+
+  /** 理由。 */
+  public Reason reason() {
+    return reason;
+  }
+
+  /**
+   * 文書を送り始めた後の失敗か。true なら、プリンタが文書の全部か一部を受け取っていて、印刷されたかもしれない。
+   * false なら、文書は送っていないので、印刷されていない。
+   */
+  public boolean documentSent() {
+    return documentSent;
+  }
+}

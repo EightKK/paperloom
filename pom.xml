@@ -6,7 +6,7 @@
 
   <!--
     Java の部分をまとめてビルドする（TypeScript の部分は package.json）。
-    リポジトリの最上位で mvn install すると、ライブラリ（packages/pdfbox）を作ってから、
+    リポジトリの最上位で mvn install すると、ライブラリ（packages/pdfbox・packages/print）を作ってから、
     それを使う業務アプリのサーバ（examples/business-app/backend）を作る。
   -->
   <groupId>dev.paperloom</groupId>
@@ -17,6 +17,7 @@
 
   <modules>
     <module>packages/pdfbox</module>
+    <module>packages/print</module>
     <module>examples/business-app/backend</module>
   </modules>
 </project>
