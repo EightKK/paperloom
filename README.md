@@ -128,7 +128,7 @@ function showIssues(issues: Issue[]): void {
 | 製造現場（英文）：Kanban Cards            | A4 8面のラベル用紙、種類ごとの帯の色、map の書式で選ぶ見出し、縦書きの番地、臨時かんばんの透かし               |
 | 製造現場（英文）：Shift Production Report | A4 横・固定行数、頁計・繰越と直の合計、休憩の行を件数から外す、条件で色を変える行と KPI、DRAFT の透かし        |
 
-帳票の見本だけなら、サーバなしで `npm run dev -w paperloom-example-business-app` で開けます。
+帳票の見本だけなら、サーバなしで `npm run dev -w paperloom-example-business-app` で開けます。公開用の見本（[https://eightkk.github.io/paperloom/](https://eightkk.github.io/paperloom/)）でも、ブラウザだけで帳票を描いて印刷できます。
 
 ## はじめ方
 
