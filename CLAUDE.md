@@ -1,6 +1,6 @@
 # Paperloom
 
-A library for issuing labels and business forms from line-of-business systems. Forms are defined as JSON and rendered by two renderers, TypeScript (Vue) and Java (PDFBox), which must produce the same result.
+A library for issuing labels and business forms from line-of-business systems. Forms are defined as JSON and rendered by two renderers, TypeScript (Vue) and Java (PDFBox), which must produce the same result. A separate Java library (`packages/print`) sends finished documents straight to network printers.
 
 ## Name
 
@@ -17,6 +17,7 @@ A library for issuing labels and business forms from line-of-business systems. F
 | Format                                | `npm run format`                                                                                          |
 | Java build and test                   | `mvn install` (set `PAPERLOOM_FONTS` to a font folder to also run the PDF tests)                          |
 | Java library only                     | `mvn -pl packages/pdfbox test`                                                                            |
+| Network printing library only         | `mvn -pl packages/print test` (uses fake printers inside the tests; no real printer needed)               |
 | Validate a form definition            | `npm run validate -- <definition.json> [data.json]` (after building core)                                 |
 | Lint a definition for printing        | `npm run validate -- <definition.json> --lint [--dpi 203] [--min-font-pt 6] [--monochrome]`               |
 | Generate worst-case sample data       | `npm run sample-data -- <definition.json> [data.json] --out <out.json>` (then `render-check` it)          |
@@ -55,6 +56,7 @@ The full rules are in [docs/development-standards.md](docs/development-standards
 - Errors in definitions or print data are returned as a list of `Issue`s, not thrown. `Issue` `code`s are public API; changing or removing one is a breaking change.
 - Never disable or weaken validation, tests or lint to make something pass. When fixing a bug, write a failing test that reproduces it first.
 - Never modify a published form definition version; create `<name>-v<N+1>.json` instead.
+- `packages/print` has no dependencies (JDK only) and knows nothing about form definitions. Printer addresses come from the application's configuration, never from definitions or print data. `PrintException.Reason` values are public API.
 
 ## Authoring form definitions
 
