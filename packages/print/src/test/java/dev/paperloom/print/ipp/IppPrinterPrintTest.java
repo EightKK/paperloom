@@ -32,8 +32,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 /** IppPrinter.print：テスト用のプリンタに届く要求と、応答から作る記録。 */
 class IppPrinterPrintTest {
 
+  /** 遅い CI でも時間切れにならない設定（Windows ではループバックの接続を断られるまでに 1〜2 秒かかる）。 */
   static final PrintSettings SETTINGS = PrintSettings.builder()
-      .connectTimeout(Duration.ofSeconds(2))
+      .connectTimeout(Duration.ofSeconds(10))
       .responseTimeout(Duration.ofSeconds(5))
       .build();
 

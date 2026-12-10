@@ -24,8 +24,9 @@ import org.junit.jupiter.api.Test;
 /** 待ち時間つきの接続。送り手の都合ではなく、相手の振る舞い（黙る・閉じる・少しずつ送る）で確かめる。 */
 class PrinterSocketTest {
 
+  /** 遅い CI でも時間切れにならない設定。時間切れを確かめるテストは、短い待ち時間をそれぞれ渡す。 */
   private static final PrintSettings FAST =
-      PrintSettings.builder().connectTimeout(Duration.ofSeconds(2)).responseTimeout(Duration.ofMillis(300)).build();
+      PrintSettings.builder().connectTimeout(Duration.ofSeconds(10)).responseTimeout(Duration.ofSeconds(5)).build();
 
   private ServerSocket server;
   private volatile Socket accepted;
@@ -74,7 +75,7 @@ class PrinterSocketTest {
   void 閉じた相手の1バイトは終わりとして区別できる() throws Exception {
     try (PrinterSocket socket = open()) {
       accept().close();
-      assertEquals(-1, socket.readByte(Duration.ofSeconds(2)));
+      assertEquals(-1, socket.readByte(Duration.ofSeconds(5)));
     }
   }
 
@@ -84,7 +85,7 @@ class PrinterSocketTest {
       OutputStream out = accept().getOutputStream();
       out.write(0xfe);
       out.flush();
-      assertEquals(0xfe, socket.readByte(Duration.ofSeconds(2)));
+      assertEquals(0xfe, socket.readByte(Duration.ofSeconds(5)));
     }
   }
 
@@ -108,7 +109,7 @@ class PrinterSocketTest {
   void 相手が閉じれば閉じるのを待つ処理はすぐ戻る() throws Exception {
     try (PrinterSocket socket = open()) {
       accept().close();
-      assertTrue(socket.awaitClose(Duration.ofSeconds(2)));
+      assertTrue(socket.awaitClose(Duration.ofSeconds(5)));
     }
   }
 
@@ -120,7 +121,7 @@ class PrinterSocketTest {
       socket.finishOutput();
       peer.setSoLinger(true, 0);
       peer.close();
-      assertThrows(IOException.class, () -> socket.awaitClose(Duration.ofSeconds(2)));
+      assertThrows(IOException.class, () -> socket.awaitClose(Duration.ofSeconds(5)));
     }
   }
 
@@ -132,7 +133,7 @@ class PrinterSocketTest {
       socket.finishOutput();
       assertEquals(3, peer.getInputStream().readAllBytes().length, "相手は送信の終わりまで読めた");
       peer.close();
-      assertTrue(socket.awaitClose(Duration.ofSeconds(2)));
+      assertTrue(socket.awaitClose(Duration.ofSeconds(5)));
     }
   }
 

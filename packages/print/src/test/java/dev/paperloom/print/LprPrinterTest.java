@@ -22,8 +22,16 @@ import org.junit.jupiter.params.provider.ValueSource;
 /** LPR（lpd://）の送信。RFC 1179 に従う偽のサーバ（127.0.0.1）で、送った命令とファイルを確かめる。 */
 class LprPrinterTest {
 
+  /**
+   * 成功や「断られた」を確かめるテストの設定。遅い CI でも時間切れにならないよう長く待つ（Windows ではループバックの
+   * 接続を断られるまでに 1〜2 秒かかる）。
+   */
   private static final PrintSettings FAST =
-      PrintSettings.builder().connectTimeout(Duration.ofSeconds(2)).responseTimeout(Duration.ofMillis(300)).build();
+      PrintSettings.builder().connectTimeout(Duration.ofSeconds(10)).responseTimeout(Duration.ofSeconds(5)).build();
+
+  /** 時間切れになることを確かめるテストの設定。テストを長く止めないよう、応答は短く待つ。 */
+  private static final PrintSettings SHORT_RESPONSE =
+      PrintSettings.builder().connectTimeout(Duration.ofSeconds(10)).responseTimeout(Duration.ofMillis(300)).build();
 
   private static final byte[] DATA = "%PDF-1.7 データ".getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
@@ -246,7 +254,8 @@ class LprPrinterTest {
 
   @Test
   void 確認が来なければ時間切れ() throws Exception {
-    NetworkPrinter printer = printerOf(new FakeLpdServer(FakeLpdServer.Fault.SILENT, FakeLpdServer.STEP_CONTROL_FILE));
+    server = new FakeLpdServer(FakeLpdServer.Fault.SILENT, FakeLpdServer.STEP_CONTROL_FILE);
+    NetworkPrinter printer = NetworkPrinter.of(server.uri("queue1"), SHORT_RESPONSE);
 
     PrintException error = failure(printer);
 
@@ -256,7 +265,8 @@ class LprPrinterTest {
 
   @Test
   void データの確認が来なければ時間切れで文書は送り始めている() throws Exception {
-    NetworkPrinter printer = printerOf(new FakeLpdServer(FakeLpdServer.Fault.SILENT, FakeLpdServer.STEP_DATA_FILE));
+    server = new FakeLpdServer(FakeLpdServer.Fault.SILENT, FakeLpdServer.STEP_DATA_FILE);
+    NetworkPrinter printer = NetworkPrinter.of(server.uri("queue1"), SHORT_RESPONSE);
 
     PrintException error = failure(printer);
 

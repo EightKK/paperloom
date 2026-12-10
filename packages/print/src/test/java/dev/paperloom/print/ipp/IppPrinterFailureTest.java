@@ -192,7 +192,7 @@ class IppPrinterFailureTest {
   void 応答しないプリンタは_TIMEOUT_で_Print_Job_なら文書を送った扱い() {
     fake.respond(request -> FakeIppPrinter.Reply.hang());
     IppPrinter slow = new IppPrinter(fake.address(), PrintSettings.builder()
-        .connectTimeout(Duration.ofSeconds(2))
+        .connectTimeout(Duration.ofSeconds(10))
         .responseTimeout(SHORT_RESPONSE_TIMEOUT)
         .build());
 

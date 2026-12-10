@@ -51,7 +51,7 @@ class IppsPrinterTest {
   static final long KEYTOOL_TIMEOUT_SECONDS = 60;
 
   static final PrintSettings DEFAULT_TLS = PrintSettings.builder()
-      .connectTimeout(Duration.ofSeconds(2))
+      .connectTimeout(Duration.ofSeconds(10))
       .responseTimeout(Duration.ofSeconds(5))
       .build();
 

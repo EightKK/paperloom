@@ -18,9 +18,22 @@ import org.junit.jupiter.params.provider.ValueSource;
 /** Raw（socket://）の送信。偽のプリンタ（127.0.0.1）で確かめる。 */
 class RawPrinterTest {
 
+  /**
+   * 遅い CI でも、成功や「断られた」が時間切れにならない設定（Windows ではループバックの接続を断られるまでに
+   * 1〜2 秒かかる）。閉じるのを待つ時間は、閉じないプリンタのテストを長く止めないよう短くする（待ち時間が
+   * 過ぎても成功なので、結果は変わらない）。
+   */
   private static final PrintSettings FAST =
       PrintSettings.builder()
-          .connectTimeout(Duration.ofSeconds(2))
+          .connectTimeout(Duration.ofSeconds(10))
+          .responseTimeout(Duration.ofSeconds(5))
+          .closeWait(Duration.ofMillis(200))
+          .build();
+
+  /** 受け取らないプリンタで時間切れになることを確かめる設定。 */
+  private static final PrintSettings SHORT_RESPONSE =
+      PrintSettings.builder()
+          .connectTimeout(Duration.ofSeconds(10))
           .responseTimeout(Duration.ofMillis(500))
           .closeWait(Duration.ofMillis(200))
           .build();
@@ -130,7 +143,8 @@ class RawPrinterTest {
   @Test
   void 受け取らないサーバへの書き込みは_時間内に諦めて文書を送り始めたことを伝える() throws Exception {
     // 受信バッファを小さくして、16 MiB が収まらないようにする。
-    NetworkPrinter printer = printerOf(new FakeRawPrinter(FakeRawPrinter.Behavior.IGNORE, 4096, 0));
+    fake = new FakeRawPrinter(FakeRawPrinter.Behavior.IGNORE, 4096, 0);
+    NetworkPrinter printer = NetworkPrinter.of(fake.uri(), SHORT_RESPONSE);
     byte[] data = new byte[16 * 1024 * 1024];
 
     long start = System.nanoTime();
