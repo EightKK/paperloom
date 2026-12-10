@@ -1,0 +1,262 @@
+package dev.paperloom.print.ipp;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.paperloom.print.IppPrinter;
+import dev.paperloom.print.PrintDocument;
+import dev.paperloom.print.PrintException;
+import dev.paperloom.print.PrintException.Reason;
+import dev.paperloom.print.PrintSettings;
+import dev.paperloom.print.PrinterAddress;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+/** IppPrinter の失敗：IPP の状態・HTTP の状態・通信の失敗を、理由と「文書を送ったか」に分ける。 */
+class IppPrinterFailureTest {
+
+  /** 応答しないプリンタを待つ時間。テストを長く止めないよう短くする。 */
+  static final Duration SHORT_RESPONSE_TIMEOUT = Duration.ofMillis(300);
+
+  FakeIppPrinter fake;
+  IppPrinter printer;
+
+  @BeforeEach
+  void start() throws IOException {
+    fake = FakeIppPrinter.start();
+    printer = new IppPrinter(fake.address(), IppPrinterPrintTest.SETTINGS);
+  }
+
+  @AfterEach
+  void stop() {
+    fake.close();
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "0x040A, client-error-document-format-not-supported, UNSUPPORTED_FORMAT",
+    "0x040B, client-error-attributes-or-values-not-supported, UNSUPPORTED_OPTION",
+    "0x040E, client-error-conflicting-attributes, UNSUPPORTED_OPTION",
+    "0x0502, server-error-service-unavailable, BUSY",
+    "0x0505, server-error-temporary-error, BUSY",
+    "0x0506, server-error-not-accepting-jobs, BUSY",
+    "0x0507, server-error-busy, BUSY",
+    "0x050B, server-error-too-many-jobs, BUSY",
+    "0x0400, client-error-bad-request, REJECTED",
+    "0x0401, client-error-forbidden, REJECTED",
+    "0x0402, client-error-not-authenticated, REJECTED",
+    "0x0403, client-error-not-authorized, REJECTED",
+    "0x0404, client-error-not-possible, REJECTED",
+    "0x0406, client-error-not-found, REJECTED",
+    "0x0407, client-error-gone, REJECTED",
+    "0x0500, server-error-internal-error, REJECTED",
+    "0x0501, server-error-operation-not-supported, REJECTED",
+    "0x04FF, client-error, REJECTED",
+  })
+  void IPP_の失敗の状態を理由に分け_文書は送っていない扱いにする(String code, String keyword, Reason reason) {
+    int status = Integer.decode(code);
+    fake.respond(request -> FakeIppPrinter.Reply.ipp(FakeIppPrinter.response(request, status)));
+
+    PrintException error = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
+
+    assertEquals(reason, error.reason());
+    assertFalse(error.documentSent());
+    assertTrue(error.getMessage().contains(keyword), error.getMessage());
+    assertTrue(error.getMessage().contains(String.format("0x%04X", status)), error.getMessage());
+  }
+
+  @Test
+  void 失敗の説明にプリンタの説明と対応していない指定を書く() {
+    fake.respond(request -> FakeIppPrinter.Reply.ipp(new IppMessage(request.version(),
+        IppStatus.CLIENT_ERROR_ATTRIBUTES_OR_VALUES_NOT_SUPPORTED, request.requestId(), List.of(
+            new IppGroup(IppTag.OPERATION_ATTRIBUTES, List.of(
+                IppAttribute.of("attributes-charset", IppValue.charset("utf-8")),
+                IppAttribute.of("attributes-natural-language", IppValue.naturalLanguage("en")),
+                IppAttribute.of("status-message",
+                    new IppValue.Text(IppTag.TEXT_WITHOUT_LANGUAGE, "sides is not supported")))),
+            new IppGroup(IppTag.UNSUPPORTED_ATTRIBUTES, List.of(
+                IppAttribute.of("sides", IppValue.keyword("two-sided-long-edge")),
+                IppAttribute.of("media-col", new IppValue.Raw(IppTag.UNSUPPORTED, new byte[0]))))))));
+
+    PrintException error = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
+
+    assertEquals(Reason.UNSUPPORTED_OPTION, error.reason());
+    assertTrue(error.getMessage().contains("sides is not supported"), error.getMessage());
+    assertTrue(error.getMessage().contains("sides, media-col"), error.getMessage());
+    assertTrue(error.getMessage().contains(fake.address().uri()), error.getMessage());
+  }
+
+  @Test
+  void 版_1_1_でも版に対応しなければ_REJECTED_で送り直しは1度だけ() {
+    fake.respond(request ->
+        FakeIppPrinter.Reply.ipp(FakeIppPrinter.response(request, IppStatus.SERVER_ERROR_VERSION_NOT_SUPPORTED)));
+
+    PrintException error = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
+
+    assertEquals(Reason.REJECTED, error.reason());
+    assertEquals(2, fake.received().size());
+  }
+
+  @Test
+  void 成功の応答にジョブの番号がなければ_INVALID_RESPONSE_で文書は送った扱い() {
+    PrintException error = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
+
+    assertEquals(Reason.INVALID_RESPONSE, error.reason());
+    assertTrue(error.documentSent());
+  }
+
+  @Test
+  void 認証を求める_HTTP_401_と_403_は_REJECTED() {
+    for (int status : new int[] {401, 403}) {
+      fake.respond(request -> FakeIppPrinter.Reply.http(status));
+
+      PrintException error = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
+
+      assertEquals(Reason.REJECTED, error.reason());
+      assertFalse(error.documentSent());
+      assertTrue(error.getMessage().contains("認証"), error.getMessage());
+    }
+  }
+
+  @Test
+  void パスのない_HTTP_404_は_REJECTED_で_URI_を示す() {
+    fake.respond(request -> FakeIppPrinter.Reply.http(404));
+
+    PrintException error = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
+
+    assertEquals(Reason.REJECTED, error.reason());
+    assertFalse(error.documentSent());
+    assertTrue(error.getMessage().contains(fake.address().uri()), error.getMessage());
+  }
+
+  @Test
+  void TLS_を求める_HTTP_426_は_REJECTED_で_ipps_を勧める() {
+    fake.respond(request -> FakeIppPrinter.Reply.http(426));
+
+    PrintException error = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
+
+    assertEquals(Reason.REJECTED, error.reason());
+    assertTrue(error.getMessage().contains("ipps://"), error.getMessage());
+  }
+
+  @Test
+  void HTTP_503_は_BUSY_で_ほかの状態は_INVALID_RESPONSE() {
+    fake.respond(request -> FakeIppPrinter.Reply.http(503));
+    PrintException busy = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
+    fake.respond(request -> FakeIppPrinter.Reply.http(500));
+    PrintException other = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
+
+    assertEquals(Reason.BUSY, busy.reason());
+    assertFalse(busy.documentSent());
+    assertEquals(Reason.INVALID_RESPONSE, other.reason());
+    assertTrue(other.getMessage().contains("500"), other.getMessage());
+  }
+
+  @Test
+  void 転送には従わない() {
+    fake.respond(request -> FakeIppPrinter.Reply.raw(
+        302, new byte[0], Map.of("Location", "http://127.0.0.1:" + fake.address().port() + "/other")));
+
+    PrintException error = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
+
+    assertEquals(Reason.INVALID_RESPONSE, error.reason());
+    assertEquals(List.of("/ipp/print"), fake.received().stream().map(FakeIppPrinter.Received::path).toList());
+  }
+
+  @Test
+  void 閉じたポートには_UNREACHABLE_で文書は送っていない() throws IOException {
+    int closedPort;
+    try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+      closedPort = socket.getLocalPort();
+    }
+    IppPrinter closed = new IppPrinter(
+        PrinterAddress.parse("ipp://127.0.0.1:" + closedPort + "/ipp/print"), IppPrinterPrintTest.SETTINGS);
+
+    PrintException error = assertThrows(PrintException.class, () -> closed.print(IppPrinterPrintTest.PDF));
+
+    assertEquals(Reason.UNREACHABLE, error.reason());
+    assertFalse(error.documentSent());
+  }
+
+  @Test
+  void 応答しないプリンタは_TIMEOUT_で_Print_Job_なら文書を送った扱い() {
+    fake.respond(request -> FakeIppPrinter.Reply.hang());
+    IppPrinter slow = new IppPrinter(fake.address(), PrintSettings.builder()
+        .connectTimeout(Duration.ofSeconds(2))
+        .responseTimeout(SHORT_RESPONSE_TIMEOUT)
+        .build());
+
+    PrintException print = assertThrows(PrintException.class, () -> slow.print(IppPrinterPrintTest.PDF));
+    PrintException status = assertThrows(PrintException.class, slow::status);
+
+    assertEquals(Reason.TIMEOUT, print.reason());
+    assertTrue(print.documentSent());
+    assertEquals(Reason.TIMEOUT, status.reason());
+    assertFalse(status.documentSent());
+  }
+
+  @Test
+  void IPP_でない本文は_INVALID_RESPONSE() {
+    fake.respond(request -> FakeIppPrinter.Reply.raw(
+        200, "<html>printer</html>".getBytes(StandardCharsets.UTF_8), Map.of("Content-Type", "text/html")));
+
+    PrintException print = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
+    PrintException status = assertThrows(PrintException.class, printer::status);
+
+    assertEquals(Reason.INVALID_RESPONSE, print.reason());
+    assertTrue(print.documentSent());
+    assertEquals(Reason.INVALID_RESPONSE, status.reason());
+    assertFalse(status.documentSent());
+  }
+
+  @Test
+  void 大きすぎる応答は読むのをやめて_INVALID_RESPONSE() {
+    byte[] huge = new byte[IppTransport.MAX_RESPONSE_BYTES + 1];
+    fake.respond(request -> FakeIppPrinter.Reply.raw(200, huge, Map.of("Content-Type", "application/ipp")));
+
+    assertInvalidResponse(printer::status);
+  }
+
+  @Test
+  void 上限ちょうどの応答は読む() {
+    fake.respond(request -> {
+      byte[] valid = IppEncoder.encode(FakeIppPrinter.success(request));
+      byte[] padded = new byte[IppTransport.MAX_RESPONSE_BYTES];
+      System.arraycopy(valid, 0, padded, 0, valid.length);
+      return FakeIppPrinter.Reply.raw(200, padded, Map.of("Content-Type", "application/ipp"));
+    });
+
+    printer.status();
+  }
+
+  @Test
+  void ipps_は_HTTPS_でつなぐ() {
+    // テスト用のプリンタは HTTP だけを話すので、TLS の接続に失敗する。HTTP で送り直さず、TLS の失敗と分かる説明にする。
+    PrinterAddress address = PrinterAddress.parse("ipps://127.0.0.1:" + fake.address().port() + "/ipp/print");
+    IppPrinter secure = new IppPrinter(address, IppPrinterPrintTest.SETTINGS);
+
+    PrintException error = assertThrows(PrintException.class, () -> secure.print(IppPrinterPrintTest.PDF));
+
+    assertTrue(fake.received().isEmpty());
+    assertTrue(error.getMessage().contains("TLS"), error.getMessage());
+    assertTrue(error.getMessage().contains("ipps://127.0.0.1:"), error.getMessage());
+  }
+
+  private static void assertInvalidResponse(Executable action) {
+    PrintException error = assertThrows(PrintException.class, action);
+    assertEquals(Reason.INVALID_RESPONSE, error.reason());
+  }
+}

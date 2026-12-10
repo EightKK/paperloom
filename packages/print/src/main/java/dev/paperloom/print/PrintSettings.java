@@ -50,7 +50,7 @@ public final class PrintSettings {
     return connectTimeout;
   }
 
-  /** プリンタの応答（IPP の応答、LPR の確認）を待つ時間。 */
+  /** プリンタの応答（IPP の応答、LPR の確認）を待つ時間。数え方は {@link Builder#responseTimeout} を参照。 */
   public Duration responseTimeout() {
     return responseTimeout;
   }
@@ -81,7 +81,13 @@ public final class PrintSettings {
       return this;
     }
 
-    /** プリンタの応答を待つ時間。既定は 30 秒。 */
+    /**
+     * プリンタの応答を待つ時間。既定は 30 秒。
+     *
+     * <p>IPP では、文書を送り始めてから応答が届くまでの時間で、文書を送る時間を含む。大きな文書を遅い回線で送るときは
+     * 長くする。Raw と LPR では、プリンタが受け取りを止めてから（1バイトも進まなくなってから）と、確認を待つ時間で、
+     * 送り続けているあいだは時間切れにならない。
+     */
     public Builder responseTimeout(Duration timeout) {
       this.responseTimeout = positive(timeout, "responseTimeout");
       return this;
