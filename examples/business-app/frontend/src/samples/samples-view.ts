@@ -18,14 +18,39 @@ export function samplesPdfPath(
   selection: Selection | undefined,
   labelSkip: number,
 ): string | undefined {
+  const params = samplesParams(selection, labelSkip);
+  return params === undefined ? undefined : `api/samples/pdf?${params.toString()}`;
+}
+
+/**
+ * 今の帳票・版・データを、サーバで PDF にして設定したプリンタへ送る API（POST）の場所。
+ * プリンタは、サーバに設定した名前で選ぶ（URI は渡さない）。PDF と同じく、試し刷りのデータがなければ undefined。
+ *
+ * @example samplesPrintPath(selection, 0, 'label') // 'api/samples/print?form=itemLabel&version=2&dataset=batch&labelSkip=0&printer=label'
+ */
+export function samplesPrintPath(
+  selection: Selection | undefined,
+  labelSkip: number,
+  printer: string,
+): string | undefined {
+  const params = samplesParams(selection, labelSkip);
+  if (params === undefined) return undefined;
+  params.set('printer', printer);
+  return `api/samples/print?${params.toString()}`;
+}
+
+/** サーバの PDF と、プリンタへ送るときに共通の指定。 */
+function samplesParams(
+  selection: Selection | undefined,
+  labelSkip: number,
+): URLSearchParams | undefined {
   if (selection === undefined || selection.datasetId === undefined) return undefined;
-  const params = new URLSearchParams({
+  return new URLSearchParams({
     form: selection.form.id,
     version: String(selection.version),
     dataset: selection.datasetId,
     labelSkip: String(labelSkip),
   });
-  return `api/samples/pdf?${params.toString()}`;
 }
 
 /**

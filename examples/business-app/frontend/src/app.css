@@ -347,6 +347,35 @@ select {
   text-align: center;
 }
 
+/* プリンタへ直接送る（サーバにプリンタを設定したときだけ出す）。 */
+.direct-print {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4rem;
+}
+
+.direct-print__outcome {
+  padding: 0.4rem 0.5rem;
+  font-size: 0.8rem;
+  background: #f4f8f8;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+}
+
+.direct-print__outcome p {
+  margin: 0;
+}
+
+.direct-print__outcome--error {
+  background: #fff2ef;
+  border-color: #e6bab4;
+}
+
+.direct-print__warning {
+  font-weight: 700;
+  color: var(--urgent);
+}
+
 button.secondary {
   justify-self: start;
 }
