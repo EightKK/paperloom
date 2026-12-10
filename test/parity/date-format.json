@@ -180,6 +180,91 @@
       "value": "2026-12-04T9:05",
       "format": { "type": "date", "pattern": "HH:mm" },
       "expected": "2026-12-04T9:05"
+    },
+    {
+      "value": "13:07",
+      "format": { "type": "date", "pattern": "a h:mm" },
+      "expected": "午後 1:07"
+    },
+    {
+      "value": "13:07",
+      "format": { "type": "date", "pattern": "h:mm a", "locale": "en" },
+      "expected": "1:07 PM"
+    },
+    {
+      "value": "09:05:07",
+      "format": { "type": "date", "pattern": "HH:mm:ss" },
+      "expected": "09:05:07"
+    },
+    {
+      "value": "09:05",
+      "format": { "type": "date", "pattern": "H時m分" },
+      "expected": "9時5分"
+    },
+    {
+      "value": "09:05",
+      "format": { "type": "date", "pattern": "HH:mm:ss" },
+      "expected": "09:05:00"
+    },
+    {
+      "value": "00:00",
+      "format": { "type": "date", "pattern": "a hh:mm" },
+      "expected": "午前 12:00"
+    },
+    {
+      "value": "12:00",
+      "format": { "type": "date", "pattern": "a h:mm" },
+      "expected": "午後 12:00"
+    },
+    {
+      "value": "23:59:59",
+      "format": { "type": "date", "pattern": "hh:mm:ss a", "locale": "en" },
+      "expected": "11:59:59 PM"
+    },
+    {
+      "value": "13:07",
+      "format": { "type": "date", "pattern": "yyyy/MM/dd HH:mm" },
+      "expected": "yyyy/MM/dd 13:07"
+    },
+    {
+      "value": "13:07",
+      "format": { "type": "date", "pattern": "EEE d日 H時" },
+      "expected": "EEE d日 13時"
+    },
+    {
+      "value": "24:00",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "24:00"
+    },
+    {
+      "value": "13:60",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "13:60"
+    },
+    {
+      "value": "13:07:60",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "13:07:60"
+    },
+    {
+      "value": "9:05",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "9:05"
+    },
+    {
+      "value": "13:07Z",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "13:07Z"
+    },
+    {
+      "value": "13:07:00.5",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "13:07:00.5"
+    },
+    {
+      "value": "T13:07",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "T13:07"
     }
   ]
 }

@@ -151,6 +151,21 @@ describe('印字データの型の生成', () => {
     );
   });
 
+  it('時刻の項目は、TypeScript では文字列、Java では LocalTime（秒までの文字列にして渡す）', () => {
+    const input = copy(labelDefinition) as Record<string, any>;
+    input.inputs.values.startsAt = { type: 'time', label: '開始時刻' };
+    const result = validateDefinition(input);
+    if (!result.ok) throw new Error(JSON.stringify(result.issues));
+    const ts = generateTypeScriptTypes(result.value);
+    expect(ts).toContain('/** 開始時刻・HH:mm:ss */');
+    expect(ts).toContain('readonly startsAt?: string | null;');
+    const java = generateJavaRecord(result.value, { packageName: 'example' });
+    expect(java).toContain('LocalTime startsAt');
+    expect(java).toContain(
+      'map.put(key, time.truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString());',
+    );
+  });
+
   it('Java の予約語と重なる項目名は、後ろに _ を付ける', () => {
     const input = copy(labelDefinition) as Record<string, any>;
     input.inputs.values.class = { type: 'string' };

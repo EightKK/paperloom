@@ -68,15 +68,23 @@ const datetimeFieldSpecSchema = z
   })
   .strict();
 
+const timeFieldSpecSchema = z
+  .object({
+    type: z.literal('time'),
+    ...fieldSpecShape,
+  })
+  .strict();
+
 export const fieldSpecSchema = z
   .discriminatedUnion('type', [
     stringFieldSpecSchema,
     numberFieldSpecSchema,
     dateFieldSpecSchema,
     datetimeFieldSpecSchema,
+    timeFieldSpecSchema,
   ])
   .describe(
-    '項目の仕様。type は string・number・date（YYYY-MM-DD の文字列）・datetime（YYYY-MM-DDTHH:mm か YYYY-MM-DDTHH:mm:ss の文字列。時差は付けない）。文字は maxLength、数値は min・max で上限・下限を書ける',
+    '項目の仕様。type は string・number・date（YYYY-MM-DD の文字列）・datetime（YYYY-MM-DDTHH:mm か YYYY-MM-DDTHH:mm:ss の文字列。時差は付けない）・time（HH:mm か HH:mm:ss の文字列）。文字は maxLength、数値は min・max で上限・下限を書ける',
   );
 
 export const listSpecSchema = z

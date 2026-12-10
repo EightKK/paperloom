@@ -138,8 +138,8 @@ function dateFormatsByFieldOf(definition: FormDefinition): DateFormatsByField {
 }
 
 /**
- * 日時の時刻。どの書式でも桁がいちばん多くなる時刻（24時間・12時間のどちらでも2桁の時、2桁の分と秒、午後）。
- * 日付の部分は widestDateOf で選ぶ。
+ * 日時・時刻の時刻。どの書式でも桁がいちばん多くなる時刻（24時間・12時間のどちらでも2桁の時、2桁の分と秒、午後）。
+ * 日時の日付の部分は widestDateOf で選ぶ。
  */
 const WIDEST_TIME = '22:58:58';
 
@@ -158,6 +158,8 @@ function sampleValueOf(spec: FieldSpec, dateFormats: readonly DateFormat[] = [])
       return widestDateOf(dateFormats);
     case 'datetime':
       return `${widestDateOf(dateFormats)}T${WIDEST_TIME}`;
+    case 'time':
+      return WIDEST_TIME;
   }
 }
 

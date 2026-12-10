@@ -12,7 +12,8 @@
         "a": { "type": "string" },
         "n": { "type": "number" },
         "d": { "type": "date" },
-        "t": { "type": "datetime" }
+        "t": { "type": "datetime" },
+        "tm": { "type": "time" }
       },
       "lists": { "lines": { "fields": { "x": { "type": "string" } } } }
     },
@@ -128,6 +129,40 @@
       "name": "日付の項目に日時",
       "data": [{ "values": { "d": "2026-12-04T09:05" } }],
       "issues": ["data.type_mismatch /0/values/d"]
+    },
+    {
+      "name": "時刻（秒なし・秒あり・0時・23時59分59秒）",
+      "data": [
+        { "values": { "tm": "09:05" } },
+        { "values": { "tm": "09:05:07" } },
+        { "values": { "tm": "00:00" } },
+        { "values": { "tm": "23:59:59" } }
+      ],
+      "issues": []
+    },
+    {
+      "name": "存在しない時刻・1桁の時・時差や小数の付いた値・日時",
+      "data": [
+        { "values": { "tm": "24:00" } },
+        { "values": { "tm": "12:60" } },
+        { "values": { "tm": "9:05" } },
+        { "values": { "tm": "09:05Z" } },
+        { "values": { "tm": "09:05:07.5" } },
+        { "values": { "tm": "2026-12-04T09:05" } }
+      ],
+      "issues": [
+        "data.type_mismatch /0/values/tm",
+        "data.type_mismatch /1/values/tm",
+        "data.type_mismatch /2/values/tm",
+        "data.type_mismatch /3/values/tm",
+        "data.type_mismatch /4/values/tm",
+        "data.type_mismatch /5/values/tm"
+      ]
+    },
+    {
+      "name": "日時の項目に時刻",
+      "data": [{ "values": { "t": "09:05" } }],
+      "issues": ["data.type_mismatch /0/values/t"]
     }
   ]
 }

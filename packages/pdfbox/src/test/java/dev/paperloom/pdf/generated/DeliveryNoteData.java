@@ -4,6 +4,7 @@ package dev.paperloom.pdf.generated;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,7 +43,7 @@ public record DeliveryNoteData(Values values, List<LinesRow> lines) {
    */
   public record LinesRow(Number line, String itemCode, String itemName, String lotNumber, Number quantity, String unit) {}
 
-  /** Paperloom の描画・検証に渡す形にする。null の項目は入れず、日付は YYYY-MM-DD、日時は秒までの文字列にする。 */
+  /** Paperloom の描画・検証に渡す形にする。null の項目は入れず、日付は YYYY-MM-DD、日時と時刻は秒までの文字列にする。 */
   public dev.paperloom.pdf.definition.FormData toFormData() {
     Map<String, Object> valueMap = new LinkedHashMap<>();
     put(valueMap, "customerName", values.customerName());
@@ -74,6 +75,8 @@ public record DeliveryNoteData(Values values, List<LinesRow> lines) {
       map.put(key, date.toString());
     } else if (value instanceof LocalDateTime dateTime) {
       map.put(key, dateTime.truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString());
+    } else if (value instanceof LocalTime time) {
+      map.put(key, time.truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString());
     } else if (value != null) {
       map.put(key, value);
     }

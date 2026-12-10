@@ -9,13 +9,14 @@ import type { DefinitionRule } from './definition-rule.js';
 import { ownValue } from '../../values/own-value.js';
 import { referenceTypeOf } from '../../values/reference-type.js';
 import { resolveFormat } from '../../values/resolve-format.js';
-import { hasTimeTokens } from '../../values/format-date.js';
+import { hasDateTokens, hasTimeTokens } from '../../values/format-date.js';
 
 /**
  * 部品の書式（format）を確かめる。
  * - 名前で参照した書式が、帳票定義の formats にあるか
- * - 書式の種類が、値の型に合っているか（日付の書式を数値に使っていないか、など）。日付の書式は date と datetime の
- *   どちらにも使える。時刻（HH・hh・mm・ss）を書く日付の書式を date の値に使うと、時刻は書式の文字のまま出る
+ * - 書式の種類が、値の型に合っているか（日付の書式を数値に使っていないか、など）。日付の書式は date・datetime・
+ *   time のどれにも使える。時刻（HH・hh・mm・ss）を書く書式を date の値に、日付（yyyy・MM・dd・EEE）を書く書式を
+ *   time の値に使うと、その部分は書式の文字のまま出る
  */
 export const formatRule: DefinitionRule = (definition, visits) =>
   visits
@@ -82,7 +83,7 @@ function checkFormat(definition: FormDefinition, target: FormatTarget): Issue[] 
   return checkFormatType(format, target.valueType, target.path);
 }
 
-/** 書式の種類が値の型に合うか。日付の書式は date と datetime のどちらにも使える。 */
+/** 書式の種類が値の型に合うか。日付の書式は date・datetime・time のどれにも使える。 */
 function checkFormatType(
   format: ValueFormat,
   valueType: FieldType | undefined,
@@ -97,8 +98,17 @@ function checkFormatType(
       ),
     ];
   }
+  if (format.type === 'date' && valueType === 'time' && hasDateTokens(format.pattern)) {
+    return [
+      createWarning(
+        'reference.format_type_mismatch',
+        path,
+        `日付（yyyy・MM・dd・EEE）を書く書式を time の値に使っています。日付は書式の文字のまま表示されます。日付も印字するなら、項目の型を datetime にしてください`,
+      ),
+    ];
+  }
   const expected: Partial<Record<ValueFormat['type'], readonly FieldType[]>> = {
-    date: ['date', 'datetime'],
+    date: ['date', 'datetime', 'time'],
     number: ['number'],
   };
   const types = expected[format.type];

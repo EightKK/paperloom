@@ -15,8 +15,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 日付（YYYY-MM-DD）と日時（YYYY-MM-DDTHH:mm・YYYY-MM-DDTHH:mm:ss）を、書式の pattern に従って文字にする。
- * core の values/format-date.ts と同じ規則（日付と日時の読み方は values/iso-date.ts と同じ）。
+ * 日付（YYYY-MM-DD）、日時（YYYY-MM-DDTHH:mm・YYYY-MM-DDTHH:mm:ss）と時刻（HH:mm・HH:mm:ss）を、書式の
+ * pattern に従って文字にする。core の values/format-date.ts と同じ規則（値の読み方は values/iso-date.ts と同じ）。
+ * 時刻の値では、日付のトークンは置き換えず、そのままの文字にする。
  *
  * <table>
  *   <tr><th>記号</th><th>意味</th><th>ja</th><th>en</th></tr>
@@ -25,11 +26,11 @@ import java.util.regex.Pattern;
  *   <tr><td>MM・M</td><td>月</td><td>12</td><td>12</td></tr>
  *   <tr><td>dd・d</td><td>日</td><td>04・4</td><td>04・4</td></tr>
  *   <tr><td>EEEE・EEE</td><td>曜日</td><td>金曜日・金</td><td>Friday・Fri</td></tr>
- *   <tr><td>HH・H</td><td>時（24時間）。日時の値だけ</td><td>09・9</td><td>09・9</td></tr>
- *   <tr><td>hh・h</td><td>時（12時間。0時と12時は 12）。日時の値だけ</td><td>09・9</td><td>09・9</td></tr>
- *   <tr><td>mm・m</td><td>分。日時の値だけ</td><td>05・5</td><td>05・5</td></tr>
- *   <tr><td>ss</td><td>秒。日時の値だけ</td><td>00</td><td>00</td></tr>
- *   <tr><td>a</td><td>午前・午後。日時の値だけ</td><td>午前</td><td>AM</td></tr>
+ *   <tr><td>HH・H</td><td>時（24時間）。日時・時刻の値だけ</td><td>09・9</td><td>09・9</td></tr>
+ *   <tr><td>hh・h</td><td>時（12時間。0時と12時は 12）。日時・時刻の値だけ</td><td>09・9</td><td>09・9</td></tr>
+ *   <tr><td>mm・m</td><td>分。日時・時刻の値だけ</td><td>05・5</td><td>05・5</td></tr>
+ *   <tr><td>ss</td><td>秒。日時・時刻の値だけ</td><td>00</td><td>00</td></tr>
+ *   <tr><td>a</td><td>午前・午後。日時・時刻の値だけ</td><td>午前</td><td>AM</td></tr>
  * </table>
  */
 public final class DateFormatter {
@@ -44,12 +45,21 @@ public final class DateFormatter {
   private static final Pattern DATE_TIME_TOKENS =
       Pattern.compile("yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|EEE|HH|H|hh|h|mm|m|ss|a");
 
+  /** 時刻の値に使うトークン。 */
+  private static final Pattern TIME_ONLY_TOKENS = Pattern.compile("HH|H|hh|h|mm|m|ss|a");
+
   /** 書式が時刻を書くか（HH・hh・mm・ss のどれかがある）。 */
   private static final Pattern TIME_TOKENS = Pattern.compile("HH|hh|mm|ss");
 
+  /** 書式が日付を書くか（yyyy・yy・MM・dd・EEE のどれかがある）。 */
+  private static final Pattern DATE_PART_TOKENS = Pattern.compile("yy|MM|dd|EEE");
+
+  /** 時差を付けない時刻。秒は省いてもよい。 */
+  private static final Pattern ISO_TIME = Pattern.compile("^(\\d{2}):(\\d{2})(?::(\\d{2}))?$");
+
   /** 時差を付けない日時。秒は省いてもよい。 */
   private static final Pattern ISO_DATE_TIME =
-      Pattern.compile("^(\\d{4}-\\d{2}-\\d{2})T(\\d{2}):(\\d{2})(?::(\\d{2}))?$");
+      Pattern.compile("^(\\d{4}-\\d{2}-\\d{2})T(\\d{2}:\\d{2}(?::\\d{2})?)$");
 
   /**
    * 和暦にする最初の日（明治6年1月1日）。この日に太陽暦に改めたので、それより前の日付は元号の年と1対1に
@@ -59,7 +69,7 @@ public final class DateFormatter {
 
   private DateFormatter() {}
 
-  /** 日付・日時を文字にする。YYYY-MM-DD・YYYY-MM-DDTHH:mm[:ss] として読めない値はそのまま返す。 */
+  /** 日付・日時・時刻を文字にする。YYYY-MM-DD・YYYY-MM-DDTHH:mm[:ss]・HH:mm[:ss] として読めない値はそのまま返す。 */
   public static String format(String value, JsonObject format) {
     Locale locale = "en".equals(format.string("locale", Defaults.DATE_LOCALE)) ? Locale.US : Locale.JAPAN;
     boolean japanese = "japanese".equals(format.string("calendar", Defaults.DATE_CALENDAR));
@@ -69,7 +79,11 @@ public final class DateFormatter {
     }
     LocalDateTime dateTime = parseIsoDateTime(value);
     if (dateTime == null) {
-      return value;
+      LocalTime time = parseIsoTime(value);
+      if (time == null) {
+        return value;
+      }
+      return replace(TIME_ONLY_TOKENS, format.string("pattern"), token -> timeTokenText(token, time, locale));
     }
     return replace(
         DATE_TIME_TOKENS,
@@ -83,6 +97,11 @@ public final class DateFormatter {
   /** 書式が時刻（HH・hh・mm・ss）を書くか。日付の値に時刻の書式を当てていないかの検証に使う。 */
   public static boolean hasTimeTokens(String pattern) {
     return TIME_TOKENS.matcher(pattern).find();
+  }
+
+  /** 書式が日付（yyyy・yy・MM・dd・EEE）を書くか。時刻の値に日付の書式を当てていないかの検証に使う。 */
+  public static boolean hasDateTokens(String pattern) {
+    return DATE_PART_TOKENS.matcher(pattern).find();
   }
 
   private static String replace(Pattern tokens, String pattern, java.util.function.UnaryOperator<String> text) {
@@ -105,16 +124,21 @@ public final class DateFormatter {
       return null;
     }
     LocalDate date = parseIsoDate(matcher.group(1));
-    if (date == null) {
+    LocalTime time = parseIsoTime(matcher.group(2));
+    return date == null || time == null ? null : LocalDateTime.of(date, time);
+  }
+
+  /** HH:mm か HH:mm:ss を時刻にする。存在しない時刻（24時・60分・60秒など）は null。 */
+  public static LocalTime parseIsoTime(String text) {
+    Matcher matcher = ISO_TIME.matcher(text);
+    if (!matcher.matches()) {
       return null;
     }
     try {
-      LocalTime time =
-          LocalTime.of(
-              Integer.parseInt(matcher.group(2)),
-              Integer.parseInt(matcher.group(3)),
-              matcher.group(4) == null ? 0 : Integer.parseInt(matcher.group(4)));
-      return LocalDateTime.of(date, time);
+      return LocalTime.of(
+          Integer.parseInt(matcher.group(1)),
+          Integer.parseInt(matcher.group(2)),
+          matcher.group(3) == null ? 0 : Integer.parseInt(matcher.group(3)));
     } catch (DateTimeException error) {
       return null;
     }

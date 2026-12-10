@@ -46,7 +46,7 @@
 
 | 項目 | 型 | 必須 | 説明 |
 |---|---|---|---|
-| `values` | object / object / object / object の対応表 |  | 1枚の帳票に1つずつある項目 |
+| `values` | object / object / object / object / object の対応表 |  | 1枚の帳票に1つずつある項目 |
 | `lists` | 明細などの一覧の仕様（下の表を参照） の対応表 |  | 明細などの一覧。キーが一覧の名前 |
 
 ## 用紙の下地
@@ -152,7 +152,7 @@
 |---|---|---|---|
 | `label` | 文字列 |  | 一覧の日本語名 |
 | `description` | 文字列 |  | 人やAIのための説明 |
-| `fields` | object / object / object / object の対応表 | 必須 | 1行が持つ項目 |
+| `fields` | object / object / object / object / object の対応表 | 必須 | 1行が持つ項目 |
 | `maxRows` | 整数 |  | 行の数の上限（10000 まで）。超える一覧は data.too_many_rows。試験データの生成は、この行数を作る |
 | `detailWhen` | 表示する条件（下の表を参照） |  | 明細の行の条件。field には行の項目名を書く。書くと、満たす行だけを合計（$list.一覧名.sum・$page.sum・$page.carriedSum）と件数（$list.一覧名.count）に数える。変換の側で小計・見出しの行を一覧に入れるときに使う。表にはすべての行を描く |
 
@@ -172,14 +172,14 @@
 
 ## 値の書式：date
 
-日付と日時の書式。入力は YYYY-MM-DD（date）か YYYY-MM-DDTHH:mm[:ss]（datetime）の文字列
+日付と日時の書式。入力は YYYY-MM-DD（date）、YYYY-MM-DDTHH:mm[:ss]（datetime）か HH:mm[:ss]（time）の文字列
 
 使う場所の例：`formats`
 
 | 項目 | 型 | 必須 | 説明 |
 |---|---|---|---|
 | `type` | `"date"` | 必須 |  |
-| `pattern` | 文字列 | 必須 | 日付の形。yyyy・yy（年）、MMMM・MMM（月の名前）、MM・M（月）、dd・d（日）、EEEE・EEE（曜日）を置き換える。datetime の値では、HH・H（時。24時間）、hh・h（時。12時間）、mm・m（分）、ss（秒）、a（午前・午後、AM・PM）も置き換える。例：yyyy/MM/dd、yyyy年M月d日（EEE）、MMM d, yyyy、yyyy/MM/dd HH:mm、H時m分 |
+| `pattern` | 文字列 | 必須 | 日付の形。yyyy・yy（年）、MMMM・MMM（月の名前）、MM・M（月）、dd・d（日）、EEEE・EEE（曜日）を置き換える。datetime の値では、HH・H（時。24時間）、hh・h（時。12時間）、mm・m（分）、ss（秒）、a（午前・午後、AM・PM）も置き換える。time の値では時刻の記号だけを置き換える。例：yyyy/MM/dd、yyyy年M月d日（EEE）、MMM d, yyyy、yyyy/MM/dd HH:mm、H時m分 |
 | `locale` | `"ja"` / `"en"` |  | 月の名前と曜日の言語。ja は「12月」「金」、en は「Dec」「Fri」。省略すると ja |
 | `calendar` | `"gregorian"` / `"japanese"` |  | 暦。japanese にすると yyyy が「令和8」のような元号と年になる（最初の年は「令和元」。1873-01-01 より前は西暦）。省略すると gregorian |
 
@@ -540,6 +540,17 @@
 | 項目 | 型 | 必須 | 説明 |
 |---|---|---|---|
 | `type` | `"datetime"` | 必須 |  |
+| `label` | 文字列 |  | 項目の日本語名 |
+| `required` | 真偽値 |  | 必須の項目か。省略すると false |
+| `description` | 文字列 |  | 人やAIのための説明 |
+
+## 項目の仕様：time
+
+使う場所の例：`inputs.values`
+
+| 項目 | 型 | 必須 | 説明 |
+|---|---|---|---|
+| `type` | `"time"` | 必須 |  |
 | `label` | 文字列 |  | 項目の日本語名 |
 | `required` | 真偽値 |  | 必須の項目か。省略すると false |
 | `description` | 文字列 |  | 人やAIのための説明 |

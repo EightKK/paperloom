@@ -62,6 +62,8 @@ export function sampleValueOf(
       return isoDateOf(today);
     case 'datetime':
       return `${isoDateOf(today)}T${isoTimeOf(today)}`;
+    case 'time':
+      return isoTimeOf(today);
     case 'string': {
       const name = spec.label ?? key;
       const text = rowNumber === undefined ? name : `${name}${rowNumber}`;

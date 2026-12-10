@@ -109,6 +109,7 @@ describe('生成するコードのコメント', () => {
       LinkedHashMap: { type: 'date' },
       LocalDate: { type: 'string' },
       LocalDateTime: { type: 'datetime' },
+      LocalTime: { type: 'time' },
       java: { type: 'string' },
     };
     input.inputs.lists = {
@@ -118,6 +119,7 @@ describe('生成するコードのコメント', () => {
           Map: { type: 'string' },
           LocalDate: { type: 'date' },
           LocalDateTime: { type: 'datetime' },
+          LocalTime: { type: 'time' },
         },
       },
       Map: { fields: { name: { type: 'string' } } },

@@ -92,6 +92,32 @@ describe('generateSampleData の日付', () => {
     );
   });
 
+  it('時刻は、桁がいちばん多い時刻（午後10時58分58秒）にする', () => {
+    const input = copy(labelDefinition) as Record<string, any>;
+    input.inputs.values.startsAt = { type: 'time' };
+    input.body.children.push({
+      type: 'text',
+      field: 'startsAt',
+      format: { type: 'date', pattern: 'a h:mm:ss' },
+      xMm: 2,
+      yMm: 32,
+      widthMm: 60,
+      heightMm: 5,
+    });
+    const definition = validateDefinition(input);
+    if (!definition.ok) throw new Error(JSON.stringify(definition.issues));
+    const data = generateSampleData(definition.value);
+    const value = data.values?.startsAt as string;
+    expect(value).toBe('22:58:58');
+    expect(formatValue(value, { format: { type: 'date', pattern: 'a h:mm:ss' } })).toBe(
+      '午後 10:58:58',
+    );
+    const checked = validateRecords(definition.value, data);
+    expect(checked.ok ? [] : checked.issues.map((issue) => issue.path)).not.toContain(
+      '/values/startsAt',
+    );
+  });
+
   it('表の列の書式（名前で参照した書式も）で、一覧の項目の日付を選ぶ', () => {
     const input = copy(flowDefinition) as Record<string, any>;
     input.formats = { shortDate: { type: 'date', pattern: 'M/d' } };

@@ -3,13 +3,15 @@ import type { DateFormat } from '../definition/value-format.js';
 import {
   parseIsoDate,
   parseIsoDateTime,
+  parseIsoTime,
   toUtcDate,
   type CalendarDate,
-  type CalendarDateTime,
+  type ClockTime,
 } from './iso-date.js';
 
 /**
- * 日付（YYYY-MM-DD）と日時（YYYY-MM-DDTHH:mm・YYYY-MM-DDTHH:mm:ss）を、書式の pattern に従って文字にする。
+ * 日付（YYYY-MM-DD）、日時（YYYY-MM-DDTHH:mm・YYYY-MM-DDTHH:mm:ss）と時刻（HH:mm・HH:mm:ss）を、書式の
+ * pattern に従って文字にする。
  *
  * | トークン | 意味 | ja | en |
  * |---|---|---|---|
@@ -18,11 +20,13 @@ import {
  * | MM・M | 月（2桁・そのまま） | 12 | 12 |
  * | dd・d | 日（2桁・そのまま） | 04 | 04 |
  * | EEEE・EEE | 曜日（長い・短い） | 金曜日・金 | Friday・Fri |
- * | HH・H | 時（24時間。2桁・そのまま）。日時の値だけ | 09・9 | 09・9 |
- * | hh・h | 時（12時間。2桁・そのまま。0時と12時は 12）。日時の値だけ | 09・9 | 09・9 |
- * | mm・m | 分（2桁・そのまま）。日時の値だけ | 05・5 | 05・5 |
- * | ss | 秒（2桁）。日時の値だけ | 00 | 00 |
- * | a | 午前・午後。日時の値だけ | 午前 | AM |
+ * | HH・H | 時（24時間。2桁・そのまま）。日時・時刻の値だけ | 09・9 | 09・9 |
+ * | hh・h | 時（12時間。2桁・そのまま。0時と12時は 12）。日時・時刻の値だけ | 09・9 | 09・9 |
+ * | mm・m | 分（2桁・そのまま）。日時・時刻の値だけ | 05・5 | 05・5 |
+ * | ss | 秒（2桁）。日時・時刻の値だけ | 00 | 00 |
+ * | a | 午前・午後。日時・時刻の値だけ | 午前 | AM |
+ *
+ * 時刻の値（HH:mm）では、日付のトークンは置き換えず、そのままの文字にする。
  */
 const DATE_TOKENS = /yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|EEE/g;
 
@@ -32,11 +36,21 @@ const DATE_TOKENS = /yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|EEE/g;
  */
 const DATE_TIME_TOKENS = /yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|EEE|HH|H|hh|h|mm|m|ss|a/g;
 
+/** 時刻の値に使うトークン。 */
+const TIME_ONLY_TOKENS = /HH|H|hh|h|mm|m|ss|a/g;
+
 /** 書式が時刻を書くか（HH・hh・mm・ss のどれかがある）。日付の値に時刻の書式を当てていないかの検証に使う。 */
 const TIME_TOKENS = /HH|hh|mm|ss/;
 
+/** 書式が日付を書くか（yyyy・yy・MM・dd・EEE のどれかがある）。時刻の値に日付の書式を当てていないかの検証に使う。 */
+const DATE_PART_TOKENS = /yy|MM|dd|EEE/;
+
 export function hasTimeTokens(pattern: string): boolean {
   return TIME_TOKENS.test(pattern);
+}
+
+export function hasDateTokens(pattern: string): boolean {
+  return DATE_PART_TOKENS.test(pattern);
 }
 
 /**
@@ -53,7 +67,13 @@ export function formatDate(value: string, format: DateFormat): string {
   }
   const dateTime = parseIsoDateTime(value);
   if (dateTime === undefined) {
-    return value;
+    const time = parseIsoTime(value);
+    return time === undefined
+      ? value
+      : format.pattern.replace(
+          TIME_ONLY_TOKENS,
+          (token) => timeTokenText(token, time, locale) ?? token,
+        );
   }
   return format.pattern.replace(
     DATE_TIME_TOKENS,
@@ -63,29 +83,25 @@ export function formatDate(value: string, format: DateFormat): string {
 }
 
 /** 時刻のトークンの文字。時刻のトークンでなければ undefined（日付のトークン）。 */
-function timeTokenText(
-  token: string,
-  dateTime: CalendarDateTime,
-  locale: 'ja' | 'en',
-): string | undefined {
-  const twelveHour = dateTime.hour % 12 === 0 ? 12 : dateTime.hour % 12;
+function timeTokenText(token: string, time: ClockTime, locale: 'ja' | 'en'): string | undefined {
+  const twelveHour = time.hour % 12 === 0 ? 12 : time.hour % 12;
   switch (token) {
     case 'HH':
-      return twoDigits(dateTime.hour);
+      return twoDigits(time.hour);
     case 'H':
-      return String(dateTime.hour);
+      return String(time.hour);
     case 'hh':
       return twoDigits(twelveHour);
     case 'h':
       return String(twelveHour);
     case 'mm':
-      return twoDigits(dateTime.minute);
+      return twoDigits(time.minute);
     case 'm':
-      return String(dateTime.minute);
+      return String(time.minute);
     case 'ss':
-      return twoDigits(dateTime.second);
+      return twoDigits(time.second);
     case 'a':
-      return MERIDIEM[locale][dateTime.hour < 12 ? 0 : 1];
+      return MERIDIEM[locale][time.hour < 12 ? 0 : 1];
     default:
       return undefined;
   }
