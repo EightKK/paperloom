@@ -8,6 +8,8 @@ import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
 import java.nio.channels.SocketChannel;
+import java.nio.channels.UnresolvedAddressException;
+import java.nio.channels.UnsupportedAddressTypeException;
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
@@ -62,7 +64,7 @@ final class PrinterSocket implements AutoCloseable {
       PrinterSocket socket = new PrinterSocket(address, channel, selector, settings.responseTimeout());
       socket.connect(settings.connectTimeout());
       return socket;
-    } catch (IOException | RuntimeException error) {
+    } catch (IOException | UnresolvedAddressException | UnsupportedAddressTypeException error) {
       closeQuietly(selector);
       closeQuietly(channel);
       throw new PrintException(
@@ -70,6 +72,11 @@ final class PrinterSocket implements AutoCloseable {
           false,
           address.uri() + " に接続できません。プリンタの電源とネットワーク、アドレスとポートを確かめてください",
           error);
+    } catch (RuntimeException | Error error) {
+      // 呼び出しの誤り（プログラムの誤り）は、プリンタに届かないことと取り違えないよう、そのまま投げる。
+      closeQuietly(selector);
+      closeQuietly(channel);
+      throw error;
     }
   }
 

@@ -56,6 +56,13 @@ class PrinterSocketTest {
   }
 
   @Test
+  void 呼び出しの誤りは到達できないことにせず_そのまま投げる() {
+    PrinterAddress address = PrinterAddress.parse("socket://127.0.0.1:" + server.getLocalPort());
+
+    assertThrows(NullPointerException.class, () -> PrinterSocket.open(address, null));
+  }
+
+  @Test
   void 黙っている相手の1バイトは時間切れ() throws Exception {
     try (PrinterSocket socket = open()) {
       accept();
