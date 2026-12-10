@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -66,9 +67,19 @@ public final class LprPrinter implements NetworkPrinter {
   private final PrinterAddress address;
   private final PrintSettings settings;
 
+  /**
+   * 送り先を使う。ここでは通信しない。
+   *
+   * @param address LPR の送り先（{@link PrintProtocol#LPR}）
+   * @param settings 接続の設定
+   * @throws IllegalArgumentException 送り先が LPR でない
+   */
   public LprPrinter(PrinterAddress address, PrintSettings settings) {
+    if (Objects.requireNonNull(address, "address").protocol() != PrintProtocol.LPR) {
+      throw new IllegalArgumentException("LPR の送り先ではありません：" + address);
+    }
     this.address = address;
-    this.settings = settings;
+    this.settings = Objects.requireNonNull(settings, "settings");
   }
 
   /** 36 進の乱数を、0 で埋めて決まった桁数にする。ほかのプロセスと重なりにくいよう、SecureRandom で作る。 */

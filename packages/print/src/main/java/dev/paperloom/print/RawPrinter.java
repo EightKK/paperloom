@@ -1,6 +1,7 @@
 package dev.paperloom.print;
 
 import java.io.IOException;
+import java.util.Objects;
 
 /**
  * Raw（ポート 9100 に、文書のバイト列をそのまま送る）で印刷するプリンタ。JetDirect、AppSocket、ソケット印刷とも呼ばれる。
@@ -18,9 +19,19 @@ public final class RawPrinter implements NetworkPrinter {
   private final PrinterAddress address;
   private final PrintSettings settings;
 
+  /**
+   * 送り先を使う。ここでは通信しない。
+   *
+   * @param address Raw の送り先（{@link PrintProtocol#RAW}）
+   * @param settings 接続の設定
+   * @throws IllegalArgumentException 送り先が Raw でない
+   */
   public RawPrinter(PrinterAddress address, PrintSettings settings) {
+    if (Objects.requireNonNull(address, "address").protocol() != PrintProtocol.RAW) {
+      throw new IllegalArgumentException("Raw の送り先ではありません：" + address);
+    }
     this.address = address;
-    this.settings = settings;
+    this.settings = Objects.requireNonNull(settings, "settings");
   }
 
   @Override

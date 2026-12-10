@@ -1,5 +1,7 @@
 package dev.paperloom.print;
 
+import java.util.Objects;
+
 /**
  * ネットワークにつながったプリンタ・複合機の1台。印刷する文書（PDF など）を、ドライバや印刷ダイアログを通さずに送る。
  *
@@ -29,9 +31,12 @@ public interface NetworkPrinter {
    * URI の送り先を使う。ここでは通信しない。
    *
    * @param uri プリンタの URI（{@link PrinterAddress#parse} の形）
+   * @param settings 接続の設定
    * @throws IllegalArgumentException URI の形が誤っている
+   * @throws NullPointerException 接続の設定が null
    */
   static NetworkPrinter of(String uri, PrintSettings settings) {
+    Objects.requireNonNull(settings, "settings");
     PrinterAddress address = PrinterAddress.parse(uri);
     return switch (address.protocol()) {
       case IPP -> new IppPrinter(address, settings);

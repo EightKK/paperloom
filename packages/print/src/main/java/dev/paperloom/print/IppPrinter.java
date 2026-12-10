@@ -49,11 +49,11 @@ public final class IppPrinter implements NetworkPrinter {
    * @throws IllegalArgumentException 送り先が IPP でない
    */
   public IppPrinter(PrinterAddress address, PrintSettings settings) {
-    if (address.protocol() != PrintProtocol.IPP) {
+    if (Objects.requireNonNull(address, "address").protocol() != PrintProtocol.IPP) {
       throw new IllegalArgumentException("IPP の送り先ではありません：" + address);
     }
     this.address = address;
-    this.client = new IppClient(address, Objects.requireNonNull(settings));
+    this.client = new IppClient(address, Objects.requireNonNull(settings, "settings"));
   }
 
   @Override
