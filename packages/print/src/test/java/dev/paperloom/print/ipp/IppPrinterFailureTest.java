@@ -21,10 +21,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -164,6 +164,55 @@ class IppPrinterFailureTest {
     assertEquals(Reason.INVALID_RESPONSE, print.reason());
     assertTrue(print.documentSent());
     assertTrue(print.getMessage().contains("job-id"), print.getMessage());
+  }
+
+  @ParameterizedTest
+  @CsvSource({"0x0000", "0x0001", "0x0002", "0x0003", "0x00FF"})
+  void 成功の番号は_0x0000_から_0x00FF_まで(String code) {
+    int status = Integer.decode(code);
+    fake.respond(request -> FakeIppPrinter.Reply.ipp(
+        FakeIppPrinter.response(request, status, IppPrinterPrintTest.job(5, 3, "none"))));
+
+    assertEquals(5, printer.print(IppPrinterPrintTest.PDF).job().orElseThrow().id());
+  }
+
+  @Test
+  void 番号_0x0100_は成功ではない() {
+    fake.respond(request -> FakeIppPrinter.Reply.ipp(FakeIppPrinter.response(request, 0x0100)));
+
+    PrintException error = assertThrows(PrintException.class, printer::status);
+
+    assertTrue(error.getMessage().contains("0x0100"), error.getMessage());
+  }
+
+  @Test
+  void 版_1_1_でも通らなかったら覚えず_次も_2_0_から2度だけ送る() {
+    fake.respond(request ->
+        FakeIppPrinter.Reply.ipp(FakeIppPrinter.response(request, IppStatus.SERVER_ERROR_VERSION_NOT_SUPPORTED)));
+
+    assertThrows(PrintException.class, printer::status);
+    assertThrows(PrintException.class, printer::status);
+
+    assertEquals(
+        List.of(IppMessage.VERSION_2_0, IppMessage.VERSION_1_1, IppMessage.VERSION_2_0, IppMessage.VERSION_1_1),
+        fake.received().stream().map(received -> received.request().version()).toList());
+  }
+
+  @Test
+  void 版_1_1_で送っているときに版に対応しないと答えられたら_送り直さない() {
+    // 1度目は 2.0 を断り 1.1 を受け付けて、1.1 を覚えさせる。その後は 1.1 も断る。
+    AtomicInteger calls = new AtomicInteger();
+    fake.respond(request -> FakeIppPrinter.Reply.ipp(
+        calls.incrementAndGet() == 2
+            ? FakeIppPrinter.success(request)
+            : FakeIppPrinter.response(request, IppStatus.SERVER_ERROR_VERSION_NOT_SUPPORTED)));
+    printer.status();
+
+    PrintException error = assertThrows(PrintException.class, printer::status);
+
+    assertEquals(Reason.REJECTED, error.reason());
+    assertEquals(List.of(IppMessage.VERSION_2_0, IppMessage.VERSION_1_1, IppMessage.VERSION_1_1),
+        fake.received().stream().map(received -> received.request().version()).toList());
   }
 
   @Test
@@ -321,11 +370,17 @@ class IppPrinterFailureTest {
   }
 
   @Test
-  void 大きすぎる応答は読むのをやめて_INVALID_RESPONSE() {
+  void 大きすぎる応答は読むのをやめて_INVALID_RESPONSE_で_Print_Job_なら文書は送った扱い() {
     byte[] huge = new byte[IppTransport.MAX_RESPONSE_BYTES + 1];
     fake.respond(request -> FakeIppPrinter.Reply.raw(200, huge, Map.of("Content-Type", "application/ipp")));
 
-    assertInvalidResponse(printer::status);
+    PrintException status = assertThrows(PrintException.class, printer::status);
+    PrintException print = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
+
+    assertEquals(Reason.INVALID_RESPONSE, status.reason());
+    assertFalse(status.documentSent());
+    assertEquals(Reason.INVALID_RESPONSE, print.reason());
+    assertTrue(print.documentSent());
   }
 
   @Test
@@ -349,12 +404,10 @@ class IppPrinterFailureTest {
     PrintException error = assertThrows(PrintException.class, () -> secure.print(IppPrinterPrintTest.PDF));
 
     assertTrue(fake.received().isEmpty());
+    // TLS の取り決めの途中か後かを例外の型で見分けられないので、Print-Job では文書を送った扱いにする。
+    assertEquals(Reason.CONNECTION_LOST, error.reason(), String.valueOf(error.getCause()));
+    assertTrue(error.documentSent());
     assertTrue(error.getMessage().contains("TLS"), error.getMessage());
     assertTrue(error.getMessage().contains("ipps://127.0.0.1:"), error.getMessage());
-  }
-
-  private static void assertInvalidResponse(Executable action) {
-    PrintException error = assertThrows(PrintException.class, action);
-    assertEquals(Reason.INVALID_RESPONSE, error.reason());
   }
 }
