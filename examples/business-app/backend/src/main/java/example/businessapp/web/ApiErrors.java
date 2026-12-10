@@ -4,6 +4,7 @@ import dev.paperloom.pdf.RenderException;
 import dev.paperloom.pdf.validation.ValidationException;
 import dev.paperloom.print.PrintException;
 import example.businessapp.forms.PdfRenderer.PdfUnavailableException;
+import example.businessapp.web.CrossSiteRequestGuard.CrossSiteRequestException;
 import java.util.NoSuchElementException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -108,6 +109,14 @@ public class ApiErrors {
           "求められた指定（部数など）は、このプリンタへの送り方では伝えられないか、プリンタが受け付けない指定です。指定を変えてください。";
       case INVALID_RESPONSE -> "プリンタの応答を読めませんでした。";
     };
+  }
+
+  /** ほかのサイトのページから送られた、状態を変える要求（CrossSiteRequestGuard）。 */
+  @ExceptionHandler(CrossSiteRequestException.class)
+  ProblemDetail crossSite(CrossSiteRequestException error) {
+    LOG.warn("{}", error.getMessage());
+    return problem(HttpStatus.FORBIDDEN, "ほかのサイトからの要求は受け付けません",
+        "ほかのサイトのページから送られた要求なので、受け付けませんでした。この業務アプリの画面から操作してください。");
   }
 
   @ExceptionHandler(PdfUnavailableException.class)

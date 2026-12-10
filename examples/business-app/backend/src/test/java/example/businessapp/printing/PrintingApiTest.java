@@ -142,6 +142,35 @@ class PrintingApiTest {
   }
 
   @Test
+  void ほかのサイトのページからの送信は_403_で断り_何も送らない() throws InterruptedException {
+    // ほかのサイトのページに置いた <form method=post action="http://…/api/samples/print?…"> から送られた場合。
+    // ブラウザが Sec-Fetch-Site: cross-site を付ける。
+    MvcTestResult result = mvc.post().uri(SAMPLE + "&printer=label").header("Sec-Fetch-Site", "cross-site").exchange();
+    assertThat(result).hasStatus(403).bodyJson().extractingPath("$.detail").asString().isNotBlank();
+    assertThat(mvc.post().uri("/api/mes/scan/print?code=OP:MO-2612-0418:80&printer=label")
+        .header("Sec-Fetch-Site", "cross-site")).hasStatus(403);
+    assertNothingReceived();
+  }
+
+  @Test
+  void 同じサイトの画面や_ヘッダを付けない端末からの送信は受け付ける() throws InterruptedException {
+    assumeFonts();
+    for (String site : new String[] {null, "same-origin", "same-site", "none"}) {
+      var request = mvc.post().uri(SAMPLE + "&printer=label");
+      if (site != null) {
+        request = request.header("Sec-Fetch-Site", site);
+      }
+      assertThat(request).as("Sec-Fetch-Site: " + site).hasStatusOk();
+      assertReceivedPdf();
+    }
+  }
+
+  @Test
+  void 読むだけの要求はほかのサイトからでも断らない() {
+    assertThat(mvc.get().uri("/api/printers").header("Sec-Fetch-Site", "cross-site")).hasStatusOk();
+  }
+
+  @Test
   void 必要な指定がないときは_400_で指定の名前を返し_何も送らない() throws InterruptedException {
     MvcTestResult result = mvc.post().uri(SAMPLE).exchange();
     assertThat(result).hasStatus(400).bodyJson().extractingPath("$.title").isEqualTo("指定に誤りがあります");
