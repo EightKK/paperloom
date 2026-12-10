@@ -8,7 +8,12 @@
     "paper": { "widthMm": 210, "heightMm": 297, "marginMm": 10 },
     "pagination": { "mode": "flow" },
     "inputs": {
-      "values": { "a": { "type": "string" }, "n": { "type": "number" }, "d": { "type": "date" } },
+      "values": {
+        "a": { "type": "string" },
+        "n": { "type": "number" },
+        "d": { "type": "date" },
+        "t": { "type": "datetime" }
+      },
       "lists": { "lines": { "fields": { "x": { "type": "string" } } } }
     },
     "body": { "type": "stack", "children": [] }
@@ -92,6 +97,37 @@
       "name": "0100年より前の存在しない日付（1年・100年はうるう年でない）",
       "data": [{ "values": { "d": "0001-02-29" } }, { "values": { "d": "0100-02-29" } }],
       "issues": ["data.type_mismatch /0/values/d", "data.type_mismatch /1/values/d"]
+    },
+    {
+      "name": "日時（秒なし・秒あり）",
+      "data": [
+        { "values": { "t": "2026-12-04T09:05" } },
+        { "values": { "t": "2026-12-04T23:59:59" } }
+      ],
+      "issues": []
+    },
+    {
+      "name": "日時に時差を付けた値・日付だけの値・空白で区切った値",
+      "data": [
+        { "values": { "t": "2026-12-04T09:05Z" } },
+        { "values": { "t": "2026-12-04" } },
+        { "values": { "t": "2026-12-04 09:05" } }
+      ],
+      "issues": [
+        "data.type_mismatch /0/values/t",
+        "data.type_mismatch /1/values/t",
+        "data.type_mismatch /2/values/t"
+      ]
+    },
+    {
+      "name": "存在しない時刻",
+      "data": [{ "values": { "t": "2026-12-04T24:00" } }],
+      "issues": ["data.type_mismatch /0/values/t"]
+    },
+    {
+      "name": "日付の項目に日時",
+      "data": [{ "values": { "d": "2026-12-04T09:05" } }],
+      "issues": ["data.type_mismatch /0/values/d"]
     }
   ]
 }

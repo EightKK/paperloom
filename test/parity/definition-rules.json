@@ -2591,6 +2591,101 @@
           "message": "max（-10000000000000000）が印字データの数の下限（-9007199254740991）より小さく、入れられる値がありません。max を下限以上にしてください"
         }
       ]
+    },
+    {
+      "name": "日付の書式は datetime の値にも使える",
+      "base": "single",
+      "with": {
+        "inputs": {
+          "values": { "issuedOn": { "type": "date" }, "printedAt": { "type": "datetime" } }
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "text",
+              "field": "printedAt",
+              "format": { "type": "date", "pattern": "yyyy/MM/dd HH:mm" },
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 40,
+              "heightMm": 6
+            },
+            {
+              "type": "text",
+              "field": "printedAt",
+              "format": { "type": "date", "pattern": "yyyy/MM/dd" },
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 40,
+              "heightMm": 6
+            }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "時刻を書く日付の書式を date の値に使う（警告）",
+      "base": "single",
+      "with": {
+        "inputs": {
+          "values": { "issuedOn": { "type": "date" }, "printedAt": { "type": "datetime" } }
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "text",
+              "field": "issuedOn",
+              "format": { "type": "date", "pattern": "yyyy/MM/dd HH:mm" },
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 40,
+              "heightMm": 6
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "reference.format_type_mismatch",
+          "path": "/body/children/0/format",
+          "message": "時刻（HH・hh・mm・ss）を書く日付の書式を date の値に使っています。時刻は書式の文字のまま表示されます。時刻も印字するなら、項目の型を datetime にしてください"
+        }
+      ]
+    },
+    {
+      "name": "数値の書式を datetime の値に使う（警告）",
+      "base": "single",
+      "with": {
+        "inputs": {
+          "values": { "issuedOn": { "type": "date" }, "printedAt": { "type": "datetime" } }
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "text",
+              "field": "printedAt",
+              "format": { "type": "number" },
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 40,
+              "heightMm": 6
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "reference.format_type_mismatch",
+          "path": "/body/children/0/format",
+          "message": "number の書式を datetime の値に使っています。値がそのまま表示されることがあります"
+        }
+      ]
     }
   ]
 }

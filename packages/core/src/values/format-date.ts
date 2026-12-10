@@ -1,9 +1,15 @@
 import { DEFAULTS } from '../definition/defaults.js';
 import type { DateFormat } from '../definition/value-format.js';
-import { parseIsoDate, toUtcDate, type CalendarDate } from './iso-date.js';
+import {
+  parseIsoDate,
+  parseIsoDateTime,
+  toUtcDate,
+  type CalendarDate,
+  type CalendarDateTime,
+} from './iso-date.js';
 
 /**
- * 日付（YYYY-MM-DD）を、書式の pattern に従って文字にする。
+ * 日付（YYYY-MM-DD）と日時（YYYY-MM-DDTHH:mm・YYYY-MM-DDTHH:mm:ss）を、書式の pattern に従って文字にする。
  *
  * | トークン | 意味 | ja | en |
  * |---|---|---|---|
@@ -12,8 +18,26 @@ import { parseIsoDate, toUtcDate, type CalendarDate } from './iso-date.js';
  * | MM・M | 月（2桁・そのまま） | 12 | 12 |
  * | dd・d | 日（2桁・そのまま） | 04 | 04 |
  * | EEEE・EEE | 曜日（長い・短い） | 金曜日・金 | Friday・Fri |
+ * | HH・H | 時（24時間。2桁・そのまま）。日時の値だけ | 09・9 | 09・9 |
+ * | hh・h | 時（12時間。2桁・そのまま。0時と12時は 12）。日時の値だけ | 09・9 | 09・9 |
+ * | mm・m | 分（2桁・そのまま）。日時の値だけ | 05・5 | 05・5 |
+ * | ss | 秒（2桁）。日時の値だけ | 00 | 00 |
+ * | a | 午前・午後。日時の値だけ | 午前 | AM |
  */
-const TOKENS = /yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|EEE/g;
+const DATE_TOKENS = /yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|EEE/g;
+
+/**
+ * 日時の値に使うトークン。時刻のトークンは日時の値にだけ当て、日付の値ではそのままの文字にする
+ * （今までの日付の書式に書かれた h・m・a などの文字を変えないため）。
+ */
+const DATE_TIME_TOKENS = /yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|EEE|HH|H|hh|h|mm|m|ss|a/g;
+
+/** 書式が時刻を書くか（HH・hh・mm・ss のどれかがある）。日付の値に時刻の書式を当てていないかの検証に使う。 */
+const TIME_TOKENS = /HH|hh|mm|ss/;
+
+export function hasTimeTokens(pattern: string): boolean {
+  return TIME_TOKENS.test(pattern);
+}
 
 /**
  * 和暦にする最初の日（明治6年1月1日）。この日に太陽暦に改めたので、それより前の日付は元号の年と1対1に
@@ -22,12 +46,59 @@ const TOKENS = /yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|EEE/g;
 const FIRST_JAPANESE_CALENDAR_DATE: CalendarDate = { year: 1873, month: 1, day: 1 };
 
 export function formatDate(value: string, format: DateFormat): string {
+  const locale = format.locale ?? DEFAULTS.dateLocale;
   const date = parseIsoDate(value);
-  if (date === undefined) {
+  if (date !== undefined) {
+    return format.pattern.replace(DATE_TOKENS, (token) => tokenText(token, date, format, locale));
+  }
+  const dateTime = parseIsoDateTime(value);
+  if (dateTime === undefined) {
     return value;
   }
-  const locale = format.locale ?? DEFAULTS.dateLocale;
-  return format.pattern.replace(TOKENS, (token) => tokenText(token, date, format, locale));
+  return format.pattern.replace(
+    DATE_TIME_TOKENS,
+    (token) =>
+      timeTokenText(token, dateTime, locale) ?? tokenText(token, dateTime.date, format, locale),
+  );
+}
+
+/** 時刻のトークンの文字。時刻のトークンでなければ undefined（日付のトークン）。 */
+function timeTokenText(
+  token: string,
+  dateTime: CalendarDateTime,
+  locale: 'ja' | 'en',
+): string | undefined {
+  const twelveHour = dateTime.hour % 12 === 0 ? 12 : dateTime.hour % 12;
+  switch (token) {
+    case 'HH':
+      return twoDigits(dateTime.hour);
+    case 'H':
+      return String(dateTime.hour);
+    case 'hh':
+      return twoDigits(twelveHour);
+    case 'h':
+      return String(twelveHour);
+    case 'mm':
+      return twoDigits(dateTime.minute);
+    case 'm':
+      return String(dateTime.minute);
+    case 'ss':
+      return twoDigits(dateTime.second);
+    case 'a':
+      return MERIDIEM[locale][dateTime.hour < 12 ? 0 : 1];
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * 午前・午後の文字。Intl の dayPeriod は版によって「午前」「AM」「a.m.」などに変わるので、表で持つ
+ * （Java と同じ結果にするため）。
+ */
+const MERIDIEM = { ja: ['午前', '午後'], en: ['AM', 'PM'] } as const;
+
+function twoDigits(value: number): string {
+  return String(value).padStart(2, '0');
 }
 
 function tokenText(

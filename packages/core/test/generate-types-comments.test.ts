@@ -108,11 +108,18 @@ describe('生成するコードのコメント', () => {
       Map: { type: 'string' },
       LinkedHashMap: { type: 'date' },
       LocalDate: { type: 'string' },
+      LocalDateTime: { type: 'datetime' },
       java: { type: 'string' },
     };
     input.inputs.lists = {
       lines: { fields: { name: { type: 'string' }, amount: { type: 'number' } } },
-      List: { fields: { Map: { type: 'string' }, LocalDate: { type: 'date' } } },
+      List: {
+        fields: {
+          Map: { type: 'string' },
+          LocalDate: { type: 'date' },
+          LocalDateTime: { type: 'datetime' },
+        },
+      },
       Map: { fields: { name: { type: 'string' } } },
       LinkedHashMap: { fields: { name: { type: 'string' } } },
       java: { fields: { name: { type: 'string' } } },

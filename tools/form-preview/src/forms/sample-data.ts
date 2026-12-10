@@ -60,6 +60,8 @@ export function sampleValueOf(
       return clamp(SAMPLE_NUMBER[style] + (rowNumber ?? 0), spec.min, spec.max);
     case 'date':
       return isoDateOf(today);
+    case 'datetime':
+      return `${isoDateOf(today)}T${isoTimeOf(today)}`;
     case 'string': {
       const name = spec.label ?? key;
       const text = rowNumber === undefined ? name : `${name}${rowNumber}`;
@@ -81,6 +83,12 @@ function repeatTo(text: string, length: number): string {
 
 function clamp(value: number, min: number | undefined, max: number | undefined): number {
   return Math.min(Math.max(value, min ?? -Infinity), max ?? Infinity);
+}
+
+/** 時と分（HH:mm）。秒は見本にいらないので書かない。 */
+function isoTimeOf(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 function isoDateOf(date: Date): string {

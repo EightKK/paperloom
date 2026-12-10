@@ -1,6 +1,6 @@
 import type { ScalarValue } from '../definition/form-data.js';
 import type { FieldSpec, FieldType } from '../definition/inputs.js';
-import { parseIsoDate } from '../values/iso-date.js';
+import { parseIsoDate, parseIsoDateTime } from '../values/iso-date.js';
 import { ownValue } from '../values/own-value.js';
 import { appendPointer, createError, createWarning, type Issue } from './issue.js';
 
@@ -13,6 +13,7 @@ const TYPE_NAMES: Readonly<Record<FieldType, string>> = {
   string: '文字列',
   number: '数値',
   date: 'YYYY-MM-DD 形式の日付の文字列',
+  datetime: 'YYYY-MM-DDTHH:mm か YYYY-MM-DDTHH:mm:ss 形式の日時の文字列（時差を付けない）',
 };
 
 /**
@@ -110,5 +111,7 @@ function matchesType(value: string | number | boolean, type: FieldType): boolean
       return typeof value === 'number' && Number.isFinite(value);
     case 'date':
       return typeof value === 'string' && parseIsoDate(value) !== undefined;
+    case 'datetime':
+      return typeof value === 'string' && parseIsoDateTime(value) !== undefined;
   }
 }

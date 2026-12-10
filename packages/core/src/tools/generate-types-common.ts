@@ -31,6 +31,7 @@ export function describeField(spec: FieldSpec, key: string): string {
   const parts = [spec.label ?? key];
   if (spec.required === true) parts.push('必須');
   if (spec.type === 'date') parts.push('YYYY-MM-DD');
+  if (spec.type === 'datetime') parts.push('YYYY-MM-DDTHH:mm:ss');
   if (spec.type === 'string' && spec.maxLength !== undefined)
     parts.push(`${spec.maxLength} 文字まで`);
   if (spec.type === 'number' && (spec.min !== undefined || spec.max !== undefined)) {

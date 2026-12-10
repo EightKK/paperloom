@@ -136,6 +136,21 @@ describe('印字データの型の生成', () => {
     expect(ts).toContain('export interface FormItemRow_ {');
   });
 
+  it('日時の項目は、TypeScript では文字列、Java では LocalDateTime（秒までの文字列にして渡す）', () => {
+    const input = copy(labelDefinition) as Record<string, any>;
+    input.inputs.values.printedAt = { type: 'datetime', label: '印刷日時' };
+    const result = validateDefinition(input);
+    if (!result.ok) throw new Error(JSON.stringify(result.issues));
+    const ts = generateTypeScriptTypes(result.value);
+    expect(ts).toContain('/** 印刷日時・YYYY-MM-DDTHH:mm:ss */');
+    expect(ts).toContain('readonly printedAt?: string | null;');
+    const java = generateJavaRecord(result.value, { packageName: 'example' });
+    expect(java).toContain('LocalDateTime printedAt');
+    expect(java).toContain(
+      'map.put(key, dateTime.truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString());',
+    );
+  });
+
   it('Java の予約語と重なる項目名は、後ろに _ を付ける', () => {
     const input = copy(labelDefinition) as Record<string, any>;
     input.inputs.values.class = { type: 'string' };

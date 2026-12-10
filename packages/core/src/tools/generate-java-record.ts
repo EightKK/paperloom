@@ -20,6 +20,7 @@ const JAVA_TYPES: Readonly<Record<FieldSpec['type'], string>> = {
   string: 'String',
   number: 'Number',
   date: 'LocalDate',
+  datetime: 'LocalDateTime',
 };
 
 /**
@@ -42,7 +43,7 @@ export interface JavaTypeOptions {
 
 /**
  * Java の record を作る。toFormData() で Paperloom の描画・検証に渡す FormData にする。
- * 数値は Number（Integer・Long・BigDecimal などを渡せる）、日付は LocalDate。
+ * 数値は Number（Integer・Long・BigDecimal などを渡せる）、日付は LocalDate、日時は LocalDateTime。
  *
  * @throws packageName が Java のパッケージの名前でないとき（呼び出し方の誤り）
  * @example generateJavaRecord(definition, { packageName: 'com.example.forms' }) // public record DeliveryNoteData(...)
@@ -90,6 +91,7 @@ function javaFileHeader(definition: FormDefinition, options: JavaTypeOptions): s
     headerOf(definition, '//'),
     '',
     'import java.time.LocalDate;',
+    'import java.time.LocalDateTime;',
     'import java.util.LinkedHashMap;',
     'import java.util.List;',
     'import java.util.Map;',
@@ -120,7 +122,7 @@ function javaRecord(plan: RecordPlan): string[] {
  */
 function javaToFormData(name: string, values: RecordPlan, lists: readonly ListPlan[]): string[] {
   return [
-    '  /** Paperloom の描画・検証に渡す形にする。null の項目は入れず、日付は YYYY-MM-DD の文字列にする。 */',
+    '  /** Paperloom の描画・検証に渡す形にする。null の項目は入れず、日付は YYYY-MM-DD、日時は秒までの文字列にする。 */',
     `  public ${PAPERLOOM_FORM_DATA} toFormData() {`,
     '    Map<String, Object> valueMap = new LinkedHashMap<>();',
     ...values.fields.map(
@@ -155,6 +157,9 @@ const JAVA_PUT = [
   '  private static void put(Map<String, Object> map, String key, Object value) {',
   '    if (value instanceof LocalDate date) {',
   '      map.put(key, date.toString());',
+  // 秒より細かい部分（ナノ秒）は印字データの形にないので切り捨てる。toString は 0 秒なら HH:mm で書く（受け付ける形）。
+  '    } else if (value instanceof LocalDateTime dateTime) {',
+  '      map.put(key, dateTime.truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString());',
   '    } else if (value != null) {',
   '      map.put(key, value);',
   '    }',
