@@ -25,6 +25,13 @@ final class PrinterSocket implements AutoCloseable {
   /** 送り終えた後に捨てる受信データを読む単位。プリンタの応答は小さいので、これで足りる。 */
   private static final int DISCARD_BUFFER_BYTES = 4096;
 
+  /**
+   * 1回の書き込みで渡す大きさの上限。JDK はヒープの配列を書くとき、渡した残りの全部をダイレクトバッファに写す
+   * （そのバッファはスレッドが終わるまで残る）。文書を丸ごと渡すと文書の大きさのダイレクトメモリーを使い、
+   * 遅い相手では書き込みのたびに残りの全部を写し直すので、区切って渡す。
+   */
+  private static final int WRITE_SLICE_BYTES = 64 * 1024;
+
   private final PrinterAddress address;
   private final SocketChannel channel;
   private final Selector selector;
@@ -90,7 +97,9 @@ final class PrinterSocket implements AutoCloseable {
   void write(byte[] data) throws IOException {
     ByteBuffer buffer = ByteBuffer.wrap(data);
     long deadline = deadlineAfter(stallTimeout);
-    while (buffer.hasRemaining()) {
+    while (buffer.position() < data.length) {
+      // 足し算が int を超えないよう、残りと比べてから足す。
+      buffer.limit(buffer.position() + Math.min(WRITE_SLICE_BYTES, data.length - buffer.position()));
       if (channel.write(buffer) > 0) {
         deadline = deadlineAfter(stallTimeout);
       } else {

@@ -2,16 +2,21 @@ package dev.paperloom.print;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.lang.management.BufferPoolMXBean;
+import java.lang.management.ManagementFactory;
 import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.time.Duration;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -121,6 +126,49 @@ class PrinterSocketTest {
       assertEquals(3, peer.getInputStream().readAllBytes().length, "相手は送信の終わりまで読めた");
       peer.close();
       assertTrue(socket.awaitClose(Duration.ofSeconds(2)));
+    }
+  }
+
+  @Test
+  void 大きな文書を書いても_文書の大きさのダイレクトメモリーを使わない() throws Exception {
+    // JDK はヒープの配列を書くとき、書く残りの全部をスレッドごとのダイレクトバッファに写し、そのバッファをスレッドが
+    // 終わるまで持ち続ける。それが文書の大きさになっていないことを、新しいスレッドで書き、そのスレッドが終わる前に
+    // ダイレクトメモリーの増え方を見て確かめる。
+    int documentBytes = 32 * 1024 * 1024;
+    BufferPoolMXBean direct = ManagementFactory.getPlatformMXBeans(BufferPoolMXBean.class).stream()
+        .filter(pool -> pool.getName().equals("direct"))
+        .findFirst()
+        .orElseThrow();
+    try (PrinterSocket socket = open()) {
+      Socket peer = accept();
+      Thread drain = Thread.ofPlatform().daemon().start(() -> drain(peer));
+      long before = direct.getMemoryUsed();
+      AtomicReference<Throwable> failure = new AtomicReference<>();
+      AtomicLong grown = new AtomicLong(-1);
+      Thread writer = Thread.ofPlatform().start(() -> {
+        try {
+          socket.write(new byte[documentBytes]);
+          grown.set(direct.getMemoryUsed() - before);
+        } catch (Throwable error) {
+          failure.set(error);
+        }
+      });
+      writer.join(Duration.ofSeconds(30));
+
+      assertFalse(writer.isAlive(), "書き終わらない");
+      assertNull(failure.get());
+      assertTrue(grown.get() >= 0, "書き終えていない");
+      assertTrue(grown.get() < documentBytes / 8, "ダイレクトメモリーが " + grown.get() + " バイト増えた");
+      socket.finishOutput();
+      drain.join(Duration.ofSeconds(10));
+    }
+  }
+
+  private static void drain(Socket peer) {
+    try {
+      peer.getInputStream().transferTo(OutputStream.nullOutputStream());
+    } catch (IOException closed) {
+      // テストが終わって閉じられた。
     }
   }
 
