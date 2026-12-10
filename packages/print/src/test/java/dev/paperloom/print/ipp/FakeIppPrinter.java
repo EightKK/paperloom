@@ -32,34 +32,44 @@ final class FakeIppPrinter implements AutoCloseable {
    *
    * @param method HTTP のメソッド
    * @param path HTTP のパス
+   * @param protocol HTTP の版（{@code HTTP/1.1}）
    * @param headers HTTP のヘッダ
    * @param bodyLength 受け取った本文のバイト数
    * @param request IPP の要求（文書を除く）
    * @param document 属性の後ろに続いたバイト列
    */
-  record Received(String method, String path, Headers headers, int bodyLength, IppMessage request, byte[] document) {}
+  record Received(
+      String method, String path, String protocol, Headers headers, int bodyLength, IppMessage request, byte[] document) {}
 
   /** 返す応答。 */
-  record Reply(int httpStatus, byte[] body, Map<String, String> headers, boolean isHanging) {
+  record Reply(int httpStatus, byte[] body, Map<String, String> headers, boolean isHanging, boolean stallsBody) {
 
     /** IPP の応答。 */
     static Reply ipp(IppMessage response) {
-      return new Reply(200, IppEncoder.encode(response), Map.of("Content-Type", "application/ipp"), false);
+      return new Reply(200, IppEncoder.encode(response), Map.of("Content-Type", "application/ipp"), false, false);
     }
 
     /** 本文のない HTTP の応答。 */
     static Reply http(int status) {
-      return new Reply(status, new byte[0], Map.of(), false);
+      return new Reply(status, new byte[0], Map.of(), false, false);
     }
 
     /** 任意の本文の HTTP の応答。 */
     static Reply raw(int status, byte[] body, Map<String, String> headers) {
-      return new Reply(status, body, headers, false);
+      return new Reply(status, body, headers, false, false);
     }
 
     /** 応答しない（テストの終わりまで待たせる）。 */
     static Reply hang() {
-      return new Reply(0, new byte[0], Map.of(), true);
+      return new Reply(0, new byte[0], Map.of(), true, false);
+    }
+
+    /**
+     * 本文の長さを付けた応答のヘッダだけを送り、本文を送らずに止まる（テストの終わりまで）。HTTP クライアントの
+     * 待ち時間はヘッダまでしか見ないので、全体の期限を確かめるのに使う。
+     */
+    static Reply stallAfterHeaders() {
+      return new Reply(200, new byte[100], Map.of("Content-Type", "application/ipp"), false, true);
     }
   }
 
@@ -136,7 +146,7 @@ final class FakeIppPrinter implements AutoCloseable {
       byte[] body = exchange.getRequestBody().readAllBytes();
       IppDecoder.Decoded decoded = IppDecoder.decodePrefix(body);
       received.add(new Received(exchange.getRequestMethod(), exchange.getRequestURI().getPath(),
-          exchange.getRequestHeaders(), body.length, decoded.message(),
+          exchange.getProtocol(), exchange.getRequestHeaders(), body.length, decoded.message(),
           Arrays.copyOfRange(body, decoded.length(), body.length)));
       reply(exchange, responder.apply(decoded.message()));
     }
@@ -149,6 +159,11 @@ final class FakeIppPrinter implements AutoCloseable {
     }
     reply.headers().forEach((name, value) -> exchange.getResponseHeaders().add(name, value));
     exchange.sendResponseHeaders(reply.httpStatus(), reply.body().length == 0 ? -1 : reply.body().length);
+    if (reply.stallsBody()) {
+      exchange.getResponseBody().flush();
+      awaitRelease();
+      return;
+    }
     try (OutputStream out = exchange.getResponseBody()) {
       out.write(reply.body());
     } catch (IOException ignored) {

@@ -12,6 +12,7 @@ import dev.paperloom.print.PrintDocument;
 import dev.paperloom.print.PrintOptions;
 import dev.paperloom.print.PrintReceipt;
 import dev.paperloom.print.PrintSettings;
+import dev.paperloom.print.PrinterAddress;
 import java.io.IOException;
 import java.net.Proxy;
 import java.net.ProxySelector;
@@ -89,6 +90,21 @@ class IppPrinterPrintTest {
     assertEquals("application/ipp", received.headers().getFirst("Content-Type"));
     assertEquals(String.valueOf(received.bodyLength()), received.headers().getFirst("Content-Length"));
     assertNull(received.headers().getFirst("Transfer-Encoding"));
+  }
+
+  @Test
+  void URI_に書いたパスへ_HTTP_1_1_で送り_版を上げようとしない() {
+    PrinterAddress front = PrinterAddress.parse("ipp://127.0.0.1:" + fake.address().port() + "/printers/front");
+
+    new IppPrinter(front, SETTINGS).print(PDF);
+
+    FakeIppPrinter.Received received = fake.last();
+    assertEquals("/printers/front", received.path());
+    assertEquals(List.of(front.uri()),
+        received.request().attribute(IppTag.OPERATION_ATTRIBUTES, "printer-uri").orElseThrow().texts());
+    assertEquals("HTTP/1.1", received.protocol());
+    assertNull(received.headers().getFirst("Upgrade"));
+    assertNull(received.headers().getFirst("HTTP2-Settings"));
   }
 
   @Test

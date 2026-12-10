@@ -3,10 +3,12 @@ package dev.paperloom.print.ipp;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.paperloom.print.ClosedPort;
 import dev.paperloom.print.IppPrinter;
+import dev.paperloom.print.NetworkPrinter;
 import dev.paperloom.print.PrintDocument;
 import dev.paperloom.print.PrintException;
 import dev.paperloom.print.PrintException.Reason;
@@ -353,6 +355,41 @@ class IppPrinterFailureTest {
     }
     assertFalse(stillInterrupted.contains(false), "中断の印が消えた");
     assertEquals(List.of(), fake.received());
+  }
+
+  @Test
+  void 応答の本文が届かなければ_接続と応答の待ち時間を足した時間で_TIMEOUT() {
+    fake.respond(request -> FakeIppPrinter.Reply.stallAfterHeaders());
+    IppPrinter slow = new IppPrinter(fake.address(), PrintSettings.builder()
+        .connectTimeout(Duration.ofSeconds(1))
+        .responseTimeout(SHORT_RESPONSE_TIMEOUT)
+        .build());
+
+    long start = System.nanoTime();
+    PrintException print = assertTimeoutPreemptively(Duration.ofSeconds(20),
+        () -> assertThrows(PrintException.class, () -> slow.print(IppPrinterPrintTest.PDF)));
+    Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
+
+    assertEquals(Reason.TIMEOUT, print.reason());
+    assertTrue(print.documentSent());
+    assertTrue(elapsed.compareTo(Duration.ofSeconds(10)) < 0, "待ちすぎ：" + elapsed);
+  }
+
+  @Test
+  void NetworkPrinter_of_に渡した待ち時間で_応答しないプリンタを諦める() {
+    fake.respond(request -> FakeIppPrinter.Reply.hang());
+    NetworkPrinter slow = NetworkPrinter.of(fake.address().uri(), PrintSettings.builder()
+        .connectTimeout(Duration.ofSeconds(10))
+        .responseTimeout(SHORT_RESPONSE_TIMEOUT)
+        .build());
+
+    long start = System.nanoTime();
+    PrintException error = assertThrows(PrintException.class, slow::status);
+    Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
+
+    assertEquals(Reason.TIMEOUT, error.reason());
+    // 既定の設定（応答 30 秒）ではなく、渡した 300 ミリ秒で諦める。
+    assertTrue(elapsed.compareTo(Duration.ofSeconds(10)) < 0, "待ちすぎ：" + elapsed);
   }
 
   @Test
