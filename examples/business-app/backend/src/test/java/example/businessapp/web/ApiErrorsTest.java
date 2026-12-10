@@ -38,6 +38,15 @@ class ApiErrorsTest {
   }
 
   @Test
+  void 伝えられない指定の文は_送り方で伝えられない場合とプリンタが受け付けない場合の両方に当てはまる() {
+    // UNSUPPORTED_OPTION は、Raw に2部を求めたとき（送り方）のほか、IPP のプリンタが値を断ったとき
+    // （client-error-attributes-or-values-not-supported など）にもなる。
+    ProblemDetail problem = errors.printFailed(new PrintException(Reason.UNSUPPORTED_OPTION, LIBRARY_MESSAGE));
+
+    assertThat(problem.getDetail()).contains("送り方では伝えられない", "プリンタが受け付けない");
+  }
+
+  @Test
   void 送り始める前の失敗は_documentSent_を_false_で返す() {
     ProblemDetail problem = errors.printFailed(new PrintException(Reason.UNREACHABLE, LIBRARY_MESSAGE));
 
