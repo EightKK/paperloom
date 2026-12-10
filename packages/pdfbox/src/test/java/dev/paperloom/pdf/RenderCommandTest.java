@@ -205,14 +205,66 @@ class RenderCommandTest {
     assertEquals(1, pageCount(directory.resolve("out.pdf")));
   }
 
+  @Test
+  void printer_language_はPDFの代わりにラベルプリンタの言語のデータを書き出す() throws IOException {
+    Path fonts = fontsOrSkip();
+    write("definition.json", LABEL);
+    write("data.json", "[{\"values\":{\"name\":\"A\"}},{\"values\":{\"name\":\"B\"}}]");
+    Result result =
+        run(
+            "definition.json", "data.json", "out.zpl", "--fonts", fonts.toString(),
+            "--printer-language", "zpl", "--dpi", "203", "--copies", "2");
+    assertEquals(0, result.exitCode(), result.err());
+    String zpl = Files.readString(directory.resolve("out.zpl"), StandardCharsets.US_ASCII);
+    // 50×30mm を 203dpi で 399×239 ドット。2件で2枚、それぞれ2部。
+    assertEquals(2, zpl.split("\\^PW399\n\\^LL239\n", -1).length - 1, zpl);
+    assertEquals(2, zpl.split("\\^PQ2\n", -1).length - 1, zpl);
+
+    result =
+        run(
+            "definition.json", "data.json", "out.sbpl", "--fonts", fonts.toString(),
+            "--printer-language", "SBPL", "--dpi", "300");
+    assertEquals(0, result.exitCode(), result.err());
+    byte[] sbpl = Files.readAllBytes(directory.resolve("out.sbpl"));
+    assertEquals(2, LabelPrinterDataTest.SbplReader.read(sbpl).size());
+  }
+
+  @Test
+  void printer_language_の使い方の誤りは終了コード_2_で何も書かない() throws IOException {
+    write("definition.json", LABEL);
+    write("data.json", "[{\"values\":{\"name\":\"A\"}}]");
+    List<List<String>> wrong =
+        List.of(
+            List.of("--printer-language", "zpl"),
+            List.of("--dpi", "203"),
+            List.of("--copies", "2"),
+            List.of("--printer-language", "zpl", "--dpi", "50"),
+            List.of("--printer-language", "zpl", "--dpi", "203", "--copies", "0"),
+            List.of("--printer-language", "zpl", "--dpi", "203", "--split", "1"),
+            List.of("--printer-language", "zpl", "--dpi", "203", "--pdfa"),
+            List.of("--printer-language", "zpl", "--dpi", "203", "--no-print"),
+            List.of("--printer-language", "tspl", "--dpi", "203"));
+    for (List<String> options : wrong) {
+      List<String> arguments = new ArrayList<>(List.of("definition.json", "data.json", "out.zpl", "--fonts", "fonts"));
+      arguments.addAll(options);
+      Result result = run(arguments.toArray(String[]::new));
+      assertEquals(2, result.exitCode(), options + " " + result.err());
+      assertFalse(Files.exists(directory.resolve("out.zpl")), options.toString());
+    }
+  }
+
   /** 終了コードと、標準エラーに出した文。 */
   record Result(int exitCode, String err) {}
 
-  /** 引数のうちファイルの名前（.json・.pdf で終わるもの）は、テストのフォルダの中の場所にして動かす。 */
+  /** 引数のうちファイルの名前（.json・.pdf・.zpl・.sbpl で終わるもの）は、テストのフォルダの中の場所にして動かす。 */
   Result run(String... arguments) throws IOException {
     List<String> resolved = new ArrayList<>();
     for (String argument : arguments) {
-      boolean isFile = argument.endsWith(".json") || argument.endsWith(".pdf");
+      boolean isFile =
+          argument.endsWith(".json")
+              || argument.endsWith(".pdf")
+              || argument.endsWith(".zpl")
+              || argument.endsWith(".sbpl");
       resolved.add(isFile ? directory.resolve(argument).toString() : argument);
     }
     ByteArrayOutputStream err = new ByteArrayOutputStream();
