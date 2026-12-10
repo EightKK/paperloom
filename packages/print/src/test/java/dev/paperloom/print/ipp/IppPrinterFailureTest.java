@@ -148,7 +148,9 @@ class IppPrinterFailureTest {
     PrintException error = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
 
     assertEquals(Reason.REJECTED, error.reason());
-    assertEquals(2, fake.received().size());
+    assertFalse(error.documentSent(), "版に対応しないと答えたプリンタは、要求を処理していない");
+    assertEquals(List.of(IppMessage.VERSION_2_0, IppMessage.VERSION_1_1),
+        fake.received().stream().map(received -> received.request().version()).toList());
   }
 
   @ParameterizedTest
@@ -216,6 +218,7 @@ class IppPrinterFailureTest {
     assertEquals(Reason.BUSY, busy.reason());
     assertFalse(busy.documentSent());
     assertEquals(Reason.INVALID_RESPONSE, other.reason());
+    assertTrue(other.documentSent(), "どう扱われたか分からないので、文書を送った扱い");
     assertTrue(other.getMessage().contains("500"), other.getMessage());
   }
 

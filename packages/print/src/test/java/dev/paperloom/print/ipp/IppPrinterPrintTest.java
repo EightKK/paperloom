@@ -19,9 +19,16 @@ import java.net.SocketAddress;
 import java.net.URI;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -217,6 +224,8 @@ class IppPrinterPrintTest {
     printer.print(PDF);
     printer.status();
 
+    assertArrayEquals(PDF.data(), fake.received().get(0).document());
+    assertArrayEquals(PDF.data(), fake.received().get(1).document(), "送り直した要求にも文書の全部が付く");
     List<IppMessage> requests = fake.received().stream().map(FakeIppPrinter.Received::request).toList();
     assertEquals(
         List.of(IppMessage.VERSION_2_0, IppMessage.VERSION_1_1, IppMessage.VERSION_1_1, IppMessage.VERSION_1_1),
@@ -246,6 +255,45 @@ class IppPrinterPrintTest {
 
     assertEquals(42, receipt.job().orElseThrow().id());
     assertEquals(2, fake.received().size());
+  }
+
+  @Test
+  void 一つのプリンタを多くのスレッドから同時に使える() throws Exception {
+    int threads = 16;
+    int perThread = 4;
+    byte[][] documents = new byte[threads][];
+    for (int index = 0; index < threads; index++) {
+      documents[index] = ("%PDF-1.7 thread " + index).getBytes();
+    }
+    CountDownLatch start = new CountDownLatch(1);
+    List<Future<List<PrintReceipt>>> results = new ArrayList<>();
+    try (ExecutorService executor = Executors.newFixedThreadPool(threads)) {
+      for (int index = 0; index < threads; index++) {
+        PrintDocument document = PrintDocument.pdf(documents[index]);
+        results.add(executor.submit(() -> {
+          start.await();
+          List<PrintReceipt> receipts = new ArrayList<>();
+          for (int count = 0; count < perThread; count++) {
+            receipts.add(printer.print(document));
+            printer.status();
+          }
+          return receipts;
+        }));
+      }
+      start.countDown();
+      for (Future<List<PrintReceipt>> result : results) {
+        assertEquals(perThread, result.get(60, TimeUnit.SECONDS).size());
+      }
+    }
+
+    List<FakeIppPrinter.Received> received = fake.received();
+    assertEquals(threads * perThread * 2, received.size());
+    assertEquals(received.size(),
+        received.stream().map(request -> request.request().requestId()).distinct().count(), "要求の番号が重なった");
+    for (byte[] document : documents) {
+      assertEquals(perThread,
+          received.stream().filter(request -> Arrays.equals(document, request.document())).count());
+    }
   }
 
   @Test
