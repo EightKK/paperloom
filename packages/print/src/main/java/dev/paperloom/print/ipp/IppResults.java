@@ -9,7 +9,10 @@ import dev.paperloom.print.PrinterStatus;
 import java.util.List;
 import java.util.Optional;
 
-/** 成功の応答を、ライブラリの結果（{@link JobStatus}・{@link PrinterStatus}）に直す（RFC 8011 5.3・5.4）。 */
+/**
+ * 成功の応答を、ライブラリの結果（{@link JobStatus}・{@link PrinterStatus}）に直す（RFC 8011 5.3・5.4）。
+ * プリンタから届いた文字列は、{@link PrinterText} で整えてから結果に入れる。
+ */
 public final class IppResults {
 
   /** 理由の「理由なし」。呼び出し側が理由の有無を空かどうかで見られるよう、結果には入れない。 */
@@ -42,7 +45,7 @@ public final class IppResults {
 
   /** プリンタが無視したか近い値に替えた指定。成功の応答の unsupported のグループにある属性の名前。 */
   public static List<String> ignoredAttributes(IppMessage response) {
-    return response.names(IppTag.UNSUPPORTED_ATTRIBUTES);
+    return PrinterText.clean(response.names(IppTag.UNSUPPORTED_ATTRIBUTES));
   }
 
   /** プリンタの属性のグループから、プリンタの状態。分からない項目は、PrinterStatus に書いた既定の値にする。 */
@@ -58,9 +61,11 @@ public final class IppResults {
         .orElse(true);
     String makeAndModel = printerAttribute(response, "printer-make-and-model")
         .flatMap(IppAttribute::firstText)
+        .map(PrinterText::clean)
         .orElse("");
     List<String> formats = printerAttribute(response, "document-format-supported")
         .map(IppAttribute::texts)
+        .map(PrinterText::clean)
         .orElse(List.of());
     return new PrinterStatus(state, reasons, accepting, makeAndModel, formats);
   }
@@ -78,6 +83,7 @@ public final class IppResults {
         .orElse(List.of())
         .stream()
         .filter(reason -> !reason.equals(NO_REASON))
+        .map(PrinterText::clean)
         .toList();
   }
 }

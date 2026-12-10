@@ -5,6 +5,9 @@ import java.util.List;
 /**
  * プリンタの今の状態。
  *
+ * <p>プリンタから届いた文字列（IPP の値）は信頼できないので、
+ * 制御文字（改行・ESC など）を空白に替え、1 つの値を 255 文字までに切ってある。
+ *
  * @param state 状態。Raw と LPR では {@link PrinterState#UNKNOWN}
  * @param stateReasons 状態の理由（IPP の printer-state-reasons の値。{@code media-empty-error}・{@code toner-low-warning}
  *     など。「理由なし」の {@code none} は含まない）

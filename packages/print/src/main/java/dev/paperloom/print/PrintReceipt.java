@@ -6,6 +6,9 @@ import java.util.Optional;
 /**
  * プリンタが文書を受け取った記録。
  *
+ * <p>プリンタから届いた文字列（IPP の値）は信頼できないので、
+ * 制御文字（改行・ESC など）を空白に替え、1 つの値を 255 文字までに切ってある。
+ *
  * @param printer 送り先
  * @param job プリンタが受け取ったジョブ。IPP だけで得られる（Raw と LPR では空）
  * @param ignoredAttributes プリンタが守れずに無視した、または近い値に替えた指定（IPP の属性の名前。{@code sides}・

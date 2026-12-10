@@ -126,7 +126,7 @@ public final class IppStatus {
   }
 
   /**
-   * 失敗の応答を例外にする。プリンタは要求を断ったと答えているので、文書は印刷されない（documentSent は false）。
+   * 失敗の応答を例外にする。プリンタの説明と属性の名前は、{@link PrinterText} で整えてからメッセージに書く。プリンタは要求を断ったと答えているので、文書は印刷されない（documentSent は false）。
    *
    * @param response 失敗の番号の応答
    * @param printerUri 説明に書く送り先
@@ -140,8 +140,8 @@ public final class IppStatus {
         .append(printerUri);
     response.attribute(IppTag.OPERATION_ATTRIBUTES, "status-message")
         .flatMap(IppAttribute::firstText)
-        .ifPresent(text -> message.append("。プリンタの説明：").append(text));
-    List<String> unsupported = response.names(IppTag.UNSUPPORTED_ATTRIBUTES);
+        .ifPresent(text -> message.append("。プリンタの説明：").append(PrinterText.clean(text)));
+    List<String> unsupported = PrinterText.clean(response.names(IppTag.UNSUPPORTED_ATTRIBUTES));
     if (!unsupported.isEmpty()) {
       message.append("。プリンタが対応していない指定：").append(String.join(", ", unsupported));
     }

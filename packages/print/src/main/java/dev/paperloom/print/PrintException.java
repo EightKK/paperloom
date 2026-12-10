@@ -6,6 +6,9 @@ package dev.paperloom.print;
  * <p>ネットワークとプリンタの都合で起きるので、呼び出し側は理由（{@link #reason()}）を見て、送り直すか、
  * 利用者に知らせるかを決める。{@link #documentSent()} が true のときは、印刷されたかもしれないので、
  * そのまま送り直すと二重に出るおそれがある（ラベルや伝票では、プリンタを確かめてから再発行する）。
+ *
+ * <p>メッセージに入れるプリンタの説明（IPP の status-message）や属性の名前は、制御文字（改行・ESC など）を空白に替え、
+ * 1 つの値を 255 文字までに切ってある（ログや端末を書き換えられないように）。
  */
 public final class PrintException extends RuntimeException {
 

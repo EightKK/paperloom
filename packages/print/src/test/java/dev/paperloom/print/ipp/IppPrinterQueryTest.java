@@ -9,6 +9,7 @@ import dev.paperloom.print.IppPrinter;
 import dev.paperloom.print.JobState;
 import dev.paperloom.print.JobStatus;
 import dev.paperloom.print.PrintException;
+import dev.paperloom.print.PrintReceipt;
 import dev.paperloom.print.PrinterState;
 import dev.paperloom.print.PrinterStatus;
 import java.io.IOException;
@@ -51,6 +52,43 @@ class IppPrinterQueryTest {
     assertEquals(new PrinterStatus(PrinterState.STOPPED, List.of("media-empty-error", "toner-low-warning"), false,
         "Example MFP", List.of("application/pdf", "image/pwg-raster")), status);
     assertTrue(status.supports("application/pdf"));
+  }
+
+  @Test
+  void status_のプリンタからの文字列は_制御文字を除いて長さを切る() {
+    String hostile = IppPrinterFailureTest.HOSTILE_TEXT;
+    fake.respond(request -> FakeIppPrinter.Reply.ipp(FakeIppPrinter.success(request,
+        new IppGroup(IppTag.PRINTER_ATTRIBUTES, List.of(
+            IppAttribute.of("printer-state-reasons", IppValue.keyword(hostile)),
+            IppAttribute.of("printer-make-and-model", new IppValue.Text(IppTag.TEXT_WITHOUT_LANGUAGE, hostile)),
+            IppAttribute.of("document-format-supported", IppValue.mimeMediaType(hostile)))))));
+
+    PrinterStatus status = printer.status();
+
+    for (String text : List.of(
+        status.makeAndModel(), status.stateReasons().getFirst(), status.documentFormats().getFirst())) {
+      IppPrinterFailureTest.assertNoControlCharacters(text);
+      assertEquals(255, text.length());
+      assertTrue(text.startsWith("evil  FAKE LOG LINE  [2J "), text);
+    }
+  }
+
+  @Test
+  void ジョブとプリンタが無視した指定の文字列も_制御文字を除いて長さを切る() {
+    String hostile = IppPrinterFailureTest.HOSTILE_TEXT;
+    fake.respond(request -> FakeIppPrinter.Reply.ipp(FakeIppPrinter.success(request,
+        new IppGroup(IppTag.UNSUPPORTED_ATTRIBUTES, List.of(IppAttribute.of(hostile, IppValue.keyword("x")))),
+        IppPrinterPrintTest.job(7, 5, hostile))));
+
+    JobStatus job = printer.job(7);
+    PrintReceipt receipt = printer.print(IppPrinterPrintTest.PDF);
+
+    for (String text : List.of(
+        job.stateReasons().getFirst(), receipt.job().orElseThrow().stateReasons().getFirst(),
+        receipt.ignoredAttributes().getFirst())) {
+      IppPrinterFailureTest.assertNoControlCharacters(text);
+      assertEquals(255, text.length());
+    }
   }
 
   @Test

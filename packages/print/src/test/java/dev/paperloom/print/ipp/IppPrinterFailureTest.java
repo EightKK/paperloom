@@ -100,6 +100,32 @@ class IppPrinterFailureTest {
     assertTrue(error.getMessage().contains(fake.address().uri()), error.getMessage());
   }
 
+  /** 端末やログを書き換える文字を混ぜ、長くした、プリンタからの文字列。 */
+  static final String HOSTILE_TEXT = "evil\r\nFAKE LOG LINE \u001b[2J\u0007" + "x".repeat(60_000);
+
+  @Test
+  void プリンタの説明と対応していない指定の名前は_制御文字を除いて長さを切って書く() {
+    fake.respond(request -> FakeIppPrinter.Reply.ipp(new IppMessage(request.version(),
+        IppStatus.CLIENT_ERROR_ATTRIBUTES_OR_VALUES_NOT_SUPPORTED, request.requestId(), List.of(
+            new IppGroup(IppTag.OPERATION_ATTRIBUTES, List.of(
+                IppAttribute.of("attributes-charset", IppValue.charset("utf-8")),
+                IppAttribute.of("attributes-natural-language", IppValue.naturalLanguage("en")),
+                IppAttribute.of("status-message", new IppValue.Text(IppTag.TEXT_WITHOUT_LANGUAGE, HOSTILE_TEXT)))),
+            new IppGroup(IppTag.UNSUPPORTED_ATTRIBUTES, List.of(
+                IppAttribute.of(HOSTILE_TEXT, IppValue.keyword("x"))))))));
+
+    PrintException error = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
+
+    assertNoControlCharacters(error.getMessage());
+    assertTrue(error.getMessage().contains("evil  FAKE LOG LINE  [2J "), error.getMessage());
+    // 説明と名前は 255 文字ずつまで。ほかはライブラリが書く、決まった長さの文。
+    assertTrue(error.getMessage().length() < 255 * 2 + 300, String.valueOf(error.getMessage().length()));
+  }
+
+  static void assertNoControlCharacters(String text) {
+    assertTrue(text.codePoints().noneMatch(Character::isISOControl), text);
+  }
+
   @Test
   void 版_1_1_でも版に対応しなければ_REJECTED_で送り直しは1度だけ() {
     fake.respond(request ->
