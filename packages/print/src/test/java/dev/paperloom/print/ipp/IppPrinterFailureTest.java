@@ -151,6 +151,19 @@ class IppPrinterFailureTest {
     assertEquals(2, fake.received().size());
   }
 
+  @ParameterizedTest
+  @CsvSource({"0", "-1", "-2147483648"})
+  void 成功の応答のジョブの番号が_1_より小さければ_INVALID_RESPONSE_で文書は送った扱い(int jobId) {
+    fake.respond(request -> FakeIppPrinter.Reply.ipp(
+        FakeIppPrinter.success(request, IppPrinterPrintTest.job(jobId, 3, "none"))));
+
+    PrintException print = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
+
+    assertEquals(Reason.INVALID_RESPONSE, print.reason());
+    assertTrue(print.documentSent());
+    assertTrue(print.getMessage().contains("job-id"), print.getMessage());
+  }
+
   @Test
   void 成功の応答にジョブの番号がなければ_INVALID_RESPONSE_で文書は送った扱い() {
     PrintException error = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
