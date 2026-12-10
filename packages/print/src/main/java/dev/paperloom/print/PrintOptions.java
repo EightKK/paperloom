@@ -119,7 +119,10 @@ public final class PrintOptions {
    */
   private static final double MEDIA_UNITS_PER_MM = 100;
 
-  /** IPP の keyword に使える文字（RFC 8011 5.1.4）。用紙の名前と給紙口は keyword でプリンタに送る。 */
+  /**
+   * 用紙の名前と給紙口に使える文字。IPP の keyword（英小文字・数字・- _ .。RFC 8011 5.1.4）に、プリンタ独自の名前の
+   * 大文字を足したもの。keyword の形の値は keyword で、大文字を含む値は name でプリンタに送る。
+   */
   private static final Pattern KEYWORD = Pattern.compile("[A-Za-z0-9._-]{1,255}");
 
   private final int copies;

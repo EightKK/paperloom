@@ -103,6 +103,32 @@ class IppEncoderTest {
   }
 
   @Test
+  void keyword_の文字だけでない用紙の名前と給紙口は_name_で送る() {
+    // media と media-source は keyword | name。keyword は英小文字・数字・- _ . だけなので、大文字を含む値は name にする。
+    PrintOptions named = PrintOptions.builder().mediaName("Letter.Plain").build();
+    PrintOptions source = PrintOptions.builder().mediaSource("Tray-1").build();
+    byte[] expectedNamed = new TestBytes()
+        .hex("02")
+        .hex("42").text("media").text("Letter.Plain")
+        .hex("03")
+        .toArray();
+    byte[] expectedSource = new TestBytes()
+        .hex("02")
+        .hex("34").text("media-col").hex("00 00")
+        .hex("4a 00 00").text("media-source")
+        .hex("42 00 00").text("Tray-1")
+        .hex("37 00 00 00 00")
+        .hex("03")
+        .toArray();
+
+    byte[] actualNamed = encode(IppOperation.PRINT_JOB, IppRequests.printJob(PRINTER, "application/pdf", named));
+    byte[] actualSource = encode(IppOperation.PRINT_JOB, IppRequests.printJob(PRINTER, "application/pdf", source));
+
+    assertBytes(expectedNamed, tail(actualNamed, expectedNamed.length));
+    assertBytes(expectedSource, tail(actualSource, expectedSource.length));
+  }
+
+  @Test
   void Get_Printer_Attributes_は問い合わせる属性を_1setOf_keyword_で並べる() {
     byte[] expected = new TestBytes()
         .hex("02 00").hex("00 0b").hex("00 00 00 01")

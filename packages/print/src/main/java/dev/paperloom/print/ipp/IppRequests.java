@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * 操作ごとの要求の属性を組み立てる（RFC 8011 4.2・4.3、PWG 5100.x）。印刷の指定（{@link PrintOptions}）を IPP の属性に
@@ -24,6 +25,9 @@ public final class IppRequests {
 
   /** 用紙の大きさの単位。media-size は 1/100 mm の整数で送る（PWG 5100.7）。 */
   private static final int HUNDREDTHS_PER_MM = 100;
+
+  /** IPP の keyword の形（RFC 8011 5.1.4。英小文字・数字・- _ .）。 */
+  private static final Pattern KEYWORD = Pattern.compile("[a-z0-9._-]+");
 
   /** status() で問い合わせる属性。必要なものだけを頼み、応答を小さくする。 */
   private static final List<String> PRINTER_STATUS_ATTRIBUTES = List.of(
@@ -102,7 +106,7 @@ public final class IppRequests {
     options.sides().ifPresent(sides -> job.add(keyword("sides", sides.keyword())));
     options.colorMode().ifPresent(mode -> job.add(keyword("print-color-mode", mode.keyword())));
     options.scaling().ifPresent(scaling -> job.add(keyword("print-scaling", scaling.keyword())));
-    options.mediaName().ifPresent(name -> job.add(keyword("media", name)));
+    options.mediaName().ifPresent(name -> job.add(keywordOrName("media", name)));
     mediaCol(options).ifPresent(job::add);
     return job;
   }
@@ -113,7 +117,7 @@ public final class IppRequests {
     options.mediaSize().ifPresent(size -> members.add(IppAttribute.of("media-size", IppValue.collection(
         IppAttribute.of("x-dimension", IppValue.integer(hundredthsOfMm(size.widthMm()))),
         IppAttribute.of("y-dimension", IppValue.integer(hundredthsOfMm(size.heightMm())))))));
-    options.mediaSource().ifPresent(source -> members.add(keyword("media-source", source)));
+    options.mediaSource().ifPresent(source -> members.add(keywordOrName("media-source", source)));
     if (members.isEmpty()) {
       return Optional.empty();
     }
@@ -126,6 +130,14 @@ public final class IppRequests {
 
   private static IppAttribute keyword(String name, String value) {
     return IppAttribute.of(name, IppValue.keyword(value));
+  }
+
+  /**
+   * keyword か name のどちらでもよい属性（media・media-source は {@code type2 keyword | name}）。PrintOptions は大文字も
+   * 受け付けるが、大文字を含む値は keyword の形ではないので、プリンタ独自の名前として name で送る。
+   */
+  private static IppAttribute keywordOrName(String name, String value) {
+    return IppAttribute.of(name, KEYWORD.matcher(value).matches() ? IppValue.keyword(value) : IppValue.name(value));
   }
 
   /** UTF-8 で maxOctets バイトに収まるよう、文字の途中で切らずに後ろを落とす。 */
