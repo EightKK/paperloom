@@ -95,32 +95,64 @@ public final class IppPrinter implements NetworkPrinter {
   }
 
   /**
-   * ジョブの今の状態を問い合わせる（Get-Job-Attributes）。
+   * ジョブの今の状態を問い合わせる（Get-Job-Attributes）。利用者の名前は既定（{@code paperloom}）で名乗る。
    *
    * @param jobId {@link JobStatus#id()}
    * @throws IllegalArgumentException ジョブの番号が 1 より小さい
    * @throws PrintException 接続できない、またはプリンタがそのジョブを知らない
    */
   public JobStatus job(int jobId) {
-    IppMessage response = client.send(
-        IppOperation.GET_JOB_ATTRIBUTES, IppRequests.getJobAttributes(address, userName(), checkJobId(jobId)), null);
+    return job(jobId, null);
+  }
+
+  /**
+   * ジョブの今の状態を、利用者の名前を名乗って問い合わせる（Get-Job-Attributes）。ほかの利用者のジョブを見せない
+   * プリンタには、印刷したとき（{@link PrintOptions.Builder#userName}）と同じ名前で問い合わせる。
+   *
+   * @param jobId {@link JobStatus#id()}
+   * @param userName 名乗る利用者の名前。{@link PrintOptions.Builder#userName} と同じく整える。null か空なら既定
+   * @throws IllegalArgumentException ジョブの番号が 1 より小さい
+   * @throws PrintException 接続できない、またはプリンタがそのジョブを知らない
+   */
+  public JobStatus job(int jobId, String userName) {
+    IppMessage response = client.send(IppOperation.GET_JOB_ATTRIBUTES,
+        IppRequests.getJobAttributes(address, userName(userName), checkJobId(jobId)), null);
     return IppResults.job(response, false, address.uri());
   }
 
   /**
-   * ジョブを取り消す（Cancel-Job）。
+   * ジョブを取り消す（Cancel-Job）。利用者の名前は既定（{@code paperloom}）で名乗る。
    *
    * @param jobId {@link JobStatus#id()}
    * @throws IllegalArgumentException ジョブの番号が 1 より小さい
    * @throws PrintException 接続できない、またはもう取り消せない（印刷を終えた、など）
    */
   public void cancel(int jobId) {
-    client.send(IppOperation.CANCEL_JOB, IppRequests.cancelJob(address, userName(), checkJobId(jobId)), null);
+    cancel(jobId, null);
+  }
+
+  /**
+   * ジョブを、利用者の名前を名乗って取り消す（Cancel-Job）。CUPS など、ジョブを取り消せるのを印刷した利用者に限る
+   * プリンタでは、印刷したとき（{@link PrintOptions.Builder#userName}）と同じ名前で取り消す（違う名前では
+   * client-error-not-authorized で {@link PrintException.Reason#REJECTED} になる）。
+   *
+   * @param jobId {@link JobStatus#id()}
+   * @param userName 名乗る利用者の名前。{@link PrintOptions.Builder#userName} と同じく整える。null か空なら既定
+   * @throws IllegalArgumentException ジョブの番号が 1 より小さい
+   * @throws PrintException 接続できない、またはもう取り消せない（印刷を終えた、など）
+   */
+  public void cancel(int jobId, String userName) {
+    client.send(IppOperation.CANCEL_JOB, IppRequests.cancelJob(address, userName(userName), checkJobId(jobId)), null);
   }
 
   /** 印刷の指定のない操作で名乗る利用者の名前。印刷のときの既定と同じにして、プリンタの履歴でそろえる。 */
   private static String userName() {
     return PrintOptions.DEFAULT.userName();
+  }
+
+  /** 利用者の名前を、印刷のとき（PrintOptions）と同じく整える。null か空なら既定。 */
+  private static String userName(String name) {
+    return PrintOptions.builder().userName(name).build().userName();
   }
 
   /** IPP のジョブの番号は 1 から（RFC 8011 5.3.2）。 */

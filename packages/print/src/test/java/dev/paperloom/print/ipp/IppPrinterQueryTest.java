@@ -160,6 +160,31 @@ class IppPrinterQueryTest {
   }
 
   @Test
+  void job_と_cancel_は印刷したときの利用者の名前で名乗れる() {
+    fake.respond(request -> FakeIppPrinter.Reply.ipp(FakeIppPrinter.success(request,
+        IppPrinterPrintTest.job(7, 9, "none"))));
+
+    printer.job(7, "tanaka");
+    List<String> job = userName(fake.last().request());
+    printer.cancel(7, " sato\r\n");
+    List<String> cancel = userName(fake.last().request());
+    printer.cancel(7, null);
+    List<String> fallback = userName(fake.last().request());
+    printer.job(7);
+    List<String> plain = userName(fake.last().request());
+
+    assertEquals(List.of("tanaka"), job);
+    // PrintOptions.userName と同じく、制御文字を空白にして前後の空白を取る。
+    assertEquals(List.of("sato"), cancel);
+    assertEquals(List.of("paperloom"), fallback);
+    assertEquals(List.of("paperloom"), plain);
+  }
+
+  private static List<String> userName(IppMessage request) {
+    return request.attribute(IppTag.OPERATION_ATTRIBUTES, "requesting-user-name").orElseThrow().texts();
+  }
+
+  @Test
   void もう取り消せないジョブの_cancel_は_REJECTED_で文書を送っていない() {
     fake.respond(request -> FakeIppPrinter.Reply.ipp(FakeIppPrinter.response(request, 0x0404)));
 
