@@ -1,9 +1,12 @@
 package example.businessapp.shopfloor;
 
+import example.businessapp.printing.PdfSender;
+import example.businessapp.printing.PdfSender.PrintResult;
 import example.businessapp.shopfloor.MesData.Item;
 import example.businessapp.shopfloor.MesData.ProductionOrder;
 import example.businessapp.shopfloor.ShopfloorDocuments.DocumentData;
 import example.businessapp.shopfloor.ShopfloorDocuments.OperationRef;
+import example.businessapp.shopfloor.ShopfloorDocuments.ScanTarget;
 import example.businessapp.web.Pdfs;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +28,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
  *   <tr><td>GET /api/mes/orders/{指図}/traveler</td><td>工程管理票の印字データ</td></tr>
  *   <tr><td>GET /api/mes/orders/{指図}/instruction?op=</td><td>作業指示書の印字データ（current・all・工程番号）</td></tr>
  *   <tr><td>GET /api/mes/orders/{指図}/traveler.pdf ほか</td><td>サーバで作る PDF</td></tr>
+ *   <tr><td>POST /api/mes/scan/print?code=&amp;printer=</td><td>工程の QR を読んだ工程の作業指示書を、プリンタへ送る</td></tr>
  *   <tr><td>GET /api/mes/events</td><td>実績の更新の配信（Server-Sent Events）</td></tr>
  * </table>
  */
@@ -35,11 +39,13 @@ public class ShopfloorController {
   private final MesStore store;
   private final MesEvents events;
   private final ShopfloorDocuments documents;
+  private final PdfSender sender;
 
-  public ShopfloorController(MesStore store, MesEvents events, ShopfloorDocuments documents) {
+  public ShopfloorController(MesStore store, MesEvents events, ShopfloorDocuments documents, PdfSender sender) {
     this.store = store;
     this.events = events;
     this.documents = documents;
+    this.sender = sender;
   }
 
   /** 製造指図の一覧と進み具合。 */
@@ -117,6 +123,22 @@ public class ShopfloorController {
   public ResponseEntity<byte[]> scan(@RequestParam String code) {
     ShopfloorDocuments.ScanResult result = documents.onScan(store.current(), code);
     return Pdfs.inline(result.pdf(), result.orderNo() + "-" + result.seq() + ".pdf");
+  }
+
+  /**
+   * 工程の QR を読んだら、その工程の作業指示書を、近くのプリンタ（設定の名前で選ぶ）へ送る。現場の端末には
+   * 画面も印刷ダイアログもなくてよい（ADR 0007 の、画面のない発行）。
+   *
+   * <p>QR の中身と指図・工程を確かめてから PDF を作って送る。描けない部品があれば送らない（strict）。
+   * 実績は1回だけ読む。確かめた工程と PDF にする工程を、同じ時点の実績から決めるため（模擬が途中で進めても組がずれない）。
+   */
+  @PostMapping("/scan/print")
+  public PrintResult scanPrint(@RequestParam String code, @RequestParam String printer) {
+    MesData mes = store.current();
+    ScanTarget target = documents.readScan(mes, code);
+    String jobName = "作業指示書 " + target.orderNo() + " 工程" + target.seq();
+    return sender.send(printer, jobName, null,
+        () -> documents.instructionPdf(mes, target.orderNo(), String.valueOf(target.seq()), true));
   }
 
   /** 指図の実績を1回分（20分）進める（模擬）。 */

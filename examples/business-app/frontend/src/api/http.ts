@@ -7,15 +7,32 @@ export function apiUrl(path: string): string {
   return new URL(path, document.baseURI).href;
 }
 
-/** サーバの誤り。RFC 9457 の detail（画面に出せる文）を message にする。 */
+/**
+ * サーバの誤り。RFC 9457 の detail（画面に出せる文）を message にする。
+ * problem には、応答の本文（RFC 9457 の拡張の項目を含む）を入れる。プリンタへ送れなかったときの
+ * documentSent のように、誤りの種類ごとの項目を画面が読むため。
+ */
 export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    readonly problem: Readonly<Record<string, unknown>> = {},
   ) {
     super(message);
     this.name = 'ApiError';
   }
+}
+
+/** 誤りの応答の本文を読む。JSON のオブジェクトでなければ（HTML の誤りの画面など）空にする。 */
+async function problemOf(response: Response): Promise<Readonly<Record<string, unknown>>> {
+  const body: unknown = await response.json().catch(() => undefined);
+  return typeof body === 'object' && body !== null && !Array.isArray(body)
+    ? (body as Record<string, unknown>)
+    : {};
+}
+
+function textOf(value: unknown): string | undefined {
+  return typeof value === 'string' ? value : undefined;
 }
 
 /** 要求を送り、成功した応答を返す。接続できないときと、サーバが誤りを返したときは ApiError にする。 */
@@ -27,13 +44,11 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
     throw new ApiError('サーバに接続できません（backend を起動してください）', 0);
   }
   if (!response.ok) {
-    const problem = (await response.json().catch(() => ({}))) as {
-      detail?: string;
-      title?: string;
-    };
+    const problem = await problemOf(response);
     throw new ApiError(
-      problem.detail ?? problem.title ?? `サーバの誤り（HTTP ${response.status}）`,
+      textOf(problem.detail) ?? textOf(problem.title) ?? `サーバの誤り（HTTP ${response.status}）`,
       response.status,
+      problem,
     );
   }
   return response;

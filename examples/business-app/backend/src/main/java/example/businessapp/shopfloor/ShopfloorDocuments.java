@@ -100,7 +100,33 @@ public class ShopfloorDocuments {
 
   /** 作業指示書（工程1つ、または全工程）。 */
   public byte[] instructionPdf(MesData mes, String orderNo, String op) {
-    return render(instructionData(mes, orderNo, op), "作業指示書 " + orderNo);
+    return instructionPdf(mes, orderNo, op, false);
+  }
+
+  /**
+   * 作業指示書（工程1つ、または全工程）。
+   *
+   * @param strict 描けない部品が1つでもあれば PDF を作らない（RenderException）。プリンタへ直接送るときに使う。
+   *     画面で開く PDF は人が見て確かめられるが、直接送ると、欠けた帳票がそのまま紙になって現場へ出るため
+   */
+  public byte[] instructionPdf(MesData mes, String orderNo, String op, boolean strict) {
+    return render(instructionData(mes, orderNo, op), "作業指示書 " + orderNo, strict);
+  }
+
+  /**
+   * 工程の QR（OP:指図:工程）を読む。指図と工程があることも確かめる。
+   *
+   * @throws IllegalArgumentException 工程の QR の形ではない
+   * @throws java.util.NoSuchElementException 指図か工程がない
+   */
+  public ScanTarget readScan(MesData mes, String code) {
+    Matcher matcher = SCAN_CODE.matcher(code.trim());
+    if (!matcher.matches()) {
+      throw new IllegalArgumentException("工程の QR ではありません: " + code);
+    }
+    String orderNo = matcher.group(1);
+    Operation op = mes.itemOf(mes.order(orderNo)).operation(Integer.parseInt(matcher.group(2)));
+    return new ScanTarget(orderNo, op.seq(), op.name());
   }
 
   /**
@@ -108,13 +134,9 @@ public class ShopfloorDocuments {
    * 着手の記録など、実績の更新は製造実行システムの側で行う想定。
    */
   public ScanResult onScan(MesData mes, String code) {
-    Matcher matcher = SCAN_CODE.matcher(code.trim());
-    if (!matcher.matches()) {
-      throw new IllegalArgumentException("工程の QR ではありません: " + code);
-    }
-    String orderNo = matcher.group(1);
-    Operation op = mes.itemOf(mes.order(orderNo)).operation(Integer.parseInt(matcher.group(2)));
-    return new ScanResult(orderNo, op.seq(), op.name(), instructionPdf(mes, orderNo, String.valueOf(op.seq())));
+    ScanTarget target = readScan(mes, code);
+    return new ScanResult(target.orderNo(), target.seq(), target.operationName(),
+        instructionPdf(mes, target.orderNo(), String.valueOf(target.seq())));
   }
 
   /**
@@ -127,7 +149,7 @@ public class ShopfloorDocuments {
     List<FormJob> jobs = List.of(
         FormJob.of(catalog.definition(TRAVELER, traveler.version()).definition(), traveler.records()),
         FormJob.of(catalog.definition(INSTRUCTION, instructions.version()).definition(), instructions.records()));
-    return renderer.get().renderAll(jobs, options("作業パック " + orderNo));
+    return renderer.get().renderAll(jobs, options("作業パック " + orderNo).build());
   }
 
   /** 日次の一括出力：まだ完了していない指図すべての工程管理票を、1つの PDF にまとめる。 */
@@ -142,17 +164,24 @@ public class ShopfloorDocuments {
       throw new IllegalStateException("未完了の製造指図はありません");
     }
     FormCatalog.Resolved form = catalog.definition(TRAVELER, null);
-    return renderer.get().render(form.definition(), records, options("工程管理票（未完了の指図）"));
+    return renderer.get().render(form.definition(), records, options("工程管理票（未完了の指図）").build());
   }
 
   private byte[] render(DocumentData data, String title) {
-    FormCatalog.Resolved form = catalog.definition(data.formId(), data.version());
-    return renderer.get().render(form.definition(), data.records(), options(title));
+    return render(data, title, false);
   }
 
-  private static RenderOptions options(String title) {
-    return RenderOptions.builder().title(title).author("製造実行システム").build();
+  private byte[] render(DocumentData data, String title, boolean strict) {
+    FormCatalog.Resolved form = catalog.definition(data.formId(), data.version());
+    return renderer.get().render(form.definition(), data.records(), options(title).strict(strict).build());
   }
+
+  private static RenderOptions.Builder options(String title) {
+    return RenderOptions.builder().title(title).author("製造実行システム");
+  }
+
+  /** 工程の QR で読んだ指図と工程。 */
+  public record ScanTarget(String orderNo, int seq, String operationName) {}
 
   /** 工程の QR を読んだ結果。 */
   public record ScanResult(String orderNo, int seq, String operationName, byte[] pdf) {}

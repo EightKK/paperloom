@@ -14,6 +14,7 @@ import example.businessapp.web.ApiErrors;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -41,7 +42,7 @@ class FormCatalogTest {
         { "forms": [ { "id": "itemLabel", "title": "現品票", "publishedVersion": 2,
             "versions": [ { "version": 2, "file": "wrong.json" } ] } ] }
         """);
-    catalog = new FormCatalog(new AppProperties(forms.toString(), work.toString(), work.toString(), work.toString()));
+    catalog = new FormCatalog(new AppProperties(forms.toString(), work.toString(), work.toString(), work.toString(), List.of()));
   }
 
   @Test
@@ -66,7 +67,7 @@ class FormCatalogTest {
 
   @Test
   void 食い違いはAPIでは409にして_指定と実際の値を返す() throws Exception {
-    MockMvc mvc = MockMvcBuilders.standaloneSetup(new SamplesController(catalog, null))
+    MockMvc mvc = MockMvcBuilders.standaloneSetup(new SamplesController(catalog, null, null))
         .setControllerAdvice(new ApiErrors()).build();
     mvc.perform(get("/api/samples/pdf").param("form", "itemLabel").param("dataset", "x"))
         .andExpect(status().isConflict())

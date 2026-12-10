@@ -1,6 +1,6 @@
 # 構成
 
-Paperloom は、帳票定義（JSON）と印字データから帳票を描画するライブラリです。画面での表示と印刷はブラウザに任せ、ライブラリはレンダリングに専念します（[ADR 0001](adr/0001-delegate-printing-to-browser.md)）。サーバで PDF を作るときのために、同じ形式を Java でも描きます（[ADR 0004](adr/0004-java-renderer.md)）。
+Paperloom は、帳票定義（JSON）と印字データから帳票を描画するライブラリです。画面での表示と印刷はブラウザに任せ、ライブラリはレンダリングに専念します（[ADR 0001](adr/0001-delegate-printing-to-browser.md)）。サーバで PDF を作るときのために、同じ形式を Java でも描きます（[ADR 0004](adr/0004-java-renderer.md)）。作った PDF を、サーバからネットワークのプリンタへ直接送ることもできます（[ADR 0007](adr/0007-direct-network-printing.md)）。
 
 ## 1. パッケージ
 
@@ -9,6 +9,7 @@ Paperloom は、帳票定義（JSON）と印字データから帳票を描画す
 | `@paperloom/core`                                                                  | 帳票定義の形と検証、値の解決と書式、ページ分割、バーコード生成、発行記録。画面に依存しない | `validateDefinition`・`resolveDefinition`・`validateRecords`・`paginate`・`formatValue`・`renderBarcode`・`createPrintRecord` |
 | `@paperloom/vue`                                                                   | Vue の画面部品として描画し、印刷用の CSS と診断を扱う                                      | `PaperloomDocument`・`printDocument`・`collectDiagnostics`                                                                    |
 | `paperloom-pdfbox`（`packages/pdfbox`、Maven の `dev.paperloom:paperloom-pdfbox`） | 帳票定義を Java（PDFBox）で PDF にする。形式の検証と、描けなかった部品の診断も行う         | `PaperloomPdf`・`DefinitionLoader`・`FormData`・`PaperloomValidator`                                                          |
+| `paperloom-print`（`packages/print`、Maven の `dev.paperloom:paperloom-print`）    | 印刷する文書（PDF など）を、ネットワークのプリンタ・複合機へ直接送る。帳票定義は知らない   | `NetworkPrinter`・`PrintDocument`・`PrintOptions`・`PrintException`                                                           |
 
 ## 2. 処理の流れ
 
@@ -80,3 +81,20 @@ Java の描画は、同じ形式の規則を Java で実装したものです（
 1. `@paperloom/vue` を使った描画専用のページ（静的なHTMLとJS）を用意する。
 2. サーバーのヘッドレス Chromium（Playwright など）でそのページを開き、帳票定義と印字データを渡す。
 3. `data-pl-ready="true"` を待ってから `page.pdf({ preferCSSPageSize: true })` でPDFにする。
+
+## 7. サーバからプリンタへ直接送る場合
+
+印刷ダイアログを出さずに、決まったプリンタへ出すときは、サーバで作った PDF を `paperloom-print` で送ります（[ADR 0007](adr/0007-direct-network-printing.md)）。使い方は [`packages/print`](../packages/print/README.md) にあります。
+
+1. 利用側のアプリが、プリンタの URI をマスタや設定に持つ（`ipp://192.168.1.20/ipp/print` など）。帳票定義や印字データからは決めない。
+2. `PaperloomPdf` で PDF を作る。誤った印刷物を出してはいけない発行では、`strict(true)` で描く。
+3. `NetworkPrinter.of(URI)` でプリンタを用意し、その `print` に `PrintDocument.pdf(PDF)` と印刷の指定（`PrintOptions`：部数・両面・用紙・給紙口など）を渡して送る。
+4. 送れなかったときは `PrintException` が届く。理由を見て、送り直すか利用者に知らせるかを決める。文書を送り始めた後の失敗は、印刷されたかもしれないものとして扱う。
+
+| 送り方 | URI                         | 向くプリンタ                                           |
+| ------ | --------------------------- | ------------------------------------------------------ |
+| IPP    | `ipp://`・`ipps://`         | 複合機。指定を伝えられ、プリンタとジョブの状態も分かる |
+| LPR    | `lpd://ホスト/キューの名前` | IPP を使えない複合機・プリンタ                         |
+| Raw    | `socket://ホスト`           | ラベルプリンタ（PDF か、プリンタの言語のデータを送る） |
+
+作例（[`examples/business-app`](../examples/business-app/README.md)）のサーバが、この流れを組み込んだ例です（`example.businessapp.printing`）。

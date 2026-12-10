@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { createPrintRecord, type Catalog, type PrintRecord } from '@paperloom/core';
 import { printDocument } from '@paperloom/vue';
-import { computed, onMounted, ref, shallowRef, type PropType } from 'vue';
+import { computed, onMounted, ref, shallowRef, watch, type PropType } from 'vue';
 import { apiUrl, messageOf } from '../api/http.js';
 import type { ServerStatus } from '../api/types.js';
 import IssueList from '../components/IssueList.vue';
@@ -23,11 +23,13 @@ import { useLatestLoad } from '../use-latest-load.js';
 import { labelSkipOf } from './label-skip.js';
 import SampleSelector from './SampleSelector.vue';
 import SamplesPreview from './SamplesPreview.vue';
-import { samplesPdfPath } from './samples-view.js';
+import { samplesPdfPath, samplesPrintPath } from './samples-view.js';
+import { useDirectPrint } from './use-direct-print.js';
 
 /**
  * 帳票の見本。帳票の一覧（forms/catalog.json）の帳票を、版と試し刷りのデータを選んで画面に描き、
  * ブラウザで印刷するか、同じ帳票定義と印字データでサーバ（Java）が作った PDF と並べて見比べる。
+ * サーバにプリンタを設定していれば、サーバの PDF をそのプリンタへ直接送れる（use-direct-print.ts）。
  *
  * URL の definition・data・assets でファイルを直接指定すると、一覧を使わずにその帳票だけを描く
  * （描画の確認のコマンド scripts/render-check.mjs が使う）。
@@ -69,10 +71,43 @@ const serverPdfUrl = computed(() => {
 });
 /** ブラウザの描画と、サーバの PDF を今並べているか。 */
 const isComparing = computed(() => compares.value && canServerPdf.value);
+const direct = useDirectPrint();
+const { printers, printer, isSending, outcome } = direct;
+/** プリンタへ送る操作を出すか。サーバで PDF を作れて、プリンタが1台以上あるときだけ。 */
+const canDirectPrint = computed(() => canServerPdf.value && printers.value.length > 0);
+
+function sendToPrinter(): Promise<void> {
+  const name = printer.value;
+  // 選び直した帳票を読み込んでいるあいだは送らない。labelSkip は読み込んだ帳票から決めるので、
+  // 前の帳票の値のまま新しい帳票を送ってしまうため。
+  if (!canDirectPrint.value || isLoading.value || name === undefined) return Promise.resolve();
+  // 応答を待つあいだに選び直されても結果が取り違えられないよう、押した時点の選択を名前にして渡す。
+  return direct.send(
+    samplesPrintPath(selection.value, labelSkip.value, name),
+    subjectOf(selection.value),
+  );
+}
+
+/** 送る帳票を表す文。選択欄の表示（帳票名・第N版・印字データ名）と同じ呼び方にする。 */
+function subjectOf(current: Selection | undefined): string {
+  if (current === undefined) return '';
+  const dataset = current.form.datasets?.find((entry) => entry.id === current.datasetId);
+  return [current.form.title, `第${current.version}版`, dataset?.name].filter(Boolean).join(' ');
+}
+
+// サーバに繋がったと分かってからプリンタの一覧を読む。サーバがないときは要求も送らない。
+watch(
+  () => props.server,
+  (server) => {
+    if (server !== undefined) void direct.load();
+  },
+  { immediate: true },
+);
 
 async function select(next: Selection): Promise<void> {
   selection.value = next;
   printRecord.value = undefined;
+  direct.clear();
   history.replaceState(null, '', selectionToUrl(next) + (compares.value ? '&compare=1' : ''));
   const current = catalog.value;
   if (current === undefined) return;
@@ -157,6 +192,41 @@ onMounted(async () => {
           rel="noopener"
           >サーバで PDF</a
         >
+        <!-- 結果を読み上げる場所（role）は、送る操作を出しているあいだずっと置いておき、中身だけを出し入れする。
+             文の入った要素を後から作ったり role を切り替えたりすると、読み上げソフトが告げないことがあるため。 -->
+        <div v-if="canDirectPrint" class="direct-print-area">
+          <div class="direct-print">
+            <select v-model="printer" aria-label="送り先のプリンタ">
+              <option v-for="entry in printers" :key="entry.name" :value="entry.name">
+                {{ entry.name }}（{{ entry.protocol }}）
+              </option>
+            </select>
+            <button
+              type="button"
+              :disabled="isSending || isLoading || !serverPdfUrl"
+              title="サーバで PDF を作り、選んだプリンタへ直接送る（印刷ダイアログを出さない）"
+              @click="sendToPrinter"
+            >
+              {{ isSending ? '送っています…' : 'プリンタへ送る' }}
+            </button>
+          </div>
+          <div role="status" aria-live="polite">
+            <div v-if="outcome && !outcome.isError" class="direct-print__outcome">
+              <p class="direct-print__message">{{ outcome.message }}</p>
+              <p v-for="warning in outcome.warnings" :key="warning" class="direct-print__warning">
+                {{ warning }}
+              </p>
+            </div>
+          </div>
+          <div role="alert">
+            <div v-if="outcome?.isError" class="direct-print__outcome direct-print__outcome--error">
+              <p class="direct-print__message">{{ outcome.message }}</p>
+              <p v-for="warning in outcome.warnings" :key="warning" class="direct-print__warning">
+                {{ warning }}
+              </p>
+            </div>
+          </div>
+        </div>
         <label v-if="!isDirect" class="toggle">
           <input v-model="compares" type="checkbox" :disabled="!canServerPdf" />
           並べて見比べる（左：ブラウザ、右：サーバの PDF）

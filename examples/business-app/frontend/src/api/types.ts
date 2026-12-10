@@ -11,6 +11,28 @@ export interface ServerStatus {
   readonly message: string;
 }
 
+// ---- プリンタへ直接送る ----
+
+/** プリンタへの送り方。送り方で、伝えられる指定（部数など）が変わる。 */
+export type PrintProtocol = 'IPP' | 'RAW' | 'LPR';
+
+/** サーバに設定したプリンタ。URI（アドレス）はサーバが返さない。 */
+export interface PrinterSummary {
+  readonly name: string;
+  readonly protocol: PrintProtocol;
+}
+
+/** プリンタが文書を受け取った結果。 */
+export interface PrintResult {
+  readonly printer: string;
+  /** プリンタが付けたジョブの番号。IPP だけで分かり、Raw と LPR では null。 */
+  readonly jobId: number | null;
+  /** ジョブの状態（PENDING・PROCESSING など）。IPP だけで分かる。 */
+  readonly jobState: string | null;
+  /** プリンタが守れずに無視した指定（IPP の属性の名前）。 */
+  readonly ignoredAttributes: readonly string[];
+}
+
 // ---- 製造現場 ----
 
 export interface OperationRef {

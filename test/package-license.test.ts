@@ -25,7 +25,10 @@ describe('配るパッケージの LICENSE', () => {
     expect(readFileSync(`packages/${name}/LICENSE`, 'utf8')).toBe(root);
   });
 
-  it('Java の JAR に入れる packages/pdfbox/LICENSE も、ルートと同じ', () => {
-    expect(readFileSync('packages/pdfbox/LICENSE', 'utf8')).toBe(root);
-  });
+  it.each(['pdfbox', 'print'])(
+    'Java の JAR に入れる packages/%s/LICENSE も、ルートと同じ',
+    (name) => {
+      expect(readFileSync(`packages/${name}/LICENSE`, 'utf8')).toBe(root);
+    },
+  );
 });

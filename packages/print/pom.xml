@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!--
+    ネットワークのプリンタ・複合機へ、印刷する文書（PDF など）を直接送るライブラリ。
+    通信は JDK（java.net・java.net.http）だけで行い、依存するライブラリはない。
+    PDF を作るライブラリ（packages/pdfbox）にも依存しないので、ほかの方法で作った文書も送れる。
+  -->
+  <groupId>dev.paperloom</groupId>
+  <artifactId>paperloom-print</artifactId>
+  <version>0.1.0</version>
+  <packaging>jar</packaging>
+  <name>paperloom-print</name>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- テストだけで使う。packages/pdfbox と同じ版にそろえる。 -->
+    <junit.version>6.1.3</junit.version>
+    <surefire.version>3.6.1</surefire.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <!-- 配る JAR に、MIT の許諾の文を入れる（条件が「写しに残す」ため）。 -->
+      <resource>
+        <directory>${project.basedir}</directory>
+        <includes>
+          <include>LICENSE</include>
+        </includes>
+        <targetPath>META-INF</targetPath>
+      </resource>
+    </resources>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>${surefire.version}</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>
