@@ -1,0 +1,107 @@
+[
+  {
+    "values": {
+      "shipToName": "北辰商事 本社倉庫",
+      "deliveryDate": "2026-12-07",
+      "customerOrderNo": "HKS-77310",
+      "packageNo": "1/2",
+      "lineCount": 3,
+      "packageKey": "S-26120505-001"
+    },
+    "lists": {
+      "contents": [
+        {
+          "lineNo": 1,
+          "customerPartNo": "HK-1180",
+          "itemName": "ハウジング（PBT 黒）",
+          "lotNo": "L2612B",
+          "quantity": 40
+        },
+        {
+          "lineNo": 2,
+          "customerPartNo": "HK-M412",
+          "itemName": "なべ小ねじ M4×12",
+          "lotNo": "L2611S",
+          "quantity": 500
+        },
+        {
+          "lineNo": 3,
+          "customerPartNo": "HK-SPRC8",
+          "itemName": "圧縮コイルばね φ8",
+          "lotNo": "L2611K",
+          "quantity": 200
+        }
+      ]
+    }
+  },
+  {
+    "values": {
+      "shipToName": "北辰商事 本社倉庫",
+      "deliveryDate": "2026-12-07",
+      "customerOrderNo": "HKS-77310",
+      "packageNo": "2/2",
+      "lineCount": 8,
+      "packageKey": "S-26120505-002"
+    },
+    "lists": {
+      "contents": [
+        {
+          "lineNo": 1,
+          "customerPartNo": "HK-1180",
+          "itemName": "ハウジング（PBT 黒）",
+          "lotNo": "L2612B",
+          "quantity": 60
+        },
+        {
+          "lineNo": 2,
+          "customerPartNo": "HK-M412",
+          "itemName": "なべ小ねじ M4×12",
+          "lotNo": "L2611S",
+          "quantity": 1000
+        },
+        {
+          "lineNo": 3,
+          "customerPartNo": "HK-SPRC8",
+          "itemName": "圧縮コイルばね φ8",
+          "lotNo": "L2611K",
+          "quantity": 300
+        },
+        {
+          "lineNo": 4,
+          "customerPartNo": "HK-GSK30",
+          "itemName": "ガスケット（NBR）φ30",
+          "lotNo": "L2610G",
+          "quantity": 120
+        },
+        {
+          "lineNo": 5,
+          "customerPartNo": "BRK-AL-2041",
+          "itemName": "ブラケット（アルミ A5052）",
+          "lotNo": "L2612A",
+          "quantity": 20
+        },
+        {
+          "lineNo": 6,
+          "customerPartNo": "HK-M412",
+          "itemName": "なべ小ねじ M4×12",
+          "lotNo": "L2611S",
+          "quantity": 200
+        },
+        {
+          "lineNo": 7,
+          "customerPartNo": "HK-GSK30",
+          "itemName": "ガスケット（NBR）φ30",
+          "lotNo": "L2610G",
+          "quantity": 80
+        },
+        {
+          "lineNo": 8,
+          "customerPartNo": "HK-SPRC8",
+          "itemName": "圧縮コイルばね φ8",
+          "lotNo": "L2611K",
+          "quantity": 100
+        }
+      ]
+    }
+  }
+]

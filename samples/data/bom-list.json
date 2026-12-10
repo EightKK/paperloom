@@ -1,0 +1,235 @@
+[
+  {
+    "values": {
+      "assemblyCode": "ASM-TH-2041",
+      "assemblyName": "温度センサ基板 TH-2041",
+      "revision": "C（2026-11-20）",
+      "note": "注記：\n・部品番号の末尾が U の容量は µF を表す。\n・はんだ付けは鉛フリー（SAC305）。リフローの条件は工程表を参照。"
+    },
+    "lists": {
+      "parts": [
+        {
+          "no": 1,
+          "partNo": "RES-1608-47K",
+          "partName": "チップ抵抗 1608 4.7kΩ ±1%",
+          "quantity": 2,
+          "unit": "個"
+        },
+        {
+          "no": 2,
+          "partNo": "CAP-2012-47U",
+          "partName": "積層セラミックコンデンサ 2012 4.7µF",
+          "quantity": 12,
+          "unit": "個"
+        },
+        {
+          "no": 3,
+          "partNo": "IC-LDO-3V3",
+          "partName": "LDO 3V3",
+          "quantity": 6,
+          "unit": "個"
+        },
+        {
+          "no": 4,
+          "partNo": "CAP-2012-100N",
+          "partName": "積層セラミックコンデンサ 2012 100nF",
+          "quantity": 2,
+          "unit": "個"
+        },
+        {
+          "no": 5,
+          "partNo": "IC-OPA-5V0",
+          "partName": "OPA 5V0",
+          "quantity": 6,
+          "unit": "個"
+        },
+        {
+          "no": 6,
+          "partNo": "IC-LDO-LM358",
+          "partName": "LDO LM358",
+          "quantity": 12,
+          "unit": "個"
+        },
+        {
+          "no": 7,
+          "partNo": "RES-1608-1K",
+          "partName": "チップ抵抗 1608 1kΩ ±1%",
+          "quantity": 12,
+          "unit": "個"
+        },
+        {
+          "no": 8,
+          "partNo": "RES-1608-10",
+          "partName": "チップ抵抗 1608 10Ω ±1%",
+          "quantity": 2,
+          "unit": "個"
+        },
+        {
+          "no": 9,
+          "partNo": "IC-LDO-RX23T",
+          "partName": "LDO RX23T（鉛フリー、リール品。代替可：同等品は技術部の承認を得ること）",
+          "quantity": 1,
+          "unit": "個"
+        },
+        {
+          "no": 10,
+          "partNo": "CAP-1608-10U",
+          "partName": "積層セラミックコンデンサ 1608 10µF",
+          "quantity": 12,
+          "unit": "個"
+        },
+        {
+          "no": 11,
+          "partNo": "CAP-2012-47U",
+          "partName": "積層セラミックコンデンサ 2012 4.7µF",
+          "quantity": 6,
+          "unit": "個"
+        },
+        {
+          "no": 12,
+          "partNo": "IC-MCU-5V0",
+          "partName": "MCU 5V0",
+          "quantity": 2,
+          "unit": "個"
+        },
+        {
+          "no": 13,
+          "partNo": "CAP-1005-10N",
+          "partName": "積層セラミックコンデンサ 1005 10nF",
+          "quantity": 2,
+          "unit": "個"
+        },
+        {
+          "no": 14,
+          "partNo": "CAP-1005-1U",
+          "partName": "積層セラミックコンデンサ 1005 1µF",
+          "quantity": 12,
+          "unit": "個"
+        },
+        {
+          "no": 15,
+          "partNo": "CAP-2012-1U",
+          "partName": "積層セラミックコンデンサ 2012 1µF",
+          "quantity": 6,
+          "unit": "個"
+        },
+        {
+          "no": 16,
+          "partNo": "IC-OPA-RX23T",
+          "partName": "OPA RX23T",
+          "quantity": 8,
+          "unit": "個"
+        },
+        {
+          "no": 17,
+          "partNo": "IC-OPA-LM358",
+          "partName": "OPA LM358",
+          "quantity": 4,
+          "unit": "個"
+        },
+        {
+          "no": 18,
+          "partNo": "IC-LDO-RX23T",
+          "partName": "LDO RX23T（鉛フリー、リール品。代替可：同等品は技術部の承認を得ること）",
+          "quantity": 8,
+          "unit": "個"
+        },
+        {
+          "no": 19,
+          "partNo": "IC-MCU-LM358",
+          "partName": "MCU LM358",
+          "quantity": 12,
+          "unit": "個"
+        },
+        {
+          "no": 20,
+          "partNo": "CAP-2012-10U",
+          "partName": "積層セラミックコンデンサ 2012 10µF",
+          "quantity": 8,
+          "unit": "個"
+        },
+        {
+          "no": 21,
+          "partNo": "RES-1608-10K",
+          "partName": "チップ抵抗 1608 10kΩ ±1%",
+          "quantity": 2,
+          "unit": "個"
+        },
+        {
+          "no": 22,
+          "partNo": "IC-MCU-RX23T",
+          "partName": "MCU RX23T",
+          "quantity": 4,
+          "unit": "個"
+        },
+        {
+          "no": 23,
+          "partNo": "RES-0603-1K",
+          "partName": "チップ抵抗 0603 1kΩ ±1%",
+          "quantity": 12,
+          "unit": "個"
+        },
+        {
+          "no": 24,
+          "partNo": "CAP-1005-1U",
+          "partName": "積層セラミックコンデンサ 1005 1µF",
+          "quantity": 1,
+          "unit": "個"
+        },
+        {
+          "no": 25,
+          "partNo": "CAP-1005-10N",
+          "partName": "積層セラミックコンデンサ 1005 10nF",
+          "quantity": 4,
+          "unit": "個"
+        },
+        {
+          "no": 26,
+          "partNo": "CAP-1608-10N",
+          "partName": "積層セラミックコンデンサ 1608 10nF",
+          "quantity": 1,
+          "unit": "個"
+        },
+        {
+          "no": 27,
+          "partNo": "IC-MCU-3V3",
+          "partName": "MCU 3V3（鉛フリー、リール品。代替可：同等品は技術部の承認を得ること）",
+          "quantity": 6,
+          "unit": "個"
+        },
+        {
+          "no": 28,
+          "partNo": "IC-MCU-RX23T",
+          "partName": "MCU RX23T",
+          "quantity": 8,
+          "unit": "個"
+        },
+        {
+          "no": 29,
+          "partNo": "CAP-2012-100N",
+          "partName": "積層セラミックコンデンサ 2012 100nF",
+          "quantity": 1,
+          "unit": "個"
+        },
+        {
+          "no": 30,
+          "partNo": "CAP-1005-10N",
+          "partName": "積層セラミックコンデンサ 1005 10nF",
+          "quantity": 1,
+          "unit": "個"
+        }
+      ]
+    }
+  },
+  {
+    "values": {
+      "assemblyCode": "ASM-CB-0007",
+      "assemblyName": "ケーブル組立 CB-0007",
+      "revision": "A",
+      "note": "購入品のみで構成する。"
+    },
+    "lists": {
+      "parts": []
+    }
+  }
+]

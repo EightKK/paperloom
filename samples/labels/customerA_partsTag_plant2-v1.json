@@ -1,0 +1,19 @@
+{
+  "$schema": "../../schema/form-variant.schema.json",
+  "formatVersion": 1,
+  "id": "customerA_partsTag_plant2",
+  "version": 1,
+  "title": "現品票（東和自動車工業 第2工場向け）",
+  "description": "第2工場は受入口を「納入場所（棟・受入口）」と呼び、日付を年月日で書く。本体は第1工場と同じ。",
+  "extends": "./customerA_partsTag-v1.json",
+  "formats": {
+    "date": {
+      "type": "date",
+      "pattern": "yyyy年M月d日"
+    }
+  },
+  "texts": {
+    "title": "現品票　第2工場",
+    "dockHeading": "納入場所（棟・受入口）"
+  }
+}

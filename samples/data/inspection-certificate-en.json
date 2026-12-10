@@ -1,0 +1,228 @@
+{
+  "values": {
+    "certificateNo": "QC-2612-00417",
+    "issueDate": "2026-12-04",
+    "modelNo": "NTC-10K-3435-1608",
+    "lotNo": "JP-261204-001",
+    "quantity": 25000,
+    "inspectionDate": "2026-12-03",
+    "sampleSize": 32,
+    "overallResult": "PASS",
+    "customerName": "Toto Kizai Co., Ltd.",
+    "issuerName": "Aoba Electronic Components Co., Ltd.",
+    "issuerDepartment": "Quality Assurance Dept.",
+    "issuerAddress": "9-9 Ichibancho, Aoba-ku, Sendai, Miyagi, Japan",
+    "productName": "Chip NTC thermistor 10 kΩ",
+    "inspectionPlace": "Japan plant, QA section",
+    "specDocument": "Product specification SPC-NTC-1608 rev. 3",
+    "environment": "23.0℃ / 45 %RH",
+    "inspectorName": "Ichiro Aoba",
+    "instruments": "Digital multimeter DMM-7510 (QA-0112) / Temperature bath TB-200 (QA-0087)\nDigital caliper CD-15 (QA-0045) / Micrometer MDC-25 (QA-0046) / Measuring microscope MM-400 (QA-0103)",
+    "remarks": "High-temperature storage figures are reference values from the previous test of the same lot (October 2026).",
+    "approvedBy": "Taro Sendai",
+    "checkedBy": "Hanako Miyagi",
+    "preparedBy": "Ichiro Aoba"
+  },
+  "lists": {
+    "items": [
+      {
+        "no": 1,
+        "itemName": "Appearance",
+        "method": "Visual",
+        "specification": "No defects",
+        "minValue": "-",
+        "maxValue": "-",
+        "n": 32,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 2,
+        "itemName": "Length L",
+        "method": "Caliper",
+        "specification": "3.20 ±0.20 mm",
+        "minValue": "3.12",
+        "maxValue": "3.27",
+        "n": 32,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 3,
+        "itemName": "Width W",
+        "method": "Caliper",
+        "specification": "1.60 ±0.15 mm",
+        "minValue": "1.54",
+        "maxValue": "1.66",
+        "n": 32,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 4,
+        "itemName": "Thickness T",
+        "method": "Micrometer",
+        "specification": "0.80 ±0.10 mm",
+        "minValue": "0.76",
+        "maxValue": "0.85",
+        "n": 32,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 5,
+        "itemName": "Terminal width",
+        "method": "Microscope",
+        "specification": "0.50 ±0.20 mm",
+        "minValue": "0.42",
+        "maxValue": "0.58",
+        "n": 32,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 6,
+        "itemName": "Resistance R25",
+        "method": "Ohmmeter 25.0℃",
+        "specification": "10.00 kΩ ±1 %",
+        "minValue": "9.93",
+        "maxValue": "10.07",
+        "n": 32,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 7,
+        "itemName": "B value B25/85",
+        "method": "Oven, 2 points",
+        "specification": "3435 K ±1 %",
+        "minValue": "3418",
+        "maxValue": "3449",
+        "n": 32,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 8,
+        "itemName": "Thermal time constant",
+        "method": "Oil immersion",
+        "specification": "≦ 5.0 s",
+        "minValue": "3.6",
+        "maxValue": "4.1",
+        "n": 10,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 9,
+        "itemName": "Dissipation constant",
+        "method": "Still air",
+        "specification": "≧ 1.0 mW/℃",
+        "minValue": "1.18",
+        "maxValue": "1.26",
+        "n": 10,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 10,
+        "itemName": "Insulation resistance",
+        "method": "DC 100 V, 1 min",
+        "specification": "≧ 100 MΩ",
+        "minValue": "1.2 G",
+        "maxValue": "3.8 G",
+        "n": 10,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 11,
+        "itemName": "Withstand voltage",
+        "method": "AC 500 V, 1 min",
+        "specification": "No breakdown",
+        "minValue": "-",
+        "maxValue": "-",
+        "n": 10,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 12,
+        "itemName": "Solderability",
+        "method": "245℃, 3 s",
+        "specification": "Wetting ≧ 95%",
+        "minValue": "97%",
+        "maxValue": "100%",
+        "n": 10,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 13,
+        "itemName": "Adhesion",
+        "method": "Push-pull 5 N",
+        "specification": "No peeling",
+        "minValue": "-",
+        "maxValue": "-",
+        "n": 10,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 14,
+        "itemName": "Bending strength",
+        "method": "Deflection 2 mm",
+        "specification": "ΔR ≦ ±1 %",
+        "minValue": "-0.2%",
+        "maxValue": "+0.3%",
+        "n": 10,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 15,
+        "itemName": "Temperature cycling",
+        "method": "-40⇔125℃, 100 cyc.",
+        "specification": "ΔR ≦ ±2 %",
+        "minValue": "-0.6%",
+        "maxValue": "+0.8%",
+        "n": 10,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 16,
+        "itemName": "Humidity load",
+        "method": "85℃85%RH, 500 h",
+        "specification": "ΔR ≦ ±3 %",
+        "minValue": "-1.1%",
+        "maxValue": "+0.9%",
+        "n": 10,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 17,
+        "itemName": "High-temp. storage",
+        "method": "125℃, 1000 h",
+        "specification": "ΔR ≦ ±3 %",
+        "minValue": "+0.4%",
+        "maxValue": "+1.6%",
+        "n": 10,
+        "judgement": "OK",
+        "note": "Reference"
+      },
+      {
+        "no": 18,
+        "itemName": "Marking & packing",
+        "method": "Visual",
+        "specification": "Per specification",
+        "minValue": "-",
+        "maxValue": "-",
+        "n": 5,
+        "judgement": "OK",
+        "note": ""
+      }
+    ]
+  }
+}

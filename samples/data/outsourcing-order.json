@@ -1,0 +1,38 @@
+[
+  {
+    "values": {
+      "supplierName": "株式会社 東北精密加工",
+      "orderNo": "PO-OS-261205-031",
+      "orderDate": "2026-12-05",
+      "itemCode": "BRK-AL-2041",
+      "itemName": "放熱ブラケット（アルミ A5052）",
+      "drawingNo": "D-2041-03 Rev.B",
+      "quantity": 240,
+      "dueDate": "2026-12-18",
+      "deliveryPlace": "本社工場 第2倉庫 受入口B",
+      "workDetail": "1. 外形切削（図面寸法公差 ±0.05）\n2. M3 タップ加工 4箇所\n3. バリ取り後、白アルマイト処理（膜厚 8〜12µm）\n4. 個別梱包（緩衝材入り）",
+      "materialSupplied": "true",
+      "inspection": "sample",
+      "remarks": "抜取検査は AQL 1.0、検査成績書を添付してください。\n材料（A5052 t3.0 × 260 枚）は 12/8 に支給します。",
+      "staffName": "佐々木"
+    }
+  },
+  {
+    "values": {
+      "supplierName": "有限会社 みやぎ表面処理",
+      "orderNo": "PO-OS-261205-032",
+      "orderDate": "2026-12-05",
+      "itemCode": "SHD-SUS-118",
+      "itemName": "シールドケース（SUS304）",
+      "drawingNo": "D-1180-01",
+      "quantity": 1200,
+      "dueDate": "2026-12-25",
+      "deliveryPlace": "本社工場 組立第1課",
+      "workDetail": "無電解ニッケルめっき（膜厚 5µm）\n外観：打痕・しみのないこと",
+      "materialSupplied": "false",
+      "inspection": "full",
+      "remarks": "",
+      "staffName": "佐々木"
+    }
+  }
+]

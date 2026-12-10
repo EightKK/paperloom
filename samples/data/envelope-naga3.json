@@ -1,0 +1,35 @@
+[
+  {
+    "values": {
+      "zipHead": "105",
+      "zipTail": "0011",
+      "customerBarcode": "1050011-3-5-8",
+      "address1": "東京都港区芝公園三丁目５番８号",
+      "address2": "芝公園スクエア 9F",
+      "companyName": "東都計測機器株式会社",
+      "department": "品質保証部",
+      "recipientName": "佐藤　恵美",
+      "confidential": "true",
+      "senderZip": "980-0811",
+      "senderAddress": "宮城県仙台市青葉区一番町四丁目１番２５号",
+      "senderName": "青葉電子部品株式会社",
+      "senderTel": "022-555-0123"
+    }
+  },
+  {
+    "values": {
+      "zipHead": "460",
+      "zipTail": "0008",
+      "customerBarcode": "4600008-2-10-19",
+      "address1": "愛知県名古屋市中区栄二丁目１０番１９号",
+      "address2": "名古屋商工会議所ビル 7F",
+      "companyName": "中部精密工業株式会社",
+      "department": "資材調達課",
+      "recipientName": "鈴木　健一",
+      "senderZip": "980-0811",
+      "senderAddress": "宮城県仙台市青葉区一番町四丁目１番２５号",
+      "senderName": "青葉電子部品株式会社",
+      "senderTel": "022-555-0123"
+    }
+  }
+]

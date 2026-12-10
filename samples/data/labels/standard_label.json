@@ -1,0 +1,24 @@
+[
+  {
+    "values": {
+      "shipToName": "さくら電機 草津工場",
+      "itemCode": "BRK-AL-2041",
+      "itemName": "ブラケット（アルミ A5052）",
+      "quantity": 50,
+      "lotNo": "L2612A",
+      "deliveryDate": "2026-12-09",
+      "packageNo": "S-26120506-001"
+    }
+  },
+  {
+    "values": {
+      "shipToName": "さくら電機 草津工場",
+      "itemCode": "BRK-AL-2041",
+      "itemName": "ブラケット（アルミ A5052）",
+      "quantity": 50,
+      "lotNo": "L2612A",
+      "deliveryDate": "2026-12-09",
+      "packageNo": "S-26120506-002"
+    }
+  }
+]

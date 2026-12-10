@@ -1,0 +1,32 @@
+[
+  {
+    "values": {
+      "customerPartNo": "85320-TW118",
+      "itemName": "ハウジング（PBT 黒）",
+      "quantity": 200,
+      "deliveryDate": "2026-12-07",
+      "deliveryDock": "B棟 受入1",
+      "plantCode": "P2",
+      "customerOrderNo": "TW-PO-558197",
+      "lotNo": "L2612B",
+      "packageNumber": 1,
+      "packageCount": 2,
+      "jamaQr": "[)>\u001e06\u001dP85320-TW118\u001dQ200\u001d1TL2612B\u001d6D20261207\u001dKTW-PO-558197\u001e\u0004"
+    }
+  },
+  {
+    "values": {
+      "customerPartNo": "85320-TW118",
+      "itemName": "ハウジング（PBT 黒）",
+      "quantity": 200,
+      "deliveryDate": "2026-12-07",
+      "deliveryDock": "B棟 受入1",
+      "plantCode": "P2",
+      "customerOrderNo": "TW-PO-558197",
+      "lotNo": "L2612B",
+      "packageNumber": 2,
+      "packageCount": 2,
+      "jamaQr": "[)>\u001e06\u001dP85320-TW118\u001dQ200\u001d1TL2612B\u001d6D20261207\u001dKTW-PO-558197\u001e\u0004"
+    }
+  }
+]

@@ -1,0 +1,626 @@
+{
+  "$schema": "../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "barcodeCatalog",
+  "version": 1,
+  "title": "印刷チェック：バーコード一覧",
+  "description": "対応する13種類のバーコードを1枚に並べる。プリンタと読み取り機の確認、描画の照合に使う。",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 10
+  },
+  "pagination": {
+    "mode": "single"
+  },
+  "inputs": {
+    "values": {
+      "printedOn": {
+        "type": "date",
+        "label": "印刷日"
+      }
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "text",
+        "text": "印刷チェック：バーコード一覧",
+        "xMm": 0,
+        "yMm": 0,
+        "widthMm": 190,
+        "heightMm": 9,
+        "fontPt": 15,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "13種類のバーコードを、規格で決まった比率と既定の大きさで描く。読み取り機で値を確かめる。",
+        "xMm": 0,
+        "yMm": 9,
+        "widthMm": 190,
+        "heightMm": 5,
+        "fontPt": 8,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 0,
+        "yMm": 15,
+        "toXMm": 190,
+        "toYMm": 15,
+        "thicknessMm": 0.3
+      },
+      {
+        "type": "rect",
+        "xMm": 1,
+        "yMm": 19,
+        "widthMm": 93,
+        "heightMm": 35,
+        "stroke": "#b8c4c8",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "QRコード",
+        "xMm": 3,
+        "yMm": 20,
+        "widthMm": 60,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "qrcode ／ PAPERLOOM-QR-2026-12-05 青葉電子部品",
+        "xMm": 3,
+        "yMm": 25,
+        "widthMm": 89,
+        "heightMm": 4,
+        "fontPt": 6.5,
+        "color": "#4f5f66",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "qrcode",
+        "xMm": 3,
+        "yMm": 30,
+        "widthMm": 22,
+        "heightMm": 22,
+        "text": "PAPERLOOM-QR-2026-12-05 青葉電子部品"
+      },
+      {
+        "type": "rect",
+        "xMm": 96,
+        "yMm": 19,
+        "widthMm": 93,
+        "heightMm": 35,
+        "stroke": "#b8c4c8",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "DataMatrix",
+        "xMm": 98,
+        "yMm": 20,
+        "widthMm": 60,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "datamatrix ／ PL-DM-0001-ABCDEFG",
+        "xMm": 98,
+        "yMm": 25,
+        "widthMm": 89,
+        "heightMm": 4,
+        "fontPt": 6.5,
+        "color": "#4f5f66",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "datamatrix",
+        "xMm": 98,
+        "yMm": 30,
+        "widthMm": 22,
+        "heightMm": 22,
+        "text": "PL-DM-0001-ABCDEFG"
+      },
+      {
+        "type": "rect",
+        "xMm": 1,
+        "yMm": 56,
+        "widthMm": 93,
+        "heightMm": 35,
+        "stroke": "#b8c4c8",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "GS1 DataMatrix",
+        "xMm": 3,
+        "yMm": 57,
+        "widthMm": 60,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "gs1-datamatrix ／ (01)04912345678904(17)271231(10)LOT2612A",
+        "xMm": 3,
+        "yMm": 62,
+        "widthMm": 89,
+        "heightMm": 4,
+        "fontPt": 6.5,
+        "color": "#4f5f66",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "gs1-datamatrix",
+        "xMm": 3,
+        "yMm": 67,
+        "widthMm": 22,
+        "heightMm": 22,
+        "text": "(01)04912345678904(17)271231(10)LOT2612A"
+      },
+      {
+        "type": "rect",
+        "xMm": 96,
+        "yMm": 56,
+        "widthMm": 93,
+        "heightMm": 35,
+        "stroke": "#b8c4c8",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "PDF417",
+        "xMm": 98,
+        "yMm": 57,
+        "widthMm": 60,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "pdf417 ／ SHIP:DN-261205-0042/QTY:16200/TO:TOTO-KEISOKU",
+        "xMm": 98,
+        "yMm": 62,
+        "widthMm": 89,
+        "heightMm": 4,
+        "fontPt": 6.5,
+        "color": "#4f5f66",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "pdf417",
+        "xMm": 98,
+        "yMm": 68,
+        "widthMm": 70,
+        "heightMm": 18,
+        "text": "SHIP:DN-261205-0042/QTY:16200/TO:TOTO-KEISOKU"
+      },
+      {
+        "type": "rect",
+        "xMm": 1,
+        "yMm": 93,
+        "widthMm": 93,
+        "heightMm": 35,
+        "stroke": "#b8c4c8",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "Code 128",
+        "xMm": 3,
+        "yMm": 94,
+        "widthMm": 60,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "code128 ／ TAG-261205-0042",
+        "xMm": 3,
+        "yMm": 99,
+        "widthMm": 89,
+        "heightMm": 4,
+        "fontPt": 6.5,
+        "color": "#4f5f66",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "code128",
+        "xMm": 3,
+        "yMm": 104,
+        "widthMm": 80,
+        "heightMm": 21,
+        "text": "TAG-261205-0042",
+        "showText": true,
+        "textFontPt": 8
+      },
+      {
+        "type": "rect",
+        "xMm": 96,
+        "yMm": 93,
+        "widthMm": 93,
+        "heightMm": 35,
+        "stroke": "#b8c4c8",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "GS1-128",
+        "xMm": 98,
+        "yMm": 94,
+        "widthMm": 60,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "gs1-128 ／ (00)149123450000012347",
+        "xMm": 98,
+        "yMm": 99,
+        "widthMm": 89,
+        "heightMm": 4,
+        "fontPt": 6.5,
+        "color": "#4f5f66",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "gs1-128",
+        "xMm": 98,
+        "yMm": 104,
+        "widthMm": 80,
+        "heightMm": 21,
+        "text": "(00)149123450000012347",
+        "showText": true,
+        "textFontPt": 8
+      },
+      {
+        "type": "rect",
+        "xMm": 1,
+        "yMm": 130,
+        "widthMm": 93,
+        "heightMm": 35,
+        "stroke": "#b8c4c8",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "Code 39",
+        "xMm": 3,
+        "yMm": 131,
+        "widthMm": 60,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "code39 ／ PL-0039-A",
+        "xMm": 3,
+        "yMm": 136,
+        "widthMm": 89,
+        "heightMm": 4,
+        "fontPt": 6.5,
+        "color": "#4f5f66",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "code39",
+        "xMm": 3,
+        "yMm": 141,
+        "widthMm": 80,
+        "heightMm": 21,
+        "text": "PL-0039-A",
+        "showText": true,
+        "textFontPt": 8
+      },
+      {
+        "type": "rect",
+        "xMm": 96,
+        "yMm": 130,
+        "widthMm": 93,
+        "heightMm": 35,
+        "stroke": "#b8c4c8",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "NW-7（Codabar）",
+        "xMm": 98,
+        "yMm": 131,
+        "widthMm": 60,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "codabar ／ A0123456789A",
+        "xMm": 98,
+        "yMm": 136,
+        "widthMm": 89,
+        "heightMm": 4,
+        "fontPt": 6.5,
+        "color": "#4f5f66",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "codabar",
+        "xMm": 98,
+        "yMm": 141,
+        "widthMm": 80,
+        "heightMm": 21,
+        "text": "A0123456789A",
+        "showText": true,
+        "textFontPt": 8
+      },
+      {
+        "type": "rect",
+        "xMm": 1,
+        "yMm": 167,
+        "widthMm": 93,
+        "heightMm": 35,
+        "stroke": "#b8c4c8",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "EAN-13（JAN 標準）",
+        "xMm": 3,
+        "yMm": 168,
+        "widthMm": 60,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "ean13 ／ 4912345678904",
+        "xMm": 3,
+        "yMm": 173,
+        "widthMm": 89,
+        "heightMm": 4,
+        "fontPt": 6.5,
+        "color": "#4f5f66",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "ean13",
+        "xMm": 3,
+        "yMm": 178,
+        "widthMm": 50,
+        "heightMm": 21,
+        "text": "4912345678904",
+        "showText": true,
+        "textFontPt": 8
+      },
+      {
+        "type": "rect",
+        "xMm": 96,
+        "yMm": 167,
+        "widthMm": 93,
+        "heightMm": 35,
+        "stroke": "#b8c4c8",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "EAN-8（JAN 短縮）",
+        "xMm": 98,
+        "yMm": 168,
+        "widthMm": 60,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "ean8 ／ 49123456",
+        "xMm": 98,
+        "yMm": 173,
+        "widthMm": 89,
+        "heightMm": 4,
+        "fontPt": 6.5,
+        "color": "#4f5f66",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "ean8",
+        "xMm": 98,
+        "yMm": 178,
+        "widthMm": 36,
+        "heightMm": 21,
+        "text": "49123456",
+        "showText": true,
+        "textFontPt": 8
+      },
+      {
+        "type": "rect",
+        "xMm": 1,
+        "yMm": 204,
+        "widthMm": 93,
+        "heightMm": 35,
+        "stroke": "#b8c4c8",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "UPC-A",
+        "xMm": 3,
+        "yMm": 205,
+        "widthMm": 60,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "upca ／ 012345678905",
+        "xMm": 3,
+        "yMm": 210,
+        "widthMm": 89,
+        "heightMm": 4,
+        "fontPt": 6.5,
+        "color": "#4f5f66",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "upca",
+        "xMm": 3,
+        "yMm": 215,
+        "widthMm": 50,
+        "heightMm": 21,
+        "text": "012345678905",
+        "showText": true,
+        "textFontPt": 8
+      },
+      {
+        "type": "rect",
+        "xMm": 96,
+        "yMm": 204,
+        "widthMm": 93,
+        "heightMm": 35,
+        "stroke": "#b8c4c8",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "ITF-14（集合包装）",
+        "xMm": 98,
+        "yMm": 205,
+        "widthMm": 60,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "itf14 ／ 14912345678901",
+        "xMm": 98,
+        "yMm": 210,
+        "widthMm": 89,
+        "heightMm": 4,
+        "fontPt": 6.5,
+        "color": "#4f5f66",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "itf14",
+        "xMm": 98,
+        "yMm": 215,
+        "widthMm": 75,
+        "heightMm": 21,
+        "text": "14912345678901",
+        "showText": true,
+        "textFontPt": 8
+      },
+      {
+        "type": "rect",
+        "xMm": 1,
+        "yMm": 241,
+        "widthMm": 93,
+        "heightMm": 35,
+        "stroke": "#b8c4c8",
+        "strokeWidthMm": 0.15
+      },
+      {
+        "type": "text",
+        "text": "カスタマバーコード",
+        "xMm": 3,
+        "yMm": 242,
+        "widthMm": 60,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "japanpost ／ 1050011-3-5-8",
+        "xMm": 3,
+        "yMm": 247,
+        "widthMm": 89,
+        "heightMm": 4,
+        "fontPt": 6.5,
+        "color": "#4f5f66",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "japanpost",
+        "xMm": 3,
+        "yMm": 258,
+        "widthMm": 79.8,
+        "heightMm": 3.6,
+        "text": "1050011-3-5-8",
+        "description": "10ポイント相当（バーの間隔 1.2mm、長いバー 3.6mm）"
+      },
+      {
+        "type": "text",
+        "field": "printedOn",
+        "xMm": 0,
+        "yMm": 272,
+        "widthMm": 190,
+        "heightMm": 5,
+        "fontPt": 7.5,
+        "format": {
+          "type": "date",
+          "pattern": "yyyy年M月d日"
+        },
+        "prefix": "印刷日：",
+        "color": "#4f5f66",
+        "align": "right",
+        "verticalAlign": "middle"
+      }
+    ]
+  }
+}

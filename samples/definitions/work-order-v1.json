@@ -1,0 +1,872 @@
+{
+  "$schema": "../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "workOrder",
+  "version": 1,
+  "title": "製造指図書（白黒・高コントラスト）",
+  "description": "製造指図書（A4 横）。白黒の高コントラストで、優先度と安全の注意だけを黄色にする。工程は1ページ10行。作業者・時刻・数量・検印は現場で手書きする空欄で、確認欄は空のとき □ を出す（emptyText）。実績入力の列は工程ごとのバーコード（列の barcode）、特急の帯は優先度が 1 のときだけ出す（when）。",
+  "paper": {
+    "widthMm": 297,
+    "heightMm": 210,
+    "marginMm": 10
+  },
+  "pagination": {
+    "mode": "fixedRows",
+    "list": "operations",
+    "rowsPerPage": 10
+  },
+  "inputs": {
+    "values": {
+      "orderNo": {
+        "type": "string",
+        "label": "指図番号",
+        "required": true
+      },
+      "itemCode": {
+        "type": "string",
+        "label": "品目コード",
+        "required": true
+      },
+      "itemName": {
+        "type": "string",
+        "label": "品名",
+        "required": true
+      },
+      "drawingNo": {
+        "type": "string",
+        "label": "図番・版"
+      },
+      "quantity": {
+        "type": "number",
+        "label": "指図数量",
+        "required": true
+      },
+      "lotNo": {
+        "type": "string",
+        "label": "製造ロット"
+      },
+      "startDate": {
+        "type": "date",
+        "label": "着手予定"
+      },
+      "dueDate": {
+        "type": "date",
+        "label": "完了予定"
+      },
+      "shipDate": {
+        "type": "date",
+        "label": "出荷予定"
+      },
+      "priority": {
+        "type": "string",
+        "label": "優先度（1：特急、2：急ぎ、3：通常）"
+      },
+      "cautions": {
+        "type": "string",
+        "label": "安全・品質の注意"
+      },
+      "materials": {
+        "type": "string",
+        "label": "使用部材（改行で区切る）"
+      },
+      "issuedBy": {
+        "type": "string",
+        "label": "発行者・日時"
+      }
+    },
+    "lists": {
+      "operations": {
+        "label": "工程",
+        "fields": {
+          "step": {
+            "type": "number",
+            "label": "工程"
+          },
+          "operation": {
+            "type": "string",
+            "label": "工程名",
+            "required": true
+          },
+          "workCenter": {
+            "type": "string",
+            "label": "作業区"
+          },
+          "equipment": {
+            "type": "string",
+            "label": "設備・治具"
+          },
+          "standardMinutes": {
+            "type": "number",
+            "label": "標準時間（分）"
+          },
+          "worker": {
+            "type": "string",
+            "label": "作業者（空欄）"
+          },
+          "startedAt": {
+            "type": "string",
+            "label": "開始（空欄）"
+          },
+          "endedAt": {
+            "type": "string",
+            "label": "終了（空欄）"
+          },
+          "goodQty": {
+            "type": "number",
+            "label": "良品数（空欄）"
+          },
+          "ngQty": {
+            "type": "number",
+            "label": "不良数（空欄）"
+          },
+          "checked": {
+            "type": "string",
+            "label": "確認（空欄なら □）"
+          },
+          "opBarcode": {
+            "type": "string",
+            "label": "実績入力用のバーコードの値（数字14桁）"
+          },
+          "stamp": {
+            "type": "string",
+            "label": "検印（空欄）"
+          }
+        }
+      }
+    }
+  },
+  "formats": {
+    "quantity": {
+      "type": "number"
+    },
+    "minutes": {
+      "type": "number",
+      "fractionDigits": 1
+    },
+    "date": {
+      "type": "date",
+      "pattern": "M/d"
+    },
+    "priority": {
+      "type": "map",
+      "entries": {
+        "1": "特急",
+        "2": "急ぎ",
+        "3": "通常"
+      },
+      "fallback": "－"
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 0,
+        "widthMm": 277,
+        "heightMm": 15,
+        "fill": "#111111",
+        "stroke": "#111111"
+      },
+      {
+        "type": "text",
+        "text": "製造指図書",
+        "xMm": 4,
+        "yMm": 0,
+        "widthMm": 70,
+        "heightMm": 15,
+        "fontPt": 21,
+        "bold": true,
+        "color": "#ffffff",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "WORK ORDER",
+        "xMm": 74,
+        "yMm": 3,
+        "widthMm": 40,
+        "heightMm": 10,
+        "fontPt": 10,
+        "bold": true,
+        "color": "#bfbfbf",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "指図番号",
+        "xMm": 150,
+        "yMm": 1,
+        "widthMm": 30,
+        "heightMm": 5,
+        "fontPt": 8,
+        "color": "#bfbfbf",
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "orderNo",
+        "xMm": 150,
+        "yMm": 5.5,
+        "widthMm": 125,
+        "heightMm": 9,
+        "fontPt": 20,
+        "bold": true,
+        "color": "#ffffff",
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 17,
+        "widthMm": 52,
+        "heightMm": 14,
+        "stroke": "#111111",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "text",
+        "text": "品目コード",
+        "xMm": 0,
+        "yMm": 17,
+        "widthMm": 52,
+        "heightMm": 4.2,
+        "fontPt": 7,
+        "bold": true,
+        "color": "#ffffff",
+        "backgroundColor": "#111111",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "itemCode",
+        "xMm": 1.2,
+        "yMm": 21.4,
+        "widthMm": 49.6,
+        "heightMm": 9.2,
+        "fontPt": 11,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 52,
+        "yMm": 17,
+        "widthMm": 96,
+        "heightMm": 14,
+        "stroke": "#111111",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "text",
+        "text": "品名",
+        "xMm": 52,
+        "yMm": 17,
+        "widthMm": 96,
+        "heightMm": 4.2,
+        "fontPt": 7,
+        "bold": true,
+        "color": "#ffffff",
+        "backgroundColor": "#111111",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "itemName",
+        "xMm": 53.2,
+        "yMm": 21.4,
+        "widthMm": 93.6,
+        "heightMm": 9.2,
+        "fontPt": 12,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 148,
+        "yMm": 17,
+        "widthMm": 30,
+        "heightMm": 14,
+        "stroke": "#111111",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "text",
+        "text": "図番・版",
+        "xMm": 148,
+        "yMm": 17,
+        "widthMm": 30,
+        "heightMm": 4.2,
+        "fontPt": 7,
+        "bold": true,
+        "color": "#ffffff",
+        "backgroundColor": "#111111",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "drawingNo",
+        "xMm": 149.2,
+        "yMm": 21.4,
+        "widthMm": 27.6,
+        "heightMm": 9.2,
+        "fontPt": 10,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 178,
+        "yMm": 17,
+        "widthMm": 36,
+        "heightMm": 14,
+        "stroke": "#111111",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "text",
+        "text": "指図数量",
+        "xMm": 178,
+        "yMm": 17,
+        "widthMm": 36,
+        "heightMm": 4.2,
+        "fontPt": 7,
+        "bold": true,
+        "color": "#ffffff",
+        "backgroundColor": "#111111",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "quantity",
+        "xMm": 179.2,
+        "yMm": 21.4,
+        "widthMm": 33.6,
+        "heightMm": 9.2,
+        "fontPt": 16,
+        "bold": true,
+        "fit": "shrink",
+        "align": "right",
+        "format": "quantity",
+        "suffix": " 個",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 31,
+        "widthMm": 52,
+        "heightMm": 14,
+        "stroke": "#111111",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "text",
+        "text": "製造ロット",
+        "xMm": 0,
+        "yMm": 31,
+        "widthMm": 52,
+        "heightMm": 4.2,
+        "fontPt": 7,
+        "bold": true,
+        "color": "#ffffff",
+        "backgroundColor": "#111111",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "lotNo",
+        "xMm": 1.2,
+        "yMm": 35.4,
+        "widthMm": 49.6,
+        "heightMm": 9.2,
+        "fontPt": 11,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 52,
+        "yMm": 31,
+        "widthMm": 36,
+        "heightMm": 14,
+        "stroke": "#111111",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "text",
+        "text": "着手予定",
+        "xMm": 52,
+        "yMm": 31,
+        "widthMm": 36,
+        "heightMm": 4.2,
+        "fontPt": 7,
+        "bold": true,
+        "color": "#ffffff",
+        "backgroundColor": "#111111",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "startDate",
+        "xMm": 53.2,
+        "yMm": 35.4,
+        "widthMm": 33.6,
+        "heightMm": 9.2,
+        "fontPt": 11,
+        "bold": true,
+        "fit": "shrink",
+        "format": "date",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 88,
+        "yMm": 31,
+        "widthMm": 36,
+        "heightMm": 14,
+        "stroke": "#111111",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "text",
+        "text": "完了予定",
+        "xMm": 88,
+        "yMm": 31,
+        "widthMm": 36,
+        "heightMm": 4.2,
+        "fontPt": 7,
+        "bold": true,
+        "color": "#ffffff",
+        "backgroundColor": "#111111",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "dueDate",
+        "xMm": 89.2,
+        "yMm": 35.4,
+        "widthMm": 33.6,
+        "heightMm": 9.2,
+        "fontPt": 11,
+        "bold": true,
+        "fit": "shrink",
+        "format": "date",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 124,
+        "yMm": 31,
+        "widthMm": 36,
+        "heightMm": 14,
+        "stroke": "#111111",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "text",
+        "text": "出荷予定",
+        "xMm": 124,
+        "yMm": 31,
+        "widthMm": 36,
+        "heightMm": 4.2,
+        "fontPt": 7,
+        "bold": true,
+        "color": "#ffffff",
+        "backgroundColor": "#111111",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "shipDate",
+        "xMm": 125.2,
+        "yMm": 35.4,
+        "widthMm": 33.6,
+        "heightMm": 9.2,
+        "fontPt": 11,
+        "bold": true,
+        "fit": "shrink",
+        "format": "date",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 160,
+        "yMm": 31,
+        "widthMm": 54,
+        "heightMm": 14,
+        "stroke": "#111111",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "text",
+        "text": "優先度",
+        "xMm": 160,
+        "yMm": 31,
+        "widthMm": 54,
+        "heightMm": 4.2,
+        "fontPt": 7,
+        "bold": true,
+        "color": "#ffffff",
+        "backgroundColor": "#111111",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "priority",
+        "xMm": 162,
+        "yMm": 35.4,
+        "widthMm": 50,
+        "heightMm": 8.8,
+        "fontPt": 14,
+        "format": "priority",
+        "bold": true,
+        "align": "center",
+        "backgroundColor": "#ffd400",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "qrcode",
+        "xMm": 226,
+        "yMm": 17,
+        "widthMm": 26,
+        "heightMm": 26,
+        "field": "orderNo"
+      },
+      {
+        "type": "barcode",
+        "symbology": "code128",
+        "xMm": 214.5,
+        "yMm": 44,
+        "widthMm": 62,
+        "heightMm": 6,
+        "field": "orderNo",
+        "description": "現場の端末で読む指図番号"
+      },
+      {
+        "type": "text",
+        "text": "特急 本日中に着手",
+        "xMm": 112,
+        "yMm": 2,
+        "widthMm": 50,
+        "heightMm": 11,
+        "fontPt": 13,
+        "bold": true,
+        "align": "center",
+        "verticalAlign": "middle",
+        "color": "#111111",
+        "backgroundColor": "#ffd400",
+        "when": {
+          "field": "priority",
+          "equals": "1"
+        },
+        "description": "優先度が特急（1）のときだけ表示する"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 52,
+        "widthMm": 277,
+        "heightMm": 9,
+        "fill": "#ffd400",
+        "stroke": "#111111",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "text",
+        "text": "⚠ 安全・品質の注意",
+        "xMm": 2,
+        "yMm": 52,
+        "widthMm": 44,
+        "heightMm": 9,
+        "fontPt": 10,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "cautions",
+        "xMm": 46,
+        "yMm": 52,
+        "widthMm": 229,
+        "heightMm": 9,
+        "fontPt": 9.5,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "fixedTable",
+        "description": "工程。1ページ10行。作業者から検印までの列は現場で手書きする",
+        "xMm": 0,
+        "yMm": 64,
+        "source": "operations",
+        "rowHeightMm": 9.5,
+        "headerHeightMm": 8,
+        "fontPt": 10,
+        "headerFontPt": 8.5,
+        "lineMm": 0.35,
+        "lineColor": "#111111",
+        "headerFill": "#d9d9d9",
+        "columns": [
+          {
+            "header": "工程",
+            "field": "step",
+            "widthMm": 10,
+            "align": "center"
+          },
+          {
+            "header": "工程名",
+            "field": "operation",
+            "widthMm": 38,
+            "align": "left"
+          },
+          {
+            "header": "作業区",
+            "field": "workCenter",
+            "widthMm": 19,
+            "align": "left"
+          },
+          {
+            "header": "設備・治具",
+            "field": "equipment",
+            "widthMm": 28,
+            "align": "left"
+          },
+          {
+            "header": "標準(分)",
+            "field": "standardMinutes",
+            "widthMm": 15,
+            "align": "right",
+            "format": "minutes"
+          },
+          {
+            "header": "作業者",
+            "field": "worker",
+            "widthMm": 24,
+            "align": "left"
+          },
+          {
+            "header": "開始",
+            "field": "startedAt",
+            "widthMm": 17,
+            "align": "center",
+            "emptyText": ":"
+          },
+          {
+            "header": "終了",
+            "field": "endedAt",
+            "widthMm": 17,
+            "align": "center",
+            "emptyText": ":"
+          },
+          {
+            "header": "良品数",
+            "field": "goodQty",
+            "widthMm": 15,
+            "align": "right"
+          },
+          {
+            "header": "不良数",
+            "field": "ngQty",
+            "widthMm": 15,
+            "align": "right"
+          },
+          {
+            "header": "確認",
+            "field": "checked",
+            "widthMm": 12,
+            "align": "center",
+            "emptyText": "□"
+          },
+          {
+            "header": "実績入力",
+            "field": "opBarcode",
+            "widthMm": 47,
+            "align": "center",
+            "barcode": {
+              "symbology": "code128"
+            }
+          },
+          {
+            "header": "検印",
+            "field": "stamp",
+            "widthMm": 20,
+            "align": "center"
+          }
+        ]
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 170.0,
+        "widthMm": 186,
+        "heightMm": 15,
+        "stroke": "#111111",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "text",
+        "text": "使用部材",
+        "xMm": 0,
+        "yMm": 170.0,
+        "widthMm": 22,
+        "heightMm": 15,
+        "fontPt": 8,
+        "bold": true,
+        "color": "#ffffff",
+        "backgroundColor": "#111111",
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "materials",
+        "xMm": 24,
+        "yMm": 170.5,
+        "widthMm": 160,
+        "heightMm": 14,
+        "fontPt": 8.5,
+        "verticalAlign": "top",
+        "lineHeight": 1.35
+      },
+      {
+        "type": "rect",
+        "xMm": 190,
+        "yMm": 170.0,
+        "widthMm": 29,
+        "heightMm": 4.5,
+        "fill": "#111111",
+        "stroke": "#111111"
+      },
+      {
+        "type": "text",
+        "text": "作業責任者",
+        "xMm": 190,
+        "yMm": 170.0,
+        "widthMm": 29,
+        "heightMm": 4.5,
+        "fontPt": 7.5,
+        "bold": true,
+        "color": "#ffffff",
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 190,
+        "yMm": 174.5,
+        "widthMm": 29,
+        "heightMm": 10.5,
+        "stroke": "#111111",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "rect",
+        "xMm": 219,
+        "yMm": 170.0,
+        "widthMm": 29,
+        "heightMm": 4.5,
+        "fill": "#111111",
+        "stroke": "#111111"
+      },
+      {
+        "type": "text",
+        "text": "品質確認",
+        "xMm": 219,
+        "yMm": 170.0,
+        "widthMm": 29,
+        "heightMm": 4.5,
+        "fontPt": 7.5,
+        "bold": true,
+        "color": "#ffffff",
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 219,
+        "yMm": 174.5,
+        "widthMm": 29,
+        "heightMm": 10.5,
+        "stroke": "#111111",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "rect",
+        "xMm": 248,
+        "yMm": 170.0,
+        "widthMm": 29,
+        "heightMm": 4.5,
+        "fill": "#111111",
+        "stroke": "#111111"
+      },
+      {
+        "type": "text",
+        "text": "承認",
+        "xMm": 248,
+        "yMm": 170.0,
+        "widthMm": 29,
+        "heightMm": 4.5,
+        "fontPt": 7.5,
+        "bold": true,
+        "color": "#ffffff",
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 248,
+        "yMm": 174.5,
+        "widthMm": 29,
+        "heightMm": 10.5,
+        "stroke": "#111111",
+        "strokeWidthMm": 0.35
+      },
+      {
+        "type": "text",
+        "field": "issuedBy",
+        "xMm": 0,
+        "yMm": 185.5,
+        "widthMm": 200,
+        "heightMm": 4.5,
+        "fontPt": 7.5,
+        "prefix": "発行：",
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.number",
+        "xMm": 230,
+        "yMm": 185.5,
+        "widthMm": 33,
+        "heightMm": 4.5,
+        "fontPt": 8,
+        "suffix": " /",
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.count",
+        "xMm": 263.5,
+        "yMm": 185.5,
+        "widthMm": 13.5,
+        "heightMm": 4.5,
+        "fontPt": 8,
+        "prefix": " ",
+        "suffix": " 頁",
+        "verticalAlign": "middle"
+      }
+    ]
+  }
+}

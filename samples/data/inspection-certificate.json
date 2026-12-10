@@ -1,0 +1,228 @@
+{
+  "values": {
+    "certificateNo": "QC-2612-00417",
+    "issueDate": "2026-12-04",
+    "modelNo": "NTC-10K-3435-1608",
+    "lotNo": "JP-261204-001",
+    "quantity": 25000,
+    "inspectionDate": "2026-12-03",
+    "sampleSize": 32,
+    "overallResult": "PASS",
+    "customerName": "東都機材株式会社",
+    "issuerName": "青葉電子部品株式会社",
+    "issuerDepartment": "品質保証部",
+    "issuerAddress": "宮城県仙台市青葉区一番町 9-9",
+    "productName": "チップ NTC サーミスタ 10 kΩ",
+    "inspectionPlace": "日本工場 品質保証課",
+    "specDocument": "製品仕様書 SPC-NTC-1608 第3版",
+    "environment": "23.0℃ ／ 45 %RH",
+    "inspectorName": "青葉 一郎",
+    "instruments": "デジタルマルチメータ DMM-7510（管理番号 QA-0112）／ 恒温槽 TB-200（QA-0087）\nデジタルノギス CD-15（QA-0045）／ マイクロメータ MDC-25（QA-0046）／ 測定顕微鏡 MM-400（QA-0103）",
+    "remarks": "高温放置試験は同一ロットの前回試験（2026年10月）の結果を参考値として記載しています。",
+    "approvedBy": "仙台 太郎",
+    "checkedBy": "宮城 花子",
+    "preparedBy": "青葉 一郎"
+  },
+  "lists": {
+    "items": [
+      {
+        "no": 1,
+        "itemName": "外観",
+        "method": "目視",
+        "specification": "傷・欠け・汚れなし",
+        "minValue": "－",
+        "maxValue": "－",
+        "n": 32,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 2,
+        "itemName": "本体長さ L",
+        "method": "ノギス",
+        "specification": "3.20 ±0.20 mm",
+        "minValue": "3.12",
+        "maxValue": "3.27",
+        "n": 32,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 3,
+        "itemName": "本体幅 W",
+        "method": "ノギス",
+        "specification": "1.60 ±0.15 mm",
+        "minValue": "1.54",
+        "maxValue": "1.66",
+        "n": 32,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 4,
+        "itemName": "本体厚さ T",
+        "method": "マイクロメータ",
+        "specification": "0.80 ±0.10 mm",
+        "minValue": "0.76",
+        "maxValue": "0.85",
+        "n": 32,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 5,
+        "itemName": "電極幅",
+        "method": "測定顕微鏡",
+        "specification": "0.50 ±0.20 mm",
+        "minValue": "0.42",
+        "maxValue": "0.58",
+        "n": 32,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 6,
+        "itemName": "抵抗値 R25",
+        "method": "抵抗計 25.0℃",
+        "specification": "10.00 kΩ ±1 %",
+        "minValue": "9.93",
+        "maxValue": "10.07",
+        "n": 32,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 7,
+        "itemName": "B定数 B25/85",
+        "method": "恒温槽 2点法",
+        "specification": "3435 K ±1 %",
+        "minValue": "3418",
+        "maxValue": "3449",
+        "n": 32,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 8,
+        "itemName": "熱時定数",
+        "method": "油中投入",
+        "specification": "≦ 5.0 s",
+        "minValue": "3.6",
+        "maxValue": "4.1",
+        "n": 10,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 9,
+        "itemName": "熱放散定数",
+        "method": "静止空気中",
+        "specification": "≧ 1.0 mW/℃",
+        "minValue": "1.18",
+        "maxValue": "1.26",
+        "n": 10,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 10,
+        "itemName": "絶縁抵抗",
+        "method": "DC 100 V 1分",
+        "specification": "≧ 100 MΩ",
+        "minValue": "1.2 G",
+        "maxValue": "3.8 G",
+        "n": 10,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 11,
+        "itemName": "耐電圧",
+        "method": "AC 500 V 1分",
+        "specification": "破壊なきこと",
+        "minValue": "－",
+        "maxValue": "－",
+        "n": 10,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 12,
+        "itemName": "はんだ付け性",
+        "method": "245℃ 3秒",
+        "specification": "濡れ 95%以上",
+        "minValue": "97%",
+        "maxValue": "100%",
+        "n": 10,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 13,
+        "itemName": "固着強度",
+        "method": "プッシュプル 5 N",
+        "specification": "剥離なきこと",
+        "minValue": "－",
+        "maxValue": "－",
+        "n": 10,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 14,
+        "itemName": "曲げ強度",
+        "method": "たわみ 2 mm",
+        "specification": "ΔR ≦ ±1 %",
+        "minValue": "-0.2%",
+        "maxValue": "+0.3%",
+        "n": 10,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 15,
+        "itemName": "温度サイクル",
+        "method": "-40⇔125℃ 100回",
+        "specification": "ΔR ≦ ±2 %",
+        "minValue": "-0.6%",
+        "maxValue": "+0.8%",
+        "n": 10,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 16,
+        "itemName": "耐湿負荷",
+        "method": "85℃85%RH 500h",
+        "specification": "ΔR ≦ ±3 %",
+        "minValue": "-1.1%",
+        "maxValue": "+0.9%",
+        "n": 10,
+        "judgement": "OK",
+        "note": ""
+      },
+      {
+        "no": 17,
+        "itemName": "高温放置",
+        "method": "125℃ 1000h",
+        "specification": "ΔR ≦ ±3 %",
+        "minValue": "+0.4%",
+        "maxValue": "+1.6%",
+        "n": 10,
+        "judgement": "OK",
+        "note": "参考データ"
+      },
+      {
+        "no": 18,
+        "itemName": "表示・梱包",
+        "method": "目視",
+        "specification": "仕様書どおり",
+        "minValue": "－",
+        "maxValue": "－",
+        "n": 5,
+        "judgement": "OK",
+        "note": ""
+      }
+    ]
+  }
+}

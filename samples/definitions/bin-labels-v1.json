@@ -1,0 +1,238 @@
+{
+  "$schema": "../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "binLabels",
+  "version": 1,
+  "title": "部品棚ラベル（棚用・箱用）",
+  "description": "A4 のラベル用紙（2列×6段、90×42mm）。copies で1品目につき棚用と箱用の2枚を続けて並べ、$copy.id で色を変える。棚番は縦書き（英数字も立てる）、右の縁の文字は 270 度回す。",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 0
+  },
+  "pagination": {
+    "mode": "labelSheet",
+    "columns": 2,
+    "rows": 6,
+    "labelWidthMm": 90,
+    "labelHeightMm": 42,
+    "pitchXMm": 92,
+    "pitchYMm": 44,
+    "offsetXMm": 13,
+    "offsetYMm": 18
+  },
+  "inputs": {
+    "values": {
+      "location": {
+        "type": "string",
+        "label": "棚番",
+        "required": true
+      },
+      "itemCode": {
+        "type": "string",
+        "label": "品目コード",
+        "required": true
+      },
+      "itemName": {
+        "type": "string",
+        "label": "品名"
+      },
+      "packQuantity": {
+        "type": "number",
+        "label": "入数"
+      },
+      "reorderPoint": {
+        "type": "number",
+        "label": "発注点"
+      },
+      "janShort": {
+        "type": "string",
+        "label": "JAN（短縮8桁）",
+        "required": true
+      }
+    }
+  },
+  "font": "pgothic",
+  "copies": [
+    {
+      "id": "shelf",
+      "label": "棚用"
+    },
+    {
+      "id": "box",
+      "label": "箱用"
+    }
+  ],
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 0,
+        "widthMm": 13,
+        "heightMm": 42,
+        "fill": "#2f5d50"
+      },
+      {
+        "type": "text",
+        "field": "location",
+        "xMm": 0.5,
+        "yMm": 2,
+        "widthMm": 12,
+        "heightMm": 38,
+        "fontPt": 15,
+        "bold": true,
+        "color": "#ffffff",
+        "textOrientation": "upright",
+        "align": "center",
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "description": "棚番。縦書きで英数字も立てる",
+        "writingMode": "vertical"
+      },
+      {
+        "type": "text",
+        "field": "itemCode",
+        "xMm": 16,
+        "yMm": 2,
+        "widthMm": 50,
+        "heightMm": 7,
+        "fontPt": 13,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$copy.label",
+        "xMm": 68,
+        "yMm": 2.5,
+        "widthMm": 17,
+        "heightMm": 5.5,
+        "fontPt": 8,
+        "bold": true,
+        "align": "center",
+        "color": "#ffffff",
+        "backgroundColor": "#c05621",
+        "when": {
+          "field": "$copy.id",
+          "equals": "box"
+        },
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$copy.label",
+        "xMm": 68,
+        "yMm": 2.5,
+        "widthMm": 17,
+        "heightMm": 5.5,
+        "fontPt": 8,
+        "bold": true,
+        "align": "center",
+        "color": "#ffffff",
+        "backgroundColor": "#2f5d50",
+        "when": {
+          "field": "$copy.id",
+          "equals": "shelf"
+        },
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "itemName",
+        "xMm": 16,
+        "yMm": 9,
+        "widthMm": 69,
+        "heightMm": 9,
+        "fontPt": 8.5,
+        "verticalAlign": "top"
+      },
+      {
+        "type": "text",
+        "text": "入数／箱",
+        "xMm": 16,
+        "yMm": 19,
+        "widthMm": 30,
+        "heightMm": 4,
+        "fontPt": 6.5,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "packQuantity",
+        "xMm": 16,
+        "yMm": 23,
+        "widthMm": 30,
+        "heightMm": 5,
+        "fontPt": 10,
+        "format": {
+          "type": "number"
+        },
+        "suffix": " 個",
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "発注点",
+        "xMm": 46,
+        "yMm": 19,
+        "widthMm": 30,
+        "heightMm": 4,
+        "fontPt": 6.5,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "reorderPoint",
+        "xMm": 46,
+        "yMm": 23,
+        "widthMm": 30,
+        "heightMm": 5,
+        "fontPt": 10,
+        "format": {
+          "type": "number"
+        },
+        "suffix": " 個",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "ean8",
+        "xMm": 16,
+        "yMm": 29,
+        "widthMm": 34,
+        "heightMm": 12,
+        "field": "janShort",
+        "showText": true,
+        "textFontPt": 7
+      },
+      {
+        "type": "barcode",
+        "symbology": "code128",
+        "xMm": 53,
+        "yMm": 29,
+        "widthMm": 30,
+        "heightMm": 12,
+        "field": "itemCode"
+      },
+      {
+        "type": "text",
+        "text": "AOBA PARTS",
+        "xMm": 86,
+        "yMm": 2,
+        "widthMm": 4,
+        "heightMm": 38,
+        "fontPt": 6,
+        "color": "#9aa7ab",
+        "align": "center",
+        "rotateDeg": 270,
+        "verticalAlign": "middle"
+      }
+    ]
+  }
+}

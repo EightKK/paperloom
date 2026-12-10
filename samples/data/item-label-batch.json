@@ -1,0 +1,35 @@
+[
+  {
+    "values": {
+      "itemCode": "NTC-10K-3435",
+      "itemName": "NTC サーミスタ 10 kΩ",
+      "tagNumber": "TAG-261204-017",
+      "lotNumber": "LOT-JP-261204-A",
+      "quantity": 1250,
+      "processName": "電気特性検査済",
+      "issueDate": "2026-12-04"
+    }
+  },
+  {
+    "values": {
+      "itemCode": "NTC-47K-3950",
+      "itemName": "NTC サーミスタ 47 kΩ",
+      "tagNumber": "TAG-261204-018",
+      "lotNumber": "LOT-JP-261204-B",
+      "quantity": 800,
+      "processName": "電気特性検査済",
+      "issueDate": "2026-12-04"
+    }
+  },
+  {
+    "values": {
+      "itemCode": "SA-0603-12V",
+      "itemName": "チップサージアブソーバ 12 V",
+      "tagNumber": "TAG-261204-019",
+      "lotNumber": "LOT-JP-261204-C",
+      "quantity": 2400,
+      "processName": "電気特性検査済",
+      "issueDate": "2026-12-04"
+    }
+  }
+]

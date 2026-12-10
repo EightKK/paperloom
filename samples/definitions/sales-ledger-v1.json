@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../schema/form-definition.schema.json",
+  "$schema": "../../schema/form-definition.schema.json",
   "formatVersion": 1,
   "id": "salesLedger",
   "version": 1,
