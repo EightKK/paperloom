@@ -3,6 +3,7 @@ package dev.paperloom.print;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -39,6 +40,7 @@ final class FakeRawPrinter implements AutoCloseable {
   private final List<Socket> sockets = new CopyOnWriteArrayList<>();
   private final CountDownLatch finished = new CountDownLatch(1);
   private final ByteArrayOutputStream received = new ByteArrayOutputStream();
+  private volatile boolean endedWithHalfClose;
   private final Thread thread;
 
   FakeRawPrinter(Behavior behavior) throws IOException {
@@ -70,6 +72,14 @@ final class FakeRawPrinter implements AutoCloseable {
 
   int connections() {
     return connections.get();
+  }
+
+  /**
+   * 送信の終わりが、送り手の半閉じ（送り手はまだ読める）で届いたか。送り手が接続を閉じきってから届いたのなら false。
+   * RECEIVE_AND_CLOSE で、{@link #awaitReceived()} の後に読む。
+   */
+  boolean endedWithHalfClose() {
+    return endedWithHalfClose;
   }
 
   /** 1つ目の接続の読み取りが終わるまで待って、受け取ったバイト列を返す。 */
@@ -117,11 +127,34 @@ final class FakeRawPrinter implements AutoCloseable {
         return;
       }
     }
-    finished.countDown();
     if (behavior == Behavior.RECEIVE_AND_CLOSE) {
+      endedWithHalfClose = peerStillReading(socket);
+      finished.countDown();
       socket.close();
-    } else {
-      awaitClose(socket);
+      return;
+    }
+    finished.countDown();
+    awaitClose(socket);
+  }
+
+  /**
+   * 送信の終わりを受けた後も、送り手がまだ受け取れるか。送り手が閉じきっていれば、1バイト目の書き込みに RST が返り、
+   * 少し後の書き込みが失敗する。半閉じなら、送り手は届いたものを読んで捨てるので、書き込みは失敗しない。
+   */
+  private static boolean peerStillReading(Socket socket) {
+    try {
+      OutputStream out = socket.getOutputStream();
+      out.write(0);
+      out.flush();
+      Thread.sleep(50);
+      out.write(0);
+      out.flush();
+      return true;
+    } catch (IOException closed) {
+      return false;
+    } catch (InterruptedException interrupted) {
+      Thread.currentThread().interrupt();
+      return false;
     }
   }
 

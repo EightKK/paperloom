@@ -12,6 +12,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Random;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -66,6 +67,7 @@ class RawPrinterTest {
     PrintReceipt receipt = printer.print(PrintDocument.of(data, PrintDocument.FORMAT_RAW));
 
     assertArrayEquals(data, fake.awaitReceived());
+    assertTrue(fake.endedWithHalfClose(), "送り終えたことを、接続を閉じずに半閉じで伝える");
     assertEquals(printer.address(), receipt.printer());
     assertTrue(receipt.job().isEmpty());
     assertTrue(receipt.ignoredAttributes().isEmpty());
@@ -127,7 +129,13 @@ class RawPrinterTest {
 
   @Test
   void 閉じないサーバでも_待ち時間の後に成功とする() throws Exception {
-    NetworkPrinter printer = printerOf(new FakeRawPrinter(FakeRawPrinter.Behavior.RECEIVE_AND_HOLD));
+    fake = new FakeRawPrinter(FakeRawPrinter.Behavior.RECEIVE_AND_HOLD);
+    // 閉じるのを待つ時間だけを短くする。ほかの待ち時間（応答 30 秒）で待っていないことを、上限で確かめる。
+    NetworkPrinter printer = NetworkPrinter.of(fake.uri(), PrintSettings.builder()
+        .connectTimeout(Duration.ofSeconds(10))
+        .responseTimeout(Duration.ofSeconds(30))
+        .closeWait(Duration.ofMillis(200))
+        .build());
     byte[] data = randomBytes(1000);
 
     long start = System.nanoTime();
@@ -137,12 +145,13 @@ class RawPrinterTest {
     assertArrayEquals(data, fake.awaitReceived());
     assertEquals(printer.address(), receipt.printer());
     assertTrue(elapsed.compareTo(Duration.ofMillis(150)) >= 0, "closeWait を待つはず：" + elapsed);
-    assertTrue(elapsed.compareTo(Duration.ofSeconds(2)) < 0, "closeWait より大きく待ってはいけない：" + elapsed);
+    assertTrue(elapsed.compareTo(Duration.ofSeconds(15)) < 0, "closeWait でなく応答の待ち時間で待った：" + elapsed);
   }
 
   @Test
   void 受け取らないサーバへの書き込みは_時間内に諦めて文書を送り始めたことを伝える() throws Exception {
-    // 受信バッファを小さくして、16 MiB が収まらないようにする。
+    // 受信バッファを小さくして、16 MiB が収まらないようにする。接続の待ち時間（10 秒）ではなく、応答の待ち時間
+    // （500 ミリ秒）で諦めることを確かめる（NetworkPrinter.of に渡した設定を使うことも、ここで確かめる）。
     fake = new FakeRawPrinter(FakeRawPrinter.Behavior.IGNORE, 4096, 0);
     NetworkPrinter printer = NetworkPrinter.of(fake.uri(), SHORT_RESPONSE);
     byte[] data = new byte[16 * 1024 * 1024];
@@ -154,7 +163,7 @@ class RawPrinterTest {
 
     assertEquals(PrintException.Reason.TIMEOUT, error.reason());
     assertTrue(error.documentSent());
-    assertTrue(elapsed.compareTo(Duration.ofSeconds(10)) < 0, "応答の待ち時間で諦めるはず：" + elapsed);
+    assertTrue(elapsed.compareTo(Duration.ofSeconds(5)) < 0, "応答の待ち時間で諦めるはず：" + elapsed);
   }
 
   @Test
@@ -188,8 +197,26 @@ class RawPrinterTest {
     assertTrue(error.documentSent());
   }
 
+  @Test
+  void 接続は接続の待ち時間で待ち_応答の待ち時間では待たない() throws Exception {
+    // 応答の待ち時間を 1 ナノ秒にする。接続をこの時間で待てば、ループバックでも間に合わずに失敗する。
+    fake = new FakeRawPrinter(FakeRawPrinter.Behavior.RECEIVE_AND_CLOSE);
+    NetworkPrinter printer = NetworkPrinter.of(fake.uri(), PrintSettings.builder()
+        .connectTimeout(Duration.ofSeconds(10))
+        .responseTimeout(Duration.ofNanos(1))
+        .closeWait(Duration.ofSeconds(5))
+        .build());
+    byte[] data = randomBytes(100);
+
+    printer.print(PrintDocument.of(data, PrintDocument.FORMAT_RAW));
+
+    assertArrayEquals(data, fake.awaitReceived());
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {"connectTimeout", "responseTimeout", "closeWait"})
+  // 送信の終わりを伝えそこなうと、閉じるのを無期限に待ち続ける。テスト全体を止めないよう上限を置く。
+  @Timeout(value = 30, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
   void とても長い待ち時間でも送れる(String setting) throws Exception {
     NetworkPrinter printer = printerOf(new FakeRawPrinter(FakeRawPrinter.Behavior.RECEIVE_AND_CLOSE));
     PrintSettings forever = foreverSettings(setting);
