@@ -38,11 +38,17 @@ class PrintCommandTest {
   private record Result(int exitCode, String out, String err) {}
 
   private Result run(String... arguments) {
+    return runWithLimit(PrintCommand.MAX_FILE_BYTES, arguments);
+  }
+
+  /** 読めるファイルの大きさの上限を変えて実行する（上限を超える大きなファイルを作らずに確かめるため）。 */
+  private Result runWithLimit(long maxFileBytes, String... arguments) {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     ByteArrayOutputStream err = new ByteArrayOutputStream();
     int exitCode =
         PrintCommand.run(
-            arguments, new PrintStream(out, true, StandardCharsets.UTF_8), new PrintStream(err, true, StandardCharsets.UTF_8));
+            arguments, new PrintStream(out, true, StandardCharsets.UTF_8), new PrintStream(err, true, StandardCharsets.UTF_8),
+            maxFileBytes);
     return new Result(exitCode, out.toString(StandardCharsets.UTF_8), err.toString(StandardCharsets.UTF_8));
   }
 
@@ -66,6 +72,30 @@ class PrintCommandTest {
   @Test
   void ファイルがなければ使い方を出して終了コード_2() {
     assertUsageError(run("socket://127.0.0.1:9", "missing.pdf"), "ファイルを読めません");
+  }
+
+  @Test
+  void 通常のファイルでなければ読まずに終了コード_2() {
+    // /dev/zero は終わりなく読めるので、読むとメモリーを使い切る。ない環境（Windows）では、ディレクトリで確かめる。
+    Path special = Files.exists(Path.of("/dev/zero")) ? Path.of("/dev/zero") : directory;
+
+    assertUsageError(run("socket://127.0.0.1:9", special.toString()), "通常のファイルではありません");
+  }
+
+  @Test
+  void 上限より大きなファイルは読まずに終了コード_2() throws Exception {
+    String pdf = file("a.pdf").toString();
+
+    assertUsageError(runWithLimit(CONTENT.length - 1, "socket://127.0.0.1:9", pdf), "大きすぎます");
+    raw = new FakeRawPrinter(FakeRawPrinter.Behavior.RECEIVE_AND_CLOSE);
+    Result exact = runWithLimit(CONTENT.length, raw.uri(), pdf);
+    assertEquals(0, exact.exitCode(), exact.err());
+    assertArrayEquals(CONTENT, raw.awaitReceived(), "上限ちょうどなら読んで送る");
+  }
+
+  @Test
+  void 読める大きさの上限は配列に収まる大きさ() {
+    assertEquals(Integer.MAX_VALUE - 8, PrintCommand.MAX_FILE_BYTES);
   }
 
   @Test

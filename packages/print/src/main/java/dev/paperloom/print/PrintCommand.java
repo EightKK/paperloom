@@ -1,8 +1,10 @@
 package dev.paperloom.print;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 /**
@@ -32,6 +34,12 @@ public final class PrintCommand {
   static final int EXIT_FAILED = 1;
   static final int EXIT_USAGE = 2;
 
+  /**
+   * 読めるファイルの大きさの上限。文書はバイトの配列で持つので、JVM が作れる配列の長さ（Integer.MAX_VALUE より少し
+   * 短い）までにする。超えると OutOfMemoryError になるので、読む前に使い方の誤りにする。
+   */
+  static final long MAX_FILE_BYTES = Integer.MAX_VALUE - 8;
+
   private PrintCommand() {}
 
   public static void main(String[] arguments) {
@@ -46,6 +54,11 @@ public final class PrintCommand {
    * @return 終了コード
    */
   static int run(String[] arguments, PrintStream out, PrintStream err) {
+    return run(arguments, out, err, MAX_FILE_BYTES);
+  }
+
+  /** @param maxFileBytes 読めるファイルの大きさの上限（テストで小さくする） */
+  static int run(String[] arguments, PrintStream out, PrintStream err, long maxFileBytes) {
     PrintArguments parsed;
     try {
       parsed = PrintArguments.parse(arguments);
@@ -55,7 +68,7 @@ public final class PrintCommand {
     PrintDocument document = null;
     if (!parsed.status()) {
       try {
-        document = PrintDocument.of(Files.readAllBytes(parsed.file()), parsed.format());
+        document = PrintDocument.of(read(parsed.file(), maxFileBytes), parsed.format());
       } catch (IOException | IllegalArgumentException error) {
         return usageError(err, "ファイルを読めません：" + parsed.file() + "（" + error.getMessage() + "）");
       }
@@ -71,6 +84,28 @@ public final class PrintCommand {
     } catch (PrintException error) {
       showFailure(err, error);
       return EXIT_FAILED;
+    }
+  }
+
+  /**
+   * ファイルを読む。通常のファイルでなければ（/dev/zero のように終わりのないもの、ディレクトリなど）読まない。
+   * 読んでいるあいだに大きくなっても、上限を超えたところで読むのをやめる。
+   *
+   * @throws IllegalArgumentException 通常のファイルでない、または大きすぎる
+   */
+  private static byte[] read(Path file, long maxBytes) throws IOException {
+    if (!Files.isRegularFile(file)) {
+      throw new IllegalArgumentException("ない、または通常のファイルではありません");
+    }
+    if (Files.size(file) > maxBytes) {
+      throw new IllegalArgumentException("大きすぎます。" + maxBytes + " バイトまでです");
+    }
+    try (InputStream in = Files.newInputStream(file)) {
+      byte[] data = in.readNBytes(Math.toIntExact(maxBytes) + 1);
+      if (data.length > maxBytes) {
+        throw new IllegalArgumentException("大きすぎます。" + maxBytes + " バイトまでです");
+      }
+      return data;
     }
   }
 
