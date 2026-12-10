@@ -1,0 +1,252 @@
+{
+  "values": {
+    "periodFrom": "2026-11-01",
+    "periodTo": "2026-11-30",
+    "issuedOn": "2026-12-01",
+    "companyName": "株式会社 三ツ星精工"
+  },
+  "lists": {
+    "lines": [
+      {
+        "kind": "detail",
+        "customer": "東和自動車工業",
+        "salesDate": "2026-11-04",
+        "slipNo": "S-261104-01",
+        "itemName": "ドライブシャフト SH-4410",
+        "quantity": 120,
+        "amount": 1584000
+      },
+      {
+        "kind": "detail",
+        "customer": "東和自動車工業",
+        "salesDate": "2026-11-04",
+        "slipNo": "S-261104-01",
+        "itemName": "カップリング CP-220",
+        "quantity": 60,
+        "amount": 252000
+      },
+      {
+        "kind": "detail",
+        "customer": "東和自動車工業",
+        "salesDate": "2026-11-11",
+        "slipNo": "S-261111-03",
+        "itemName": "ドライブシャフト SH-4410",
+        "quantity": 80,
+        "amount": 1056000
+      },
+      {
+        "kind": "detail",
+        "customer": "東和自動車工業",
+        "salesDate": "2026-11-18",
+        "slipNo": "S-261118-02",
+        "itemName": "ベアリングホルダ BH-32",
+        "quantity": 200,
+        "amount": 380000
+      },
+      {
+        "kind": "detail",
+        "customer": "東和自動車工業",
+        "salesDate": "2026-11-18",
+        "slipNo": "S-261118-02",
+        "itemName": "スペーサ SP-12",
+        "quantity": 400,
+        "amount": 96000
+      },
+      {
+        "kind": "detail",
+        "customer": "東和自動車工業",
+        "salesDate": "2026-11-25",
+        "slipNo": "S-261125-01",
+        "itemName": "ドライブシャフト SH-4410",
+        "quantity": 120,
+        "amount": 1584000
+      },
+      {
+        "kind": "subtotal",
+        "itemName": "東和自動車工業 計",
+        "quantity": 980,
+        "amount": 4952000
+      },
+      {
+        "kind": "detail",
+        "customer": "北斗精機",
+        "salesDate": "2026-11-02",
+        "slipNo": "S-261102-02",
+        "itemName": "ギアブランク GB-75",
+        "quantity": 300,
+        "amount": 615000
+      },
+      {
+        "kind": "detail",
+        "customer": "北斗精機",
+        "salesDate": "2026-11-02",
+        "slipNo": "S-261102-02",
+        "itemName": "ピニオン PN-18",
+        "quantity": 300,
+        "amount": 447000
+      },
+      {
+        "kind": "detail",
+        "customer": "北斗精機",
+        "salesDate": "2026-11-09",
+        "slipNo": "S-261109-01",
+        "itemName": "ギアブランク GB-75",
+        "quantity": 250,
+        "amount": 512500
+      },
+      {
+        "kind": "detail",
+        "customer": "北斗精機",
+        "salesDate": "2026-11-16",
+        "slipNo": "S-261116-04",
+        "itemName": "シャフトカラー SC-40",
+        "quantity": 500,
+        "amount": 185000
+      },
+      {
+        "kind": "detail",
+        "customer": "北斗精機",
+        "salesDate": "2026-11-16",
+        "slipNo": "S-261116-04",
+        "itemName": "止め輪 RG-40",
+        "quantity": 1000,
+        "amount": 42000
+      },
+      {
+        "kind": "detail",
+        "customer": "北斗精機",
+        "salesDate": "2026-11-20",
+        "slipNo": "S-261120-02",
+        "itemName": "ギアブランク GB-75",
+        "quantity": 300,
+        "amount": 615000
+      },
+      {
+        "kind": "detail",
+        "customer": "北斗精機",
+        "salesDate": "2026-11-27",
+        "slipNo": "S-261127-01",
+        "itemName": "ピニオン PN-18",
+        "quantity": 200,
+        "amount": 298000
+      },
+      {
+        "kind": "detail",
+        "customer": "北斗精機",
+        "salesDate": "2026-11-27",
+        "slipNo": "S-261127-01",
+        "itemName": "シャフトカラー SC-40",
+        "quantity": 300,
+        "amount": 111000
+      },
+      {
+        "kind": "detail",
+        "customer": "北斗精機",
+        "salesDate": "2026-11-30",
+        "slipNo": "S-261130-03",
+        "itemName": "ギアブランク GB-75",
+        "quantity": 150,
+        "amount": 307500
+      },
+      {
+        "kind": "subtotal",
+        "itemName": "北斗精機 計",
+        "quantity": 3300,
+        "amount": 3133000
+      },
+      {
+        "kind": "detail",
+        "customer": "みなと産業機器",
+        "salesDate": "2026-11-05",
+        "slipNo": "S-261105-02",
+        "itemName": "フランジ FL-100",
+        "quantity": 80,
+        "amount": 368000
+      },
+      {
+        "kind": "detail",
+        "customer": "みなと産業機器",
+        "salesDate": "2026-11-05",
+        "slipNo": "S-261105-02",
+        "itemName": "ガスケット GK-100",
+        "quantity": 160,
+        "amount": 51200
+      },
+      {
+        "kind": "detail",
+        "customer": "みなと産業機器",
+        "salesDate": "2026-11-12",
+        "slipNo": "S-261112-01",
+        "itemName": "フランジ FL-100",
+        "quantity": 60,
+        "amount": 276000
+      },
+      {
+        "kind": "detail",
+        "customer": "みなと産業機器",
+        "salesDate": "2026-11-19",
+        "slipNo": "S-261119-03",
+        "itemName": "ブッシュ BS-25",
+        "quantity": 400,
+        "amount": 140000
+      },
+      {
+        "kind": "detail",
+        "customer": "みなと産業機器",
+        "salesDate": "2026-11-26",
+        "slipNo": "S-261126-02",
+        "itemName": "フランジ FL-100",
+        "quantity": 100,
+        "amount": 460000
+      },
+      {
+        "kind": "detail",
+        "customer": "みなと産業機器",
+        "salesDate": "2026-11-26",
+        "slipNo": "S-261126-02",
+        "itemName": "ボルトセット BT-12",
+        "quantity": 100,
+        "amount": 38000
+      },
+      {
+        "kind": "subtotal",
+        "itemName": "みなと産業機器 計",
+        "quantity": 900,
+        "amount": 1333200
+      },
+      {
+        "kind": "detail",
+        "customer": "三和ポンプ製作所",
+        "salesDate": "2026-11-10",
+        "slipNo": "S-261110-04",
+        "itemName": "インペラ IP-150",
+        "quantity": 40,
+        "amount": 520000
+      },
+      {
+        "kind": "detail",
+        "customer": "三和ポンプ製作所",
+        "salesDate": "2026-11-24",
+        "slipNo": "S-261124-01",
+        "itemName": "インペラ IP-150",
+        "quantity": 30,
+        "amount": 390000
+      },
+      {
+        "kind": "detail",
+        "customer": "三和ポンプ製作所",
+        "salesDate": "2026-11-24",
+        "slipNo": "S-261124-01",
+        "itemName": "メカニカルシール MS-30",
+        "quantity": 30,
+        "amount": 177000
+      },
+      {
+        "kind": "subtotal",
+        "itemName": "三和ポンプ製作所 計",
+        "quantity": 100,
+        "amount": 1087000
+      }
+    ]
+  }
+}

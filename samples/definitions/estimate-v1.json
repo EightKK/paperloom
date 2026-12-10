@@ -1,0 +1,1040 @@
+{
+  "$schema": "../../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "estimate",
+  "version": 1,
+  "title": "御見積書（明朝・朱）",
+  "description": "改まった書類の例。書体は明朝（font: mincho）、色は黒と朱。日付は和暦、見積金額は二重枠、合計の上は二重線、角印と承認欄を置く。明細は1ページ14行。",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 14
+  },
+  "pagination": {
+    "mode": "fixedRows",
+    "list": "lines",
+    "rowsPerPage": 14
+  },
+  "inputs": {
+    "values": {
+      "estimateNo": {
+        "type": "string",
+        "label": "見積番号",
+        "required": true
+      },
+      "estimateDate": {
+        "type": "date",
+        "label": "見積日",
+        "required": true
+      },
+      "customerName": {
+        "type": "string",
+        "label": "宛先",
+        "required": true
+      },
+      "subject": {
+        "type": "string",
+        "label": "件名"
+      },
+      "deliveryTerm": {
+        "type": "string",
+        "label": "納期"
+      },
+      "deliveryPlace": {
+        "type": "string",
+        "label": "受渡場所"
+      },
+      "paymentTerms": {
+        "type": "string",
+        "label": "支払条件"
+      },
+      "validUntil": {
+        "type": "date",
+        "label": "有効期限"
+      },
+      "issuerName": {
+        "type": "string",
+        "label": "発行者",
+        "required": true
+      },
+      "issuerPostal": {
+        "type": "string",
+        "label": "郵便番号"
+      },
+      "issuerAddress": {
+        "type": "string",
+        "label": "住所"
+      },
+      "issuerPhone": {
+        "type": "string",
+        "label": "電話・FAX"
+      },
+      "contactPerson": {
+        "type": "string",
+        "label": "担当"
+      },
+      "subtotal": {
+        "type": "number",
+        "label": "小計",
+        "required": true
+      },
+      "tax": {
+        "type": "number",
+        "label": "消費税",
+        "required": true
+      },
+      "totalAmount": {
+        "type": "number",
+        "label": "合計",
+        "required": true
+      },
+      "remarks": {
+        "type": "string",
+        "label": "備考"
+      }
+    },
+    "lists": {
+      "lines": {
+        "label": "明細",
+        "fields": {
+          "no": {
+            "type": "number",
+            "label": "No."
+          },
+          "itemName": {
+            "type": "string",
+            "label": "品名・仕様",
+            "required": true
+          },
+          "quantity": {
+            "type": "number",
+            "label": "数量"
+          },
+          "unit": {
+            "type": "string",
+            "label": "単位"
+          },
+          "unitPrice": {
+            "type": "number",
+            "label": "単価"
+          },
+          "amount": {
+            "type": "number",
+            "label": "金額"
+          },
+          "note": {
+            "type": "string",
+            "label": "備考"
+          }
+        }
+      }
+    }
+  },
+  "font": "mincho",
+  "formats": {
+    "yen": {
+      "type": "number"
+    },
+    "quantity": {
+      "type": "number"
+    },
+    "wareki": {
+      "type": "date",
+      "pattern": "yyyy年M月d日",
+      "calendar": "japanese"
+    }
+  },
+  "texts": {
+    "honorific": "御中"
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "text",
+        "text": "見積番号",
+        "xMm": 120,
+        "yMm": 0,
+        "widthMm": 22,
+        "heightMm": 5,
+        "fontPt": 8.5,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "estimateNo",
+        "xMm": 142,
+        "yMm": 0,
+        "widthMm": 40,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "見積日",
+        "xMm": 120,
+        "yMm": 5.5,
+        "widthMm": 22,
+        "heightMm": 5,
+        "fontPt": 8.5,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "estimateDate",
+        "xMm": 142,
+        "yMm": 5.5,
+        "widthMm": 40,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "format": "wareki",
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "御見積書",
+        "xMm": 56,
+        "yMm": 11,
+        "widthMm": 70,
+        "heightMm": 11,
+        "fontPt": 23,
+        "bold": true,
+        "align": "distribute",
+        "color": "#1a1a1a",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 52,
+        "yMm": 23.6,
+        "toXMm": 130,
+        "toYMm": 23.6,
+        "thicknessMm": 0.6,
+        "color": "#b7282e"
+      },
+      {
+        "type": "line",
+        "xMm": 52,
+        "yMm": 25,
+        "toXMm": 130,
+        "toYMm": 25,
+        "thicknessMm": 0.2,
+        "color": "#b7282e"
+      },
+      {
+        "type": "row",
+        "description": "宛先と敬称",
+        "xMm": 0,
+        "yMm": 31,
+        "widthMm": 104,
+        "heightMm": 9,
+        "gapMm": 3,
+        "verticalAlign": "bottom",
+        "children": [
+          {
+            "type": "text",
+            "field": "customerName",
+            "fontPt": 15,
+            "bold": true
+          },
+          {
+            "type": "text",
+            "field": "$text.honorific",
+            "fontPt": 12
+          }
+        ]
+      },
+      {
+        "type": "line",
+        "xMm": 0,
+        "yMm": 41,
+        "toXMm": 104,
+        "toYMm": 41,
+        "thicknessMm": 0.4,
+        "color": "#1a1a1a"
+      },
+      {
+        "type": "text",
+        "text": "下記のとおりお見積り申し上げます。",
+        "xMm": 0,
+        "yMm": 43.5,
+        "widthMm": 104,
+        "heightMm": 6,
+        "fontPt": 9.5,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 51,
+        "widthMm": 24,
+        "heightMm": 7,
+        "fill": "#f8ecea",
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "件名",
+        "xMm": 1.5,
+        "yMm": 51,
+        "widthMm": 21,
+        "heightMm": 7,
+        "fontPt": 9,
+        "align": "distribute",
+        "color": "#b7282e",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 24,
+        "yMm": 51,
+        "widthMm": 76,
+        "heightMm": 7,
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "field": "subject",
+        "xMm": 26,
+        "yMm": 51,
+        "widthMm": 72,
+        "heightMm": 7,
+        "fontPt": 10,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 58,
+        "widthMm": 24,
+        "heightMm": 7,
+        "fill": "#f8ecea",
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "納期",
+        "xMm": 1.5,
+        "yMm": 58,
+        "widthMm": 21,
+        "heightMm": 7,
+        "fontPt": 9,
+        "align": "distribute",
+        "color": "#b7282e",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 24,
+        "yMm": 58,
+        "widthMm": 76,
+        "heightMm": 7,
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "field": "deliveryTerm",
+        "xMm": 26,
+        "yMm": 58,
+        "widthMm": 72,
+        "heightMm": 7,
+        "fontPt": 10,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 65,
+        "widthMm": 24,
+        "heightMm": 7,
+        "fill": "#f8ecea",
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "受渡場所",
+        "xMm": 1.5,
+        "yMm": 65,
+        "widthMm": 21,
+        "heightMm": 7,
+        "fontPt": 9,
+        "align": "distribute",
+        "color": "#b7282e",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 24,
+        "yMm": 65,
+        "widthMm": 76,
+        "heightMm": 7,
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "field": "deliveryPlace",
+        "xMm": 26,
+        "yMm": 65,
+        "widthMm": 72,
+        "heightMm": 7,
+        "fontPt": 10,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 72,
+        "widthMm": 24,
+        "heightMm": 7,
+        "fill": "#f8ecea",
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "支払条件",
+        "xMm": 1.5,
+        "yMm": 72,
+        "widthMm": 21,
+        "heightMm": 7,
+        "fontPt": 9,
+        "align": "distribute",
+        "color": "#b7282e",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 24,
+        "yMm": 72,
+        "widthMm": 76,
+        "heightMm": 7,
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "field": "paymentTerms",
+        "xMm": 26,
+        "yMm": 72,
+        "widthMm": 72,
+        "heightMm": 7,
+        "fontPt": 10,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 79,
+        "widthMm": 24,
+        "heightMm": 7,
+        "fill": "#f8ecea",
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "有効期限",
+        "xMm": 1.5,
+        "yMm": 79,
+        "widthMm": 21,
+        "heightMm": 7,
+        "fontPt": 9,
+        "align": "distribute",
+        "color": "#b7282e",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 24,
+        "yMm": 79,
+        "widthMm": 76,
+        "heightMm": 7,
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "field": "validUntil",
+        "xMm": 26,
+        "yMm": 79,
+        "widthMm": 72,
+        "heightMm": 7,
+        "fontPt": 10,
+        "fit": "shrink",
+        "format": "wareki",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 89,
+        "widthMm": 100,
+        "heightMm": 17,
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.6
+      },
+      {
+        "type": "rect",
+        "xMm": 1,
+        "yMm": 90,
+        "widthMm": 98,
+        "heightMm": 15,
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "御見積金額",
+        "xMm": 4,
+        "yMm": 91,
+        "widthMm": 34,
+        "heightMm": 7,
+        "fontPt": 11.5,
+        "bold": true,
+        "color": "#b7282e",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "（消費税込）",
+        "xMm": 4,
+        "yMm": 97.5,
+        "widthMm": 34,
+        "heightMm": 5,
+        "fontPt": 8,
+        "color": "#b7282e",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "totalAmount",
+        "xMm": 38,
+        "yMm": 90.5,
+        "widthMm": 58,
+        "heightMm": 14,
+        "fontPt": 21,
+        "format": "yen",
+        "prefix": "¥",
+        "suffix": "－",
+        "bold": true,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "issuerName",
+        "xMm": 112,
+        "yMm": 31,
+        "widthMm": 70,
+        "heightMm": 7,
+        "fontPt": 13,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "issuerPostal",
+        "xMm": 112,
+        "yMm": 38.5,
+        "widthMm": 70,
+        "heightMm": 4.5,
+        "fontPt": 8.5,
+        "prefix": "〒",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "issuerAddress",
+        "xMm": 112,
+        "yMm": 43,
+        "widthMm": 70,
+        "heightMm": 4.5,
+        "fontPt": 8.5,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "issuerPhone",
+        "xMm": 112,
+        "yMm": 47.5,
+        "widthMm": 70,
+        "heightMm": 4.5,
+        "fontPt": 8.5,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "contactPerson",
+        "xMm": 112,
+        "yMm": 52,
+        "widthMm": 70,
+        "heightMm": 4.5,
+        "fontPt": 8.5,
+        "prefix": "担当　",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 163,
+        "yMm": 27,
+        "widthMm": 18,
+        "heightMm": 18,
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.8,
+        "description": "角印（社印）。実際の運用では印影の画像に置き換える"
+      },
+      {
+        "type": "rect",
+        "xMm": 164.2,
+        "yMm": 28.2,
+        "widthMm": 15.6,
+        "heightMm": 15.6,
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "青",
+        "xMm": 172.5,
+        "yMm": 29,
+        "widthMm": 7.5,
+        "heightMm": 7.5,
+        "fontPt": 17,
+        "bold": true,
+        "color": "#b7282e",
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "葉",
+        "xMm": 172.5,
+        "yMm": 36.2,
+        "widthMm": 7.5,
+        "heightMm": 7.5,
+        "fontPt": 17,
+        "bold": true,
+        "color": "#b7282e",
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "之",
+        "xMm": 165,
+        "yMm": 29,
+        "widthMm": 7.5,
+        "heightMm": 7.5,
+        "fontPt": 17,
+        "bold": true,
+        "color": "#b7282e",
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "印",
+        "xMm": 165,
+        "yMm": 36.2,
+        "widthMm": 7.5,
+        "heightMm": 7.5,
+        "fontPt": 17,
+        "bold": true,
+        "color": "#b7282e",
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 128,
+        "yMm": 66,
+        "widthMm": 18,
+        "heightMm": 5,
+        "fill": "#f8ecea",
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "承認",
+        "xMm": 128,
+        "yMm": 66,
+        "widthMm": 18,
+        "heightMm": 5,
+        "fontPt": 8,
+        "align": "center",
+        "color": "#b7282e",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 128,
+        "yMm": 71,
+        "widthMm": 18,
+        "heightMm": 17,
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "rect",
+        "xMm": 146,
+        "yMm": 66,
+        "widthMm": 18,
+        "heightMm": 5,
+        "fill": "#f8ecea",
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "検印",
+        "xMm": 146,
+        "yMm": 66,
+        "widthMm": 18,
+        "heightMm": 5,
+        "fontPt": 8,
+        "align": "center",
+        "color": "#b7282e",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 146,
+        "yMm": 71,
+        "widthMm": 18,
+        "heightMm": 17,
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "rect",
+        "xMm": 164,
+        "yMm": 66,
+        "widthMm": 18,
+        "heightMm": 5,
+        "fill": "#f8ecea",
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "担当",
+        "xMm": 164,
+        "yMm": 66,
+        "widthMm": 18,
+        "heightMm": 5,
+        "fontPt": 8,
+        "align": "center",
+        "color": "#b7282e",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 164,
+        "yMm": 71,
+        "widthMm": 18,
+        "heightMm": 17,
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "fixedTable",
+        "description": "明細。1ページ14行",
+        "xMm": 0,
+        "yMm": 111,
+        "source": "lines",
+        "rowHeightMm": 7.5,
+        "headerHeightMm": 8,
+        "fontPt": 9.5,
+        "headerFontPt": 9,
+        "lineMm": 0.2,
+        "lineColor": "#b7282e",
+        "headerFill": "#f8ecea",
+        "columns": [
+          {
+            "header": "No.",
+            "field": "no",
+            "widthMm": 9,
+            "align": "center"
+          },
+          {
+            "header": "品名・仕様",
+            "field": "itemName",
+            "widthMm": 72,
+            "align": "left"
+          },
+          {
+            "header": "数量",
+            "field": "quantity",
+            "widthMm": 16,
+            "align": "right",
+            "format": "quantity"
+          },
+          {
+            "header": "単位",
+            "field": "unit",
+            "widthMm": 10,
+            "align": "center"
+          },
+          {
+            "header": "単価",
+            "field": "unitPrice",
+            "widthMm": 24,
+            "align": "right",
+            "format": "yen"
+          },
+          {
+            "header": "金額",
+            "field": "amount",
+            "widthMm": 29,
+            "align": "right",
+            "format": "yen"
+          },
+          {
+            "header": "備考",
+            "field": "note",
+            "widthMm": 22,
+            "align": "left"
+          }
+        ]
+      },
+      {
+        "type": "rect",
+        "xMm": 107,
+        "yMm": 224.0,
+        "widthMm": 24,
+        "heightMm": 7.5,
+        "fill": "#f8ecea",
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "小計",
+        "xMm": 108,
+        "yMm": 224.0,
+        "widthMm": 22,
+        "heightMm": 7.5,
+        "fontPt": 8.5,
+        "align": "center",
+        "color": "#b7282e",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 131,
+        "yMm": 224.0,
+        "widthMm": 29,
+        "heightMm": 7.5,
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "field": "subtotal",
+        "xMm": 132.5,
+        "yMm": 224.0,
+        "widthMm": 26,
+        "heightMm": 7.5,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 107,
+        "yMm": 231.5,
+        "widthMm": 24,
+        "heightMm": 7.5,
+        "fill": "#f8ecea",
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "消費税（10%）",
+        "xMm": 108,
+        "yMm": 231.5,
+        "widthMm": 22,
+        "heightMm": 7.5,
+        "fontPt": 8.5,
+        "align": "center",
+        "color": "#b7282e",
+        "bold": false,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 131,
+        "yMm": 231.5,
+        "widthMm": 29,
+        "heightMm": 7.5,
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "field": "tax",
+        "xMm": 132.5,
+        "yMm": 231.5,
+        "widthMm": 26,
+        "heightMm": 7.5,
+        "fontPt": 9.5,
+        "format": "yen",
+        "bold": false,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 107,
+        "yMm": 239.0,
+        "widthMm": 24,
+        "heightMm": 7.5,
+        "fill": "#f8ecea",
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "合計",
+        "xMm": 108,
+        "yMm": 239.0,
+        "widthMm": 22,
+        "heightMm": 7.5,
+        "fontPt": 8.5,
+        "align": "center",
+        "color": "#b7282e",
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 131,
+        "yMm": 239.0,
+        "widthMm": 29,
+        "heightMm": 7.5,
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "field": "totalAmount",
+        "xMm": 132.5,
+        "yMm": 239.0,
+        "widthMm": 26,
+        "heightMm": 7.5,
+        "fontPt": 10.5,
+        "format": "yen",
+        "bold": true,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 107,
+        "yMm": 239.2,
+        "toXMm": 160,
+        "toYMm": 239.2,
+        "thicknessMm": 0.2,
+        "color": "#b7282e"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 226.0,
+        "widthMm": 104,
+        "heightMm": 22.5,
+        "stroke": "#b7282e",
+        "strokeWidthMm": 0.2
+      },
+      {
+        "type": "text",
+        "text": "備考",
+        "xMm": 1.5,
+        "yMm": 226.5,
+        "widthMm": 30,
+        "heightMm": 4.5,
+        "fontPt": 8.5,
+        "color": "#b7282e",
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "remarks",
+        "xMm": 2,
+        "yMm": 231.0,
+        "widthMm": 100,
+        "heightMm": 17,
+        "fontPt": 8.5,
+        "verticalAlign": "top",
+        "lineHeight": 1.4
+      },
+      {
+        "type": "line",
+        "xMm": 0,
+        "yMm": 262.5,
+        "toXMm": 182,
+        "toYMm": 262.5,
+        "thicknessMm": 0.2,
+        "color": "#b7282e"
+      },
+      {
+        "type": "text",
+        "text": "本見積書の金額は、有効期限までにご注文いただいた場合に限ります。",
+        "xMm": 0,
+        "yMm": 263.5,
+        "widthMm": 120,
+        "heightMm": 4.5,
+        "fontPt": 7.5,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.number",
+        "xMm": 120,
+        "yMm": 263.5,
+        "widthMm": 57,
+        "heightMm": 4.5,
+        "fontPt": 7.5,
+        "prefix": "",
+        "suffix": " / ",
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.count",
+        "xMm": 177,
+        "yMm": 263.5,
+        "widthMm": 5,
+        "heightMm": 4.5,
+        "fontPt": 7.5,
+        "verticalAlign": "middle"
+      }
+    ]
+  }
+}

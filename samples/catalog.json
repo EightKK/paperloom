@@ -1,0 +1,255 @@
+{
+  "$schema": "../schema/catalog.schema.json",
+  "forms": [
+    {
+      "id": "qualifiedInvoice",
+      "title": "再現：適格請求書（インボイス）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/qualified-invoice-v1.json",
+          "note": "A4 縦・流し込み型・税率ごとの合計"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "38行（2ページ）",
+          "file": "data/qualified-invoice.json"
+        }
+      ]
+    },
+    {
+      "id": "estimate",
+      "title": "作例：御見積書（明朝・朱）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/estimate-v1.json",
+          "note": "明朝・和暦・角印・二重線"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "9行",
+          "file": "data/estimate.json"
+        }
+      ]
+    },
+    {
+      "id": "partsQuotation",
+      "title": "作例：部品見積明細書（2段の明細）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/parts-quotation-v1.json",
+          "note": "A4 縦・流し込み、2段の明細（列の lower）、備考の長い行は上下2段の高さを広げる"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "見積明細 32 件（複数ページ）",
+          "file": "data/parts-quotation.json"
+        }
+      ]
+    },
+    {
+      "id": "deliveryNote",
+      "title": "納品書",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/delivery-note-v1.json"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "short",
+          "name": "出荷明細 6 件",
+          "file": "data/delivery-note-short.json"
+        },
+        {
+          "id": "long",
+          "name": "出荷明細 72 件（複数ページ）",
+          "file": "data/delivery-note-long.json"
+        }
+      ]
+    },
+    {
+      "id": "deliverySet",
+      "title": "3枚複写の納品書セット",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/delivery-set-v1.json",
+          "note": "copies・透かし"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "9行（1部2ページ×3部）",
+          "file": "data/delivery-set.json"
+        }
+      ]
+    },
+    {
+      "id": "shippingSlip",
+      "title": "出荷伝票",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/shipping-slip-v1.json"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "出荷明細 30 件（4ページ）",
+          "file": "data/shipping-slip.json"
+        }
+      ]
+    },
+    {
+      "id": "purchaseSlip",
+      "title": "作例：仕入伝票（2段の明細）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/purchase-slip-v1.json",
+          "note": "A5 横・固定行、2段の明細（列の lower）、上下2段をつないだ欄、金額の頁計・前頁繰越"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "仕入明細 14 件（3ページ）",
+          "file": "data/purchase-slip.json"
+        }
+      ]
+    },
+    {
+      "id": "chainStoreSlip",
+      "title": "再現：チェーンストア統一伝票（2型）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/chain-store-slip-v1.json",
+          "note": "11.5×5インチ・1枚6行"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "8行（2枚）",
+          "file": "data/chain-store-slip.json"
+        }
+      ]
+    },
+    {
+      "id": "salesLedger",
+      "title": "得意先別 売上明細表",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/sales-ledger-v1.json",
+          "note": "fixedRows・小計の行（detailWhen・rowStyles）・同じ値の省略・最終ページだけの総合計"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "4社・小計付き（2ページ）",
+          "file": "data/sales-ledger.json"
+        }
+      ]
+    },
+    {
+      "id": "payslip",
+      "title": "作例：給与明細書（Pゴシック・色分け）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/payslip-v1.json",
+          "note": "A5 横・項目の多い格子"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "2人分",
+          "file": "data/payslip.json"
+        }
+      ]
+    },
+    {
+      "id": "waybill",
+      "title": "作例：送り状（丸ゴシック・橙と紺）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/waybill-v1.json",
+          "note": "108×178mm・桁枠・NW-7"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "2個口",
+          "file": "data/waybill.json"
+        }
+      ]
+    },
+    {
+      "id": "commercialInvoice",
+      "title": "作例：Commercial Invoice（英文・紺）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/commercial-invoice-v1.json",
+          "note": "英文・HS コード・流し込み"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "7 lines",
+          "file": "data/commercial-invoice.json"
+        }
+      ]
+    },
+    {
+      "id": "packingList",
+      "title": "輸出：Packing List（英文・2部）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/packing-list-v1.json",
+          "note": "ORIGINAL・COPY の2部、パレットごとの見出しと小計の行、危険物の帯、線で描くケースマーク"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "4 pallets / 40 cartons（1部2ページ×2部）",
+          "file": "data/packing-list.json"
+        }
+      ]
+    }
+  ]
+}

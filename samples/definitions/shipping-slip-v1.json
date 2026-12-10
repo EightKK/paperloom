@@ -1,0 +1,305 @@
+{
+  "$schema": "../../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "shippingSlip",
+  "version": 1,
+  "title": "出荷伝票",
+  "description": "A5 横の出荷伝票。1ページ8行の固定行数で、頁計・前頁繰越・総合計を出す。",
+  "paper": { "widthMm": 210, "heightMm": 148, "marginMm": 8 },
+  "pagination": { "mode": "fixedRows", "list": "lines", "rowsPerPage": 8 },
+  "inputs": {
+    "values": {
+      "slipNo": { "type": "string", "label": "伝票番号", "required": true },
+      "shipDate": { "type": "date", "label": "出荷日", "required": true },
+      "customerName": { "type": "string", "label": "出荷先", "required": true },
+      "customerAddress": { "type": "string", "label": "出荷先住所" },
+      "companyName": { "type": "string", "label": "出荷元", "required": true }
+    },
+    "lists": {
+      "lines": {
+        "label": "出荷明細",
+        "fields": {
+          "line": { "type": "number", "label": "行" },
+          "itemCode": { "type": "string", "label": "品目コード", "required": true },
+          "itemName": { "type": "string", "label": "品名" },
+          "lotNumber": { "type": "string", "label": "製造ロット" },
+          "quantity": { "type": "number", "label": "数量", "required": true },
+          "unit": { "type": "string", "label": "単位" },
+          "remarks": { "type": "string", "label": "備考" }
+        }
+      }
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "text",
+        "text": "出荷伝票",
+        "xMm": 0,
+        "yMm": 0,
+        "widthMm": 50,
+        "heightMm": 8,
+        "fontPt": 16,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "伝票番号",
+        "xMm": 120,
+        "yMm": 0,
+        "widthMm": 18,
+        "heightMm": 4,
+        "fontPt": 7.5,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "slipNo",
+        "xMm": 140,
+        "yMm": 0,
+        "widthMm": 34,
+        "heightMm": 4,
+        "fontPt": 9,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "出荷日",
+        "xMm": 120,
+        "yMm": 4.5,
+        "widthMm": 18,
+        "heightMm": 4,
+        "fontPt": 7.5,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "shipDate",
+        "format": { "type": "date", "pattern": "yyyy年M月d日", "calendar": "japanese" },
+        "xMm": 140,
+        "yMm": 4.5,
+        "widthMm": 34,
+        "heightMm": 4,
+        "fontPt": 9,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.number",
+        "prefix": "頁 ",
+        "suffix": " /",
+        "xMm": 176,
+        "yMm": 0,
+        "widthMm": 11,
+        "heightMm": 4,
+        "fontPt": 8,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.count",
+        "prefix": " ",
+        "xMm": 187,
+        "yMm": 0,
+        "widthMm": 7,
+        "heightMm": 4,
+        "fontPt": 8,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "description": "出荷先の枠",
+        "xMm": 0,
+        "yMm": 10,
+        "widthMm": 110,
+        "heightMm": 12,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.3
+      },
+      {
+        "type": "text",
+        "field": "customerName",
+        "suffix": " 御中",
+        "xMm": 2,
+        "yMm": 10.5,
+        "widthMm": 106,
+        "heightMm": 6,
+        "fontPt": 11,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "customerAddress",
+        "xMm": 2,
+        "yMm": 16.5,
+        "widthMm": 106,
+        "heightMm": 5,
+        "fontPt": 8,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "companyName",
+        "xMm": 120,
+        "yMm": 13,
+        "widthMm": 74,
+        "heightMm": 6,
+        "fontPt": 10,
+        "bold": true,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "id": "lineTable",
+        "type": "fixedTable",
+        "source": "lines",
+        "xMm": 0,
+        "yMm": 25,
+        "headerHeightMm": 7,
+        "rowHeightMm": 9,
+        "fontPt": 9,
+        "headerFill": "#e9eff1",
+        "lineMm": 0.2,
+        "lineColor": "#000000",
+        "columns": [
+          {
+            "header": "No.",
+            "field": "line",
+            "widthMm": 10,
+            "align": "center",
+            "format": { "type": "number" }
+          },
+          { "header": "品目コード", "field": "itemCode", "widthMm": 34 },
+          { "header": "品名", "field": "itemName", "widthMm": 70 },
+          { "header": "製造ロット", "field": "lotNumber", "widthMm": 34 },
+          {
+            "header": "数量",
+            "field": "quantity",
+            "widthMm": 22,
+            "align": "right",
+            "format": { "type": "number" }
+          },
+          { "header": "単位", "field": "unit", "widthMm": 10, "align": "center" },
+          { "header": "備考", "field": "remarks", "widthMm": 14 }
+        ]
+      },
+      {
+        "type": "rect",
+        "description": "集計欄の枠",
+        "xMm": 114,
+        "yMm": 106,
+        "widthMm": 80,
+        "heightMm": 24,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.3
+      },
+      { "type": "line", "xMm": 114, "yMm": 114, "toXMm": 194, "toYMm": 114, "thicknessMm": 0.2 },
+      { "type": "line", "xMm": 114, "yMm": 122, "toXMm": 194, "toYMm": 122, "thicknessMm": 0.2 },
+      { "type": "line", "xMm": 146, "yMm": 106, "toXMm": 146, "toYMm": 130, "thicknessMm": 0.2 },
+      {
+        "type": "text",
+        "text": "前頁より繰越",
+        "xMm": 116,
+        "yMm": 106,
+        "widthMm": 28,
+        "heightMm": 8,
+        "fontPt": 8,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.carriedSum.quantity",
+        "format": { "type": "number" },
+        "xMm": 148,
+        "yMm": 106,
+        "widthMm": 44,
+        "heightMm": 8,
+        "fontPt": 9.5,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "頁計",
+        "xMm": 116,
+        "yMm": 114,
+        "widthMm": 28,
+        "heightMm": 8,
+        "fontPt": 8,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.sum.quantity",
+        "format": { "type": "number" },
+        "xMm": 148,
+        "yMm": 114,
+        "widthMm": 44,
+        "heightMm": 8,
+        "fontPt": 9.5,
+        "bold": true,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "総合計",
+        "xMm": 116,
+        "yMm": 122,
+        "widthMm": 28,
+        "heightMm": 8,
+        "fontPt": 8,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$list.lines.sum.quantity",
+        "format": { "type": "number" },
+        "suffix": " 個",
+        "xMm": 148,
+        "yMm": 122,
+        "widthMm": 44,
+        "heightMm": 8,
+        "fontPt": 9.5,
+        "bold": true,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "受領印",
+        "xMm": 0,
+        "yMm": 106,
+        "widthMm": 24,
+        "heightMm": 5,
+        "fontPt": 7.5,
+        "align": "center",
+        "verticalAlign": "middle",
+        "backgroundColor": "#e9eff1"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 106,
+        "widthMm": 24,
+        "heightMm": 24,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.3
+      }
+    ]
+  }
+}
