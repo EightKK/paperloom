@@ -134,6 +134,14 @@ class PrintingApiTest {
   }
 
   @Test
+  void プリンタへ送る_API_は_GET_では受け付けない() throws InterruptedException {
+    // GET で受け付けると、リンクや画像のタグ（<img src=…>）を開いただけで印刷されてしまう。
+    assertThat(mvc.get().uri(SAMPLE + "&printer=label")).hasStatus(405);
+    assertThat(mvc.get().uri("/api/mes/scan/print?code=OP:MO-2612-0418:80&printer=label")).hasStatus(405);
+    assertNothingReceived();
+  }
+
+  @Test
   void 必要な指定がないときは_400_で指定の名前を返し_何も送らない() throws InterruptedException {
     MvcTestResult result = mvc.post().uri(SAMPLE).exchange();
     assertThat(result).hasStatus(400).bodyJson().extractingPath("$.title").isEqualTo("指定に誤りがあります");
