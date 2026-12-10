@@ -134,6 +134,16 @@ class PrintingApiTest {
   }
 
   @Test
+  void 飛ばすラベルの面の数が負なら_400_で断り_何も送らない() throws InterruptedException {
+    // 画面で開く PDF も同じ。PDF を作るライブラリの断り（IllegalStateException）に任せると 409 になってしまう。
+    assertThat(mvc.get().uri("/api/samples/pdf?form=binLabels&dataset=standard&labelSkip=-1")).hasStatus(400)
+        .bodyJson().extractingPath("$.detail").asString().contains("labelSkip");
+    assertThat(mvc.post().uri(SAMPLE + "&printer=label&labelSkip=-1")).hasStatus(400)
+        .bodyJson().extractingPath("$.detail").asString().contains("labelSkip");
+    assertNothingReceived();
+  }
+
+  @Test
   void 帳票の見本を_PDF_にしてプリンタへ送る() throws InterruptedException {
     assumeFonts();
     MvcTestResult result = mvc.post().uri(SAMPLE + "&printer=label").exchange();

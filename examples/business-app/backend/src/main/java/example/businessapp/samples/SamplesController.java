@@ -38,6 +38,7 @@ public class SamplesController {
       @RequestParam(required = false) Integer version,
       @RequestParam String dataset,
       @RequestParam(defaultValue = "0") int labelSkip) {
+    checkLabelSkip(labelSkip);
     FormCatalog.Resolved resolved = catalog.definition(form, version);
     byte[] pdf = renderer.get().render(resolved.definition(), catalog.dataset(form, dataset),
         RenderOptions.builder().title(resolved.title()).labelSkip(labelSkip).build());
@@ -60,10 +61,21 @@ public class SamplesController {
       @RequestParam(defaultValue = "0") int labelSkip,
       @RequestParam String printer,
       @RequestParam(required = false) Integer copies) {
+    checkLabelSkip(labelSkip);
     FormCatalog.Resolved resolved = catalog.definition(form, version);
     String jobName = resolved.title() + " v" + resolved.version() + " " + dataset;
     return sender.send(printer, jobName, copies, () -> renderer.get().render(resolved.definition(),
         catalog.dataset(form, dataset),
         RenderOptions.builder().title(resolved.title()).labelSkip(labelSkip).strict(true).build()));
+  }
+
+  /**
+   * 飛ばすラベルの面の数を、PDF を作る前に確かめる（負なら IllegalArgumentException。ApiErrors が 400 にする）。
+   * PDF を作るライブラリも断るが、その断り（IllegalStateException）は 409 になり、要求の誤りだと画面に伝わらないため。
+   */
+  private static void checkLabelSkip(int labelSkip) {
+    if (labelSkip < 0) {
+      throw new IllegalArgumentException("labelSkip（飛ばすラベルの面の数）は 0 以上にしてください：" + labelSkip);
+    }
   }
 }
