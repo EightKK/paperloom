@@ -19,6 +19,7 @@ const PRINTERS: PrinterSummary[] = [
   { name: 'office', protocol: 'IPP' },
 ];
 
+const SUBJECT = '品目ラベル 第2版 バッチ';
 const PATH = 'api/samples/print?form=itemLabel&version=2&dataset=batch&labelSkip=0&printer=label';
 
 function resultOf(overrides: Partial<PrintResult> = {}): PrintResult {
@@ -67,15 +68,17 @@ describe('プリンタへ送る', () => {
         }),
     );
     const direct = useDirectPrint();
-    const first = direct.send(PATH);
-    const second = direct.send(PATH);
+    const first = direct.send(PATH, SUBJECT);
+    const second = direct.send(PATH, SUBJECT);
     expect(direct.isSending.value).toBe(true);
     answer(resultOf());
     await Promise.all([first, second]);
     expect(postJson).toHaveBeenCalledTimes(1);
     expect(postJson).toHaveBeenCalledWith(PATH);
     expect(direct.isSending.value).toBe(false);
-    expect(direct.outcome.value?.message).toBe('プリンタ「label」へ送りました');
+    expect(direct.outcome.value?.message).toBe(
+      '「品目ラベル 第2版 バッチ」をプリンタ「label」へ送りました',
+    );
   });
 
   it('送れなかったら理由を出し、次の操作を受け付ける', async () => {
@@ -86,26 +89,26 @@ describe('プリンタへ送る', () => {
       }),
     );
     const direct = useDirectPrint();
-    await direct.send(PATH);
+    await direct.send(PATH, SUBJECT);
     expect(direct.outcome.value).toEqual({
       isError: true,
-      message: 'プリンタに接続できません。電源とネットワークを確かめてください。',
+      message: `「${SUBJECT}」をプリンタへ送れませんでした\nプリンタに接続できません。電源とネットワークを確かめてください。`,
       warnings: [],
     });
     expect(direct.isSending.value).toBe(false);
     vi.mocked(postJson).mockResolvedValueOnce(resultOf());
-    await direct.send(PATH);
+    await direct.send(PATH, SUBJECT);
     expect(direct.outcome.value?.isError).toBe(false);
   });
 
   it('送る場所がない（試し刷りのデータがない）ときは送らない', async () => {
     const direct = useDirectPrint();
-    await direct.send(undefined);
+    await direct.send(undefined, SUBJECT);
     expect(postJson).not.toHaveBeenCalled();
     expect(direct.outcome.value).toBeUndefined();
   });
 
-  it('応答を待つあいだに帳票を選び直したら、前の帳票の応答を結果に出さない', async () => {
+  it('応答を待つあいだに選び直しても、あとから届いた成功は、送った帳票の名前を付けて出す', async () => {
     let answer: (value: PrintResult) => void = () => undefined;
     vi.mocked(postJson).mockImplementationOnce(
       () =>
@@ -114,15 +117,17 @@ describe('プリンタへ送る', () => {
         }),
     );
     const direct = useDirectPrint();
-    const sending = direct.send(PATH);
+    const sending = direct.send(PATH, SUBJECT);
     direct.clear();
+    expect(direct.outcome.value).toBeUndefined();
     answer(resultOf());
     await sending;
-    expect(direct.outcome.value).toBeUndefined();
+    expect(direct.outcome.value?.isError).toBe(false);
+    expect(direct.outcome.value?.message).toContain(`「${SUBJECT}」`);
     expect(direct.isSending.value).toBe(false);
   });
 
-  it('応答を待つあいだに選び直したら、前の帳票の失敗も結果に出さない', async () => {
+  it('応答を待つあいだに選び直しても、あとから届いた失敗（送ったかもしれない）は警告と名前を付けて出す', async () => {
     let fail: (cause: unknown) => void = () => undefined;
     vi.mocked(postJson).mockImplementationOnce(
       () =>
@@ -131,18 +136,28 @@ describe('プリンタへ送る', () => {
         }),
     );
     const direct = useDirectPrint();
-    const sending = direct.send(PATH);
+    const sending = direct.send(PATH, SUBJECT);
     direct.clear();
-    fail(new ApiError('プリンタに接続できません。電源とネットワークを確かめてください。', 502));
+    fail(
+      new ApiError('通信の途中で切れました', 502, {
+        reason: 'CONNECTION_LOST',
+        documentSent: true,
+      }),
+    );
     await sending;
-    expect(direct.outcome.value).toBeUndefined();
+    const outcome = direct.outcome.value;
+    expect(outcome?.isError).toBe(true);
+    expect(outcome?.message).toContain(`「${SUBJECT}」をプリンタへ送れませんでした`);
+    expect(outcome?.message).toContain('通信の途中で切れました');
+    expect(outcome?.warnings).toHaveLength(1);
+    expect(outcome?.warnings[0]).toContain('印刷されたかもしれません');
     expect(direct.isSending.value).toBe(false);
   });
 
   it('結果の表示を消せる', async () => {
     vi.mocked(postJson).mockResolvedValue(resultOf());
     const direct = useDirectPrint();
-    await direct.send(PATH);
+    await direct.send(PATH, SUBJECT);
     direct.clear();
     expect(direct.outcome.value).toBeUndefined();
   });
@@ -150,15 +165,20 @@ describe('プリンタへ送る', () => {
 
 describe('結果の文', () => {
   it('IPP ではジョブの番号を出す', () => {
-    expect(sentOutcome(resultOf({ printer: 'office', jobId: 42, jobState: 'PENDING' }))).toEqual({
+    expect(
+      sentOutcome(resultOf({ printer: 'office', jobId: 42, jobState: 'PENDING' }), SUBJECT),
+    ).toEqual({
       isError: false,
-      message: 'プリンタ「office」へ送りました（ジョブ番号 42）',
+      message: '「品目ラベル 第2版 バッチ」をプリンタ「office」へ送りました（ジョブ番号 42）',
       warnings: [],
     });
   });
 
   it('プリンタが無視した指定があれば、名前を並べて知らせる', () => {
-    const outcome = sentOutcome(resultOf({ ignoredAttributes: ['print-scaling', 'copies'] }));
+    const outcome = sentOutcome(
+      resultOf({ ignoredAttributes: ['print-scaling', 'copies'] }),
+      SUBJECT,
+    );
     expect(outcome.warnings).toHaveLength(1);
     expect(outcome.warnings[0]).toContain('print-scaling、copies');
   });
@@ -169,9 +189,12 @@ describe('結果の文', () => {
         reason: 'CONNECTION_LOST',
         documentSent: true,
       }),
+      SUBJECT,
     );
     expect(outcome.isError).toBe(true);
-    expect(outcome.message).toBe('通信の途中で切れました');
+    expect(outcome.message).toBe(
+      `「${SUBJECT}」をプリンタへ送れませんでした\n通信の途中で切れました`,
+    );
     expect(outcome.warnings).toHaveLength(1);
     expect(outcome.warnings[0]).toContain('印刷されたかもしれません');
     expect(outcome.warnings[0]).not.toContain('結果を受け取れませんでした');
@@ -183,40 +206,45 @@ describe('結果の文', () => {
         reason: 'UNREACHABLE',
         documentSent: false,
       }),
+      SUBJECT,
     );
     expect(outcome.warnings).toEqual([]);
   });
 
   it('要求の誤り（4xx）は、印刷されたかもしれないとは言わない', () => {
     expect(
-      failedOutcome(new ApiError('このプリンタでは使えない指定です', 400, {})).warnings,
+      failedOutcome(new ApiError('このプリンタでは使えない指定です', 400, {}), SUBJECT).warnings,
     ).toEqual([]);
     expect(
-      failedOutcome(new ApiError('帳票定義に誤りがあります', 422, { reason: 'INVALID' })).warnings,
+      failedOutcome(new ApiError('帳票定義に誤りがあります', 422, { reason: 'INVALID' }), SUBJECT)
+        .warnings,
     ).toEqual([]);
   });
 
   it('応答を受け取れなかった（接続が切れた）ときは、結果が分からないので印刷されたかもしれないと知らせる', () => {
-    const outcome = failedOutcome(new ApiError('サーバに接続できません', 0));
+    const outcome = failedOutcome(new ApiError('サーバに接続できません', 0), SUBJECT);
     expect(outcome.warnings).toHaveLength(1);
     expect(outcome.warnings[0]).toContain('結果を受け取れませんでした');
     expect(outcome.warnings[0]).toContain('印刷されたかもしれません');
   });
 
   it('5xx で documentSent がない（中継のサーバの HTML など）ときは、印刷されたかもしれないと知らせる', () => {
-    const outcome = failedOutcome(new ApiError('Gateway Timeout', 504, {}));
+    const outcome = failedOutcome(new ApiError('Gateway Timeout', 504, {}), SUBJECT);
     expect(outcome.warnings).toHaveLength(1);
     expect(outcome.warnings[0]).toContain('結果を受け取れませんでした');
   });
 
   it('5xx で documentSent が真偽値でないときも、印刷されたかもしれないと知らせる', () => {
-    const outcome = failedOutcome(new ApiError('失敗しました', 500, { documentSent: 'false' }));
+    const outcome = failedOutcome(
+      new ApiError('失敗しました', 500, { documentSent: 'false' }),
+      SUBJECT,
+    );
     expect(outcome.warnings).toHaveLength(1);
     expect(outcome.warnings[0]).toContain('結果を受け取れませんでした');
   });
 
   it('ApiError でない失敗（成功の応答を読めないなど）は、印刷されたかもしれないと知らせる', () => {
-    const outcome = failedOutcome(new SyntaxError('Unexpected token < in JSON'));
+    const outcome = failedOutcome(new SyntaxError('Unexpected token < in JSON'), SUBJECT);
     expect(outcome.isError).toBe(true);
     expect(outcome.warnings).toHaveLength(1);
     expect(outcome.warnings[0]).toContain('結果を受け取れませんでした');

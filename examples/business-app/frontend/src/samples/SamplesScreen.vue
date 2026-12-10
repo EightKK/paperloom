@@ -81,7 +81,18 @@ function sendToPrinter(): Promise<void> {
   // 選び直した帳票を読み込んでいるあいだは送らない。labelSkip は読み込んだ帳票から決めるので、
   // 前の帳票の値のまま新しい帳票を送ってしまうため。
   if (!canDirectPrint.value || isLoading.value || name === undefined) return Promise.resolve();
-  return direct.send(samplesPrintPath(selection.value, labelSkip.value, name));
+  // 応答を待つあいだに選び直されても結果が取り違えられないよう、押した時点の選択を名前にして渡す。
+  return direct.send(
+    samplesPrintPath(selection.value, labelSkip.value, name),
+    subjectOf(selection.value),
+  );
+}
+
+/** 送る帳票を表す文。選択欄の表示（帳票名・第N版・印字データ名）と同じ呼び方にする。 */
+function subjectOf(current: Selection | undefined): string {
+  if (current === undefined) return '';
+  const dataset = current.form.datasets?.find((entry) => entry.id === current.datasetId);
+  return [current.form.title, `第${current.version}版`, dataset?.name].filter(Boolean).join(' ');
 }
 
 // サーバに繋がったと分かってからプリンタの一覧を読む。サーバがないときは要求も送らない。

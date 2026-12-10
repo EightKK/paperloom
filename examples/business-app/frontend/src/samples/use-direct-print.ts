@@ -15,11 +15,6 @@ interface DirectPrintState {
   readonly printer: Ref<string | undefined>;
   readonly isSending: Ref<boolean>;
   readonly outcome: ShallowRef<PrintOutcome | undefined>;
-  /**
-   * 結果の表示を消すたびに増やす番号。応答を待つあいだに帳票を選び直したら、前の帳票の応答が
-   * あとから届いても、今の帳票の結果として出さないために、送ったときの番号と比べる。
-   */
-  generation: number;
 }
 
 /**
@@ -34,7 +29,6 @@ export function useDirectPrint() {
     printer: ref(),
     isSending: ref(false),
     outcome: shallowRef(),
-    generation: 0,
   };
   return {
     /** サーバに設定したプリンタ。読めないときは空。 */
@@ -46,10 +40,13 @@ export function useDirectPrint() {
     /** 最後に送った結果。 */
     outcome: state.outcome,
     load: () => loadPrinters(state),
-    send: (path: string | undefined) => send(state, path),
-    /** 結果の表示を消す（帳票を選び直したとき）。 */
+    /**
+     * 送る。subject は送る帳票を表す短い文（帳票名・版・データ）。選び直した後に応答が届いても
+     * 結果を捨てず、どの帳票の結果かを文に含めて、今選んでいる帳票のものと取り違えないようにする。
+     */
+    send: (path: string | undefined, subject: string) => send(state, path, subject),
+    /** 今出している結果の表示を消す（帳票を選び直したとき）。あとから届く応答は、そのまま出す。 */
     clear: () => {
-      state.generation += 1;
       state.outcome.value = undefined;
     },
   };
@@ -72,26 +69,30 @@ async function loadPrinters(state: DirectPrintState): Promise<void> {
  * path（printer を含む POST の場所。samples-view.ts の samplesPrintPath）へ送る。
  * 応答が届くまでは次を送らない。2回押して、同じ帳票を2枚出さないため。
  */
-async function send(state: DirectPrintState, path: string | undefined): Promise<void> {
+async function send(
+  state: DirectPrintState,
+  path: string | undefined,
+  subject: string,
+): Promise<void> {
   if (path === undefined || state.isSending.value) return;
   state.isSending.value = true;
   state.outcome.value = undefined;
-  const generation = state.generation;
   let outcome: PrintOutcome;
   try {
-    outcome = sentOutcome(await postJson<PrintResult>(path));
+    outcome = sentOutcome(await postJson<PrintResult>(path), subject);
   } catch (cause) {
-    outcome = failedOutcome(cause);
+    outcome = failedOutcome(cause, subject);
   } finally {
     // 選び直した後でも、送っている状態は必ず解く。解かないと次を送れなくなる。
     state.isSending.value = false;
   }
-  // 待つあいだに選び直していたら、前の帳票の結果なので出さない。
-  if (state.generation === generation) state.outcome.value = outcome;
+  // 待つあいだに選び直していても捨てない。印刷されたかどうかを利用者が知る手がかりがなくなり、
+  // 二重に送ったり、出ていない紙を出たと思ったりするため。どの帳票の結果かは文に含めてある。
+  state.outcome.value = outcome;
 }
 
 /** 送れたときの文。ジョブの番号は IPP のプリンタだけが返す。 */
-export function sentOutcome(result: PrintResult): PrintOutcome {
+export function sentOutcome(result: PrintResult, subject: string): PrintOutcome {
   const job = result.jobId === null ? '' : `（ジョブ番号 ${result.jobId}）`;
   const warnings =
     result.ignoredAttributes.length === 0
@@ -99,7 +100,11 @@ export function sentOutcome(result: PrintResult): PrintOutcome {
       : [
           `プリンタが守れずに無視した指定があります：${result.ignoredAttributes.join('、')}。出てきた紙を確かめてください`,
         ];
-  return { isError: false, message: `プリンタ「${result.printer}」へ送りました${job}`, warnings };
+  return {
+    isError: false,
+    message: `「${subject}」をプリンタ「${result.printer}」へ送りました${job}`,
+    warnings,
+  };
 }
 
 /** 文書を送り始めた後の失敗だとサーバが答えたときの注意。 */
@@ -116,8 +121,12 @@ const RESULT_UNKNOWN =
  * 知らせない。中継のサーバの 504（HTML）、接続が切れた（status 0）、成功の応答を読めないなどは、
  * サーバがプリンタへ送り終えていることがあり、結果が分からないので知らせる。
  */
-export function failedOutcome(cause: unknown): PrintOutcome {
-  return { isError: true, message: messageOf(cause), warnings: printedWarningsOf(cause) };
+export function failedOutcome(cause: unknown, subject: string): PrintOutcome {
+  return {
+    isError: true,
+    message: `「${subject}」をプリンタへ送れませんでした\n${messageOf(cause)}`,
+    warnings: printedWarningsOf(cause),
+  };
 }
 
 function printedWarningsOf(cause: unknown): string[] {
