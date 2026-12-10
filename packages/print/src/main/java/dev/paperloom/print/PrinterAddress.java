@@ -42,6 +42,12 @@ public record PrinterAddress(PrintProtocol protocol, String host, int port, Stri
    */
   private static final Pattern LPR_QUEUE = Pattern.compile("[A-Za-z0-9._-]{1,64}");
 
+  /** 誤りの説明に書く URI の長さの上限（文字数）。 */
+  private static final int MAX_SHOWN_URI_LENGTH = 200;
+
+  /** 誤りの説明で、ユーザ情報の代わりに書く文字列。 */
+  private static final String HIDDEN_USER_INFO = "***";
+
   /**
    * URI を読む。
    *
@@ -53,8 +59,11 @@ public record PrinterAddress(PrintProtocol protocol, String host, int port, Stri
     if (parsed.getScheme() == null || parsed.getHost() == null) {
       throw invalid(uri, "「ipp://ホスト/ipp/print」のように、送り方とホストを書いてください");
     }
-    if (parsed.getRawUserInfo() != null || parsed.getRawQuery() != null || parsed.getRawFragment() != null) {
-      throw invalid(uri, "ユーザ情報・クエリ・フラグメントは書けません");
+    if (parsed.getRawUserInfo() != null) {
+      throw invalid(uri, "ユーザ情報（ユーザ名やパスワード）は書けません。認証には対応していません");
+    }
+    if (parsed.getRawQuery() != null || parsed.getRawFragment() != null) {
+      throw invalid(uri, "クエリ・フラグメントは書けません");
     }
     String rawPath = parsed.getRawPath() == null ? "" : parsed.getRawPath();
     return switch (parsed.getScheme().toLowerCase(Locale.ROOT)) {
@@ -103,7 +112,32 @@ public record PrinterAddress(PrintProtocol protocol, String host, int port, Stri
   }
 
   private static IllegalArgumentException invalid(String uri, String reason) {
-    return new IllegalArgumentException("プリンタの URI が誤っています：" + uri + "（" + reason + "）");
+    return new IllegalArgumentException("プリンタの URI が誤っています：" + shown(uri) + "（" + reason + "）");
+  }
+
+  /**
+   * 誤りの説明に書く形の URI。説明はログに書かれるので、ユーザ情報（パスワードかもしれない）は伏せ、制御文字は空白に
+   * 替え、長い入力は切り詰める。
+   */
+  private static String shown(String uri) {
+    String text = uri.strip();
+    // ユーザ情報は、// の後ろから、ホストの終わり（/ ? #）までの最後の @ の前。// がなければ、全体の最後の @ の前を伏せる。
+    int slashes = text.indexOf("//");
+    int authorityStart = slashes < 0 ? 0 : slashes + 2;
+    int authorityEnd = authorityStart;
+    while (authorityEnd < text.length() && (slashes < 0 || "/?#".indexOf(text.charAt(authorityEnd)) < 0)) {
+      authorityEnd++;
+    }
+    int at = text.lastIndexOf('@', authorityEnd - 1);
+    if (at >= authorityStart) {
+      text = text.substring(0, authorityStart) + HIDDEN_USER_INFO + text.substring(at);
+    }
+    String cleaned = text.codePoints()
+        .limit(MAX_SHOWN_URI_LENGTH)
+        .map(codePoint -> Character.isISOControl(codePoint) ? ' ' : codePoint)
+        .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
+        .toString();
+    return text.codePointCount(0, text.length()) > MAX_SHOWN_URI_LENGTH ? cleaned + "…" : cleaned;
   }
 
   /**

@@ -93,6 +93,35 @@ class PrinterAddressTest {
     assertEquals(9100, PrinterAddress.parse("  socket://host \n").port());
   }
 
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "ipp://user:pw@printer.example/ipp/print",
+        "ipps://user:pw@printer.example:443/ipp/print",
+        "ipp://user:pw@printer.example/ipp print",
+        "ftp://user:pw@printer.example/",
+        "ipp://user:pw@/ipp/print",
+        "ipp:user:pw@printer.example",
+        "ipp://us@er:pw@printer.example/a@b",
+      })
+  void 誤りの説明にユーザ情報のパスワードを書かない(String uri) {
+    IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> PrinterAddress.parse(uri));
+
+    assertFalse(error.getMessage().contains("pw"), error.getMessage());
+    assertFalse(error.getMessage().contains("user"), error.getMessage());
+  }
+
+  @Test
+  void 誤りの説明に書く_URI_は切り詰め_制御文字を除く() {
+    String uri = "lpd://printer.example/a\u001b[2Jb\n" + "x".repeat(10_000);
+
+    IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> PrinterAddress.parse(uri));
+
+    assertTrue(error.getMessage().length() < 500, String.valueOf(error.getMessage().length()));
+    assertTrue(error.getMessage().contains("lpd://printer.example/a [2Jb "), error.getMessage());
+    assertTrue(error.getMessage().codePoints().noneMatch(Character::isISOControl), error.getMessage());
+  }
+
   @Test
   void nullは断る() {
     assertThrows(IllegalArgumentException.class, () -> PrinterAddress.parse(null));
