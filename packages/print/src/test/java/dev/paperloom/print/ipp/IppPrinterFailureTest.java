@@ -10,9 +10,11 @@ import dev.paperloom.print.IppPrinter;
 import dev.paperloom.print.PrintDocument;
 import dev.paperloom.print.PrintException;
 import dev.paperloom.print.PrintException.Reason;
+import dev.paperloom.print.PrintProtocol;
 import dev.paperloom.print.PrintSettings;
 import dev.paperloom.print.PrinterAddress;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
@@ -173,6 +175,23 @@ class IppPrinterFailureTest {
 
     assertEquals(Reason.INVALID_RESPONSE, error.reason());
     assertEquals(List.of("/ipp/print"), fake.received().stream().map(FakeIppPrinter.Received::path).toList());
+  }
+
+  @Test
+  void ホストにポートやパスを混ぜた送り先は作れず_ほかのポートやパスへ送らない() {
+    try (FakeIppPrinter other = FakeIppPrinter.start()) {
+      String host = "127.0.0.1:" + other.address().port() + "/other?";
+
+      assertThrows(IllegalArgumentException.class, () -> {
+        PrinterAddress hostile = new PrinterAddress(PrintProtocol.IPP, host, fake.address().port(), "/ipp/print", false);
+        new IppPrinter(hostile, IppPrinterPrintTest.SETTINGS).print(IppPrinterPrintTest.PDF);
+      });
+
+      assertEquals(List.of(), other.received());
+      assertEquals(List.of(), fake.received());
+    } catch (IOException error) {
+      throw new UncheckedIOException(error);
+    }
   }
 
   @Test

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -123,6 +124,83 @@ class PrinterAddressTest {
   void 誤った_URI_は断る(String uri) {
     IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> PrinterAddress.parse(uri));
     assertFalse(error.getMessage().isBlank());
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "ipp://printer.example",
+        "ipp://printer.example:8631/printers/front",
+        "ipps://printer.example/ipp/print",
+        "IPP://Printer.Example./ipp/print",
+        "ipp://10.0.0.5/ipp/print/",
+        "ipp://printer.example/",
+        "ipp://printer.example//double",
+        "ipp://printer.example/a%20b/%E3%81%82",
+        "ipp://printer.example/~u/!$&'()*+,;=:@",
+        "ipp://[::1]/ipp/print",
+        "ipp://[::ffff:10.0.0.5]:631/ipp/print",
+        "ipp://[fe80::1%25eth0]/ipp/print",
+        "socket://10.0.0.5",
+        "socket://10.0.0.5:9101/",
+        "socket://printer-1.example",
+        "socket://[2001:db8::1]:9100",
+        "lpd://10.0.0.5/queue_1.a-b",
+        "lpd://10.0.0.5/a%2Eb",
+        "lpd://printer.example:5150/q",
+        "lpd://printer.example/...",
+      })
+  void 読める_URI_の送り先は_直接作っても同じで_uri_を読み直しても同じ(String uri) {
+    PrinterAddress parsed = PrinterAddress.parse(uri);
+
+    PrinterAddress built =
+        new PrinterAddress(parsed.protocol(), parsed.host(), parsed.port(), parsed.path(), parsed.secure());
+
+    assertEquals(parsed, built);
+    assertEquals(parsed, PrinterAddress.parse(parsed.uri()));
+    assertEquals(parsed.uri(), PrinterAddress.parse(parsed.uri()).uri());
+  }
+
+  @Test
+  void 直接作るときも_ホストはホスト名かIPアドレスだけ() {
+    List<String> hosts = List.of(
+        "127.0.0.1:44101/other?", "127.0.0.1:44101", "host/path", "host?query", "host#fragment", "user@host",
+        "user:pw@host", "host name", "host\n", "host\u0000", "::1", "[::1", "[::1]:631", "[::1]/x", "-host",
+        "host_name", "例.jp");
+    for (String host : hosts) {
+      assertThrows(IllegalArgumentException.class,
+          () -> new PrinterAddress(PrintProtocol.IPP, host, 631, "/ipp/print", false), host);
+      assertThrows(IllegalArgumentException.class, () -> new PrinterAddress(PrintProtocol.RAW, host, 9100, "", false), host);
+      assertThrows(IllegalArgumentException.class, () -> new PrinterAddress(PrintProtocol.LPR, host, 515, "q", false), host);
+    }
+  }
+
+  @Test
+  void 直接作るときも_LPR_のキューの名前を確かめる() {
+    for (String queue : List.of("q\n\u0001evilqueue", "q\n", "q x", "a/b", "", ".", "..", "q?", "キュー")) {
+      assertThrows(IllegalArgumentException.class,
+          () -> new PrinterAddress(PrintProtocol.LPR, "h", 515, queue, false), queue);
+    }
+  }
+
+  @Test
+  void 直接作るときも_IPP_のパスを確かめる() {
+    for (String path : List.of("", "ipp/print", "/ipp/print?x=1", "/ipp/print#top", "/ipp print", "/ipp\r\nX: y", "/a%zz")) {
+      assertThrows(IllegalArgumentException.class, () -> new PrinterAddress(PrintProtocol.IPP, "h", 631, path, false), path);
+      assertThrows(IllegalArgumentException.class, () -> new PrinterAddress(PrintProtocol.IPP, "h", 631, path, true), path);
+    }
+  }
+
+  @Test
+  void 直接作るときも_Raw_にはパスがない() {
+    assertThrows(IllegalArgumentException.class, () -> new PrinterAddress(PrintProtocol.RAW, "h", 9100, "/", false));
+    assertThrows(IllegalArgumentException.class, () -> new PrinterAddress(PrintProtocol.RAW, "h", 9100, "q", false));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"lpd://printer.example/.", "lpd://printer.example/.."})
+  void LPR_のキューの名前に_ドットだけの名前は使えない(String uri) {
+    assertThrows(IllegalArgumentException.class, () -> PrinterAddress.parse(uri));
   }
 
   @Test

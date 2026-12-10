@@ -17,6 +17,9 @@ import java.util.regex.Pattern;
  *   <tr><td>{@code lpd://ホスト/キューの名前}</td><td>LPR</td><td>515</td></tr>
  * </table>
  *
+ * <p>直接作るときも、{@link #parse} で読めるのと同じ形だけを受け付ける（ホストやパスに、ポート・パス・LPR の命令を
+ * 混ぜて、別の送り先や命令を送らせないため）。{@link #uri()} は、いつも {@link #parse} で読み直せる。
+ *
  * @param protocol 送り方
  * @param host ホスト名か IP アドレス（IPv6 は角括弧付き）
  * @param port ポート
@@ -89,7 +92,7 @@ public record PrinterAddress(PrintProtocol protocol, String host, int port, Stri
   private static PrinterAddress lpr(String uri, URI parsed) {
     String decoded = parsed.getPath() == null ? "" : parsed.getPath();
     String queue = decoded.startsWith("/") ? decoded.substring(1) : decoded;
-    if (!LPR_QUEUE.matcher(queue).matches()) {
+    if (!isLprQueue(queue)) {
       throw invalid(uri, "lpd には「lpd://ホスト/キューの名前」のようにキューの名前（英数字と . _ -）を書いてください");
     }
     return new PrinterAddress(PrintProtocol.LPR, parsed.getHost(), port(parsed, LPR_PORT), queue, false);
@@ -103,6 +106,10 @@ public record PrinterAddress(PrintProtocol protocol, String host, int port, Stri
     return new IllegalArgumentException("プリンタの URI が誤っています：" + uri + "（" + reason + "）");
   }
 
+  /**
+   * @throws IllegalArgumentException {@link #parse} で読めない形（ホストがホスト名・IP アドレスでない、LPR のキューの
+   *     名前・IPP のパスの誤り、Raw にパスがある、IPP でないのに TLS、ポートの誤り）
+   */
   public PrinterAddress {
     if (protocol == null || host == null || host.isEmpty() || path == null) {
       throw new IllegalArgumentException("プリンタの送り先に、送り方・ホスト・パスが要ります");
@@ -113,6 +120,54 @@ public record PrinterAddress(PrintProtocol protocol, String host, int port, Stri
     if (secure && protocol != PrintProtocol.IPP) {
       throw new IllegalArgumentException("TLS でつなげるのは IPP だけです");
     }
+    // 値には改行などが入りうるので、例外のメッセージには書かない（ログに書かれるため）。
+    if (!isHost(host)) {
+      throw new IllegalArgumentException("ホストは、ホスト名か IP アドレス（IPv6 は角括弧付き）で書いてください");
+    }
+    boolean validPath = switch (protocol) {
+      case IPP -> isIppPath(path);
+      case RAW -> path.isEmpty();
+      case LPR -> isLprQueue(path);
+    };
+    if (!validPath) {
+      throw new IllegalArgumentException(switch (protocol) {
+        case IPP -> "IPP のパスは / で始め、空白・制御文字・クエリ・フラグメントを含めないでください";
+        case RAW -> "Raw の送り先にはパスがありません";
+        case LPR -> "LPR のキューの名前は、英数字と . _ - の 64 文字までです（. と .. だけの名前は使えません）";
+      });
+    }
+  }
+
+  /**
+   * URI のホスト（parse が {@link URI#getHost()} で取り出す形）か。URI に組み立てて読み直し、ホストとして同じ文字列が
+   * 取り出せることで確かめる。ホストに : / ? # @ や空白・制御文字が入っていれば、ホストの外へはみ出すか URI として
+   * 読めないので、ここで断られる。
+   */
+  private static boolean isHost(String host) {
+    try {
+      URI uri = new URI("socket://" + host + "/");
+      return host.equals(uri.getHost()) && uri.getRawUserInfo() == null && uri.getPort() < 0;
+    } catch (URISyntaxException error) {
+      return false;
+    }
+  }
+
+  /** IPP のパス（parse が {@link URI#getRawPath()} で取り出す形）か。/ で始まり、URI のパスとして読み直せる。 */
+  private static boolean isIppPath(String path) {
+    if (!path.startsWith("/")) {
+      return false;
+    }
+    try {
+      URI uri = new URI("ipp://h" + path);
+      return path.equals(uri.getRawPath()) && uri.getRawQuery() == null && uri.getRawFragment() == null;
+    } catch (URISyntaxException error) {
+      return false;
+    }
+  }
+
+  /** LPR のキューの名前か。. と .. は、LPD がディレクトリの名前と取り違えるおそれがあるので使わせない。 */
+  private static boolean isLprQueue(String queue) {
+    return LPR_QUEUE.matcher(queue).matches() && !queue.equals(".") && !queue.equals("..");
   }
 
   /** ポートを省略しない形の URI。記録やログに書く。 */

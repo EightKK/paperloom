@@ -319,6 +319,19 @@ class LprPrinterTest {
   }
 
   @Test
+  void キューの名前に命令を混ぜた送り先は作れず_プリンタへ何も届かない() throws Exception {
+    server = new FakeLpdServer();
+
+    assertThrows(IllegalArgumentException.class, () -> {
+      PrinterAddress hostile = new PrinterAddress(PrintProtocol.LPR, "127.0.0.1", server.port(), "q\n\u0001evilqueue", false);
+      new LprPrinter(hostile, FAST).print(PrintDocument.of(DATA, PrintDocument.FORMAT_RAW));
+    });
+
+    assertEquals(0, server.connections());
+    assertNull(server.queueLine());
+  }
+
+  @Test
   void 閉じているポートは到達できない() throws Exception {
     try (ClosedPort closed = new ClosedPort()) {
       int port = closed.port();
