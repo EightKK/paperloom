@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.net.ServerSocket;
 import java.time.Duration;
 import java.util.Random;
 import org.junit.jupiter.api.AfterEach;
@@ -86,18 +85,17 @@ class RawPrinterTest {
 
   @Test
   void 閉じているポートは到達できないとして文書を送っていない() throws Exception {
-    int port;
-    try (ServerSocket unused = new ServerSocket(0)) {
-      port = unused.getLocalPort();
+    try (ClosedPort closed = new ClosedPort()) {
+      int port = closed.port();
+      NetworkPrinter printer = NetworkPrinter.of("socket://127.0.0.1:" + port, FAST);
+
+      PrintException error =
+          assertThrows(PrintException.class, () -> printer.print(PrintDocument.pdf(randomBytes(10))));
+
+      assertEquals(PrintException.Reason.UNREACHABLE, error.reason());
+      assertFalse(error.documentSent());
+      assertTrue(error.getMessage().contains("127.0.0.1:" + port), error.getMessage());
     }
-    NetworkPrinter printer = NetworkPrinter.of("socket://127.0.0.1:" + port, FAST);
-
-    PrintException error =
-        assertThrows(PrintException.class, () -> printer.print(PrintDocument.pdf(randomBytes(10))));
-
-    assertEquals(PrintException.Reason.UNREACHABLE, error.reason());
-    assertFalse(error.documentSent());
-    assertTrue(error.getMessage().contains("127.0.0.1:" + port), error.getMessage());
   }
 
   @Test
@@ -168,15 +166,14 @@ class RawPrinterTest {
 
   @Test
   void 接続できなければ状態の問い合わせは到達できない() throws Exception {
-    int port;
-    try (ServerSocket unused = new ServerSocket(0)) {
-      port = unused.getLocalPort();
+    try (ClosedPort closed = new ClosedPort()) {
+      int port = closed.port();
+      NetworkPrinter printer = NetworkPrinter.of("socket://127.0.0.1:" + port, FAST);
+
+      PrintException error = assertThrows(PrintException.class, printer::status);
+
+      assertEquals(PrintException.Reason.UNREACHABLE, error.reason());
+      assertFalse(error.documentSent());
     }
-    NetworkPrinter printer = NetworkPrinter.of("socket://127.0.0.1:" + port, FAST);
-
-    PrintException error = assertThrows(PrintException.class, printer::status);
-
-    assertEquals(PrintException.Reason.UNREACHABLE, error.reason());
-    assertFalse(error.documentSent());
   }
 }

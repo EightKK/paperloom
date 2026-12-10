@@ -3,6 +3,7 @@ package example.businessapp.printing;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
@@ -86,10 +87,18 @@ final class FakeRawPrinter implements AutoCloseable {
     acceptor.interrupt();
   }
 
-  /** 何も待ち受けていないポート（つながらないプリンタの代わり）。一度開いて閉じたポートを使う。 */
-  static int closedPort() {
-    try (ServerSocket socket = new ServerSocket(0, 0, InetAddress.getLoopbackAddress())) {
-      return socket.getLocalPort();
+  /**
+   * 何も待ち受けていないポート（つながらないプリンタの代わり）を押さえたソケット。使い終えたら閉じる。
+   *
+   * <p>「一度開いて閉じたポート」を使うと、接続するまでのあいだにほかのプロセスがそのポートで待ち受けたり、
+   * 接続元のポートに同じ番号が選ばれて自分自身につながったりして、まれに接続できてしまう。待ち受けずに
+   * bind だけしたソケットを持ち続ければ、そのポートはほかに使われず、接続は必ず断られる。
+   */
+  static Socket reserveClosedPort() {
+    Socket holder = new Socket();
+    try {
+      holder.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0));
+      return holder;
     } catch (IOException error) {
       throw new IllegalStateException(error);
     }

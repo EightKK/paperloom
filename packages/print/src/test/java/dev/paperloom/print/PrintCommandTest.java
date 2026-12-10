@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
-import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -136,15 +135,14 @@ class PrintCommandTest {
 
   @Test
   void 接続できなければ終了コード_1_で理由を出す() throws Exception {
-    int port;
-    try (ServerSocket unused = new ServerSocket(0)) {
-      port = unused.getLocalPort();
+    try (ClosedPort closed = new ClosedPort()) {
+      int port = closed.port();
+
+      Result result = run("socket://127.0.0.1:" + port, file("a.pdf").toString());
+
+      assertEquals(1, result.exitCode());
+      assertTrue(result.err().contains("UNREACHABLE"), result.err());
     }
-
-    Result result = run("socket://127.0.0.1:" + port, file("a.pdf").toString());
-
-    assertEquals(1, result.exitCode());
-    assertTrue(result.err().contains("UNREACHABLE"), result.err());
   }
 
   @Test

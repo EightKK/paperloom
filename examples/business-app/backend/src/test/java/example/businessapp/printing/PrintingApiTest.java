@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import example.businessapp.forms.PdfRenderer;
 import java.io.IOException;
+import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -41,6 +42,9 @@ class PrintingApiTest {
 
   private static final FakeRawPrinter LABEL = FakeRawPrinter.start();
 
+  /** つながらないプリンタ（offline）のポート。テストが終わるまで押さえておく（FakeRawPrinter#reserveClosedPort）。 */
+  private static final Socket OFFLINE = FakeRawPrinter.reserveClosedPort();
+
   /** 作業用のフォルダは、このテストだけのものを使う（ApiTest と同じ理由）。 */
   @TempDir static Path workDir;
 
@@ -48,12 +52,13 @@ class PrintingApiTest {
   static void printers(DynamicPropertyRegistry registry) {
     registry.add("business-app.work-dir", () -> workDir.toString());
     registry.add("business-app.printers.label", LABEL::uri);
-    registry.add("business-app.printers.offline", () -> "socket://127.0.0.1:" + FakeRawPrinter.closedPort());
+    registry.add("business-app.printers.offline", () -> "socket://127.0.0.1:" + OFFLINE.getLocalPort());
   }
 
   @AfterAll
   static void stopPrinter() throws IOException {
     LABEL.close();
+    OFFLINE.close();
   }
 
   @Autowired MockMvcTester mvc;

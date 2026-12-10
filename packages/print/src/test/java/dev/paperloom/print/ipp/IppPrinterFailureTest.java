@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.paperloom.print.ClosedPort;
 import dev.paperloom.print.IppPrinter;
 import dev.paperloom.print.PrintDocument;
 import dev.paperloom.print.PrintException;
@@ -12,8 +13,6 @@ import dev.paperloom.print.PrintException.Reason;
 import dev.paperloom.print.PrintSettings;
 import dev.paperloom.print.PrinterAddress;
 import java.io.IOException;
-import java.net.InetAddress;
-import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
@@ -178,17 +177,15 @@ class IppPrinterFailureTest {
 
   @Test
   void 閉じたポートには_UNREACHABLE_で文書は送っていない() throws IOException {
-    int closedPort;
-    try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
-      closedPort = socket.getLocalPort();
+    try (ClosedPort port = new ClosedPort()) {
+      IppPrinter closed = new IppPrinter(
+          PrinterAddress.parse("ipp://127.0.0.1:" + port.port() + "/ipp/print"), IppPrinterPrintTest.SETTINGS);
+
+      PrintException error = assertThrows(PrintException.class, () -> closed.print(IppPrinterPrintTest.PDF));
+
+      assertEquals(Reason.UNREACHABLE, error.reason());
+      assertFalse(error.documentSent());
     }
-    IppPrinter closed = new IppPrinter(
-        PrinterAddress.parse("ipp://127.0.0.1:" + closedPort + "/ipp/print"), IppPrinterPrintTest.SETTINGS);
-
-    PrintException error = assertThrows(PrintException.class, () -> closed.print(IppPrinterPrintTest.PDF));
-
-    assertEquals(Reason.UNREACHABLE, error.reason());
-    assertFalse(error.documentSent());
   }
 
   @Test

@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.net.ServerSocket;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
@@ -244,16 +243,15 @@ class LprPrinterTest {
 
   @Test
   void 閉じているポートは到達できない() throws Exception {
-    int port;
-    try (ServerSocket unused = new ServerSocket(0)) {
-      port = unused.getLocalPort();
+    try (ClosedPort closed = new ClosedPort()) {
+      int port = closed.port();
+      NetworkPrinter printer = NetworkPrinter.of("lpd://127.0.0.1:" + port + "/q", FAST);
+
+      PrintException error = failure(printer);
+
+      assertEquals(PrintException.Reason.UNREACHABLE, error.reason());
+      assertFalse(error.documentSent());
     }
-    NetworkPrinter printer = NetworkPrinter.of("lpd://127.0.0.1:" + port + "/q", FAST);
-
-    PrintException error = failure(printer);
-
-    assertEquals(PrintException.Reason.UNREACHABLE, error.reason());
-    assertFalse(error.documentSent());
   }
 
   @Test
