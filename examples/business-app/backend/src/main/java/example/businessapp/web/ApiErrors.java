@@ -9,8 +9,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /** API の誤りを、画面に出せる文（detail）を持つ RFC 9457 の形で返す。 */
 @RestControllerAdvice
@@ -26,6 +28,22 @@ public class ApiErrors {
   @ExceptionHandler(IllegalArgumentException.class)
   ProblemDetail badRequest(IllegalArgumentException error) {
     return problem(HttpStatus.BAD_REQUEST, "指定に誤りがあります", error.getMessage());
+  }
+
+  /**
+   * 必要な指定（printer など）がない。Spring の既定のままでは本文のない 400 になり、画面はどの指定が足りないかを
+   * 出せないため、ほかの誤りと同じ形で、指定の名前を入れて返す。
+   */
+  @ExceptionHandler(MissingServletRequestParameterException.class)
+  ProblemDetail missingParameter(MissingServletRequestParameterException error) {
+    return problem(HttpStatus.BAD_REQUEST, "指定に誤りがあります", "指定 " + error.getParameterName() + " がありません。");
+  }
+
+  /** 指定の形が誤っている（copies=abc など）。どの指定の、どの値かを入れて返す（理由は missingParameter と同じ）。 */
+  @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+  ProblemDetail mistypedParameter(MethodArgumentTypeMismatchException error) {
+    return problem(HttpStatus.BAD_REQUEST, "指定に誤りがあります",
+        "指定 " + error.getName() + " の値「" + error.getValue() + "」の形が誤っています。");
   }
 
   /** 帳票定義か印字データが、帳票定義の形式の規則に合わない。 */

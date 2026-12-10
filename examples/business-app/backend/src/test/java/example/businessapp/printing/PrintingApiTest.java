@@ -134,6 +134,24 @@ class PrintingApiTest {
   }
 
   @Test
+  void 必要な指定がないときは_400_で指定の名前を返し_何も送らない() throws InterruptedException {
+    MvcTestResult result = mvc.post().uri(SAMPLE).exchange();
+    assertThat(result).hasStatus(400).bodyJson().extractingPath("$.title").isEqualTo("指定に誤りがあります");
+    assertThat(result).bodyJson().extractingPath("$.detail").asString().contains("printer");
+    assertThat(mvc.post().uri("/api/mes/scan/print?printer=label")).hasStatus(400)
+        .bodyJson().extractingPath("$.detail").asString().contains("code");
+    assertNothingReceived();
+  }
+
+  @Test
+  void 指定の形が誤っているときは_400_で指定の名前を返し_何も送らない() throws InterruptedException {
+    MvcTestResult result = mvc.post().uri(SAMPLE + "&printer=label&copies=abc").exchange();
+    assertThat(result).hasStatus(400).bodyJson().extractingPath("$.title").isEqualTo("指定に誤りがあります");
+    assertThat(result).bodyJson().extractingPath("$.detail").asString().contains("copies", "abc");
+    assertNothingReceived();
+  }
+
+  @Test
   void 飛ばすラベルの面の数が負なら_400_で断り_何も送らない() throws InterruptedException {
     // 画面で開く PDF も同じ。PDF を作るライブラリの断り（IllegalStateException）に任せると 409 になってしまう。
     assertThat(mvc.get().uri("/api/samples/pdf?form=binLabels&dataset=standard&labelSkip=-1")).hasStatus(400)
