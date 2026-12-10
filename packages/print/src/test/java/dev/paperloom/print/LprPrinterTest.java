@@ -17,6 +17,7 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** LPR（lpd://）の送信。RFC 1179 に従う偽のサーバ（127.0.0.1）で、送った命令とファイルを確かめる。 */
@@ -257,10 +258,50 @@ class LprPrinterTest {
     server = new FakeLpdServer(FakeLpdServer.Fault.SILENT, FakeLpdServer.STEP_CONTROL_FILE);
     NetworkPrinter printer = NetworkPrinter.of(server.uri("queue1"), SHORT_RESPONSE);
 
+    long start = System.nanoTime();
     PrintException error = failure(printer);
+    Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
 
     assertEquals(PrintException.Reason.TIMEOUT, error.reason());
     assertFalse(error.documentSent());
+    // 渡した応答の待ち時間（300 ミリ秒）で諦める。既定の設定で待てば、この上限を超える。
+    assertTrue(elapsed.compareTo(Duration.ofSeconds(10)) < 0, "応答を " + elapsed + " 待った");
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "1, false", "2, false", "3, false", "4, false", "5, true",
+  })
+  void 確認が1以外の0でない値でも_どの段階でも拒否(int step, boolean documentSent) throws Exception {
+    // RFC 1179 は 0 以外の確認をすべて拒否とする。1 だけを拒否と読み違えないよう、2 を返す。
+    NetworkPrinter printer = printerOf(new FakeLpdServer(FakeLpdServer.Fault.NAK, step, 2));
+
+    PrintException error = failure(printer);
+    server.awaitFinished();
+
+    assertEquals(PrintException.Reason.REJECTED, error.reason());
+    assertEquals(documentSent, error.documentSent());
+  }
+
+  @Test
+  void ジョブの番号は3桁に収まるよう_999の次は0に戻る() {
+    assertEquals(1, LprPrinter.nextJobNumber(0));
+    assertEquals(999, LprPrinter.nextJobNumber(998));
+    assertEquals(0, LprPrinter.nextJobNumber(999));
+  }
+
+  @Test
+  void 利用者の名前は31文字で切り_DELは印字できない文字として疑問符にする() throws Exception {
+    NetworkPrinter printer = printerOf(new FakeLpdServer());
+    PrintOptions options = PrintOptions.builder().userName("u".repeat(40)).build();
+
+    printer.print(PrintDocument.of(DATA, PrintDocument.FORMAT_RAW), options);
+    server.awaitFinished();
+
+    String[] lines = server.controlFile().split("\n");
+    assertEquals("P" + "u".repeat(31), lines[1]);
+    // PrintOptions が制御文字を空白にするので、印刷の経路では DEL は届かない。制御ファイルの組み立てを直接確かめる。
+    assertEquals("a?b~", LprControlFile.ascii("a\u007fb~", 99, false));
   }
 
   @Test

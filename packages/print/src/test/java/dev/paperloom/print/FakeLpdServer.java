@@ -41,11 +41,17 @@ final class FakeLpdServer implements AutoCloseable {
     ACK_THEN_RESET
   }
 
-  private static final int NAK_VALUE = 1;
+  /** RFC 1179 の命令の番号。届いた行の先頭がこの番号でなければ、送り手の誤りとして記録する。 */
+  private static final int RECEIVE_JOB = 2;
+
+  private static final int RECEIVE_CONTROL_FILE = 2;
+  private static final int RECEIVE_DATA_FILE = 3;
 
   private final ServerSocket server;
   private final Fault fault;
   private final int faultStep;
+  private final int nakValue;
+  private volatile String protocolError;
   private final CountDownLatch finished = new CountDownLatch(1);
   private final AtomicInteger connections = new AtomicInteger();
   private volatile Socket socket;
@@ -62,8 +68,20 @@ final class FakeLpdServer implements AutoCloseable {
   }
 
   FakeLpdServer(Fault fault, int faultStep) throws IOException {
+    this(fault, faultStep, 1);
+  }
+
+  /**
+   * @param nakValue {@link Fault#NAK} で返す確認の値（0 以外）。RFC 1179 は 0 以外をすべて拒否とするので、
+   *     1 以外も試せるようにする
+   */
+  FakeLpdServer(Fault fault, int faultStep, int nakValue) throws IOException {
+    if (nakValue == 0) {
+      throw new IllegalArgumentException("拒否の値は 0 以外です");
+    }
     this.fault = fault;
     this.faultStep = faultStep;
+    this.nakValue = nakValue;
     this.server = new ServerSocket();
     server.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0));
     this.thread = Thread.ofPlatform().daemon().name("fake-lpd").start(this::serve);
@@ -87,6 +105,7 @@ final class FakeLpdServer implements AutoCloseable {
     if (!finished.await(5, TimeUnit.SECONDS)) {
       throw new AssertionError("偽の LPD サーバの接続が終わりません");
     }
+    assertProtocolFollowed();
     return this;
   }
 
@@ -120,7 +139,14 @@ final class FakeLpdServer implements AutoCloseable {
       Socket accepted = server.accept();
       socket = accepted;
       connections.incrementAndGet();
-      receiveJob(accepted);
+      try {
+        receiveJob(accepted);
+      } finally {
+        // 命令の誤りで受け取りをやめたときも、送り手が確認を待ち続けないよう閉じる。
+        if (protocolError != null) {
+          accepted.close();
+        }
+      }
     } catch (IOException closed) {
       // close() で止めたとき、またはクライアントが先に閉じたとき。
     } finally {
@@ -131,11 +157,11 @@ final class FakeLpdServer implements AutoCloseable {
   private void receiveJob(Socket accepted) throws IOException {
     DataInputStream in = new DataInputStream(accepted.getInputStream());
     OutputStream out = accepted.getOutputStream();
-    queueLine = readLine(in);
+    queueLine = readCommand(in, RECEIVE_JOB);
     if (!acknowledge(STEP_QUEUE, out, accepted)) {
       return;
     }
-    controlHeader = readLine(in);
+    controlHeader = readCommand(in, RECEIVE_CONTROL_FILE);
     if (!acknowledge(STEP_CONTROL_HEADER, out, accepted)) {
       return;
     }
@@ -143,7 +169,7 @@ final class FakeLpdServer implements AutoCloseable {
     if (!acknowledge(STEP_CONTROL_FILE, out, accepted)) {
       return;
     }
-    dataHeader = readLine(in);
+    dataHeader = readCommand(in, RECEIVE_DATA_FILE);
     if (!acknowledge(STEP_DATA_HEADER, out, accepted)) {
       return;
     }
@@ -167,7 +193,7 @@ final class FakeLpdServer implements AutoCloseable {
     }
     switch (fault) {
       case NAK -> {
-        out.write(NAK_VALUE);
+        out.write(nakValue);
         out.flush();
       }
       case SILENT -> {
@@ -181,6 +207,24 @@ final class FakeLpdServer implements AutoCloseable {
       default -> accepted.close();
     }
     return false;
+  }
+
+  /** 命令の行を読み、先頭の命令の番号を確かめる。違えば記録して、受け取りをやめる。 */
+  private String readCommand(DataInputStream in, int expected) throws IOException {
+    String line = readLine(in);
+    if (line.isEmpty() || line.charAt(0) != expected) {
+      protocolError = "命令の番号が " + expected + " ではありません：" + line;
+      throw new IOException(protocolError);
+    }
+    return line;
+  }
+
+  /** 送り手が RFC 1179 の命令の番号を誤っていたら、テストを失敗させる。 */
+  private void assertProtocolFollowed() {
+    String error = protocolError;
+    if (error != null) {
+      throw new AssertionError(error);
+    }
   }
 
   private static String readLine(DataInputStream in) throws IOException {
@@ -222,5 +266,7 @@ final class FakeLpdServer implements AutoCloseable {
     } catch (InterruptedException interrupted) {
       Thread.currentThread().interrupt();
     }
+    // 記録を読まないテスト（失敗を確かめるもの）でも、命令の番号の誤りを見逃さない。
+    assertProtocolFollowed();
   }
 }
