@@ -126,7 +126,7 @@ class PrintingApiTest {
   }
 
   @Test
-  void 部数の誤りは_PDF_を作る前に断る() throws InterruptedException {
+  void 部数の誤りは_400_で断り_何も送らない() throws InterruptedException {
     assertThat(mvc.post().uri(SAMPLE + "&printer=label&copies=0")).hasStatus(400);
     assertNothingReceived();
   }

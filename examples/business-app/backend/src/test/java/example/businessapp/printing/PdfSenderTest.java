@@ -1,6 +1,7 @@
 package example.businessapp.printing;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.paperloom.print.JobState;
 import dev.paperloom.print.JobStatus;
@@ -8,9 +9,13 @@ import dev.paperloom.print.PrintOptions;
 import dev.paperloom.print.PrintProtocol;
 import dev.paperloom.print.PrintReceipt;
 import dev.paperloom.print.PrinterAddress;
+import example.businessapp.AppProperties;
 import example.businessapp.printing.PdfSender.PrintResult;
 import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 
 /** 送り方ごとの印刷の指定と、画面に返す結果。 */
@@ -36,6 +41,20 @@ class PdfSenderTest {
     assertThat(PdfSender.optionsFor(PrintProtocol.RAW, "ラベル", null).specified()).isEmpty();
     assertThat(PdfSender.optionsFor(PrintProtocol.RAW, "ラベル", 1).specified()).isEmpty();
     assertThat(PdfSender.optionsFor(PrintProtocol.RAW, "ラベル", 2).specified()).containsExactly("copies");
+  }
+
+  @Test
+  void プリンタの名前と部数の誤りは_PDF_を作る前に断る() {
+    // 192.0.2.0/24 は文書用のアドレス（RFC 5737）。ここへは接続しない（断るのは接続より前）。
+    AppProperties properties =
+        new AppProperties("../forms", "data", "../../../fonts", "work", Map.of("label", "socket://192.0.2.30"));
+    PdfSender sender = new PdfSender(new Printers(properties));
+    Supplier<byte[]> pdf = () -> {
+      throw new AssertionError("PDF を作った");
+    };
+
+    assertThatThrownBy(() -> sender.send("label", "ラベル", 0, pdf)).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> sender.send("nowhere", "ラベル", null, pdf)).isInstanceOf(NoSuchElementException.class);
   }
 
   @Test
