@@ -233,6 +233,20 @@ class PrinterAddressTest {
   }
 
   @Test
+  void ポートは65535まで() {
+    assertEquals(65535, PrinterAddress.parse("socket://h:65535").port());
+    assertThrows(IllegalArgumentException.class, () -> PrinterAddress.parse("socket://h:65536"));
+    assertEquals(65535, new PrinterAddress(PrintProtocol.RAW, "h", 65535, "", false).port());
+  }
+
+  @Test
+  void LPR_のキューの名前は64文字まで() {
+    String longest = "q".repeat(64);
+    assertEquals(longest, PrinterAddress.parse("lpd://h/" + longest).path());
+    assertThrows(IllegalArgumentException.class, () -> PrinterAddress.parse("lpd://h/" + longest + "q"));
+  }
+
+  @Test
   void 直接作るときもポートと送り方を確かめる() {
     assertThrows(IllegalArgumentException.class, () -> new PrinterAddress(PrintProtocol.RAW, "h", 0, "", false));
     assertThrows(IllegalArgumentException.class, () -> new PrinterAddress(PrintProtocol.RAW, "h", 65536, "", false));

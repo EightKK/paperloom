@@ -115,7 +115,7 @@ public final class PrintCommand {
     return EXIT_USAGE;
   }
 
-  private static void showReceipt(PrintStream out, PrintReceipt receipt) {
+  static void showReceipt(PrintStream out, PrintReceipt receipt) {
     out.println("送りました：" + receipt.printer().uri());
     receipt.job().ifPresent(job ->
         out.println("ジョブ：" + job.id() + "（状態：" + job.state() + reasons(job.stateReasons()) + "）"));

@@ -1,5 +1,9 @@
 package dev.paperloom.print;
 
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.ParameterizedTest;
+import java.util.Optional;
+import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -156,6 +160,48 @@ class PrintCommandTest {
   }
 
   @Test
+  void 用紙の名前とジョブの名前と利用者の名前は_それぞれの項目になる() {
+    PrintArguments parsed =
+        PrintArguments.parse(
+            new String[] {
+              "ipp://h/ipp/print", "a.pdf", "--media", "iso_a4_210x297mm", "--job-name", "伝票",
+              "--user-name", "tanaka", "--format", "image/pwg-raster"
+            });
+
+    PrintOptions options = parsed.options();
+    assertEquals("iso_a4_210x297mm", options.mediaName().orElseThrow());
+    assertTrue(options.mediaSource().isEmpty());
+    assertTrue(options.mediaSize().isEmpty());
+    assertEquals("伝票", options.jobName());
+    assertEquals("tanaka", options.userName());
+    assertEquals("image/pwg-raster", parsed.format());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"NaN", "Infinity", "-Infinity"})
+  void 数でない待ち時間は使い方の誤り(String seconds) throws IOException {
+    String pdf = file("a.pdf").toString();
+    // 長さの上限や 0 以下の誤りではなく、秒数として読めないと伝える。
+    assertUsageError(run("socket://127.0.0.1:9", pdf, "--connect-timeout", seconds), "--connect-timeout は秒数で書いてください");
+    assertUsageError(run("socket://127.0.0.1:9", pdf, "--response-timeout", seconds), "--response-timeout は秒数で書いてください");
+  }
+
+  @Test
+  void プリンタが守れなかった指定を警告として出す() {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    PrinterAddress address = PrinterAddress.parse("ipp://h/ipp/print");
+    PrintReceipt receipt = new PrintReceipt(
+        address, Optional.of(new JobStatus(7, JobState.PENDING, List.of())), List.of("sides", "print-scaling"));
+
+    PrintCommand.showReceipt(new PrintStream(out, true, StandardCharsets.UTF_8), receipt);
+
+    String shown = out.toString(StandardCharsets.UTF_8);
+    assertTrue(shown.contains("ジョブ：7"), shown);
+    assertTrue(shown.contains("警告：プリンタは指定「sides」を守れませんでした"), shown);
+    assertTrue(shown.contains("警告：プリンタは指定「print-scaling」を守れませんでした"), shown);
+  }
+
+  @Test
   void ありえない長さの待ち時間は使い方の誤り() throws IOException {
     String pdf = file("a.pdf").toString();
     assertUsageError(run("socket://127.0.0.1:9", pdf, "--response-timeout", "1e300"), "--response-timeout");
@@ -273,6 +319,7 @@ class PrintCommandTest {
     assertEquals(PrintOptions.Scaling.ACTUAL_SIZE, options.scaling().orElseThrow());
     assertEquals(new PrintOptions.MediaSize(210, 297), options.mediaSize().orElseThrow());
     assertEquals("tray-2", options.mediaSource().orElseThrow());
+    assertTrue(options.mediaName().isEmpty());
     assertTrue(options.strict());
     assertEquals(1500, parsed.settings().connectTimeout().toMillis());
     assertEquals(10_000, parsed.settings().responseTimeout().toMillis());

@@ -1,5 +1,8 @@
 package dev.paperloom.print;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Function;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -130,8 +133,32 @@ class PrintOptionsTest {
 
   @Test
   void キーワードは_IPP_の値() {
-    assertEquals("two-sided-long-edge", PrintOptions.Sides.TWO_SIDED_LONG_EDGE.keyword());
-    assertEquals("monochrome", PrintOptions.ColorMode.MONOCHROME.keyword());
-    assertEquals("none", PrintOptions.Scaling.ACTUAL_SIZE.keyword());
+    // プリンタへはこの文字列がそのまま届くので、すべての値を RFC 8011・PWG 5100 の綴りと突き合わせる。
+    assertEquals(
+        Map.of(
+            PrintOptions.Sides.ONE_SIDED, "one-sided",
+            PrintOptions.Sides.TWO_SIDED_LONG_EDGE, "two-sided-long-edge",
+            PrintOptions.Sides.TWO_SIDED_SHORT_EDGE, "two-sided-short-edge"),
+        keywords(PrintOptions.Sides.values(), PrintOptions.Sides::keyword));
+    assertEquals(
+        Map.of(
+            PrintOptions.ColorMode.AUTO, "auto",
+            PrintOptions.ColorMode.COLOR, "color",
+            PrintOptions.ColorMode.MONOCHROME, "monochrome"),
+        keywords(PrintOptions.ColorMode.values(), PrintOptions.ColorMode::keyword));
+    assertEquals(
+        Map.of(
+            PrintOptions.Scaling.ACTUAL_SIZE, "none",
+            PrintOptions.Scaling.FIT, "fit",
+            PrintOptions.Scaling.AUTO, "auto"),
+        keywords(PrintOptions.Scaling.values(), PrintOptions.Scaling::keyword));
+  }
+
+  private static <T> Map<T, String> keywords(T[] values, Function<T, String> keywordOf) {
+    Map<T, String> keywords = new HashMap<>();
+    for (T value : values) {
+      keywords.put(value, keywordOf.apply(value));
+    }
+    return keywords;
   }
 }
