@@ -3,8 +3,10 @@ package dev.paperloom.print;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -30,6 +32,18 @@ record PrintArguments(
 
   private static final String PDF_EXTENSION = ".pdf";
   private static final double MILLIS_PER_SECOND = 1000;
+  private static final String OPTION_PREFIX = "--";
+
+  /** 値を取らない指定。 */
+  private static final Set<String> FLAGS = Set.of("--status", "--strict");
+
+  /** 値を取る指定。 */
+  private static final Set<String> VALUED = Set.of(
+      "--format", "--copies", "--sides", "--color", "--scaling", "--media", "--media-size", "--media-source",
+      "--job-name", "--user-name", "--connect-timeout", "--response-timeout");
+
+  /** --status と一緒に書ける指定（接続の設定）。ほかは印刷の指定なので、書いても使われない。 */
+  private static final Set<String> STATUS_OPTIONS = Set.of("--status", "--connect-timeout", "--response-timeout");
 
   /**
    * 引数を読む。
@@ -51,15 +65,24 @@ record PrintArguments(
     private final List<String> positional = new ArrayList<>();
     private final PrintOptions.Builder options = PrintOptions.builder();
     private final PrintSettings.Builder settings = PrintSettings.builder();
+    /** 書かれた指定の名前（書いた順）。同じ指定を2度書くと、どちらが使われるか分からないので断る。 */
+    private final Set<String> named = new LinkedHashSet<>();
     private String format;
     private boolean status;
 
     /** @return 読み終えた最後の引数の位置（値を取る指定は、値の位置） */
     int read(String[] arguments, int index) {
       String name = arguments[index];
-      if (!name.startsWith("--")) {
+      if (!name.startsWith(OPTION_PREFIX)) {
         positional.add(name);
         return index;
+      }
+      // 値を読む前に名前を確かめる。最後に書いた知らない指定を「値が要る」と伝えないため。
+      if (!FLAGS.contains(name) && !VALUED.contains(name)) {
+        throw new IllegalArgumentException("知らない指定です：" + name);
+      }
+      if (!named.add(name)) {
+        throw new IllegalArgumentException("同じ指定を2度書いています：" + name);
       }
       switch (name) {
         case "--status" -> status = true;
@@ -93,6 +116,13 @@ record PrintArguments(
     }
 
     PrintArguments finish() {
+      if (status) {
+        List<String> ignored = named.stream().filter(name -> !STATUS_OPTIONS.contains(name)).toList();
+        if (!ignored.isEmpty()) {
+          throw new IllegalArgumentException("--status には、待ち時間（--connect-timeout・--response-timeout）のほかの指定を"
+              + "書けません：" + String.join(" ", ignored));
+        }
+      }
       int expected = status ? 1 : 2;
       if (positional.size() != expected) {
         throw new IllegalArgumentException(
@@ -120,7 +150,12 @@ record PrintArguments(
     if (index + 1 >= arguments.length) {
       throw new IllegalArgumentException(arguments[index] + " には値が要ります");
     }
-    return arguments[index + 1];
+    String value = arguments[index + 1];
+    // 値を書き忘れて次の指定が続いたとき、その指定を値として黙って使わない。
+    if (value.startsWith(OPTION_PREFIX)) {
+      throw new IllegalArgumentException(arguments[index] + " には値が要ります（" + value + " を値としては読みません）");
+    }
+    return value;
   }
 
   /** 拡張子から形式を決める。PDF 以外は、プリンタに判断を任せる。 */
@@ -145,10 +180,15 @@ record PrintArguments(
     }
   }
 
+  /** 秒数。ライブラリは長すぎる待ち時間を上限に切り詰めるが、コマンドラインでは書き誤りとみなして断る。 */
   private static Duration seconds(String name, String value) {
     double seconds = number(name, value);
     if (!Double.isFinite(seconds)) {
       throw new IllegalArgumentException(name + " は秒数で書いてください：" + value);
+    }
+    if (seconds > PrintSettings.MAX_TIMEOUT.toSeconds()) {
+      throw new IllegalArgumentException(
+          name + " は " + PrintSettings.MAX_TIMEOUT.toSeconds() + " 秒（約 10 年）までです：" + value);
     }
     return Duration.ofMillis(Math.round(seconds * MILLIS_PER_SECOND));
   }

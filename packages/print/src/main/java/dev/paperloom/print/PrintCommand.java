@@ -20,7 +20,8 @@ import java.util.List;
  * </pre>
  *
  * <p>終了コードは、0 が成功（送れた、または状態を表示した）、1 が送れなかった・プリンタが断った
- * （{@link PrintException}）、2 が使い方の誤り（知らない指定、値の誤り、URI の誤り、読めないファイル）。
+ * （{@link PrintException}）、2 が使い方の誤り（知らない指定、値の誤り、同じ指定の繰り返し、--status と印刷の指定の
+ * 組み合わせ、URI の誤り、読めないファイル）。
  * 引数の読み方は {@link PrintArguments}。
  *
  * <p>文書を送り始めた後の失敗（{@link PrintException#documentSent()}）では、印刷されたかもしれないことを知らせる。

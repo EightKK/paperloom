@@ -85,6 +85,55 @@ class PrintCommandTest {
   }
 
   @Test
+  void 最後に書いた知らない指定も_値が要るではなく知らない指定と伝える() throws IOException {
+    Result result = run("socket://127.0.0.1:9", file("a.pdf").toString(), "--bogus");
+
+    assertUsageError(result, "知らない指定です：--bogus");
+    assertFalse(result.err().contains("値が要ります"), result.err());
+  }
+
+  @Test
+  void 指定の値の代わりに次の指定を書いたら断る() throws IOException {
+    String pdf = file("a.pdf").toString();
+    assertUsageError(run("socket://127.0.0.1:9", pdf, "--job-name", "--copies", "2"), "--job-name");
+    assertUsageError(run("socket://127.0.0.1:9", pdf, "--user-name", "--strict"), "--user-name");
+  }
+
+  @Test
+  void 同じ指定を2度書いたら断る() throws IOException {
+    String pdf = file("a.pdf").toString();
+    assertUsageError(run("socket://127.0.0.1:9", pdf, "--copies", "2", "--copies", "3"), "--copies");
+    assertUsageError(run("socket://127.0.0.1:9", pdf, "--strict", "--strict"), "--strict");
+    assertUsageError(run("socket://127.0.0.1:9", "--status", "--status"), "--status");
+  }
+
+  @Test
+  void 状態の確認に印刷の指定は書けない_待ち時間は書ける() throws Exception {
+    for (String[] option : new String[][] {
+      {"--copies", "2"}, {"--format", "application/pdf"}, {"--strict"}, {"--job-name", "a"}, {"--media", "iso_a4_210x297mm"}
+    }) {
+      String[] arguments = new String[option.length + 2];
+      arguments[0] = "socket://127.0.0.1:9";
+      arguments[1] = "--status";
+      System.arraycopy(option, 0, arguments, 2, option.length);
+      assertUsageError(run(arguments), option[0]);
+    }
+    raw = new FakeRawPrinter(FakeRawPrinter.Behavior.RECEIVE_AND_CLOSE);
+
+    Result result = run(raw.uri(), "--status", "--connect-timeout", "10", "--response-timeout", "5");
+
+    assertEquals(0, result.exitCode(), result.err());
+  }
+
+  @Test
+  void ありえない長さの待ち時間は使い方の誤り() throws IOException {
+    String pdf = file("a.pdf").toString();
+    assertUsageError(run("socket://127.0.0.1:9", pdf, "--response-timeout", "1e300"), "--response-timeout");
+    assertUsageError(run("socket://127.0.0.1:9", pdf, "--connect-timeout", "1e12"), "--connect-timeout");
+    assertUsageError(run("socket://127.0.0.1:9", "--status", "--response-timeout", "Infinity"), "--response-timeout");
+  }
+
+  @Test
   void URIの誤りは終了コード_2() throws IOException {
     assertUsageError(run("ftp://printer", file("a.pdf").toString()), "プリンタの URI が誤っています");
   }
