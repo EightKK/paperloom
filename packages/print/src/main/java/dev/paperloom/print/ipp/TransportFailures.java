@@ -66,6 +66,11 @@ final class TransportFailures {
     return new PrintException(Reason.CONNECTION_LOST, hasDocument, "プリンタとの通信が途中で切れました：" + uri, cause);
   }
 
+  /** 送り始める前に、スレッドが中断されていた。何も送っていない。 */
+  static PrintException interrupted(String uri) {
+    return new PrintException(Reason.CONNECTION_LOST, false, "スレッドが中断されているので、送りませんでした：" + uri, null);
+  }
+
   /** 接続する前の失敗か。接続の時間切れは HttpTimeoutException の一種なので、応答の時間切れより先に見分ける。 */
   private static boolean isUnreachable(Throwable failure) {
     return has(failure, HttpConnectTimeoutException.class)

@@ -63,6 +63,11 @@ public final class IppTransport {
    * @throws PrintException 接続できない、時間切れ、通信が切れた、HTTP 200 以外の応答、応答が大きすぎる
    */
   public byte[] post(byte[] request, byte[] document) {
+    if (Thread.currentThread().isInterrupted()) {
+      // 中断されたスレッドで送り始めると、待つところですぐ中断されるので、送ったかどうか分からない失敗になる。
+      // 何も送らないうちに断り、文書は送っていないと伝える。中断の印は、呼び出し側のために残す。
+      throw TransportFailures.interrupted(address.uri());
+    }
     HttpRequest httpRequest = HttpRequest.newBuilder(endpoint)
         .timeout(settings.responseTimeout())
         .header("Content-Type", CONTENT_TYPE)

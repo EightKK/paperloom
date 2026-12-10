@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -261,6 +262,32 @@ class IppPrinterFailureTest {
     assertTrue(print.documentSent());
     assertEquals(Reason.TIMEOUT, status.reason());
     assertFalse(status.documentSent());
+  }
+
+  @Test
+  void 中断されたスレッドでは送らずに_文書を送っていない扱いにし_中断の印は残す() throws InterruptedException {
+    List<PrintException> errors = new ArrayList<>();
+    List<Boolean> stillInterrupted = new ArrayList<>();
+    for (int attempt = 0; attempt < 20; attempt++) {
+      Thread.currentThread().interrupt();
+      try {
+        errors.add(assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF)));
+        stillInterrupted.add(Thread.currentThread().isInterrupted());
+        errors.add(assertThrows(PrintException.class, printer::status));
+        stillInterrupted.add(Thread.currentThread().isInterrupted());
+      } finally {
+        Thread.interrupted();
+      }
+    }
+    // 送っていれば、テスト用のプリンタが受け取るまでの時間を置いてから確かめる。
+    Thread.sleep(200);
+
+    for (PrintException error : errors) {
+      assertEquals(Reason.CONNECTION_LOST, error.reason());
+      assertFalse(error.documentSent(), error.getMessage());
+    }
+    assertFalse(stillInterrupted.contains(false), "中断の印が消えた");
+    assertEquals(List.of(), fake.received());
   }
 
   @Test
