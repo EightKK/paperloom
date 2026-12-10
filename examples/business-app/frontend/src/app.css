@@ -348,6 +348,12 @@ select {
 }
 
 /* プリンタへ直接送る（サーバにプリンタを設定したときだけ出す）。 */
+/* 結果を読み上げる場所は空でも置いておくので、gap を使わない。空の場所の分だけ隙間が空くため。 */
+.direct-print-area {
+  display: flex;
+  flex-direction: column;
+}
+
 .direct-print {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -355,6 +361,7 @@ select {
 }
 
 .direct-print__outcome {
+  margin-top: 0.5rem;
   padding: 0.4rem 0.5rem;
   font-size: 0.8rem;
   background: #f4f8f8;
@@ -364,6 +371,11 @@ select {
 
 .direct-print__outcome p {
   margin: 0;
+}
+
+/* 帳票の検証の失敗（422）は、見出しの行と問題ごとの行を改行でつないで返すので、改行のまま出す。 */
+.direct-print__message {
+  white-space: pre-line;
 }
 
 .direct-print__outcome--error {

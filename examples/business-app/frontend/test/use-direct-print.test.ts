@@ -80,7 +80,7 @@ describe('プリンタへ送る', () => {
 
   it('送れなかったら理由を出し、次の操作を受け付ける', async () => {
     vi.mocked(postJson).mockRejectedValueOnce(
-      new ApiError('socket://… に接続できません', 502, {
+      new ApiError('プリンタに接続できません。電源とネットワークを確かめてください。', 502, {
         reason: 'UNREACHABLE',
         documentSent: false,
       }),
@@ -89,7 +89,7 @@ describe('プリンタへ送る', () => {
     await direct.send(PATH);
     expect(direct.outcome.value).toEqual({
       isError: true,
-      message: 'socket://… に接続できません',
+      message: 'プリンタに接続できません。電源とネットワークを確かめてください。',
       warnings: [],
     });
     expect(direct.isSending.value).toBe(false);
@@ -103,6 +103,40 @@ describe('プリンタへ送る', () => {
     await direct.send(undefined);
     expect(postJson).not.toHaveBeenCalled();
     expect(direct.outcome.value).toBeUndefined();
+  });
+
+  it('応答を待つあいだに帳票を選び直したら、前の帳票の応答を結果に出さない', async () => {
+    let answer: (value: PrintResult) => void = () => undefined;
+    vi.mocked(postJson).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = (value) => resolve(value as never);
+        }),
+    );
+    const direct = useDirectPrint();
+    const sending = direct.send(PATH);
+    direct.clear();
+    answer(resultOf());
+    await sending;
+    expect(direct.outcome.value).toBeUndefined();
+    expect(direct.isSending.value).toBe(false);
+  });
+
+  it('応答を待つあいだに選び直したら、前の帳票の失敗も結果に出さない', async () => {
+    let fail: (cause: unknown) => void = () => undefined;
+    vi.mocked(postJson).mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          fail = reject;
+        }),
+    );
+    const direct = useDirectPrint();
+    const sending = direct.send(PATH);
+    direct.clear();
+    fail(new ApiError('プリンタに接続できません。電源とネットワークを確かめてください。', 502));
+    await sending;
+    expect(direct.outcome.value).toBeUndefined();
+    expect(direct.isSending.value).toBe(false);
   });
 
   it('結果の表示を消せる', async () => {
@@ -140,9 +174,51 @@ describe('結果の文', () => {
     expect(outcome.message).toBe('通信の途中で切れました');
     expect(outcome.warnings).toHaveLength(1);
     expect(outcome.warnings[0]).toContain('印刷されたかもしれません');
+    expect(outcome.warnings[0]).not.toContain('結果を受け取れませんでした');
   });
 
-  it('サーバに繋がらないなどの失敗は、印刷されたかもしれないとは言わない', () => {
-    expect(failedOutcome(new Error('サーバに接続できません')).warnings).toEqual([]);
+  it('文書を送っていないとサーバが答えたら、印刷されたかもしれないとは言わない', () => {
+    const outcome = failedOutcome(
+      new ApiError('プリンタに接続できません。電源とネットワークを確かめてください。', 502, {
+        reason: 'UNREACHABLE',
+        documentSent: false,
+      }),
+    );
+    expect(outcome.warnings).toEqual([]);
+  });
+
+  it('要求の誤り（4xx）は、印刷されたかもしれないとは言わない', () => {
+    expect(
+      failedOutcome(new ApiError('このプリンタでは使えない指定です', 400, {})).warnings,
+    ).toEqual([]);
+    expect(
+      failedOutcome(new ApiError('帳票定義に誤りがあります', 422, { reason: 'INVALID' })).warnings,
+    ).toEqual([]);
+  });
+
+  it('応答を受け取れなかった（接続が切れた）ときは、結果が分からないので印刷されたかもしれないと知らせる', () => {
+    const outcome = failedOutcome(new ApiError('サーバに接続できません', 0));
+    expect(outcome.warnings).toHaveLength(1);
+    expect(outcome.warnings[0]).toContain('結果を受け取れませんでした');
+    expect(outcome.warnings[0]).toContain('印刷されたかもしれません');
+  });
+
+  it('5xx で documentSent がない（中継のサーバの HTML など）ときは、印刷されたかもしれないと知らせる', () => {
+    const outcome = failedOutcome(new ApiError('Gateway Timeout', 504, {}));
+    expect(outcome.warnings).toHaveLength(1);
+    expect(outcome.warnings[0]).toContain('結果を受け取れませんでした');
+  });
+
+  it('5xx で documentSent が真偽値でないときも、印刷されたかもしれないと知らせる', () => {
+    const outcome = failedOutcome(new ApiError('失敗しました', 500, { documentSent: 'false' }));
+    expect(outcome.warnings).toHaveLength(1);
+    expect(outcome.warnings[0]).toContain('結果を受け取れませんでした');
+  });
+
+  it('ApiError でない失敗（成功の応答を読めないなど）は、印刷されたかもしれないと知らせる', () => {
+    const outcome = failedOutcome(new SyntaxError('Unexpected token < in JSON'));
+    expect(outcome.isError).toBe(true);
+    expect(outcome.warnings).toHaveLength(1);
+    expect(outcome.warnings[0]).toContain('結果を受け取れませんでした');
   });
 });

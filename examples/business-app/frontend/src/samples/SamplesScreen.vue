@@ -78,7 +78,9 @@ const canDirectPrint = computed(() => canServerPdf.value && printers.value.lengt
 
 function sendToPrinter(): Promise<void> {
   const name = printer.value;
-  if (!canDirectPrint.value || name === undefined) return Promise.resolve();
+  // 選び直した帳票を読み込んでいるあいだは送らない。labelSkip は読み込んだ帳票から決めるので、
+  // 前の帳票の値のまま新しい帳票を送ってしまうため。
+  if (!canDirectPrint.value || isLoading.value || name === undefined) return Promise.resolve();
   return direct.send(samplesPrintPath(selection.value, labelSkip.value, name));
 }
 
@@ -179,31 +181,40 @@ onMounted(async () => {
           rel="noopener"
           >サーバで PDF</a
         >
-        <div v-if="canDirectPrint" class="direct-print">
-          <select v-model="printer" aria-label="送り先のプリンタ">
-            <option v-for="entry in printers" :key="entry.name" :value="entry.name">
-              {{ entry.name }}（{{ entry.protocol }}）
-            </option>
-          </select>
-          <button
-            type="button"
-            :disabled="isSending || !serverPdfUrl"
-            title="サーバで PDF を作り、選んだプリンタへ直接送る（印刷ダイアログを出さない）"
-            @click="sendToPrinter"
-          >
-            {{ isSending ? '送っています…' : 'プリンタへ送る' }}
-          </button>
-        </div>
-        <div
-          v-if="canDirectPrint && outcome"
-          class="direct-print__outcome"
-          :class="{ 'direct-print__outcome--error': outcome.isError }"
-          :role="outcome.isError ? 'alert' : 'status'"
-        >
-          <p>{{ outcome.message }}</p>
-          <p v-for="warning in outcome.warnings" :key="warning" class="direct-print__warning">
-            {{ warning }}
-          </p>
+        <!-- 結果を読み上げる場所（role）は、送る操作を出しているあいだずっと置いておき、中身だけを出し入れする。
+             文の入った要素を後から作ったり role を切り替えたりすると、読み上げソフトが告げないことがあるため。 -->
+        <div v-if="canDirectPrint" class="direct-print-area">
+          <div class="direct-print">
+            <select v-model="printer" aria-label="送り先のプリンタ">
+              <option v-for="entry in printers" :key="entry.name" :value="entry.name">
+                {{ entry.name }}（{{ entry.protocol }}）
+              </option>
+            </select>
+            <button
+              type="button"
+              :disabled="isSending || isLoading || !serverPdfUrl"
+              title="サーバで PDF を作り、選んだプリンタへ直接送る（印刷ダイアログを出さない）"
+              @click="sendToPrinter"
+            >
+              {{ isSending ? '送っています…' : 'プリンタへ送る' }}
+            </button>
+          </div>
+          <div role="status" aria-live="polite">
+            <div v-if="outcome && !outcome.isError" class="direct-print__outcome">
+              <p class="direct-print__message">{{ outcome.message }}</p>
+              <p v-for="warning in outcome.warnings" :key="warning" class="direct-print__warning">
+                {{ warning }}
+              </p>
+            </div>
+          </div>
+          <div role="alert">
+            <div v-if="outcome?.isError" class="direct-print__outcome direct-print__outcome--error">
+              <p class="direct-print__message">{{ outcome.message }}</p>
+              <p v-for="warning in outcome.warnings" :key="warning" class="direct-print__warning">
+                {{ warning }}
+              </p>
+            </div>
+          </div>
         </div>
         <label v-if="!isDirect" class="toggle">
           <input v-model="compares" type="checkbox" :disabled="!canServerPdf" />

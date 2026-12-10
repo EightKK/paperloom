@@ -15,6 +15,11 @@ interface DirectPrintState {
   readonly printer: Ref<string | undefined>;
   readonly isSending: Ref<boolean>;
   readonly outcome: ShallowRef<PrintOutcome | undefined>;
+  /**
+   * 結果の表示を消すたびに増やす番号。応答を待つあいだに帳票を選び直したら、前の帳票の応答が
+   * あとから届いても、今の帳票の結果として出さないために、送ったときの番号と比べる。
+   */
+  generation: number;
 }
 
 /**
@@ -29,6 +34,7 @@ export function useDirectPrint() {
     printer: ref(),
     isSending: ref(false),
     outcome: shallowRef(),
+    generation: 0,
   };
   return {
     /** サーバに設定したプリンタ。読めないときは空。 */
@@ -43,6 +49,7 @@ export function useDirectPrint() {
     send: (path: string | undefined) => send(state, path),
     /** 結果の表示を消す（帳票を選び直したとき）。 */
     clear: () => {
+      state.generation += 1;
       state.outcome.value = undefined;
     },
   };
@@ -69,13 +76,18 @@ async function send(state: DirectPrintState, path: string | undefined): Promise<
   if (path === undefined || state.isSending.value) return;
   state.isSending.value = true;
   state.outcome.value = undefined;
+  const generation = state.generation;
+  let outcome: PrintOutcome;
   try {
-    state.outcome.value = sentOutcome(await postJson<PrintResult>(path));
+    outcome = sentOutcome(await postJson<PrintResult>(path));
   } catch (cause) {
-    state.outcome.value = failedOutcome(cause);
+    outcome = failedOutcome(cause);
   } finally {
+    // 選び直した後でも、送っている状態は必ず解く。解かないと次を送れなくなる。
     state.isSending.value = false;
   }
+  // 待つあいだに選び直していたら、前の帳票の結果なので出さない。
+  if (state.generation === generation) state.outcome.value = outcome;
 }
 
 /** 送れたときの文。ジョブの番号は IPP のプリンタだけが返す。 */
@@ -90,17 +102,28 @@ export function sentOutcome(result: PrintResult): PrintOutcome {
   return { isError: false, message: `プリンタ「${result.printer}」へ送りました${job}`, warnings };
 }
 
+/** 文書を送り始めた後の失敗だとサーバが答えたときの注意。 */
+const MAY_HAVE_PRINTED =
+  '印刷されたかもしれません。送り直す前に、プリンタから紙が出ていないかを確かめてください';
+/** サーバの答えを受け取れず、送ったかどうか分からないときの注意。 */
+const RESULT_UNKNOWN =
+  '結果を受け取れませんでした。印刷されたかもしれません。送り直す前に、プリンタから紙が出ていないかを確かめてください';
+
 /**
- * 送れなかったときの文。サーバの問題（RFC 9457）の documentSent が true なら、文書を送り始めた後の失敗で、
- * 印刷されたかもしれない。そのまま送り直すと二重に出るので、プリンタを確かめるよう知らせる。
+ * 送れなかったときの文。送り直すと二重に出るおそれがあるときは、プリンタを確かめるよう知らせる。
+ *
+ * サーバが「送っていない」とはっきり答えたとき（4xx か、問題（RFC 9457）の documentSent が false）だけ
+ * 知らせない。中継のサーバの 504（HTML）、接続が切れた（status 0）、成功の応答を読めないなどは、
+ * サーバがプリンタへ送り終えていることがあり、結果が分からないので知らせる。
  */
 export function failedOutcome(cause: unknown): PrintOutcome {
-  const mayHavePrinted = cause instanceof ApiError && cause.problem.documentSent === true;
-  return {
-    isError: true,
-    message: messageOf(cause),
-    warnings: mayHavePrinted
-      ? ['印刷されたかもしれません。送り直す前に、プリンタから紙が出ていないかを確かめてください']
-      : [],
-  };
+  return { isError: true, message: messageOf(cause), warnings: printedWarningsOf(cause) };
+}
+
+function printedWarningsOf(cause: unknown): string[] {
+  if (!(cause instanceof ApiError) || cause.status === 0) return [RESULT_UNKNOWN];
+  const sent = cause.problem.documentSent;
+  if (sent === true) return [MAY_HAVE_PRINTED];
+  if (cause.status >= 500 && typeof sent !== 'boolean') return [RESULT_UNKNOWN];
+  return [];
 }
