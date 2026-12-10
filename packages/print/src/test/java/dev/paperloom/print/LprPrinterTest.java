@@ -242,6 +242,18 @@ class LprPrinterTest {
   }
 
   @Test
+  void データの確認の後に切られても_受け付けられたジョブは成功のまま() throws Exception {
+    NetworkPrinter printer =
+        printerOf(new FakeLpdServer(FakeLpdServer.Fault.ACK_THEN_RESET, FakeLpdServer.STEP_DATA_FILE));
+
+    PrintReceipt receipt = printer.print(PrintDocument.of(DATA, PrintDocument.FORMAT_RAW));
+    server.awaitFinished();
+
+    assertEquals(printer.address(), receipt.printer());
+    assertArrayEquals(DATA, server.data());
+  }
+
+  @Test
   void 閉じているポートは到達できない() throws Exception {
     try (ClosedPort closed = new ClosedPort()) {
       int port = closed.port();

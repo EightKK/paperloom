@@ -129,9 +129,13 @@ final class PrinterSocket implements AutoCloseable {
    * 相手が接続を閉じるまで、届くデータを捨てながら待つ。待ち時間は絶対の期限で、少しずつ送り続ける相手でも
    * 延びない。
    *
-   * @return 期限までに相手が閉じた（切れた）か
+   * <p>閉じたとみなすのは、相手が送信の終わり（FIN）を返したときだけ。強制的に切られた（RST）ときは、相手が
+   * 受け取ったデータを読まずに捨てたかもしれないので、閉じたことにはせず例外にする。
+   *
+   * @return 期限までに相手が閉じたか。期限までに閉じなければ false
+   * @throws IOException 相手から切られた（RST など）
    */
-  boolean awaitClose(Duration wait) {
+  boolean awaitClose(Duration wait) throws IOException {
     ByteBuffer discard = ByteBuffer.allocate(DISCARD_BUFFER_BYTES);
     long deadline = deadlineAfter(wait);
     try {
@@ -148,9 +152,6 @@ final class PrinterSocket implements AutoCloseable {
       return false;
     } catch (SocketTimeoutException timeout) {
       return false;
-    } catch (IOException lost) {
-      // 相手から切られた場合も、接続はもうない。
-      return true;
     }
   }
 

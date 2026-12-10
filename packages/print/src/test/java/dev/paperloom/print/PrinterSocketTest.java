@@ -101,6 +101,18 @@ class PrinterSocketTest {
   }
 
   @Test
+  void 相手から強制的に切られたら_閉じたとはみなさず例外にする() throws Exception {
+    try (PrinterSocket socket = open()) {
+      Socket peer = accept();
+      socket.write(new byte[] {1, 2, 3});
+      socket.finishOutput();
+      peer.setSoLinger(true, 0);
+      peer.close();
+      assertThrows(IOException.class, () -> socket.awaitClose(Duration.ofSeconds(2)));
+    }
+  }
+
+  @Test
   void 自分の側を閉じた後も_相手が閉じるまで読める() throws Exception {
     try (PrinterSocket socket = open()) {
       Socket peer = accept();

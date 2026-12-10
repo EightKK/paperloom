@@ -11,6 +11,8 @@ import java.time.Duration;
 import java.util.Random;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Raw（socket://）の送信。偽のプリンタ（127.0.0.1）で確かめる。 */
 class RawPrinterTest {
@@ -142,9 +144,27 @@ class RawPrinterTest {
 
   @Test
   void 途中で切られたら接続が切れた扱いで文書を送り始めたことを伝える() throws Exception {
+    // 書き込みの途中で切られても、書き終えた後の確認で切られたと分かっても、同じ結果になる（ソケットのバッファの
+    // 大きさによらない）。
     NetworkPrinter printer =
         printerOf(new FakeRawPrinter(FakeRawPrinter.Behavior.RESET_AFTER_BYTES, 0, 1000));
     byte[] data = new byte[16 * 1024 * 1024];
+
+    PrintException error =
+        assertThrows(PrintException.class, () -> printer.print(PrintDocument.of(data, PrintDocument.FORMAT_RAW)));
+
+    assertEquals(PrintException.Reason.CONNECTION_LOST, error.reason());
+    assertTrue(error.documentSent());
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0, 1000})
+  void 送り終えた後に切られたら_成功とせず接続が切れた扱いで文書を送ったことを伝える(int resetAfterBytes)
+      throws Exception {
+    // 1 KiB はソケットのバッファに必ず収まるので、書き込みは成功し、切られたことは送り終えた後にしか分からない。
+    NetworkPrinter printer =
+        printerOf(new FakeRawPrinter(FakeRawPrinter.Behavior.RESET_AFTER_BYTES, 0, resetAfterBytes));
+    byte[] data = randomBytes(1024);
 
     PrintException error =
         assertThrows(PrintException.class, () -> printer.print(PrintDocument.of(data, PrintDocument.FORMAT_RAW)));

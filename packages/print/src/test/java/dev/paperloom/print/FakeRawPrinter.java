@@ -23,7 +23,10 @@ final class FakeRawPrinter implements AutoCloseable {
     RECEIVE_AND_HOLD,
     /** 受け付けるだけで、何も読まない（紙切れで止まったプリンタ）。 */
     IGNORE,
-    /** 決めたバイト数を読んだところで、接続を強制的に切る（RST）。 */
+    /**
+     * 決めたバイト数を読んだところで、接続を強制的に切る（RST）。0 なら、データが届くのを待ってから、1バイトも
+     * 読まずに切る（送り手の書き込みが終わった後に切られる場面を、バッファの大きさによらずに作るため）。
+     */
     RESET_AFTER_BYTES
   }
 
@@ -98,6 +101,11 @@ final class FakeRawPrinter implements AutoCloseable {
       return;
     }
     InputStream in = socket.getInputStream();
+    if (behavior == Behavior.RESET_AFTER_BYTES && resetAfterBytes == 0) {
+      awaitAvailable(in);
+      reset(socket);
+      return;
+    }
     byte[] buffer = new byte[READ_CHUNK_BYTES];
     int read;
     while ((read = in.read(buffer)) >= 0) {
@@ -105,8 +113,7 @@ final class FakeRawPrinter implements AutoCloseable {
         received.write(buffer, 0, read);
       }
       if (behavior == Behavior.RESET_AFTER_BYTES && received.size() >= resetAfterBytes) {
-        socket.setSoLinger(true, 0);
-        socket.close();
+        reset(socket);
         return;
       }
     }
@@ -116,6 +123,23 @@ final class FakeRawPrinter implements AutoCloseable {
     } else {
       awaitClose(socket);
     }
+  }
+
+  /** 読まずに、受信バッファにデータが届くまで待つ。 */
+  private static void awaitAvailable(InputStream in) throws IOException {
+    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+    while (in.available() == 0) {
+      if (System.nanoTime() - deadline > 0) {
+        throw new IOException("データが届きません");
+      }
+      Thread.onSpinWait();
+    }
+  }
+
+  /** 接続を強制的に切る（RST）。 */
+  private static void reset(Socket socket) throws IOException {
+    socket.setSoLinger(true, 0);
+    socket.close();
   }
 
   /** 相手が閉じるまで、読まずに待つ。 */

@@ -9,7 +9,8 @@ import java.io.IOException;
  * その機種の命令（ZPL・TSPL など）を、そのまま送る。形式を伝える方法はない。
  *
  * <p>Raw には応答がないので、プリンタが文書を受け入れたか、印刷したかは分からない。送り終えて接続を閉じたところで
- * 成功とする。印刷の指定（部数・両面など）も伝えられないので、指定があれば送らずに断る（IPP を使う）。
+ * 成功とする（プリンタが強制的に切ったときは成功としない）。印刷の指定（部数・両面など）も伝えられないので、
+ * 指定があれば送らずに断る（IPP を使う）。
  * ジョブの名前と利用者の名前は、送る場所がないので送らない。
  */
 public final class RawPrinter implements NetworkPrinter {
@@ -65,14 +66,16 @@ public final class RawPrinter implements NetworkPrinter {
    * 読み込み済みのデータを捨てることがある。そこで、先にこちらの送信だけを閉じ（半閉じ）、プリンタが読み終えて
    * 閉じるのを待つ。
    *
-   * <p>ここまでで全部を送り終えているので、プリンタが閉じなくても、途中で接続が切れても、成功とする。
+   * <p>プリンタが待ち時間のうちに閉じなければ、全部を書き終えているので成功とする（閉じない機種があるため）。
+   * 強制的に切られた（RST）ときは、書き終えていても、プリンタが受け取ったデータを読まずに捨てたかもしれないので、
+   * 成功とせず {@link PrintException.Reason#CONNECTION_LOST}（文書は送った扱い）にする。
    */
   private void finish(PrinterSocket socket) {
     try {
       socket.finishOutput();
-    } catch (IOException ignored) {
-      return;
+      socket.awaitClose(settings.closeWait());
+    } catch (IOException error) {
+      throw socket.failure(error, true, "送信の終わりの確認");
     }
-    socket.awaitClose(settings.closeWait());
   }
 }

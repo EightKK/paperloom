@@ -36,7 +36,9 @@ final class FakeLpdServer implements AutoCloseable {
     /** 確認を返さず、黙る。 */
     SILENT,
     /** 確認を返さず、接続を閉じる。 */
-    EOF
+    EOF,
+    /** 確認（0）を返してから、接続を強制的に切る（RST）。 */
+    ACK_THEN_RESET
   }
 
   private static final int NAK_VALUE = 1;
@@ -151,6 +153,13 @@ final class FakeLpdServer implements AutoCloseable {
 
   /** @return 続けてよいか */
   private boolean acknowledge(int step, OutputStream out, Socket accepted) throws IOException {
+    if (step == faultStep && fault == Fault.ACK_THEN_RESET) {
+      out.write(0);
+      out.flush();
+      accepted.setSoLinger(true, 0);
+      accepted.close();
+      return false;
+    }
     if (step != faultStep || fault == Fault.NONE) {
       out.write(0);
       out.flush();
