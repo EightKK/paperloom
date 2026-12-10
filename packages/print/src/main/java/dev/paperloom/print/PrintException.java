@@ -38,7 +38,7 @@ public final class PrintException extends RuntimeException {
 
   /**
    * @param reason 理由
-   * @param documentSent 文書を送り始めた後の失敗か
+   * @param documentSent 印刷されたかもしれない失敗か（{@link #documentSent()} の決まりに従う）
    * @param message 利用者や運用の担当者が読む説明（日本語）
    * @param cause もとの例外。なければ null
    */
@@ -59,8 +59,15 @@ public final class PrintException extends RuntimeException {
   }
 
   /**
-   * 文書を送り始めた後の失敗か。true なら、プリンタが文書の全部か一部を受け取っていて、印刷されたかもしれない。
-   * false なら、文書は送っていないので、印刷されていない。
+   * 印刷されたかもしれない失敗か。
+   *
+   * <p>true なら、プリンタが文書の全部か一部を受け取ったかもしれず、印刷されたかもしれない（そのまま送り直すと
+   * 二重に出るおそれがある）。
+   *
+   * <p>false なら、文書は印刷されていない。文書を送る前の失敗か、プリンタが要求を処理せずに断った失敗（IPP の失敗の
+   * 状態、認証やパスの誤りの HTTP の状態など）で、後者では文書のバイト列はプリンタに届いているかもしれない。
+   * ただし IPP の Print-Job が失敗の状態で返っても、応答にジョブの番号があるとき（ジョブはできている）と、
+   * server-error-job-canceled（送っている途中で取り消された）のときは、印刷されたかもしれないので true になる。
    */
   public boolean documentSent() {
     return documentSent;
