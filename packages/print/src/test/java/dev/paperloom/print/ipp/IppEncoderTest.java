@@ -69,6 +69,42 @@ class IppEncoderTest {
   }
 
   @Test
+  void 用紙の名前と他の指定を付けた_Print_Job_を全体で符号化する() {
+    // 用紙の名前（media）は media-col と一緒に使えない。そちらの組み合わせで、要求の全体を突き合わせる。
+    // strict でないときは ipp-attribute-fidelity を付けない（プリンタの既定に任せる）。
+    PrintOptions options = PrintOptions.builder()
+        .copies(1)
+        .sides(PrintOptions.Sides.ONE_SIDED)
+        .colorMode(PrintOptions.ColorMode.AUTO)
+        .scaling(PrintOptions.Scaling.FIT)
+        .mediaName("na_letter_8.5x11in")
+        .jobName("Label")
+        .userName("sato")
+        .build();
+    byte[] expected = new TestBytes()
+        .hex("02 00").hex("00 02").hex("00 00 00 01")       // 版 2.0、Print-Job、要求の番号 1
+        .hex("01")
+        .hex("47").text("attributes-charset").text("utf-8")
+        .hex("48").text("attributes-natural-language").text("en")
+        .hex("45").text("printer-uri").text(PRINTER_URI)
+        .hex("42").text("requesting-user-name").text("sato")
+        .hex("42").text("job-name").text("Label")
+        .hex("49").text("document-format").text("image/pwg-raster")
+        .hex("02")
+        .hex("21").text("copies").hex("00 04 00 00 00 01")
+        .hex("44").text("sides").text("one-sided")
+        .hex("44").text("print-color-mode").text("auto")
+        .hex("44").text("print-scaling").text("fit")
+        .hex("44").text("media").text("na_letter_8.5x11in")
+        .hex("03")
+        .toArray();
+
+    byte[] actual = encode(IppOperation.PRINT_JOB, IppRequests.printJob(PRINTER, "image/pwg-raster", options));
+
+    assertBytes(expected, actual);
+  }
+
+  @Test
   void 指定のない_Print_Job_はジョブの属性のグループを付けない() {
     byte[] expected = new TestBytes()
         .hex("02 00 00 02 00 00 00 01")

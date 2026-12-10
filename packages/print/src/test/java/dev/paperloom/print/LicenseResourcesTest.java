@@ -1,11 +1,15 @@
 package dev.paperloom.print;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Enumeration;
 import org.junit.jupiter.api.Test;
 
@@ -30,5 +34,22 @@ class LicenseResourcesTest {
   @Test
   void licenseIsInMetaInf() throws IOException {
     assertTrue(readAll("META-INF/LICENSE").contains("Paperloom contributors"));
+  }
+
+  /**
+   * 写しがモジュールの LICENSE と同じ中身か。差分のビルド（clean なし）では古い写しが target/classes に残り、上の
+   * テストだけでは気づけない。少なくとも、許諾の文を変えたのに写しが古いままのときは失敗させる。
+   */
+  @Test
+  void licenseInMetaInfIsTheModuleLicense() throws IOException {
+    // Surefire はモジュールのフォルダを basedir として渡す。
+    Path module = Path.of(System.getProperty("basedir", ".")).resolve("LICENSE");
+    byte[] expected = Files.readAllBytes(module);
+    // 同じ名前はほかの JAR（Surefire など）にもあるので、このモジュールのクラスと同じ場所の写しを読む。
+    URI classes = URI.create(PrintSettings.class.getProtectionDomain().getCodeSource().getLocation().toString());
+    URL copy = classes.resolve("META-INF/LICENSE").toURL();
+    try (InputStream in = copy.openStream()) {
+      assertArrayEquals(expected, in.readAllBytes(), copy.toString());
+    }
   }
 }
