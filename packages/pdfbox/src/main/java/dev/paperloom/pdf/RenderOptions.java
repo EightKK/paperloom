@@ -28,6 +28,7 @@ public final class RenderOptions {
   private final boolean pdfA;
   private final PdfProtection protection;
   private final boolean lowMemory;
+  private final int labelPrinterDpi;
   private final String title;
   private final String author;
   private final boolean bookmarks;
@@ -52,6 +53,7 @@ public final class RenderOptions {
     this.pdfA = builder.pdfA;
     this.protection = builder.protection;
     this.lowMemory = builder.lowMemory;
+    this.labelPrinterDpi = builder.labelPrinterDpi;
     this.title = builder.title;
     this.author = builder.author;
     this.bookmarks = builder.bookmarks;
@@ -100,6 +102,11 @@ public final class RenderOptions {
     return lowMemory;
   }
 
+  /** バーコードを揃えるラベルプリンタの解像度。0 なら揃えない。 */
+  public int labelPrinterDpi() {
+    return labelPrinterDpi;
+  }
+
   /** PDF の題名。null なら帳票定義の title。 */
   public String title() {
     return title;
@@ -145,6 +152,7 @@ public final class RenderOptions {
     private boolean pdfA;
     private PdfProtection protection;
     private boolean lowMemory;
+    private int labelPrinterDpi;
     private String title;
     private String author;
     private boolean bookmarks;
@@ -201,6 +209,20 @@ public final class RenderOptions {
      */
     public Builder lowMemory(boolean enabled) {
       this.lowMemory = enabled;
+      return this;
+    }
+
+    /**
+     * ラベルプリンタの言語のデータ（{@link LabelPrinterData}）にする PDF を描くときに、そのプリンタの解像度を渡す。
+     * バーコードの位置をプリンタのドットの格子に揃え、moduleMm がドットの整数倍なら、どの棒と空白も同じドットの数で
+     * 印字されるようにする。揃えないと、棒の縁がドットの途中に来て、棒ごとに1ドット太ったり細ったりする。
+     * 位置は最大で半ドット（203dpi で 0.0625mm）動く。0（既定）なら揃えない。
+     */
+    public Builder labelPrinterDpi(int dpi) {
+      if (dpi != 0 && (dpi < PdfImages.MIN_DPI || dpi > PdfImages.MAX_DPI)) {
+        throw new IllegalArgumentException("dpi は " + PdfImages.MIN_DPI + "〜" + PdfImages.MAX_DPI + " にしてください");
+      }
+      this.labelPrinterDpi = dpi;
       return this;
     }
 

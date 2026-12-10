@@ -1,10 +1,19 @@
 package dev.paperloom.pdf;
 
+import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.Raster;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.function.Consumer;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.rendering.PDFRenderer;
 
 /**
  * PDF を、PDF を印刷できないラベルプリンタの言語（SATO の SBPL、Zebra の ZPL）のデータにする
@@ -14,10 +23,12 @@ import java.util.Arrays;
  * プリンタの内蔵の書体・バーコードに置き換えないので、ブラウザ・PDF と同じ見た目のまま印刷できる。
  * 1ページを1枚のラベルにし、ラベルの幅と長さはページの大きさから決める。
  *
- * <p>作ったデータは、{@code paperloom-print} の Raw（{@code socket://}）か LPR でそのまま送る。
+ * <p>PDF は、同じ解像度を {@link RenderOptions.Builder#labelPrinterDpi(int)} に渡して描く。バーコードの位置が
+ * プリンタのドットの格子に揃い、棒の幅が崩れない。作ったデータは、{@code paperloom-print} の Raw（{@code socket://}）か
+ * LPR でそのまま送る。
  *
  * <pre>{@code
- * byte[] pdf = renderer.render(definition, records);
+ * byte[] pdf = renderer.render(definition, records, RenderOptions.builder().labelPrinterDpi(203).build());
  * byte[] sbpl = LabelPrinterData.create(pdf, LabelPrinterData.Language.SBPL, 203, 1);
  * NetworkPrinter.of("socket://192.0.2.10").print(PrintDocument.of(sbpl, PrintDocument.FORMAT_RAW));
  * }</pre>
@@ -50,6 +61,12 @@ public final class LabelPrinterData {
   /** ZPL のラベルの幅（{@code ^PW}）と長さ（{@code ^LL}）の上限（ドット）。 */
   static final int ZPL_MAX_DOTS = 32_000;
 
+  /**
+   * ZPL の {@code ^GF} 1つのバイトの数の上限。説明書では 1〜99999 で、超えた分のデータは無視される。
+   * 大きなラベルは、この数以下の横の帯に分けて描く。
+   */
+  static final int ZPL_MAX_FIELD_BYTES = 99_999;
+
   private static final byte STX = 0x02;
   private static final byte ETX = 0x03;
   private static final byte ESC = 0x1B;
@@ -59,8 +76,9 @@ public final class LabelPrinterData {
   /**
    * PDF の全ページを、その言語のデータにする。
    *
-   * @param dpi プリンタの解像度（203・300・600 など）。既定の値は持たない。違う解像度のデータを送ると、ラベルが
-   *     伸び縮みして誤った物になるため
+   * @param dpi プリンタの解像度（SATO は 203・305・609、Zebra は 203・300・600 など）。既定の値は持たない。違う解像度の
+   *     データを送ると、ラベルが伸び縮みして誤った物になるため。152・203・305・406・609 は、それぞれ 6・8・12・16・24
+   *     ドット/mm（203 なら実際は 203.2dpi）として描く（{@link #dotsPerInch}）
    * @param copies 1ページ（1枚のラベル）ごとの部数（1〜99999）
    * @throws IllegalArgumentException 解像度・部数が範囲の外か、ページがその言語で描ける大きさを超えるとき
    */
@@ -69,18 +87,57 @@ public final class LabelPrinterData {
       throw new IllegalArgumentException("部数は 1〜" + MAX_COPIES + " にしてください");
     }
     ByteArrayOutputStream output = new ByteArrayOutputStream();
-    PdfImages.renderEach(
+    renderEach(
         pdf,
         dpi,
-        PdfImages.Color.GRAY,
-        image -> {
-          Bitmap bitmap = Bitmap.of(image);
+        bitmap -> {
           switch (language) {
             case SBPL -> writeSbpl(bitmap, copies, output);
             case ZPL -> writeZpl(bitmap, copies, output);
           }
         });
     return output.toByteArray();
+  }
+
+  /**
+   * ラベルプリンタの解像度の呼び名を、描くときの解像度にする。ラベルプリンタの多くは 1mm あたりのドットの数で
+   * 作られていて、203dpi は 8 ドット/mm（203.2dpi）である。203 のまま描くと少しずつずれ、途中の棒や空白が1ドット
+   * 増減する。呼び名がドット/mm の丸めであるもの（152・203・305・406・609）だけを直し、ほかはそのまま使う。
+   */
+  static double dotsPerInch(int dpi) {
+    double exact = Math.round(dpi / 25.4) * 25.4;
+    return Math.abs(exact - dpi) < 1 ? exact : dpi;
+  }
+
+  /**
+   * 1ページずつ、プリンタの解像度の白黒の画像にして渡す。ラベルの幅と長さのドットは、ページの大きさに解像度を掛けて
+   * 四捨五入する（70mm を 8 ドット/mm で 560 ドット）。
+   */
+  static void renderEach(byte[] pdf, int dpi, Consumer<Bitmap> sink) {
+    if (dpi < PdfImages.MIN_DPI || dpi > PdfImages.MAX_DPI) {
+      throw new IllegalArgumentException("dpi は " + PdfImages.MIN_DPI + "〜" + PdfImages.MAX_DPI + " にしてください");
+    }
+    double scale = dotsPerInch(dpi) / 72;
+    try (PDDocument document = Loader.loadPDF(pdf)) {
+      PDFRenderer renderer = new PDFRenderer(document);
+      for (int page = 0; page < document.getNumberOfPages(); page++) {
+        PDRectangle box = document.getPage(page).getCropBox();
+        int width = (int) Math.round(box.getWidth() * scale);
+        int height = (int) Math.round(box.getHeight() * scale);
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_BYTE_GRAY);
+        Graphics2D graphics = image.createGraphics();
+        try {
+          graphics.setBackground(Color.WHITE);
+          graphics.clearRect(0, 0, width, height);
+          renderer.renderPageToGraphics(page, graphics, (float) scale);
+        } finally {
+          graphics.dispose();
+        }
+        sink.accept(Bitmap.of(image));
+      }
+    } catch (IOException error) {
+      throw new UncheckedIOException("PDF を画像にできません", error);
+    }
   }
 
   /**
@@ -109,30 +166,26 @@ public final class LabelPrinterData {
     output.write(ETX);
   }
 
-  /** ZPL の1枚。{@code ^PW}・{@code ^LL} でラベルの大きさを伝え、原点から {@code ^GFA} で画像を描く。 */
+  /**
+   * ZPL の1枚。{@code ^PW}・{@code ^LL} でラベルの大きさを伝え、{@code ^GFA} で画像を描く。{@code ^GF} 1つのバイトの数には
+   * 上限（{@link #ZPL_MAX_FIELD_BYTES}）があるので、それ以下の行の数の横の帯に分け、上から並べる。
+   */
   static void writeZpl(Bitmap bitmap, int copies, ByteArrayOutputStream output) {
     if (bitmap.width() > ZPL_MAX_DOTS || bitmap.height() > ZPL_MAX_DOTS) {
       throw new IllegalArgumentException(
           "ページが大きすぎて ZPL で描けません（" + bitmap.width() + "×" + bitmap.height() + " ドット）");
     }
-    int total = bitmap.bytesPerRow() * bitmap.height();
-    String text =
-        "^XA\n^PW"
-            + bitmap.width()
-            + "\n^LL"
-            + bitmap.height()
-            + "\n^LH0,0\n^FO0,0^GFA,"
-            + total
-            + ","
-            + total
-            + ","
-            + bitmap.bytesPerRow()
-            + ","
-            + zplHex(bitmap)
-            + "^FS\n^PQ"
-            + copies
-            + "\n^XZ\n";
-    output.writeBytes(text.getBytes(StandardCharsets.US_ASCII));
+    StringBuilder text = new StringBuilder();
+    text.append("^XA\n^PW").append(bitmap.width()).append("\n^LL").append(bitmap.height()).append("\n^LH0,0\n");
+    int bandRows = ZPL_MAX_FIELD_BYTES / bitmap.bytesPerRow();
+    for (int top = 0; top < bitmap.height(); top += bandRows) {
+      int rows = Math.min(bandRows, bitmap.height() - top);
+      int total = bitmap.bytesPerRow() * rows;
+      text.append("^FO0,").append(top).append("^GFA,").append(total).append(',').append(total).append(',');
+      text.append(bitmap.bytesPerRow()).append(',').append(zplHex(bitmap, top, rows)).append("^FS\n");
+    }
+    text.append("^PQ").append(copies).append("\n^XZ\n");
+    output.writeBytes(text.toString().getBytes(StandardCharsets.US_ASCII));
   }
 
   /**
@@ -140,9 +193,14 @@ public final class LabelPrinterData {
    * 帳票のラベルは白い所が多いので、16進のままの数分の1になる。
    */
   static String zplHex(Bitmap bitmap) {
+    return zplHex(bitmap, 0, bitmap.height());
+  }
+
+  /** top 行目から rows 行。「前の行と同じ」（:）は帯の中だけで使い、帯ごとに始め直す。 */
+  static String zplHex(Bitmap bitmap, int top, int rows) {
     StringBuilder result = new StringBuilder();
     String previous = null;
-    for (int y = 0; y < bitmap.height(); y++) {
+    for (int y = top; y < top + rows; y++) {
       String row = hexRow(bitmap, y);
       if (row.equals(previous)) {
         result.append(':');

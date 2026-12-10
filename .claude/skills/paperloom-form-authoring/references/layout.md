@@ -95,6 +95,12 @@ Use `verticalAlign: "middle"` for single-line fields in boxes. Validate data len
 
 If `docs/printer-check.md` results for the target printer exist, use them instead of the general values above.
 
+Label printers that cannot print PDF get the form from the server as SBPL (SATO) or ZPL (Zebra) data (`LabelPrinterData` in the Java renderer, ADR 0008). The page is turned into a black-and-white image at the printer's resolution, so design for it:
+
+- Ask for the printer's resolution. SATO uses 203, 305 or 609 dpi (8, 12, 24 dots/mm); Zebra uses 203, 300 or 600 dpi. Do not assume 300 for SATO.
+- Grey is split at 50% into black or white, with no dithering: light tints disappear and mid tones turn solid black. Use black and white only.
+- Set `moduleMm` on every 1D/2D barcode to a whole number of dots and run `npm run validate -- <definition> --lint --dpi <dpi>` with 0 warnings. The renderer aligns barcodes to the dot grid when rendering for a label printer, but only whole-dot modules keep every bar the same width.
+
 Line accuracy:
 
 - `line`, `rule`, `rect`/`box` strokes and the `fixedTable` grid print at the exact thickness (±0.01mm).

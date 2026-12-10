@@ -216,8 +216,8 @@ class RenderCommandTest {
             "--printer-language", "zpl", "--dpi", "203", "--copies", "2");
     assertEquals(0, result.exitCode(), result.err());
     String zpl = Files.readString(directory.resolve("out.zpl"), StandardCharsets.US_ASCII);
-    // 50×30mm を 203dpi で 399×239 ドット。2件で2枚、それぞれ2部。
-    assertEquals(2, zpl.split("\\^PW399\n\\^LL239\n", -1).length - 1, zpl);
+    // 50×30mm を 203dpi（8 ドット/mm）で 400×240 ドット。2件で2枚、それぞれ2部。
+    assertEquals(2, zpl.split("\\^PW400\n\\^LL240\n", -1).length - 1, zpl);
     assertEquals(2, zpl.split("\\^PQ2\n", -1).length - 1, zpl);
 
     result =
@@ -227,6 +227,21 @@ class RenderCommandTest {
     assertEquals(0, result.exitCode(), result.err());
     byte[] sbpl = Files.readAllBytes(directory.resolve("out.sbpl"));
     assertEquals(2, LabelPrinterDataTest.SbplReader.read(sbpl).size());
+  }
+
+  @Test
+  void ラベルプリンタの言語で描けない大きさのページは終了コード_1_で何も書かない() throws IOException {
+    Path fonts = fontsOrSkip();
+    // 400mm は 600dpi で 9449 ドット。SBPL の 7992 ドットを超える。
+    write("definition.json", LABEL.replace("\"widthMm\":50,\"heightMm\":30", "\"widthMm\":400,\"heightMm\":30"));
+    write("data.json", "[{\"values\":{\"name\":\"A\"}}]");
+    Result result =
+        run(
+            "definition.json", "data.json", "out.sbpl", "--fonts", fonts.toString(),
+            "--printer-language", "sbpl", "--dpi", "600");
+    assertEquals(1, result.exitCode(), result.err());
+    assertTrue(result.err().contains("SBPL で描けません"), result.err());
+    assertFalse(Files.exists(directory.resolve("out.sbpl")));
   }
 
   @Test

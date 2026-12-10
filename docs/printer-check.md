@@ -85,7 +85,7 @@ SATO などのラベルプリンタで、ブラウザから印刷したラベル
 PDF を印刷できないラベルプリンタには、Java のライブラリで SBPL か ZPL のデータにして送ります（[ADR 0008](adr/0008-label-printer-languages.md)）。命令は各社の説明書をもとに作っていて、機種ごとの違いがありうるので、使う機種で一度この手順を行ってください。ドライバと印刷画面の設定（手順1・4）は要りません。
 
 1. 書体を取得し（`packages/pdfbox/scripts/download-fonts.sh fonts`）、`mvn install -DskipTests` でライブラリを作る。
-2. `packages/pdfbox` で、確認用の帳票をプリンタの言語のデータにする。`--printer-language` は `sbpl` か `zpl`、`--dpi` はプリンタの解像度にする。
+2. `packages/pdfbox` で、確認用の帳票をプリンタの言語のデータにする。`--printer-language` は `sbpl` か `zpl`、`--dpi` はプリンタの解像度（SATO は 203・305・609、Zebra は 203・300・600）にする。
 
    ```sh
    F=../../examples/business-app/forms
@@ -97,7 +97,7 @@ PDF を印刷できないラベルプリンタには、Java のライブラリ�
 
 3. Raw（ポート 9100）で送る：`java -cp ../print/target/classes dev.paperloom.print.PrintCommand socket://<プリンタのアドレス> scale.sbpl`
 4. 2・3 の手順で、バーコードの帳票（`printer-check-barcode-v2.json`）も送る。
-5. 手順の 2章（5〜8）と同じように、寸法・線・文字・バーコードを確かめ、記録表に「送り方：SBPL（または ZPL）・解像度」と書く。
+5. 2章の手順5・6と同じように、3章の表で寸法・線・文字・バーコードを確かめ、記録表に「送り方：SBPL（または ZPL）・解像度」と書く。
 
 | 起きたこと                            | 疑うこと                                                                                           |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------- |

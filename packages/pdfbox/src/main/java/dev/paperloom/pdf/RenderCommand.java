@@ -99,6 +99,13 @@ public final class RenderCommand {
     } catch (RenderException error) {
       // 問題は描くときに標準エラーへ出した（onRenderIssue）。
       return EXIT_INVALID;
+    } catch (IllegalArgumentException error) {
+      // ラベルプリンタの言語で描けない大きさのページ。解像度と部数は引数を読むときに確かめている。
+      if (parsed.printerLanguage() == null) {
+        throw error;
+      }
+      err.println(error.getMessage());
+      return EXIT_INVALID;
     }
     return EXIT_OK;
   }

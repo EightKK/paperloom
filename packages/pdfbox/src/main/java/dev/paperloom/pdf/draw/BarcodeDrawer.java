@@ -57,6 +57,8 @@ final class BarcodeDrawer {
         return;
       }
     }
+    // ラベルプリンタ向けに描くときは、図柄の位置をドットの格子に揃える（Canvas#alignToDots）。
+    symbol = context.canvas().alignToDots(symbol);
     switch (barcode.kind()) {
       case MATRIX -> {
         BarcodeSymbols.drawMatrix(barcode, symbol, color, context.canvas());
@@ -93,7 +95,7 @@ final class BarcodeDrawer {
       context.canvas().restore();
     }
     // 値の文字は枠の幅で中央に置き、バーは moduleMm の幅（指定がなければ枠の幅）で中央に置く。
-    bars = new Rect(symbol.x(), bars.y(), symbol.width(), bars.height());
+    bars = context.canvas().alignToDots(new Rect(symbol.x(), bars.y(), symbol.width(), bars.height()));
     if (barcode.kind() == Barcode.Kind.BEARER) {
       BarcodeSymbols.drawBearer(barcode, bars, color, context.canvas());
     } else {

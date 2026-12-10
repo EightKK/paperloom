@@ -148,7 +148,11 @@ final class PageDrawer {
     PDPage pdfPage = new PDPage(new PDRectangle((float) Units.mmToPt(paper.widthMm()), (float) Units.mmToPt(paper.heightMm())));
     document.addPage(pdfPage);
     try (PDPageContentStream stream = new PDPageContentStream(document, pdfPage)) {
-      content.accept(new Canvas(stream, paper.heightMm()));
+      Canvas canvas = new Canvas(stream, paper.heightMm());
+      if (options.labelPrinterDpi() > 0) {
+        canvas.alignToDots(LabelPrinterData.dotsPerInch(options.labelPrinterDpi()) / Units.MM_PER_INCH);
+      }
+      content.accept(canvas);
     }
   }
 

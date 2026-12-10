@@ -77,6 +77,10 @@ record RenderArguments(
     if (reader.protects) {
       reader.options.protection(reader.protection.build());
     }
+    if (reader.printerLanguage != null) {
+      // バーコードをプリンタのドットの格子に揃えて描く（LabelPrinterData）。
+      reader.options.labelPrinterDpi(reader.dpi);
+    }
     return new RenderArguments(
         Path.of(positional.get(0)),
         Path.of(positional.get(1)),
