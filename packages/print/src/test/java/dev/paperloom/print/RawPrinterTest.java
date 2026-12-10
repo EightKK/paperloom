@@ -1,0 +1,182 @@
+package dev.paperloom.print;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.net.ServerSocket;
+import java.time.Duration;
+import java.util.Random;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+/** Raw（socket://）の送信。偽のプリンタ（127.0.0.1）で確かめる。 */
+class RawPrinterTest {
+
+  private static final PrintSettings FAST =
+      PrintSettings.builder()
+          .connectTimeout(Duration.ofSeconds(2))
+          .responseTimeout(Duration.ofMillis(500))
+          .closeWait(Duration.ofMillis(200))
+          .build();
+
+  private FakeRawPrinter fake;
+
+  @AfterEach
+  void 偽のプリンタを閉じる() throws IOException {
+    if (fake != null) {
+      fake.close();
+    }
+  }
+
+  private NetworkPrinter printerOf(FakeRawPrinter server) {
+    fake = server;
+    return NetworkPrinter.of(server.uri(), FAST);
+  }
+
+  private static byte[] randomBytes(int length) {
+    byte[] bytes = new byte[length];
+    new Random(42).nextBytes(bytes);
+    return bytes;
+  }
+
+  @Test
+  void 文書のバイト列がそのまま届き_サーバは送信の終わりを見る() throws Exception {
+    NetworkPrinter printer = printerOf(new FakeRawPrinter(FakeRawPrinter.Behavior.RECEIVE_AND_CLOSE));
+    byte[] data = randomBytes(100_000);
+
+    PrintReceipt receipt = printer.print(PrintDocument.of(data, PrintDocument.FORMAT_RAW));
+
+    assertArrayEquals(data, fake.awaitReceived());
+    assertEquals(printer.address(), receipt.printer());
+    assertTrue(receipt.job().isEmpty());
+    assertTrue(receipt.ignoredAttributes().isEmpty());
+  }
+
+  @Test
+  void ジョブの名前と利用者の名前は送らない() throws Exception {
+    NetworkPrinter printer = printerOf(new FakeRawPrinter(FakeRawPrinter.Behavior.RECEIVE_AND_CLOSE));
+    byte[] data = "^XA^XZ".getBytes();
+    PrintOptions options = PrintOptions.builder().jobName("納品書").userName("tanaka").build();
+
+    printer.print(PrintDocument.of(data, PrintDocument.FORMAT_RAW), options);
+
+    assertArrayEquals(data, fake.awaitReceived());
+  }
+
+  @Test
+  void 指定を伝えられないので接続せずに断る() throws Exception {
+    NetworkPrinter printer = printerOf(new FakeRawPrinter(FakeRawPrinter.Behavior.RECEIVE_AND_CLOSE));
+    PrintOptions options =
+        PrintOptions.builder().copies(2).sides(PrintOptions.Sides.TWO_SIDED_LONG_EDGE).build();
+
+    PrintException error =
+        assertThrows(PrintException.class, () -> printer.print(PrintDocument.pdf(randomBytes(10)), options));
+
+    assertEquals(PrintException.Reason.UNSUPPORTED_OPTION, error.reason());
+    assertFalse(error.documentSent());
+    assertTrue(error.getMessage().contains("copies"), error.getMessage());
+    assertTrue(error.getMessage().contains("sides"), error.getMessage());
+    assertTrue(error.getMessage().contains("IPP"), error.getMessage());
+    assertEquals(0, fake.connections());
+  }
+
+  @Test
+  void 閉じているポートは到達できないとして文書を送っていない() throws Exception {
+    int port;
+    try (ServerSocket unused = new ServerSocket(0)) {
+      port = unused.getLocalPort();
+    }
+    NetworkPrinter printer = NetworkPrinter.of("socket://127.0.0.1:" + port, FAST);
+
+    PrintException error =
+        assertThrows(PrintException.class, () -> printer.print(PrintDocument.pdf(randomBytes(10))));
+
+    assertEquals(PrintException.Reason.UNREACHABLE, error.reason());
+    assertFalse(error.documentSent());
+    assertTrue(error.getMessage().contains("127.0.0.1:" + port), error.getMessage());
+  }
+
+  @Test
+  void 名前を引けないホストは到達できない() {
+    NetworkPrinter printer = NetworkPrinter.of("socket://printer.invalid", FAST);
+
+    PrintException error =
+        assertThrows(PrintException.class, () -> printer.print(PrintDocument.pdf(randomBytes(10))));
+
+    assertEquals(PrintException.Reason.UNREACHABLE, error.reason());
+    assertFalse(error.documentSent());
+  }
+
+  @Test
+  void 閉じないサーバでも_待ち時間の後に成功とする() throws Exception {
+    NetworkPrinter printer = printerOf(new FakeRawPrinter(FakeRawPrinter.Behavior.RECEIVE_AND_HOLD));
+    byte[] data = randomBytes(1000);
+
+    long start = System.nanoTime();
+    PrintReceipt receipt = printer.print(PrintDocument.of(data, PrintDocument.FORMAT_RAW));
+    Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
+
+    assertArrayEquals(data, fake.awaitReceived());
+    assertEquals(printer.address(), receipt.printer());
+    assertTrue(elapsed.compareTo(Duration.ofMillis(150)) >= 0, "closeWait を待つはず：" + elapsed);
+    assertTrue(elapsed.compareTo(Duration.ofSeconds(2)) < 0, "closeWait より大きく待ってはいけない：" + elapsed);
+  }
+
+  @Test
+  void 受け取らないサーバへの書き込みは_時間内に諦めて文書を送り始めたことを伝える() throws Exception {
+    // 受信バッファを小さくして、16 MiB が収まらないようにする。
+    NetworkPrinter printer = printerOf(new FakeRawPrinter(FakeRawPrinter.Behavior.IGNORE, 4096, 0));
+    byte[] data = new byte[16 * 1024 * 1024];
+
+    long start = System.nanoTime();
+    PrintException error =
+        assertThrows(PrintException.class, () -> printer.print(PrintDocument.of(data, PrintDocument.FORMAT_RAW)));
+    Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
+
+    assertEquals(PrintException.Reason.TIMEOUT, error.reason());
+    assertTrue(error.documentSent());
+    assertTrue(elapsed.compareTo(Duration.ofSeconds(10)) < 0, "応答の待ち時間で諦めるはず：" + elapsed);
+  }
+
+  @Test
+  void 途中で切られたら接続が切れた扱いで文書を送り始めたことを伝える() throws Exception {
+    NetworkPrinter printer =
+        printerOf(new FakeRawPrinter(FakeRawPrinter.Behavior.RESET_AFTER_BYTES, 0, 1000));
+    byte[] data = new byte[16 * 1024 * 1024];
+
+    PrintException error =
+        assertThrows(PrintException.class, () -> printer.print(PrintDocument.of(data, PrintDocument.FORMAT_RAW)));
+
+    assertEquals(PrintException.Reason.CONNECTION_LOST, error.reason());
+    assertTrue(error.documentSent());
+  }
+
+  @Test
+  void 状態は接続できることだけを確かめる() throws Exception {
+    NetworkPrinter printer = printerOf(new FakeRawPrinter(FakeRawPrinter.Behavior.RECEIVE_AND_CLOSE));
+
+    PrinterStatus status = printer.status();
+
+    assertEquals(PrinterState.UNKNOWN, status.state());
+    assertTrue(status.acceptingJobs());
+    assertEquals(0, fake.awaitReceived().length, "何も送らない");
+  }
+
+  @Test
+  void 接続できなければ状態の問い合わせは到達できない() throws Exception {
+    int port;
+    try (ServerSocket unused = new ServerSocket(0)) {
+      port = unused.getLocalPort();
+    }
+    NetworkPrinter printer = NetworkPrinter.of("socket://127.0.0.1:" + port, FAST);
+
+    PrintException error = assertThrows(PrintException.class, printer::status);
+
+    assertEquals(PrintException.Reason.UNREACHABLE, error.reason());
+    assertFalse(error.documentSent());
+  }
+}

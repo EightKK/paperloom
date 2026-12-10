@@ -1,7 +1,56 @@
 package dev.paperloom.print;
 
-/** 骨組み。実装は後から入れる。 */
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * LPR（RFC 1179。ポート 515）で印刷するプリンタ。古くからある送り方で、複合機の多くが受け付ける。
+ * URI は {@code lpd://ホスト/キューの名前}。
+ *
+ * <p>文書は、キューへ送る「データファイル」と、その扱いを書いた「制御ファイル」の2つで送る。伝えられる指定は
+ * 部数だけで、それ以外の指定があれば送らずに断る（IPP を使う）。文書の形式は伝えられず、プリンタが中身を見て
+ * 判断する。プリンタが応答するのは、受け取った（キューに入れた）ことまでで、印刷できたかは分からない。
+ */
 public final class LprPrinter implements NetworkPrinter {
+
+  /**
+   * 送り元のホスト名。{@code InetAddress.getLocalHost()} は遅いことも失敗することもあり、サーバの名前を
+   * プリンタへ漏らしてしまう。プリンタは表示に使うだけなので、固定の値にする。
+   */
+  private static final String HOST = "paperloom";
+
+  /** ジョブの番号の桁数（3桁。RFC 1179 がファイル名に 3 桁の番号を付けるため）。 */
+  private static final int JOB_NUMBER_LIMIT = 1000;
+
+  /** プロセスの中で番号が重ならないよう共有する。開始位置はばらつかせ、再起動の直後に同じ番号が続かないようにする。 */
+  private static final AtomicInteger JOB_NUMBER =
+      new AtomicInteger(ThreadLocalRandom.current().nextInt(JOB_NUMBER_LIMIT));
+
+  private static final byte[] END_OF_FILE = {0};
+  /** RFC 1179 の命令の番号。キューの指定（受信ジョブ）の後は、サブ命令として制御ファイルとデータファイルを送る。 */
+  private static final int RECEIVE_CONTROL_FILE = 2;
+  private static final int RECEIVE_DATA_FILE = 3;
+  private static final int RECEIVE_JOB = 2;
+
+  /** 順に進める場面。プリンタが断ったときのメッセージに使う。 */
+  private enum Step {
+    QUEUE("キューの指定", "キューの名前を確かめてください"),
+    CONTROL_HEADER("制御ファイルの送信の予告", "プリンタがジョブを受け付けない設定になっていないか確かめてください"),
+    CONTROL_FILE("制御ファイルの送信", "プリンタがジョブの指定を受け付けられなかった可能性があります"),
+    DATA_HEADER("データファイルの送信の予告", "プリンタの空き容量や受け付けの設定を確かめてください"),
+    DATA_FILE("データファイルの送信", "プリンタが文書を受け取った後に断りました。プリンタの表示を確かめてください");
+
+    private final String label;
+    private final String hint;
+
+    Step(String label, String hint) {
+      this.label = label;
+      this.hint = hint;
+    }
+  }
 
   private final PrinterAddress address;
   private final PrintSettings settings;
@@ -18,11 +67,69 @@ public final class LprPrinter implements NetworkPrinter {
 
   @Override
   public PrintReceipt print(PrintDocument document, PrintOptions options) {
-    throw new UnsupportedOperationException();
+    rejectUnsupported(options);
+    String number = String.format("%03d", JOB_NUMBER.getAndUpdate(current -> (current + 1) % JOB_NUMBER_LIMIT));
+    String controlName = "cfA" + number + HOST;
+    String dataName = "dfA" + number + HOST;
+    byte[] control = LprControlFile.build(
+        HOST, options.userName(), options.jobName(), options.copies().orElse(1), dataName);
+    try (PrinterSocket socket = PrinterSocket.open(address, settings)) {
+      exchange(socket, Step.QUEUE, false, text(RECEIVE_JOB, address.path()));
+      exchange(socket, Step.CONTROL_HEADER, false, text(RECEIVE_CONTROL_FILE, control.length + " " + controlName));
+      exchange(socket, Step.CONTROL_FILE, false, control, END_OF_FILE);
+      exchange(socket, Step.DATA_HEADER, false, text(RECEIVE_DATA_FILE, document.data().length + " " + dataName));
+      // ここから文書を書くので、失敗しても一部は届いている。
+      exchange(socket, Step.DATA_FILE, true, document.data(), END_OF_FILE);
+    }
+    return PrintReceipt.sent(address);
   }
 
   @Override
   public PrinterStatus status() {
-    throw new UnsupportedOperationException();
+    try (PrinterSocket socket = PrinterSocket.open(address, settings)) {
+      return PrinterStatus.reachable();
+    }
+  }
+
+  private static void rejectUnsupported(PrintOptions options) {
+    List<String> unsupported = options.specified().stream().filter(name -> !name.equals("copies")).toList();
+    if (!unsupported.isEmpty()) {
+      throw new PrintException(
+          PrintException.Reason.UNSUPPORTED_OPTION,
+          "LPR（lpd://）で伝えられる印刷の指定は部数だけです：" + String.join("・", unsupported)
+              + "。指定が要るときは IPP（ipp://）で送ってください");
+    }
+  }
+
+  /** 命令の行。先頭の1バイトが命令の種類（RFC 1179 の番号）で、LF で終える。 */
+  private static byte[] text(int command, String arguments) {
+    return ((char) command + arguments + "\n").getBytes(StandardCharsets.US_ASCII);
+  }
+
+  /** 送って、確認の1バイトを読む。0 以外は断られたということ。 */
+  private void exchange(PrinterSocket socket, Step step, boolean documentSent, byte[]... parts) {
+    int ack;
+    try {
+      for (byte[] part : parts) {
+        socket.write(part);
+      }
+      ack = socket.readByte(settings.responseTimeout());
+    } catch (IOException error) {
+      throw socket.failure(error, documentSent, step.label);
+    }
+    if (ack < 0) {
+      throw new PrintException(
+          PrintException.Reason.CONNECTION_LOST,
+          documentSent,
+          address.uri() + " が「" + step.label + "」の確認を返さずに接続を閉じました",
+          null);
+    }
+    if (ack != 0) {
+      throw new PrintException(
+          PrintException.Reason.REJECTED,
+          documentSent,
+          address.uri() + " が「" + step.label + "」を断りました（確認の値 " + ack + "）。" + step.hint,
+          null);
+    }
   }
 }

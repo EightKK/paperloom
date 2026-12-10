@@ -1,6 +1,17 @@
 package dev.paperloom.print;
 
-/** 骨組み。実装は後から入れる。 */
+import java.io.IOException;
+
+/**
+ * Raw（ポート 9100 に、文書のバイト列をそのまま送る）で印刷するプリンタ。JetDirect、AppSocket、ソケット印刷とも呼ばれる。
+ *
+ * <p>送ったバイト列をどう読むかは、プリンタが決める。PDF を直接印刷できる機種には PDF を、ラベルプリンタには
+ * その機種の命令（ZPL・TSPL など）を、そのまま送る。形式を伝える方法はない。
+ *
+ * <p>Raw には応答がないので、プリンタが文書を受け入れたか、印刷したかは分からない。送り終えて接続を閉じたところで
+ * 成功とする。印刷の指定（部数・両面など）も伝えられないので、指定があれば送らずに断る（IPP を使う）。
+ * ジョブの名前と利用者の名前は、送る場所がないので送らない。
+ */
 public final class RawPrinter implements NetworkPrinter {
 
   private final PrinterAddress address;
@@ -18,11 +29,50 @@ public final class RawPrinter implements NetworkPrinter {
 
   @Override
   public PrintReceipt print(PrintDocument document, PrintOptions options) {
-    throw new UnsupportedOperationException();
+    if (!options.specified().isEmpty()) {
+      throw new PrintException(
+          PrintException.Reason.UNSUPPORTED_OPTION,
+          "Raw（socket://）では印刷の指定を伝えられません：" + String.join("・", options.specified())
+              + "。指定が要るときは IPP（ipp://）で送ってください");
+    }
+    try (PrinterSocket socket = PrinterSocket.open(address, settings)) {
+      send(socket, document.data());
+      finish(socket);
+    }
+    return PrintReceipt.sent(address);
   }
 
   @Override
   public PrinterStatus status() {
-    throw new UnsupportedOperationException();
+    try (PrinterSocket socket = PrinterSocket.open(address, settings)) {
+      return PrinterStatus.reachable();
+    }
+  }
+
+  private static void send(PrinterSocket socket, byte[] data) {
+    try {
+      socket.write(data);
+    } catch (IOException error) {
+      // 書き始めているので、一部が印刷されたかもしれない。
+      throw socket.failure(error, true, "文書の送信");
+    }
+  }
+
+  /**
+   * 送り終えたことを伝えて、プリンタが閉じるのを待つ。
+   *
+   * <p>受け取っていないデータが残る接続をいきなり閉じると、OS が接続を RST（強制切断）で終わらせ、プリンタが
+   * 読み込み済みのデータを捨てることがある。そこで、先にこちらの送信だけを閉じ（半閉じ）、プリンタが読み終えて
+   * 閉じるのを待つ。
+   *
+   * <p>ここまでで全部を送り終えているので、プリンタが閉じなくても、途中で接続が切れても、成功とする。
+   */
+  private void finish(PrinterSocket socket) {
+    try {
+      socket.finishOutput();
+    } catch (IOException ignored) {
+      return;
+    }
+    socket.awaitClose(settings.closeWait());
   }
 }

@@ -1,0 +1,127 @@
+package dev.paperloom.print;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.net.SocketTimeoutException;
+import java.time.Duration;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/** 待ち時間つきの接続。送り手の都合ではなく、相手の振る舞い（黙る・閉じる・少しずつ送る）で確かめる。 */
+class PrinterSocketTest {
+
+  private static final PrintSettings FAST =
+      PrintSettings.builder().connectTimeout(Duration.ofSeconds(2)).responseTimeout(Duration.ofMillis(300)).build();
+
+  private ServerSocket server;
+  private volatile Socket accepted;
+  private volatile boolean trickling;
+
+  @BeforeEach
+  void 待ち受ける() throws IOException {
+    server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress());
+  }
+
+  @AfterEach
+  void 閉じる() throws IOException {
+    trickling = false;
+    if (accepted != null) {
+      accepted.close();
+    }
+    server.close();
+  }
+
+  private PrinterSocket open() {
+    PrinterAddress address = PrinterAddress.parse("socket://127.0.0.1:" + server.getLocalPort());
+    return PrinterSocket.open(address, FAST);
+  }
+
+  private Socket accept() throws IOException {
+    accepted = server.accept();
+    return accepted;
+  }
+
+  @Test
+  void 黙っている相手の1バイトは時間切れ() throws Exception {
+    try (PrinterSocket socket = open()) {
+      accept();
+      assertThrows(SocketTimeoutException.class, () -> socket.readByte(Duration.ofMillis(100)));
+    }
+  }
+
+  @Test
+  void 閉じた相手の1バイトは終わりとして区別できる() throws Exception {
+    try (PrinterSocket socket = open()) {
+      accept().close();
+      assertEquals(-1, socket.readByte(Duration.ofSeconds(2)));
+    }
+  }
+
+  @Test
+  void 届いた1バイトを読める() throws Exception {
+    try (PrinterSocket socket = open()) {
+      OutputStream out = accept().getOutputStream();
+      out.write(0xfe);
+      out.flush();
+      assertEquals(0xfe, socket.readByte(Duration.ofSeconds(2)));
+    }
+  }
+
+  @Test
+  void 少しずつ送り続ける相手でも_閉じるのを待つ時間は延びない() throws Exception {
+    try (PrinterSocket socket = open()) {
+      Socket peer = accept();
+      trickling = true;
+      Thread.ofPlatform().daemon().start(() -> trickle(peer));
+
+      long start = System.nanoTime();
+      boolean closed = socket.awaitClose(Duration.ofMillis(300));
+      Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
+
+      assertFalse(closed);
+      assertTrue(elapsed.compareTo(Duration.ofSeconds(2)) < 0, "期限で戻るはず：" + elapsed);
+    }
+  }
+
+  @Test
+  void 相手が閉じれば閉じるのを待つ処理はすぐ戻る() throws Exception {
+    try (PrinterSocket socket = open()) {
+      accept().close();
+      assertTrue(socket.awaitClose(Duration.ofSeconds(2)));
+    }
+  }
+
+  @Test
+  void 自分の側を閉じた後も_相手が閉じるまで読める() throws Exception {
+    try (PrinterSocket socket = open()) {
+      Socket peer = accept();
+      socket.write(new byte[] {1, 2, 3});
+      socket.finishOutput();
+      assertEquals(3, peer.getInputStream().readAllBytes().length, "相手は送信の終わりまで読めた");
+      peer.close();
+      assertTrue(socket.awaitClose(Duration.ofSeconds(2)));
+    }
+  }
+
+  private void trickle(Socket peer) {
+    try {
+      OutputStream out = peer.getOutputStream();
+      while (trickling) {
+        out.write(1);
+        out.flush();
+        Thread.sleep(10);
+      }
+    } catch (IOException | InterruptedException stopped) {
+      // テストが終わって閉じられた。
+    }
+  }
+}
