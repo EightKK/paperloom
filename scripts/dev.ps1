@@ -163,6 +163,8 @@ function Build-Backend {
     (Join-Path $Root 'pom.xml'),
     (Join-Path $Root 'packages\pdfbox\pom.xml'),
     (Join-Path $Root 'packages\pdfbox\src\main'),
+    (Join-Path $Root 'packages\print\pom.xml'),
+    (Join-Path $Root 'packages\print\src\main'),
     (Join-Path $BackendDir 'pom.xml'),
     (Join-Path $BackendDir 'src\main')
   )

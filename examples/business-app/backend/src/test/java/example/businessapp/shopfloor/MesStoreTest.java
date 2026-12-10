@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import example.businessapp.AppProperties;
 import example.businessapp.forms.FormCatalog;
 import example.businessapp.forms.PdfRenderer;
+import example.businessapp.printing.PdfSender;
+import example.businessapp.printing.Printers;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,10 +32,11 @@ class MesStoreTest {
 
   @Test
   void 実績を進めている最中に読んでも版と中身は同じ時点のもの() throws Exception {
-    AppProperties properties = new AppProperties("../forms", "data", "../../../fonts", work.toString());
+    AppProperties properties = new AppProperties("../forms", "data", "../../../fonts", work.toString(), Map.of());
     MesStore store = new MesStore(properties);
     ShopfloorController controller = new ShopfloorController(store, new MesEvents(store),
-        new ShopfloorDocuments(new FormCatalog(properties), new PdfRenderer(properties)));
+        new ShopfloorDocuments(new FormCatalog(properties), new PdfRenderer(properties)),
+        new PdfSender(new Printers(properties)));
     // 版ごとの最終更新の正解は、更新の知らせ（版と最終更新の組）から作る。
     Map<Long, String> published = new ConcurrentHashMap<>();
     published.put(0L, store.current().updatedAt());

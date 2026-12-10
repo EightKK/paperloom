@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -29,7 +30,7 @@ class PdfRendererTest {
   @TempDir Path work;
 
   private PdfRenderer renderer() {
-    return new PdfRenderer(new AppProperties("../forms", "data", fonts.toString(), work.toString()));
+    return new PdfRenderer(new AppProperties("../forms", "data", fonts.toString(), work.toString(), Map.of()));
   }
 
   /**

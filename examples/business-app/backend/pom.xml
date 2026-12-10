@@ -5,8 +5,9 @@
   <modelVersion>4.0.0</modelVersion>
 
   <!--
-    業務アプリの作例のサーバ。帳票定義（../forms）を配信し、同じ定義でサーバの PDF を作る。
-    ライブラリ（packages/pdfbox）と一緒に、リポジトリの最上位の pom.xml からビルドする。
+    業務アプリの作例のサーバ。帳票定義（../forms）を配信し、同じ定義でサーバの PDF を作り、設定したプリンタへ送る。
+    ライブラリ（PDF を作る packages/pdfbox と、プリンタへ送る packages/print）と一緒に、
+    リポジトリの最上位の pom.xml からビルドする。
   -->
   <parent>
     <groupId>org.springframework.boot</groupId>
@@ -34,6 +35,11 @@
     <dependency>
       <groupId>dev.paperloom</groupId>
       <artifactId>paperloom-pdfbox</artifactId>
+      <version>0.1.0</version>
+    </dependency>
+    <dependency>
+      <groupId>dev.paperloom</groupId>
+      <artifactId>paperloom-print</artifactId>
       <version>0.1.0</version>
     </dependency>
     <dependency>
