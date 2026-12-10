@@ -47,7 +47,7 @@ public final class IppClient {
       }
     }
     if (!IppStatus.isSuccess(response.code())) {
-      throw IppStatus.failure(response, address.uri());
+      throw IppStatus.failure(response, address.uri(), document != null);
     }
     return response;
   }

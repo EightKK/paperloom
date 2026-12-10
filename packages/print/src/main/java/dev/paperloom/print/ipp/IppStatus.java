@@ -29,9 +29,17 @@ public final class IppStatus {
   /** プリンタがその版の IPP に対応しない。古い版で送り直す合図。 */
   public static final int SERVER_ERROR_VERSION_NOT_SUPPORTED = 0x0503;
 
+  /**
+   * 機械の誤り（紙づまりなど）。直せば同じ要求が通るので、一時的に受け付けない（{@link Reason#BUSY}）とする。
+   */
+  public static final int SERVER_ERROR_DEVICE_ERROR = 0x0504;
+
   public static final int SERVER_ERROR_TEMPORARY_ERROR = 0x0505;
   public static final int SERVER_ERROR_NOT_ACCEPTING_JOBS = 0x0506;
   public static final int SERVER_ERROR_BUSY = 0x0507;
+
+  /** 文書を送っている途中で、ジョブが取り消された。ジョブはできていて、一部が印刷されたかもしれない。 */
+  public static final int SERVER_ERROR_JOB_CANCELED = 0x0508;
 
   /** ジョブが溜まりすぎていて、いまは受け取れない。溜まった分が出れば送れる。 */
   public static final int SERVER_ERROR_TOO_MANY_JOBS = 0x050B;
@@ -119,19 +127,24 @@ public final class IppStatus {
       // 指定の値に対応しない・指定どうしが両立しない は、どちらも指定を変えれば通るので同じ理由にする。
       case CLIENT_ERROR_ATTRIBUTES_OR_VALUES_NOT_SUPPORTED, CLIENT_ERROR_CONFLICTING_ATTRIBUTES ->
           Reason.UNSUPPORTED_OPTION;
-      case SERVER_ERROR_SERVICE_UNAVAILABLE, SERVER_ERROR_TEMPORARY_ERROR, SERVER_ERROR_NOT_ACCEPTING_JOBS,
-          SERVER_ERROR_BUSY, SERVER_ERROR_TOO_MANY_JOBS -> Reason.BUSY;
+      case SERVER_ERROR_SERVICE_UNAVAILABLE, SERVER_ERROR_DEVICE_ERROR, SERVER_ERROR_TEMPORARY_ERROR,
+          SERVER_ERROR_NOT_ACCEPTING_JOBS, SERVER_ERROR_BUSY, SERVER_ERROR_TOO_MANY_JOBS -> Reason.BUSY;
       default -> Reason.REJECTED;
     };
   }
 
   /**
-   * 失敗の応答を例外にする。プリンタの説明と属性の名前は、{@link PrinterText} で整えてからメッセージに書く。プリンタは要求を断ったと答えているので、文書は印刷されない（documentSent は false）。
+   * 失敗の応答を例外にする。プリンタの説明と属性の名前は、{@link PrinterText} で整えてからメッセージに書く。
+   *
+   * <p>プリンタは要求を断ったと答えているので、ふつうは文書は印刷されない（documentSent は false）。ただし文書を
+   * 送った要求（Print-Job）で、応答にジョブの番号（ジョブの属性の job-id）があるとき（ジョブはできている）と、
+   * server-error-job-canceled（送っている途中で取り消された）のときは、印刷されたかもしれないので true にする。
    *
    * @param response 失敗の番号の応答
    * @param printerUri 説明に書く送り先
+   * @param hasDocument 文書を付けて送った要求か
    */
-  public static PrintException failure(IppMessage response, String printerUri) {
+  public static PrintException failure(IppMessage response, String printerUri, boolean hasDocument) {
     int code = response.code();
     StringBuilder message = new StringBuilder("プリンタが要求を受け付けませんでした：")
         .append(keyword(code))
@@ -145,6 +158,8 @@ public final class IppStatus {
     if (!unsupported.isEmpty()) {
       message.append("。プリンタが対応していない指定：").append(String.join(", ", unsupported));
     }
-    return new PrintException(reason(code), false, message.toString(), null);
+    boolean jobCreated = response.attribute(IppTag.JOB_ATTRIBUTES, "job-id").isPresent();
+    boolean documentSent = hasDocument && (jobCreated || code == SERVER_ERROR_JOB_CANCELED);
+    return new PrintException(reason(code), documentSent, message.toString(), null);
   }
 }

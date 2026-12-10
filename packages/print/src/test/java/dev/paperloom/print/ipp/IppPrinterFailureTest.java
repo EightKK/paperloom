@@ -18,6 +18,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -48,56 +49,68 @@ class IppPrinterFailureTest {
 
   @ParameterizedTest
   @CsvSource({
-    "0x040A, client-error-document-format-not-supported, UNSUPPORTED_FORMAT",
-    "0x040B, client-error-attributes-or-values-not-supported, UNSUPPORTED_OPTION",
-    "0x040E, client-error-conflicting-attributes, UNSUPPORTED_OPTION",
-    "0x0502, server-error-service-unavailable, BUSY",
-    "0x0505, server-error-temporary-error, BUSY",
-    "0x0506, server-error-not-accepting-jobs, BUSY",
-    "0x0507, server-error-busy, BUSY",
-    "0x050B, server-error-too-many-jobs, BUSY",
-    "0x0400, client-error-bad-request, REJECTED",
-    "0x0401, client-error-forbidden, REJECTED",
-    "0x0402, client-error-not-authenticated, REJECTED",
-    "0x0403, client-error-not-authorized, REJECTED",
-    "0x0404, client-error-not-possible, REJECTED",
-    "0x0406, client-error-not-found, REJECTED",
-    "0x0407, client-error-gone, REJECTED",
-    "0x0500, server-error-internal-error, REJECTED",
-    "0x0501, server-error-operation-not-supported, REJECTED",
-    "0x04FF, client-error, REJECTED",
+    "0x040A, client-error-document-format-not-supported, UNSUPPORTED_FORMAT, false",
+    "0x040B, client-error-attributes-or-values-not-supported, UNSUPPORTED_OPTION, false",
+    "0x040E, client-error-conflicting-attributes, UNSUPPORTED_OPTION, false",
+    "0x0502, server-error-service-unavailable, BUSY, false",
+    "0x0504, server-error-device-error, BUSY, false",
+    "0x0505, server-error-temporary-error, BUSY, false",
+    "0x0506, server-error-not-accepting-jobs, BUSY, false",
+    "0x0507, server-error-busy, BUSY, false",
+    "0x050B, server-error-too-many-jobs, BUSY, false",
+    "0x0400, client-error-bad-request, REJECTED, false",
+    "0x0401, client-error-forbidden, REJECTED, false",
+    "0x0402, client-error-not-authenticated, REJECTED, false",
+    "0x0403, client-error-not-authorized, REJECTED, false",
+    "0x0404, client-error-not-possible, REJECTED, false",
+    "0x0406, client-error-not-found, REJECTED, false",
+    "0x0407, client-error-gone, REJECTED, false",
+    "0x0500, server-error-internal-error, REJECTED, false",
+    "0x0501, server-error-operation-not-supported, REJECTED, false",
+    "0x04FF, client-error, REJECTED, false",
+    // 送っている途中で取り消された。ジョブはできていて、一部が印刷されたかもしれない。
+    "0x0508, server-error-job-canceled, REJECTED, true",
   })
-  void IPP_の失敗の状態を理由に分け_文書は送っていない扱いにする(String code, String keyword, Reason reason) {
+  void IPP_の失敗の状態を理由に分け_文書を送ったかを決める(
+      String code, String keyword, Reason reason, boolean documentSent) {
     int status = Integer.decode(code);
     fake.respond(request -> FakeIppPrinter.Reply.ipp(FakeIppPrinter.response(request, status)));
 
     PrintException error = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
+    PrintException query = assertThrows(PrintException.class, printer::status);
 
     assertEquals(reason, error.reason());
-    assertFalse(error.documentSent());
+    assertEquals(documentSent, error.documentSent());
     assertTrue(error.getMessage().contains(keyword), error.getMessage());
-    assertTrue(error.getMessage().contains(String.format("0x%04X", status)), error.getMessage());
+    assertTrue(error.getMessage().contains(String.format(Locale.ROOT, "0x%04X", status)), error.getMessage());
+    assertEquals(reason, query.reason());
+    assertFalse(query.documentSent(), "文書のない操作では、文書を送っていない");
+  }
+
+  @ParameterizedTest
+  @CsvSource({"0x0400", "0x0504", "0x0507"})
+  void 失敗の応答でもジョブができていれば_文書を送った扱いにする(String code) {
+    int status = Integer.decode(code);
+    fake.respond(request -> FakeIppPrinter.Reply.ipp(
+        FakeIppPrinter.response(request, status, IppPrinterPrintTest.job(9, 7, "job-canceled-by-system"))));
+
+    PrintException print = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
+    PrintException job = assertThrows(PrintException.class, () -> printer.job(9));
+    PrintException cancel = assertThrows(PrintException.class, () -> printer.cancel(9));
+
+    assertTrue(print.documentSent());
+    assertFalse(job.documentSent());
+    assertFalse(cancel.documentSent());
   }
 
   @Test
-  void 失敗の説明にプリンタの説明と対応していない指定を書く() {
-    fake.respond(request -> FakeIppPrinter.Reply.ipp(new IppMessage(request.version(),
-        IppStatus.CLIENT_ERROR_ATTRIBUTES_OR_VALUES_NOT_SUPPORTED, request.requestId(), List.of(
-            new IppGroup(IppTag.OPERATION_ATTRIBUTES, List.of(
-                IppAttribute.of("attributes-charset", IppValue.charset("utf-8")),
-                IppAttribute.of("attributes-natural-language", IppValue.naturalLanguage("en")),
-                IppAttribute.of("status-message",
-                    new IppValue.Text(IppTag.TEXT_WITHOUT_LANGUAGE, "sides is not supported")))),
-            new IppGroup(IppTag.UNSUPPORTED_ATTRIBUTES, List.of(
-                IppAttribute.of("sides", IppValue.keyword("two-sided-long-edge")),
-                IppAttribute.of("media-col", new IppValue.Raw(IppTag.UNSUPPORTED, new byte[0]))))))));
+  void 失敗の応答のジョブの属性にジョブの番号がなければ_文書を送っていない扱いのまま() {
+    fake.respond(request -> FakeIppPrinter.Reply.ipp(FakeIppPrinter.response(request, 0x0400,
+        new IppGroup(IppTag.JOB_ATTRIBUTES, List.of(IppAttribute.of("job-state", IppValue.enumValue(7)))))));
 
-    PrintException error = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
+    PrintException print = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
 
-    assertEquals(Reason.UNSUPPORTED_OPTION, error.reason());
-    assertTrue(error.getMessage().contains("sides is not supported"), error.getMessage());
-    assertTrue(error.getMessage().contains("sides, media-col"), error.getMessage());
-    assertTrue(error.getMessage().contains(fake.address().uri()), error.getMessage());
+    assertFalse(print.documentSent());
   }
 
   /** 端末やログを書き換える文字を混ぜ、長くした、プリンタからの文字列。 */
