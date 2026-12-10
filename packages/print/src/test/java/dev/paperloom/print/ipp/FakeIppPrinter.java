@@ -3,6 +3,8 @@ package dev.paperloom.print.ipp;
 import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import com.sun.net.httpserver.HttpsConfigurator;
+import com.sun.net.httpserver.HttpsServer;
 import dev.paperloom.print.PrinterAddress;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -17,6 +19,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Function;
+import javax.net.ssl.SSLContext;
 
 /**
  * テスト用の IPP のプリンタ。ループバックの空いたポートで HTTP を受け、受け取った要求を記録して、決めた応答を返す。
@@ -66,20 +69,36 @@ final class FakeIppPrinter implements AutoCloseable {
   private final CountDownLatch release = new CountDownLatch(1);
   private volatile Function<IppMessage, Reply> responder = request -> Reply.ipp(success(request));
 
-  private FakeIppPrinter() throws IOException {
-    server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+  private FakeIppPrinter(HttpServer server) {
+    this.server = server;
     server.createContext("/", this::handle);
     server.setExecutor(executor);
     server.start();
   }
 
   static FakeIppPrinter start() throws IOException {
-    return new FakeIppPrinter();
+    return new FakeIppPrinter(HttpServer.create(loopback(), 0));
   }
 
-  /** このプリンタの送り先（パスは /ipp/print）。 */
+  /**
+   * HTTPS で受けるプリンタ（ipps）。
+   *
+   * @param tls プリンタの証明書と鍵を持つ SSLContext
+   */
+  static FakeIppPrinter startHttps(SSLContext tls) throws IOException {
+    HttpsServer server = HttpsServer.create(loopback(), 0);
+    server.setHttpsConfigurator(new HttpsConfigurator(tls));
+    return new FakeIppPrinter(server);
+  }
+
+  private static InetSocketAddress loopback() {
+    return new InetSocketAddress(InetAddress.getLoopbackAddress(), 0);
+  }
+
+  /** このプリンタの送り先（パスは /ipp/print。HTTPS で受けるなら ipps）。 */
   PrinterAddress address() {
-    return PrinterAddress.parse("ipp://127.0.0.1:" + server.getAddress().getPort() + "/ipp/print");
+    String scheme = server instanceof HttpsServer ? "ipps" : "ipp";
+    return PrinterAddress.parse(scheme + "://127.0.0.1:" + server.getAddress().getPort() + "/ipp/print");
   }
 
   /** 要求ごとの応答を決める。 */
