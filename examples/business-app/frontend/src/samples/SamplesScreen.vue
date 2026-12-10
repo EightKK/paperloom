@@ -19,6 +19,7 @@ import {
   loadForm,
   type LoadedForm,
 } from '../forms-source.js';
+import { IS_STATIC_SITE } from '../screen.js';
 import { useLatestLoad } from '../use-latest-load.js';
 import { labelSkipOf } from './label-skip.js';
 import SampleSelector from './SampleSelector.vue';
@@ -61,6 +62,8 @@ const labelSkip = computed(() => labelSkipOf(labelSkipInput.value, definition.va
 const isLabelSheet = computed(() => definition.value?.pagination.mode === 'labelSheet');
 /** ファイルを直接指定して開いたか（一覧を使わない。サーバの PDF は作れない）。 */
 const isDirect = ref(false);
+/** サーバの PDF の操作（サーバで PDF・並べて見比べる）を出すか。公開用の見本ではサーバがないので出さない。 */
+const showsServerActions = computed(() => !isDirect.value && !IS_STATIC_SITE);
 /** ブラウザの描画と、サーバの PDF を並べて見比べるか。 */
 const compares = ref(new URLSearchParams(location.search).get('compare') === '1');
 const canServerPdf = computed(() => props.server?.pdf === true && !isDirect.value);
@@ -183,7 +186,7 @@ onMounted(async () => {
           ブラウザで印刷・PDF保存
         </button>
         <a
-          v-if="!isDirect"
+          v-if="showsServerActions"
           class="button"
           :class="{ 'button--disabled': !canServerPdf || !serverPdfUrl }"
           :href="canServerPdf ? serverPdfUrl : undefined"
@@ -227,7 +230,7 @@ onMounted(async () => {
             </div>
           </div>
         </div>
-        <label v-if="!isDirect" class="toggle">
+        <label v-if="showsServerActions" class="toggle">
           <input v-model="compares" type="checkbox" :disabled="!canServerPdf" />
           並べて見比べる（左：ブラウザ、右：サーバの PDF）
         </label>

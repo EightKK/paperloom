@@ -16,7 +16,22 @@ export const SCREENS: readonly { readonly id: Screen; readonly title: string }[]
   { id: 'shopfloor', title: '製造現場' },
 ];
 
-export function screenOf(search: string): Screen {
+/**
+ * 公開用の見本（GitHub Pages など、サーバのない静的な置き場）として作ったか。
+ * `vite build --mode pages` で作ったときだけ真になる。サーバが要る画面と操作を出さないために使う。
+ */
+export const IS_STATIC_SITE: boolean = import.meta.env.MODE === 'pages';
+
+/** 画面の切り替えに出す画面。静的な置き場では、サーバがなくても使える帳票の見本だけにする。 */
+export function screensFor(
+  staticSite: boolean,
+): readonly { readonly id: Screen; readonly title: string }[] {
+  return staticSite ? SCREENS.filter((entry) => entry.id === 'samples') : SCREENS;
+}
+
+/** URL の screen から画面を決める。静的な置き場では、サーバが要る画面を指定されても帳票の見本にする。 */
+export function screenOf(search: string, staticSite = false): Screen {
+  if (staticSite) return 'samples';
   const value = new URLSearchParams(search).get('screen');
   return value === 'labels' || value === 'shopfloor' ? value : 'samples';
 }

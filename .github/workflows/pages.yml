@@ -1,0 +1,54 @@
+# 作例の「帳票の見本」の画面を、サーバのない公開用の見本（vite build --mode pages）として GitHub Pages に置く。
+# 帳票の一覧（examples/business-app/forms）も画面と一緒に写すので、一覧に帳票を足すとそのまま公開される。
+# 公開には、リポジトリの Settings → Pages で Source を「GitHub Actions」にしておく必要がある。
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'examples/business-app/frontend/**'
+      - 'examples/business-app/forms/**'
+      - 'packages/core/**'
+      - 'packages/vue/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 公開は1つずつ行う。途中の公開を取り消すと Pages が中途半端な状態になることがあるため、取り消さずに待つ。
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w paperloom-example-business-app -- --mode pages
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: examples/business-app/frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

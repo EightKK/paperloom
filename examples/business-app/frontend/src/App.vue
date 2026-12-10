@@ -4,7 +4,7 @@ import { getJson, messageOf } from './api/http.js';
 import type { ServerStatus } from './api/types.js';
 import LabelsScreen from './labels/LabelsScreen.vue';
 import SamplesScreen from './samples/SamplesScreen.vue';
-import { SCREENS, screenOf, screenUrl } from './screen.js';
+import { IS_STATIC_SITE, screenOf, screensFor, screenUrl } from './screen.js';
 import MonitorView from './shopfloor/MonitorView.vue';
 import { parseRoute } from './shopfloor/route.js';
 import ShopfloorScreen from './shopfloor/ShopfloorScreen.vue';
@@ -13,8 +13,10 @@ import ShopfloorScreen from './shopfloor/ShopfloorScreen.vue';
  * 業務アプリの作例。すべての画面が、同じ帳票の置き場（forms）の帳票定義を使う。
  * 画面の表示とブラウザの印刷は @paperloom/vue、サーバの PDF は Java（packages/pdfbox）が描く。
  * 帳票の見本は、サーバが動いていなくても画面とブラウザの印刷だけで使える。
+ * 公開用の見本（IS_STATIC_SITE）ではサーバがないと決まっているので、サーバに問い合わせず、帳票の見本だけを出す。
  */
-const screen = screenOf(location.search);
+const screens = screensFor(IS_STATIC_SITE);
+const screen = screenOf(location.search, IS_STATIC_SITE);
 const shopfloorRoute = parseRoute(location.search);
 const isMonitor = screen === 'shopfloor' && shopfloorRoute.view === 'monitor';
 
@@ -22,6 +24,7 @@ const server = shallowRef<ServerStatus>();
 const serverError = ref('');
 
 onMounted(async () => {
+  if (IS_STATIC_SITE) return;
   try {
     server.value = await getJson<ServerStatus>('api/status');
   } catch (error) {
@@ -38,9 +41,9 @@ onMounted(async () => {
         <strong>Paperloom</strong>
         <span>業務アプリの作例</span>
       </div>
-      <nav class="app-nav" aria-label="画面">
+      <nav v-if="screens.length > 1" class="app-nav" aria-label="画面">
         <a
-          v-for="entry in SCREENS"
+          v-for="entry in screens"
           :key="entry.id"
           :href="screenUrl(entry.id)"
           :aria-current="entry.id === screen ? 'page' : undefined"
@@ -48,6 +51,14 @@ onMounted(async () => {
         >
       </nav>
       <span
+        v-if="IS_STATIC_SITE"
+        class="server-status"
+        title="サーバを使わず、ブラウザだけで描画と印刷をする公開用の見本"
+      >
+        公開用の見本（ブラウザで描画・印刷）
+      </span>
+      <span
+        v-else
         class="server-status"
         :class="{
           'server-status--ok': server?.pdf,

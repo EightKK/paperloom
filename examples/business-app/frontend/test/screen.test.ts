@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { screenOf, screenUrl } from '../src/screen.js';
+import { SCREENS, screenOf, screensFor, screenUrl } from '../src/screen.js';
 import { parseRoute, routeToSearch } from '../src/shopfloor/route.js';
 
 describe('画面の指定', () => {
@@ -9,6 +9,13 @@ describe('画面の指定', () => {
     expect(screenOf('?form=itemLabel&version=1&dataset=batch')).toBe('samples');
     expect(screenOf('?screen=unknown')).toBe('samples');
     expect(screenOf(screenUrl('labels'))).toBe('labels');
+  });
+
+  it('静的な置き場では、サーバが要る画面を出さず、指定されても帳票の見本にする', () => {
+    expect(screensFor(true).map((entry) => entry.id)).toEqual(['samples']);
+    expect(screensFor(false)).toBe(SCREENS);
+    expect(screenOf('?screen=labels', true)).toBe('samples');
+    expect(screenOf('?screen=shopfloor&view=monitor', true)).toBe('samples');
   });
 
   it('製造現場のモニタの指定を URL にして、読み戻せる', () => {

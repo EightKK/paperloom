@@ -103,6 +103,18 @@ cd examples/business-app/backend
 java -jar target/business-app-backend-0.1.0.jar
 ```
 
+### 公開用の見本（GitHub Pages）
+
+帳票の見本の画面は、サーバなしの静的なファイルとして公開できます。`--mode pages` でビルドすると、サーバが要る画面（得意先ラベル・製造現場）と操作（サーバで PDF・並べて見比べる・プリンタへ送る）を出さず、サーバへの問い合わせもしません。
+
+```sh
+npm run build -w paperloom-example-business-app -- --mode pages
+```
+
+- `frontend/dist` をそのまま静的な置き場に置けます（相対パスで出力し、帳票の置き場も `dist/forms` に写すため）。
+- main への push（画面・帳票の置き場・ライブラリの変更）と手動実行で、`.github/workflows/pages.yml` がこのビルドを GitHub Pages に公開します。
+- 初めて公開するときは、リポジトリの Settings → Pages で Source を「GitHub Actions」にします。
+
 サーバの設定（`backend/src/main/resources/application.properties`）の主なものは次のとおりです。相対パスは `backend` のフォルダからです。
 
 | 設定                                         | 既定                                                  | 内容                                                                                                                                        |

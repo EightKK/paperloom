@@ -130,7 +130,7 @@ function showIssues(issues: Issue[]): void {
 
 上のすべての帳票と得意先別ラベルは、定義・試し刷りのデータ・見本の画像を [`samples`](samples/README.md) にまとめています。取り出して自分のアプリで使うときは、こちらから始めてください。
 
-帳票の見本だけなら、サーバなしで `npm run dev -w paperloom-example-business-app` で開けます。
+帳票の見本だけなら、サーバなしで `npm run dev -w paperloom-example-business-app` で開けます。公開用の見本（[https://eightkk.github.io/paperloom/](https://eightkk.github.io/paperloom/)）でも、ブラウザだけで帳票を描いて印刷できます。
 
 ## はじめ方
 
