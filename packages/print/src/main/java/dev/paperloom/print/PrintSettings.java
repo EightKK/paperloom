@@ -26,6 +26,13 @@ public final class PrintSettings {
   /** Raw で送り終えた後、プリンタが接続を閉じるのを待つ時間。閉じない機種で印刷のたびに長く待たないようにする。 */
   private static final Duration DEFAULT_CLOSE_WAIT = Duration.ofSeconds(5);
 
+  /**
+   * 待ち時間の上限（約 10 年）。これより長い時間は、この長さとして扱う。待ち時間は期限の計算（ナノ秒）や HTTP
+   * クライアントに渡すので、{@code ChronoUnit.FOREVER} のような長すぎる値では桁があふれる。「事実上待ち続ける」
+   * という意味はこの長さで変わらないので、断らずに切り詰める。
+   */
+  static final Duration MAX_TIMEOUT = Duration.ofDays(3650);
+
   /** 既定の設定。 */
   public static final PrintSettings DEFAULT = builder().build();
 
@@ -75,7 +82,7 @@ public final class PrintSettings {
 
     private Builder() {}
 
-    /** 接続できるまで待つ時間。既定は 5 秒。 */
+    /** 接続できるまで待つ時間。既定は 5 秒。約 10 年より長い時間は約 10 年として扱う（ほかの待ち時間も同じ）。 */
     public Builder connectTimeout(Duration timeout) {
       this.connectTimeout = positive(timeout, "connectTimeout");
       return this;
@@ -115,11 +122,12 @@ public final class PrintSettings {
       return new PrintSettings(this);
     }
 
+    /** 0 より長い時間か確かめ、上限（{@link #MAX_TIMEOUT}）より長ければ上限にする。 */
     private static Duration positive(Duration duration, String name) {
       if (duration == null || duration.isZero() || duration.isNegative()) {
         throw new IllegalArgumentException(name + " は 0 より長い時間にしてください：" + duration);
       }
-      return duration;
+      return duration.compareTo(MAX_TIMEOUT) > 0 ? MAX_TIMEOUT : duration;
     }
   }
 }

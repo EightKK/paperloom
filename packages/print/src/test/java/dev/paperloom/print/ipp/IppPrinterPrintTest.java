@@ -18,6 +18,7 @@ import java.net.ProxySelector;
 import java.net.SocketAddress;
 import java.net.URI;
 import java.time.Duration;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
@@ -25,6 +26,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** IppPrinter.print：テスト用のプリンタに届く要求と、応答から作る記録。 */
 class IppPrinterPrintTest {
@@ -221,6 +224,27 @@ class IppPrinterPrintTest {
     for (int index = 0; index < ids.size(); index++) {
       assertTrue(ids.get(index) > (index == 0 ? 0 : ids.get(index - 1)), "要求の番号は正で増える：" + ids);
     }
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"connectTimeout", "responseTimeout", "closeWait"})
+  void とても長い待ち時間でも送れて状態を問い合わせられる(String setting) {
+    Duration forever = ChronoUnit.FOREVER.getDuration();
+    PrintSettings.Builder builder = PrintSettings.builder()
+        .connectTimeout(Duration.ofSeconds(10))
+        .responseTimeout(Duration.ofSeconds(5));
+    PrintSettings settings = switch (setting) {
+      case "connectTimeout" -> builder.connectTimeout(forever).build();
+      case "responseTimeout" -> builder.responseTimeout(forever).build();
+      default -> builder.closeWait(forever).build();
+    };
+    IppPrinter patient = new IppPrinter(fake.address(), settings);
+
+    PrintReceipt receipt = patient.print(PDF);
+    patient.status();
+
+    assertEquals(42, receipt.job().orElseThrow().id());
+    assertEquals(2, fake.received().size());
   }
 
   @Test

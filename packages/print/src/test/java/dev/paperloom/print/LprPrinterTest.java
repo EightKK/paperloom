@@ -15,6 +15,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** LPR（lpd://）の送信。RFC 1179 に従う偽のサーバ（127.0.0.1）で、送った命令とファイルを確かめる。 */
 class LprPrinterTest {
@@ -250,6 +252,18 @@ class LprPrinterTest {
     server.awaitFinished();
 
     assertEquals(printer.address(), receipt.printer());
+    assertArrayEquals(DATA, server.data());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"connectTimeout", "responseTimeout", "closeWait"})
+  void とても長い待ち時間でも送れる(String setting) throws Exception {
+    server = new FakeLpdServer();
+    NetworkPrinter printer = NetworkPrinter.of(server.uri("queue1"), RawPrinterTest.foreverSettings(setting));
+
+    printer.print(PrintDocument.of(DATA, PrintDocument.FORMAT_RAW));
+    server.awaitFinished();
+
     assertArrayEquals(DATA, server.data());
   }
 

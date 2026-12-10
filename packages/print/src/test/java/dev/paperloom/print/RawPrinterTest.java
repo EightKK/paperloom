@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.time.temporal.ChronoUnit;
 import java.util.Random;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -171,6 +172,46 @@ class RawPrinterTest {
 
     assertEquals(PrintException.Reason.CONNECTION_LOST, error.reason());
     assertTrue(error.documentSent());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"connectTimeout", "responseTimeout", "closeWait"})
+  void とても長い待ち時間でも送れる(String setting) throws Exception {
+    NetworkPrinter printer = printerOf(new FakeRawPrinter(FakeRawPrinter.Behavior.RECEIVE_AND_CLOSE));
+    PrintSettings forever = foreverSettings(setting);
+    byte[] data = randomBytes(1000);
+
+    NetworkPrinter.of(printer.address().uri(), forever).print(PrintDocument.of(data, PrintDocument.FORMAT_RAW));
+
+    assertArrayEquals(data, fake.awaitReceived());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"connectTimeout", "responseTimeout", "closeWait"})
+  void とても長い待ち時間でも_接続できなければ到達できない(String setting) throws Exception {
+    try (ClosedPort closed = new ClosedPort()) {
+      NetworkPrinter printer = NetworkPrinter.of("socket://127.0.0.1:" + closed.port(), foreverSettings(setting));
+
+      PrintException error = assertThrows(PrintException.class, printer::status);
+
+      assertEquals(PrintException.Reason.UNREACHABLE, error.reason());
+      assertFalse(error.getCause() instanceof ArithmeticException, String.valueOf(error.getCause()));
+    }
+  }
+
+  /** 1つの待ち時間だけを、Duration で表せる最も長い時間にした設定。 */
+  static PrintSettings foreverSettings(String setting) {
+    Duration forever = ChronoUnit.FOREVER.getDuration();
+    PrintSettings.Builder builder = PrintSettings.builder()
+        .connectTimeout(Duration.ofSeconds(10))
+        .responseTimeout(Duration.ofSeconds(5))
+        .closeWait(Duration.ofSeconds(5));
+    return switch (setting) {
+      case "connectTimeout" -> builder.connectTimeout(forever).build();
+      case "responseTimeout" -> builder.responseTimeout(forever).build();
+      case "closeWait" -> builder.closeWait(forever).build();
+      default -> throw new IllegalArgumentException(setting);
+    };
   }
 
   @Test
