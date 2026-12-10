@@ -88,7 +88,7 @@ Java の描画は、同じ形式の規則を Java で実装したものです（
 
 1. 利用側のアプリが、プリンタの URI をマスタや設定に持つ（`ipp://192.168.1.20/ipp/print` など）。帳票定義や印字データからは決めない。
 2. `PaperloomPdf` で PDF を作る。誤った印刷物を出してはいけない発行では、`strict(true)` で描く。
-3. `NetworkPrinter.of(URI)` に `PrintDocument.pdf(PDF)` と印刷の指定（`PrintOptions`：部数・両面・用紙・給紙口など）を渡して送る。
+3. `NetworkPrinter.of(URI)` でプリンタを用意し、その `print` に `PrintDocument.pdf(PDF)` と印刷の指定（`PrintOptions`：部数・両面・用紙・給紙口など）を渡して送る。
 4. 送れなかったときは `PrintException` が届く。理由を見て、送り直すか利用者に知らせるかを決める。文書を送り始めた後の失敗は、印刷されたかもしれないものとして扱う。
 
 | 送り方 | URI                         | 向くプリンタ                                           |
