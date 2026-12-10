@@ -31,7 +31,7 @@ final class LprControlFile {
    * @param userName 利用者の名前
    * @param jobName ジョブの名前
    * @param copies 部数
-   * @param dataFileName データファイルの名前（{@code dfA123paperloom}）
+   * @param dataFileName データファイルの名前（{@code dfA123paperloom-x1y2z3}）
    */
   static byte[] build(String host, String userName, String jobName, int copies, String dataFileName) {
     StringBuilder lines = new StringBuilder();

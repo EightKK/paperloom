@@ -26,8 +26,11 @@ class LprPrinterTest {
 
   private static final byte[] DATA = "%PDF-1.7 データ".getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
-  private static final Pattern DATA_HEADER = Pattern.compile("\u0003(\\d+) (dfA\\d{3}paperloom)");
-  private static final Pattern CONTROL_HEADER = Pattern.compile("\u0002(\\d+) (cfA\\d{3}paperloom)");
+  /** 送り元のホスト名。プロセスごとに乱数の6文字を付ける（ほかのプロセスとファイル名が重ならないように）。 */
+  private static final String HOST = "paperloom-[0-9a-z]{6}";
+
+  private static final Pattern DATA_HEADER = Pattern.compile("\u0003([0-9]+) (dfA([0-9]{3})(" + HOST + "))");
+  private static final Pattern CONTROL_HEADER = Pattern.compile("\u0002([0-9]+) (cfA([0-9]{3})(" + HOST + "))");
 
   private FakeLpdServer server;
 
@@ -62,14 +65,33 @@ class LprPrinterTest {
     assertTrue(control.matches(), server.controlHeader());
     Matcher data = DATA_HEADER.matcher(server.dataHeader());
     assertTrue(data.matches(), server.dataHeader());
-    String number = control.group(2).substring(3, 6);
+    String number = control.group(3);
+    String host = control.group(4);
     String dataName = data.group(2);
-    assertEquals("dfA" + number + "paperloom", dataName);
+    assertEquals("dfA" + number + host, dataName);
     assertEquals(Integer.parseInt(control.group(1)), server.controlFile().length());
     assertEquals(DATA.length, Integer.parseInt(data.group(1)));
     assertEquals(
-        "Hpaperloom\nPtanaka\nJ??? D-1\nl" + dataName + "\nU" + dataName + "\nN??? D-1\n", server.controlFile());
+        "H" + host + "\nPtanaka\nJ??? D-1\nl" + dataName + "\nU" + dataName + "\nN??? D-1\n", server.controlFile());
     assertArrayEquals(DATA, server.data());
+  }
+
+  @Test
+  void ファイル名のホストは_H_の行と同じで_プロセスごとの乱数を含む() throws Exception {
+    NetworkPrinter printer = printerOf(new FakeLpdServer());
+
+    printer.print(PrintDocument.of(DATA, PrintDocument.FORMAT_RAW));
+    server.awaitFinished();
+
+    Matcher control = CONTROL_HEADER.matcher(server.controlHeader());
+    Matcher data = DATA_HEADER.matcher(server.dataHeader());
+    assertTrue(control.matches(), server.controlHeader());
+    assertTrue(data.matches(), server.dataHeader());
+    String host = control.group(4);
+    assertEquals(host, data.group(4));
+    assertTrue(server.controlFile().startsWith("H" + host + "\n"), server.controlFile());
+    // RFC 1179 の H の行のホスト名は 31 文字まで。
+    assertTrue(host.length() <= 31, host);
   }
 
   @Test

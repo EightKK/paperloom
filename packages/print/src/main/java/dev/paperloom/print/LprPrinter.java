@@ -2,6 +2,7 @@ package dev.paperloom.print;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -16,11 +17,20 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class LprPrinter implements NetworkPrinter {
 
+  /** ホスト名に付ける乱数の文字数と、その文字の種類（36 進の1桁）。 */
+  private static final int HOST_TOKEN_LENGTH = 6;
+
+  private static final int HOST_TOKEN_RADIX = 36;
+
   /**
-   * 送り元のホスト名。{@code InetAddress.getLocalHost()} は遅いことも失敗することもあり、サーバの名前を
-   * プリンタへ漏らしてしまう。プリンタは表示に使うだけなので、固定の値にする。
+   * 送り元のホスト名（H の行と、制御ファイル・データファイルの名前の後ろ）。{@code InetAddress.getLocalHost()} は
+   * 遅いことも失敗することもあり、サーバの名前をプリンタへ漏らしてしまうので使わない。
+   *
+   * <p>LPD はファイル名（{@code cfA} + 3桁の番号 + ホスト名）でジョブを見分けるので、固定の値にすると、同じプリンタへ
+   * 送るほかのプロセス（別のアプリのインスタンスやコマンドライン）とファイル名が重なり、ジョブを上書きしたり
+   * 断られたりする。そこで、プロセスごとに乱数の6文字（英小文字と数字）を付ける。RFC 1179 の上限（31 文字）に収まる。
    */
-  private static final String HOST = "paperloom";
+  private static final String HOST = "paperloom-" + randomToken();
 
   /** ジョブの番号の桁数（3桁。RFC 1179 がファイル名に 3 桁の番号を付けるため）。 */
   private static final int JOB_NUMBER_LIMIT = 1000;
@@ -58,6 +68,16 @@ public final class LprPrinter implements NetworkPrinter {
   public LprPrinter(PrinterAddress address, PrintSettings settings) {
     this.address = address;
     this.settings = settings;
+  }
+
+  /** 36 進の乱数を、0 で埋めて決まった桁数にする。ほかのプロセスと重なりにくいよう、SecureRandom で作る。 */
+  private static String randomToken() {
+    long bound = 1;
+    for (int digit = 0; digit < HOST_TOKEN_LENGTH; digit++) {
+      bound *= HOST_TOKEN_RADIX;
+    }
+    String token = Long.toString(new SecureRandom().nextLong(bound), HOST_TOKEN_RADIX);
+    return "0".repeat(HOST_TOKEN_LENGTH - token.length()) + token;
   }
 
   @Override
