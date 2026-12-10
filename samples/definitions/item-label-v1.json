@@ -1,0 +1,167 @@
+{
+  "$schema": "../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "itemLabel",
+  "version": 1,
+  "title": "現品票",
+  "description": "70×40mm のラベル。白黒の最小構成。",
+  "paper": { "widthMm": 70, "heightMm": 40, "marginMm": 0 },
+  "pagination": { "mode": "single" },
+  "inputs": {
+    "values": {
+      "itemCode": { "type": "string", "label": "品目コード", "required": true },
+      "itemName": { "type": "string", "label": "品名", "required": true },
+      "tagNumber": { "type": "string", "label": "現品票番号", "required": true },
+      "lotNumber": { "type": "string", "label": "製造ロット" },
+      "quantity": { "type": "number", "label": "数量", "required": true },
+      "processName": { "type": "string", "label": "工程" },
+      "issueDate": { "type": "date", "label": "発行日" }
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "text",
+        "text": "現品票",
+        "xMm": 3.5,
+        "yMm": 2,
+        "widthMm": 30,
+        "heightMm": 6,
+        "fontPt": 12,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      { "type": "line", "xMm": 3.5, "yMm": 8.6, "toXMm": 66.5, "toYMm": 8.6, "thicknessMm": 0.3 },
+      {
+        "type": "text",
+        "text": "品目",
+        "xMm": 3.5,
+        "yMm": 10.5,
+        "widthMm": 11,
+        "heightMm": 4,
+        "fontPt": 6,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "itemCode",
+        "xMm": 17,
+        "yMm": 10,
+        "widthMm": 49.5,
+        "heightMm": 5,
+        "fontPt": 11,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "itemName",
+        "xMm": 17,
+        "yMm": 15,
+        "widthMm": 49.5,
+        "heightMm": 4,
+        "fontPt": 7.5,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "現品票番号",
+        "xMm": 3.5,
+        "yMm": 19.6,
+        "widthMm": 11,
+        "heightMm": 4,
+        "fontPt": 6,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "tagNumber",
+        "xMm": 17,
+        "yMm": 19.4,
+        "widthMm": 49.5,
+        "heightMm": 4.4,
+        "fontPt": 8.8,
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "ロット",
+        "xMm": 3.5,
+        "yMm": 24.1,
+        "widthMm": 11,
+        "heightMm": 4,
+        "fontPt": 6,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "lotNumber",
+        "xMm": 17,
+        "yMm": 24,
+        "widthMm": 49.5,
+        "heightMm": 4.4,
+        "fontPt": 8.5,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "数量",
+        "xMm": 3.5,
+        "yMm": 28.6,
+        "widthMm": 11,
+        "heightMm": 4,
+        "fontPt": 6,
+        "align": "distribute",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "quantity",
+        "format": { "type": "number" },
+        "suffix": " 個",
+        "xMm": 17,
+        "yMm": 28.4,
+        "widthMm": 49.5,
+        "heightMm": 4.4,
+        "fontPt": 9,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      { "type": "line", "xMm": 15.5, "yMm": 10, "toXMm": 15.5, "toYMm": 32.6, "thicknessMm": 0.15 },
+      { "type": "line", "xMm": 3.5, "yMm": 33.2, "toXMm": 66.5, "toYMm": 33.2, "thicknessMm": 0.2 },
+      {
+        "type": "text",
+        "field": "processName",
+        "xMm": 3.5,
+        "yMm": 34.2,
+        "widthMm": 31,
+        "heightMm": 4,
+        "fontPt": 7,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "issueDate",
+        "format": { "type": "date", "pattern": "yyyy/MM/dd" },
+        "prefix": "発行 ",
+        "xMm": 35,
+        "yMm": 34.2,
+        "widthMm": 31.5,
+        "heightMm": 4,
+        "fontPt": 7,
+        "align": "right",
+        "verticalAlign": "middle"
+      }
+    ]
+  }
+}

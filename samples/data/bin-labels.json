@@ -1,0 +1,42 @@
+[
+  {
+    "values": {
+      "location": "A-03-12",
+      "itemCode": "RES-1005-10K",
+      "itemName": "チップ抵抗 1005 10kΩ ±1% 1/16W",
+      "packQuantity": 5000,
+      "reorderPoint": 10000,
+      "janShort": "49123456"
+    }
+  },
+  {
+    "values": {
+      "location": "A-03-13",
+      "itemCode": "CAP-1608-1U",
+      "itemName": "積層セラミックコンデンサ 1608 1µF 25V X7R",
+      "packQuantity": 4000,
+      "reorderPoint": 8000,
+      "janShort": "49123463"
+    }
+  },
+  {
+    "values": {
+      "location": "B-11-02",
+      "itemCode": "TRM-BLK-5P",
+      "itemName": "端子台 5極 5.08mm ピッチ 緑",
+      "packQuantity": 50,
+      "reorderPoint": 100,
+      "janShort": "49123470"
+    }
+  },
+  {
+    "values": {
+      "location": "C-01-07",
+      "itemCode": "IC-LDO-3V3",
+      "itemName": "LDO レギュレータ 3.3V 500mA SOT-223",
+      "packQuantity": 800,
+      "reorderPoint": 1600,
+      "janShort": "49123487"
+    }
+  }
+]

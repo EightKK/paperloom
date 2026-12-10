@@ -128,6 +128,8 @@ function showIssues(issues: Issue[]): void {
 | 製造現場（英文）：Kanban Cards            | A4 8面のラベル用紙、種類ごとの帯の色、map の書式で選ぶ見出し、縦書きの番地、臨時かんばんの透かし               |
 | 製造現場（英文）：Shift Production Report | A4 横・固定行数、頁計・繰越と直の合計、休憩の行を件数から外す、条件で色を変える行と KPI、DRAFT の透かし        |
 
+上のすべての帳票と得意先別ラベルは、定義・試し刷りのデータ・見本の画像を [`samples`](samples/README.md) にまとめています。取り出して自分のアプリで使うときは、こちらから始めてください。
+
 帳票の見本だけなら、サーバなしで `npm run dev -w paperloom-example-business-app` で開けます。
 
 ## はじめ方
@@ -187,6 +189,7 @@ Windows では、リポジトリの最上位の `dev-start.cmd` と `dev-stop.cm
 | [Java のライブラリ](packages/pdfbox/README.md)       | Java（PDFBox）で PDF を作るときの使い方、指定、確認                                                       |
 | [プリンタへ送るライブラリ](packages/print/README.md) | ネットワークのプリンタ・複合機へ直接送るときの使い方、指定、失敗の扱い                                    |
 | [業務アプリの作例](examples/business-app/README.md)  | 画面とサーバで帳票定義を共有する作り方、API、動かし方                                                     |
+| [帳票のサンプル](samples/README.md)                  | すべての帳票定義と試し刷りのデータ、見本の画像                                                            |
 | [帳票定義の書き方](docs/definition-format.md)        | 帳票定義の考え方と書き方。AIに渡す文書                                                                    |
 | [帳票定義の項目一覧](docs/definition-reference.md)   | すべての項目の説明（スキーマから生成）                                                                    |
 | [設計判断の記録](docs/adr)                           | ブラウザへの印刷の委任、zod を唯一の定義にすること、汎用部品の木構造、Java の描画、プリンタへ直接送ること |

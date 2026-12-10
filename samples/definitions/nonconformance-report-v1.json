@@ -1,0 +1,635 @@
+{
+  "$schema": "../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "nonconformanceReport",
+  "version": 1,
+  "title": "不適合報告書",
+  "description": "A4 縦の不適合報告書。写真（全体・拡大）と承認欄の印影を、印字データの値（画像の相対パス）で選ぶ（image の field）。拡大写真がなければ「写真なし」、長い文は折り返してから縮める（fit: wrapShrink）、承認の印影が空なら「未承認」の透かしを出す。",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 12
+  },
+  "pagination": {
+    "mode": "single"
+  },
+  "formats": {
+    "date": {
+      "type": "date",
+      "pattern": "yyyy/MM/dd"
+    }
+  },
+  "watermark": {
+    "text": "未承認",
+    "when": {
+      "field": "approverStamp",
+      "isEmpty": true
+    }
+  },
+  "inputs": {
+    "values": {
+      "reportNo": {
+        "type": "string",
+        "label": "報告番号",
+        "required": true
+      },
+      "reportedOn": {
+        "type": "date",
+        "label": "報告日",
+        "required": true
+      },
+      "orderNo": {
+        "type": "string",
+        "label": "製造指図番号",
+        "required": true
+      },
+      "itemCode": {
+        "type": "string",
+        "label": "品番",
+        "required": true
+      },
+      "itemName": {
+        "type": "string",
+        "label": "品名"
+      },
+      "lotNo": {
+        "type": "string",
+        "label": "ロット"
+      },
+      "foundAt": {
+        "type": "string",
+        "label": "発見工程"
+      },
+      "occurredOn": {
+        "type": "date",
+        "label": "発生日"
+      },
+      "defectQty": {
+        "type": "number",
+        "label": "不良数"
+      },
+      "description": {
+        "type": "string",
+        "label": "不適合の内容"
+      },
+      "photo1": {
+        "type": "string",
+        "label": "写真（全体）",
+        "description": "帳票の置き場からの画像の相対パス（例：images/ncr/MO-2612-0418-01.jpg）"
+      },
+      "photo1Caption": {
+        "type": "string",
+        "label": "写真（全体）の説明"
+      },
+      "photo2": {
+        "type": "string",
+        "label": "写真（拡大）",
+        "description": "なければ空"
+      },
+      "photo2Caption": {
+        "type": "string",
+        "label": "写真（拡大）の説明"
+      },
+      "disposition": {
+        "type": "string",
+        "label": "処置"
+      },
+      "countermeasure": {
+        "type": "string",
+        "label": "原因と対策"
+      },
+      "approverStamp": {
+        "type": "string",
+        "label": "承認者の印影",
+        "description": "画像の相対パス。承認前は空"
+      },
+      "checkerStamp": {
+        "type": "string",
+        "label": "確認者の印影"
+      },
+      "reporterStamp": {
+        "type": "string",
+        "label": "報告者の印影"
+      }
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "text",
+        "text": "不適合報告書",
+        "xMm": 0,
+        "yMm": 0,
+        "widthMm": 90,
+        "heightMm": 11,
+        "fontPt": 19,
+        "bold": true,
+        "verticalAlign": "middle",
+        "font": "mincho"
+      },
+      {
+        "type": "text",
+        "text": "NONCONFORMANCE REPORT",
+        "xMm": 0,
+        "yMm": 11,
+        "widthMm": 90,
+        "heightMm": 4,
+        "fontPt": 7,
+        "color": "#5f6b73"
+      },
+      {
+        "type": "text",
+        "text": "報告番号",
+        "xMm": 120,
+        "yMm": 0,
+        "widthMm": 20,
+        "heightMm": 4,
+        "fontPt": 7,
+        "color": "#5f6b73"
+      },
+      {
+        "type": "text",
+        "field": "reportNo",
+        "xMm": 140,
+        "yMm": 0,
+        "widthMm": 46,
+        "heightMm": 5,
+        "fontPt": 10,
+        "bold": true,
+        "align": "right"
+      },
+      {
+        "type": "text",
+        "text": "報告日",
+        "xMm": 120,
+        "yMm": 6,
+        "widthMm": 20,
+        "heightMm": 4,
+        "fontPt": 7,
+        "color": "#5f6b73"
+      },
+      {
+        "type": "text",
+        "field": "reportedOn",
+        "format": "date",
+        "xMm": 140,
+        "yMm": 6,
+        "widthMm": 46,
+        "heightMm": 5,
+        "fontPt": 9,
+        "align": "right"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 18,
+        "widthMm": 186,
+        "heightMm": 30,
+        "stroke": "#5f6b73",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "製造指図番号",
+        "xMm": 2,
+        "yMm": 19,
+        "widthMm": 30,
+        "heightMm": 4,
+        "fontPt": 7,
+        "color": "#5f6b73"
+      },
+      {
+        "type": "text",
+        "field": "orderNo",
+        "xMm": 2,
+        "yMm": 23,
+        "widthMm": 44,
+        "heightMm": 6,
+        "fontPt": 11,
+        "bold": true
+      },
+      {
+        "type": "text",
+        "text": "品番",
+        "xMm": 48,
+        "yMm": 19,
+        "widthMm": 20,
+        "heightMm": 4,
+        "fontPt": 7,
+        "color": "#5f6b73"
+      },
+      {
+        "type": "text",
+        "field": "itemCode",
+        "xMm": 48,
+        "yMm": 23,
+        "widthMm": 40,
+        "heightMm": 6,
+        "fontPt": 11
+      },
+      {
+        "type": "text",
+        "text": "品名",
+        "xMm": 90,
+        "yMm": 19,
+        "widthMm": 20,
+        "heightMm": 4,
+        "fontPt": 7,
+        "color": "#5f6b73"
+      },
+      {
+        "type": "text",
+        "field": "itemName",
+        "xMm": 90,
+        "yMm": 23,
+        "widthMm": 94,
+        "heightMm": 6,
+        "fontPt": 11,
+        "fit": "shrink"
+      },
+      {
+        "type": "line",
+        "xMm": 0,
+        "yMm": 33,
+        "toXMm": 186,
+        "toYMm": 33,
+        "thicknessMm": 0.2,
+        "color": "#5f6b73"
+      },
+      {
+        "type": "text",
+        "text": "ロット",
+        "xMm": 2,
+        "yMm": 34,
+        "widthMm": 20,
+        "heightMm": 4,
+        "fontPt": 7,
+        "color": "#5f6b73"
+      },
+      {
+        "type": "text",
+        "field": "lotNo",
+        "xMm": 2,
+        "yMm": 38,
+        "widthMm": 44,
+        "heightMm": 6,
+        "fontPt": 10
+      },
+      {
+        "type": "text",
+        "text": "発見工程",
+        "xMm": 48,
+        "yMm": 34,
+        "widthMm": 20,
+        "heightMm": 4,
+        "fontPt": 7,
+        "color": "#5f6b73"
+      },
+      {
+        "type": "text",
+        "field": "foundAt",
+        "xMm": 48,
+        "yMm": 38,
+        "widthMm": 60,
+        "heightMm": 6,
+        "fontPt": 10,
+        "fit": "shrink"
+      },
+      {
+        "type": "text",
+        "text": "発生日",
+        "xMm": 110,
+        "yMm": 34,
+        "widthMm": 20,
+        "heightMm": 4,
+        "fontPt": 7,
+        "color": "#5f6b73"
+      },
+      {
+        "type": "text",
+        "field": "occurredOn",
+        "format": "date",
+        "xMm": 110,
+        "yMm": 38,
+        "widthMm": 36,
+        "heightMm": 6,
+        "fontPt": 10
+      },
+      {
+        "type": "text",
+        "text": "不良数",
+        "xMm": 148,
+        "yMm": 34,
+        "widthMm": 20,
+        "heightMm": 4,
+        "fontPt": 7,
+        "color": "#5f6b73"
+      },
+      {
+        "type": "text",
+        "field": "defectQty",
+        "format": {
+          "type": "number"
+        },
+        "suffix": " 本",
+        "xMm": 148,
+        "yMm": 38,
+        "widthMm": 36,
+        "heightMm": 6,
+        "fontPt": 12,
+        "bold": true,
+        "color": "#c62828",
+        "align": "right"
+      },
+      {
+        "type": "text",
+        "text": "不適合の内容",
+        "xMm": 0,
+        "yMm": 52,
+        "widthMm": 40,
+        "heightMm": 4,
+        "fontPt": 7,
+        "color": "#5f6b73"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 56,
+        "widthMm": 186,
+        "heightMm": 22,
+        "stroke": "#5f6b73",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "field": "description",
+        "xMm": 2,
+        "yMm": 57.5,
+        "widthMm": 182,
+        "heightMm": 19,
+        "fontPt": 10,
+        "lineHeight": 1.4,
+        "fit": "wrapShrink",
+        "minFontPt": 7
+      },
+      {
+        "type": "text",
+        "text": "写真（全体）",
+        "xMm": 0,
+        "yMm": 82,
+        "widthMm": 40,
+        "heightMm": 4,
+        "fontPt": 7,
+        "color": "#5f6b73"
+      },
+      {
+        "type": "text",
+        "text": "写真（拡大）",
+        "xMm": 96,
+        "yMm": 82,
+        "widthMm": 40,
+        "heightMm": 4,
+        "fontPt": 7,
+        "color": "#5f6b73"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 86,
+        "widthMm": 90,
+        "heightMm": 68,
+        "stroke": "#5f6b73",
+        "strokeWidthMm": 0.25,
+        "fill": "#f3f5f7"
+      },
+      {
+        "type": "rect",
+        "xMm": 96,
+        "yMm": 86,
+        "widthMm": 90,
+        "heightMm": 68,
+        "stroke": "#5f6b73",
+        "strokeWidthMm": 0.25,
+        "fill": "#f3f5f7"
+      },
+      {
+        "type": "image",
+        "field": "photo1",
+        "xMm": 1,
+        "yMm": 87,
+        "widthMm": 88,
+        "heightMm": 66,
+        "fit": "contain",
+        "alt": "不適合品の写真（全体）"
+      },
+      {
+        "type": "image",
+        "field": "photo2",
+        "xMm": 97,
+        "yMm": 87,
+        "widthMm": 88,
+        "heightMm": 66,
+        "fit": "contain",
+        "alt": "不適合品の写真（拡大）"
+      },
+      {
+        "type": "text",
+        "text": "写真なし",
+        "xMm": 96,
+        "yMm": 86,
+        "widthMm": 90,
+        "heightMm": 68,
+        "fontPt": 10,
+        "color": "#9aa3aa",
+        "align": "center",
+        "verticalAlign": "middle",
+        "when": {
+          "field": "photo2",
+          "isEmpty": true
+        }
+      },
+      {
+        "type": "text",
+        "field": "photo1Caption",
+        "xMm": 0,
+        "yMm": 155,
+        "widthMm": 90,
+        "heightMm": 5,
+        "fontPt": 8,
+        "color": "#33424c"
+      },
+      {
+        "type": "text",
+        "field": "photo2Caption",
+        "xMm": 96,
+        "yMm": 155,
+        "widthMm": 90,
+        "heightMm": 5,
+        "fontPt": 8,
+        "color": "#33424c"
+      },
+      {
+        "type": "text",
+        "text": "処置",
+        "xMm": 0,
+        "yMm": 164,
+        "widthMm": 20,
+        "heightMm": 4,
+        "fontPt": 7,
+        "color": "#5f6b73"
+      },
+      {
+        "type": "text",
+        "field": "disposition",
+        "xMm": 0,
+        "yMm": 168,
+        "widthMm": 186,
+        "heightMm": 6,
+        "fontPt": 11,
+        "bold": true
+      },
+      {
+        "type": "text",
+        "text": "原因と対策",
+        "xMm": 0,
+        "yMm": 178,
+        "widthMm": 40,
+        "heightMm": 4,
+        "fontPt": 7,
+        "color": "#5f6b73"
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 182,
+        "widthMm": 186,
+        "heightMm": 40,
+        "stroke": "#5f6b73",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "field": "countermeasure",
+        "xMm": 2,
+        "yMm": 183.5,
+        "widthMm": 182,
+        "heightMm": 37,
+        "fontPt": 10,
+        "lineHeight": 1.4,
+        "fit": "wrapShrink",
+        "minFontPt": 7
+      },
+      {
+        "type": "rect",
+        "xMm": 96,
+        "yMm": 230,
+        "widthMm": 30,
+        "heightMm": 36,
+        "stroke": "#5f6b73",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "承認",
+        "xMm": 96,
+        "yMm": 230,
+        "widthMm": 30,
+        "heightMm": 6,
+        "fontPt": 8,
+        "align": "center",
+        "verticalAlign": "middle",
+        "backgroundColor": "#e3e9ee"
+      },
+      {
+        "type": "image",
+        "field": "approverStamp",
+        "xMm": 100,
+        "yMm": 238,
+        "widthMm": 22,
+        "heightMm": 22,
+        "alt": "承認の印影"
+      },
+      {
+        "type": "rect",
+        "xMm": 126,
+        "yMm": 230,
+        "widthMm": 30,
+        "heightMm": 36,
+        "stroke": "#5f6b73",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "確認",
+        "xMm": 126,
+        "yMm": 230,
+        "widthMm": 30,
+        "heightMm": 6,
+        "fontPt": 8,
+        "align": "center",
+        "verticalAlign": "middle",
+        "backgroundColor": "#e3e9ee"
+      },
+      {
+        "type": "image",
+        "field": "checkerStamp",
+        "xMm": 130,
+        "yMm": 238,
+        "widthMm": 22,
+        "heightMm": 22,
+        "alt": "確認の印影"
+      },
+      {
+        "type": "rect",
+        "xMm": 156,
+        "yMm": 230,
+        "widthMm": 30,
+        "heightMm": 36,
+        "stroke": "#5f6b73",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "報告",
+        "xMm": 156,
+        "yMm": 230,
+        "widthMm": 30,
+        "heightMm": 6,
+        "fontPt": 8,
+        "align": "center",
+        "verticalAlign": "middle",
+        "backgroundColor": "#e3e9ee"
+      },
+      {
+        "type": "image",
+        "field": "reporterStamp",
+        "xMm": 160,
+        "yMm": 238,
+        "widthMm": 22,
+        "heightMm": 22,
+        "alt": "報告の印影"
+      },
+      {
+        "type": "line",
+        "xMm": 96,
+        "yMm": 236,
+        "toXMm": 186,
+        "toYMm": 236,
+        "thicknessMm": 0.25,
+        "color": "#5f6b73"
+      },
+      {
+        "type": "text",
+        "text": "印影は印字データの値（画像のパス）で選ぶ。承認の印影が空の間は「未承認」の透かしを重ねる。",
+        "xMm": 0,
+        "yMm": 230,
+        "widthMm": 90,
+        "heightMm": 12,
+        "fontPt": 7,
+        "color": "#9aa3aa",
+        "lineHeight": 1.4
+      }
+    ]
+  }
+}

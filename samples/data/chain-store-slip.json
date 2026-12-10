@@ -1,0 +1,125 @@
+{
+  "values": {
+    "companyName": "あおばマート",
+    "storeName": "青葉台店",
+    "storeCode": "0123-045",
+    "classCode": "12",
+    "slipType": "01",
+    "slipNo": "00428713",
+    "supplierCode": "567890",
+    "supplierName": "東都日用品株式会社",
+    "supplierAddress": "東京都江東区新木場三丁目 4-5\n営業第二課",
+    "orderDate": "2026-12-01",
+    "deliveryDate": "2026-12-04",
+    "deliveryRun": "2",
+    "remarks": "年末特売分を含みます"
+  },
+  "lists": {
+    "lines": [
+      {
+        "lineNo": 1,
+        "itemName": "ボックスティッシュ 5箱パック",
+        "janCode": "4901234001015",
+        "packSize": "5",
+        "caseSize": "12",
+        "unit": "PK",
+        "quantity": 24,
+        "unitCost": 248.0,
+        "costAmount": 5952,
+        "unitPrice": 398,
+        "retailAmount": 9552
+      },
+      {
+        "lineNo": 2,
+        "itemName": "キッチンペーパー 4ロール",
+        "janCode": "4901234001183",
+        "packSize": "4",
+        "caseSize": "24",
+        "unit": "PK",
+        "quantity": 36,
+        "unitCost": 192.5,
+        "costAmount": 6930,
+        "unitPrice": 298,
+        "retailAmount": 10728
+      },
+      {
+        "lineNo": 3,
+        "itemName": "食器用洗剤 詰替 400mL",
+        "janCode": "4901234001251",
+        "packSize": "1",
+        "caseSize": "24",
+        "unit": "本",
+        "quantity": 48,
+        "unitCost": 118.4,
+        "costAmount": 5683,
+        "unitPrice": 178,
+        "retailAmount": 8544
+      },
+      {
+        "lineNo": 4,
+        "itemName": "ポリ袋 45L 半透明 50枚",
+        "janCode": "4901234001329",
+        "packSize": "50",
+        "caseSize": "20",
+        "unit": "袋",
+        "quantity": 20,
+        "unitCost": 236.0,
+        "costAmount": 4720,
+        "unitPrice": 348,
+        "retailAmount": 6960
+      },
+      {
+        "lineNo": 5,
+        "itemName": "ラップフィルム 30cm×50m",
+        "janCode": "4901234001497",
+        "packSize": "1",
+        "caseSize": "30",
+        "unit": "本",
+        "quantity": 30,
+        "unitCost": 154.0,
+        "costAmount": 4620,
+        "unitPrice": 238,
+        "retailAmount": 7140
+      },
+      {
+        "lineNo": 6,
+        "itemName": "アルミホイル 25cm×12m",
+        "janCode": "4901234001565",
+        "packSize": "1",
+        "caseSize": "40",
+        "unit": "本",
+        "quantity": 40,
+        "unitCost": 98.6,
+        "costAmount": 3944,
+        "unitPrice": 158,
+        "retailAmount": 6320
+      },
+      {
+        "lineNo": 1,
+        "itemName": "ゴミ袋 70L 厚手 10枚",
+        "janCode": "4901234001633",
+        "packSize": "10",
+        "caseSize": "30",
+        "unit": "袋",
+        "quantity": 15,
+        "unitCost": 212.0,
+        "costAmount": 3180,
+        "unitPrice": 328,
+        "retailAmount": 4920
+      },
+      {
+        "lineNo": 2,
+        "itemName": "スポンジ 抗菌 3個入",
+        "janCode": "4901234001701",
+        "packSize": "3",
+        "caseSize": "48",
+        "unit": "PK",
+        "quantity": 48,
+        "unitCost": 86.0,
+        "costAmount": 4128,
+        "unitPrice": 138,
+        "retailAmount": 6624
+      }
+    ]
+  }
+}

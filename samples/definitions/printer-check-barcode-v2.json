@@ -1,0 +1,192 @@
+{
+  "$schema": "../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "printerCheckBarcode",
+  "version": 2,
+  "title": "プリンタ確認：バーコード",
+  "description": "バーコードの読み取りの確認用（70×40mm）。Code128 を3種類のモジュールの幅（moduleMm 0.25・0.333・0.375mm）で、QRコードを2種類のモジュールの幅（0.75・0.5mm）で描き、スキャナで読めるかを確かめる。値を変えてもモジュールの幅は変わらない。手順は docs/printer-check.md。",
+  "paper": {
+    "widthMm": 70,
+    "heightMm": 40,
+    "marginMm": 0
+  },
+  "pagination": {
+    "mode": "single"
+  },
+  "inputs": {
+    "values": {
+      "printerName": {
+        "type": "string",
+        "label": "プリンタ",
+        "description": "機種と解像度。例：SATO CL4NX Plus 203dpi"
+      },
+      "checkDate": {
+        "type": "date",
+        "label": "確認日"
+      }
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "text",
+        "text": "読み取り確認 Code128・QR",
+        "xMm": 2,
+        "yMm": 1.5,
+        "widthMm": 36,
+        "heightMm": 3,
+        "fontPt": 6,
+        "verticalAlign": "middle",
+        "bold": true
+      },
+      {
+        "type": "text",
+        "field": "printerName",
+        "xMm": 38,
+        "yMm": 1.5,
+        "widthMm": 30,
+        "heightMm": 3,
+        "fontPt": 6,
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "description": "Code128、線幅 0.25mm × 90 モジュール",
+        "symbology": "code128",
+        "text": "2612040170",
+        "xMm": 4,
+        "yMm": 5.5,
+        "widthMm": 38,
+        "heightMm": 6,
+        "moduleMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "0.25mm（203dpi 2ドット/305dpi 3ドット）",
+        "xMm": 4,
+        "yMm": 11.7,
+        "widthMm": 38,
+        "heightMm": 2.6,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "center"
+      },
+      {
+        "type": "barcode",
+        "description": "Code128、線幅 0.333mm × 90 モジュール",
+        "symbology": "code128",
+        "text": "2612040170",
+        "xMm": 4,
+        "yMm": 15.0,
+        "widthMm": 38,
+        "heightMm": 6,
+        "moduleMm": 0.333
+      },
+      {
+        "type": "text",
+        "text": "0.333mm（305dpi 4ドット）",
+        "xMm": 4,
+        "yMm": 21.2,
+        "widthMm": 38,
+        "heightMm": 2.6,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "center"
+      },
+      {
+        "type": "barcode",
+        "description": "Code128、線幅 0.375mm × 90 モジュール",
+        "symbology": "code128",
+        "text": "2612040170",
+        "xMm": 4,
+        "yMm": 24.5,
+        "widthMm": 38,
+        "heightMm": 6,
+        "moduleMm": 0.375
+      },
+      {
+        "type": "text",
+        "text": "0.375mm（203dpi 3ドット）",
+        "xMm": 4,
+        "yMm": 30.7,
+        "widthMm": 38,
+        "heightMm": 2.6,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "center"
+      },
+      {
+        "type": "barcode",
+        "description": "QRコード 15mm",
+        "symbology": "qrcode",
+        "text": "2612040170",
+        "xMm": 52,
+        "yMm": 5,
+        "widthMm": 16,
+        "heightMm": 16,
+        "moduleMm": 0.75
+      },
+      {
+        "type": "text",
+        "text": "QR 0.75mm",
+        "xMm": 41,
+        "yMm": 11.7,
+        "widthMm": 10.5,
+        "heightMm": 2.6,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "right"
+      },
+      {
+        "type": "barcode",
+        "description": "QRコード 10mm",
+        "symbology": "qrcode",
+        "text": "2612040170",
+        "xMm": 56.5,
+        "yMm": 23.5,
+        "widthMm": 11,
+        "heightMm": 11,
+        "moduleMm": 0.5
+      },
+      {
+        "type": "text",
+        "text": "QR 0.5mm",
+        "xMm": 45.5,
+        "yMm": 27.7,
+        "widthMm": 10.5,
+        "heightMm": 2.6,
+        "fontPt": 5,
+        "verticalAlign": "middle",
+        "align": "right"
+      },
+      {
+        "type": "text",
+        "field": "checkDate",
+        "format": {
+          "type": "date",
+          "pattern": "yyyy/MM/dd"
+        },
+        "prefix": "確認日 ",
+        "xMm": 2,
+        "yMm": 35.5,
+        "widthMm": 30,
+        "heightMm": 3,
+        "fontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "値 2612040170",
+        "xMm": 34,
+        "yMm": 35.5,
+        "widthMm": 22,
+        "heightMm": 3,
+        "fontPt": 6,
+        "verticalAlign": "middle"
+      }
+    ]
+  }
+}

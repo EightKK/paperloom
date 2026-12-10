@@ -1,0 +1,210 @@
+{
+  "$schema": "../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "deliveryNote",
+  "version": 1,
+  "title": "納品書",
+  "description": "A4 縦の納品書。明細は流し込みで、改ページはブラウザに任せる。ページ番号は余白に出す。",
+  "paper": { "widthMm": 210, "heightMm": 297, "marginMm": 13 },
+  "pagination": {
+    "mode": "flow",
+    "pageNumber": {
+      "position": "bottom-right",
+      "format": "current-total",
+      "fontPt": 9,
+      "color": "#244c44"
+    }
+  },
+  "inputs": {
+    "values": {
+      "customerName": { "type": "string", "label": "納品先", "required": true },
+      "companyName": { "type": "string", "label": "発行元", "required": true },
+      "department": { "type": "string", "label": "部署" },
+      "companyLocation": { "type": "string", "label": "拠点" },
+      "deliveryNo": { "type": "string", "label": "納品番号", "required": true },
+      "deliveryDate": { "type": "date", "label": "納品日", "required": true },
+      "shippingSite": { "type": "string", "label": "出荷拠点" },
+      "note": { "type": "string", "label": "備考" }
+    },
+    "lists": {
+      "lines": {
+        "label": "出荷明細",
+        "fields": {
+          "line": { "type": "number", "label": "行" },
+          "itemCode": { "type": "string", "label": "品目コード", "required": true },
+          "itemName": { "type": "string", "label": "品名" },
+          "lotNumber": { "type": "string", "label": "製造ロット" },
+          "quantity": { "type": "number", "label": "数量", "required": true },
+          "unit": { "type": "string", "label": "単位" }
+        }
+      }
+    }
+  },
+  "body": {
+    "type": "stack",
+    "children": [
+      {
+        "type": "row",
+        "description": "見出し。ロゴ・表題・左右のつり合いを取る空白",
+        "verticalAlign": "middle",
+        "children": [
+          {
+            "type": "image",
+            "src": "images/aoba-logo.png",
+            "alt": "AOBAのロゴ",
+            "widthMm": 26,
+            "heightMm": 9.5
+          },
+          {
+            "type": "text",
+            "text": "納 品 書",
+            "weight": 1,
+            "fontPt": 19,
+            "bold": true,
+            "align": "center",
+            "color": "#124f43"
+          },
+          { "type": "spacer", "widthMm": 26 }
+        ]
+      },
+      { "type": "spacer", "heightMm": 8 },
+      {
+        "type": "row",
+        "gapMm": 7,
+        "children": [
+          {
+            "type": "stack",
+            "weight": 1.35,
+            "gapMm": 1.5,
+            "children": [
+              { "type": "text", "field": "customerName", "fontPt": 12, "bold": true },
+              { "type": "rule", "thicknessMm": 0.3, "color": "#68998e" },
+              { "type": "text", "text": "下記のとおり納品いたします。", "fontPt": 9 }
+            ]
+          },
+          {
+            "type": "stack",
+            "weight": 1,
+            "gapMm": 0.5,
+            "children": [
+              {
+                "type": "text",
+                "field": "companyName",
+                "fontPt": 10.5,
+                "bold": true,
+                "align": "right"
+              },
+              { "type": "text", "field": "department", "fontPt": 9, "align": "right" },
+              { "type": "text", "field": "companyLocation", "fontPt": 9, "align": "right" }
+            ]
+          }
+        ]
+      },
+      { "type": "spacer", "heightMm": 6 },
+      {
+        "type": "row",
+        "gapMm": 2,
+        "verticalAlign": "bottom",
+        "children": [
+          { "type": "text", "text": "納品番号", "widthMm": 16, "fontPt": 9, "color": "#425259" },
+          { "type": "text", "field": "deliveryNo", "widthMm": 36, "fontPt": 9.5, "bold": true },
+          { "type": "text", "text": "納品日", "widthMm": 12, "fontPt": 9, "color": "#425259" },
+          {
+            "type": "text",
+            "field": "deliveryDate",
+            "format": { "type": "date", "pattern": "yyyy年M月d日" },
+            "widthMm": 32,
+            "fontPt": 9.5,
+            "bold": true
+          },
+          { "type": "text", "text": "出荷拠点", "widthMm": 16, "fontPt": 9, "color": "#425259" },
+          { "type": "text", "field": "shippingSite", "weight": 1, "fontPt": 9.5, "bold": true }
+        ]
+      },
+      { "type": "spacer", "heightMm": 4 },
+      {
+        "id": "lineTable",
+        "type": "table",
+        "source": "lines",
+        "fontPt": 8.5,
+        "borders": "horizontal",
+        "lineColor": "#a4bcb7",
+        "lineMm": 0.22,
+        "headerFill": "#1c6557",
+        "headerColor": "#ffffff",
+        "stripeFill": "#edf6f3",
+        "emptyText": "該当する明細はありません。",
+        "columns": [
+          {
+            "header": "行",
+            "field": "line",
+            "weight": 6,
+            "align": "right",
+            "format": { "type": "number" }
+          },
+          { "header": "品目コード", "field": "itemCode", "weight": 22 },
+          { "header": "品名", "field": "itemName", "weight": 31 },
+          { "header": "製造ロット", "field": "lotNumber", "weight": 24 },
+          {
+            "header": "数量",
+            "field": "quantity",
+            "weight": 12,
+            "align": "right",
+            "format": { "type": "number" },
+            "color": "#124f43"
+          },
+          { "header": "単位", "field": "unit", "weight": 5, "align": "center" }
+        ]
+      },
+      { "type": "spacer", "heightMm": 3.5 },
+      {
+        "type": "row",
+        "gapMm": 6,
+        "children": [
+          { "type": "spacer", "weight": 1 },
+          {
+            "type": "text",
+            "text": "明細件数",
+            "widthMm": 16,
+            "fontPt": 9,
+            "color": "#425259",
+            "align": "right"
+          },
+          {
+            "type": "text",
+            "field": "$list.lines.count",
+            "suffix": " 件",
+            "widthMm": 16,
+            "fontPt": 9.5,
+            "bold": true,
+            "align": "right"
+          },
+          {
+            "type": "text",
+            "text": "納品合計",
+            "widthMm": 16,
+            "fontPt": 9,
+            "color": "#425259",
+            "align": "right",
+            "backgroundColor": "#e4f3ee"
+          },
+          {
+            "type": "text",
+            "field": "$list.lines.sum.quantity",
+            "format": { "type": "number" },
+            "suffix": " 個",
+            "widthMm": 28,
+            "fontPt": 9.5,
+            "bold": true,
+            "align": "right",
+            "backgroundColor": "#e4f3ee"
+          }
+        ]
+      },
+      { "type": "spacer", "heightMm": 5 },
+      { "type": "rule", "thicknessMm": 0.2, "color": "#c5d0d3" },
+      { "type": "spacer", "heightMm": 2 },
+      { "type": "text", "field": "note", "fontPt": 8.5 }
+    ]
+  }
+}

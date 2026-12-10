@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="105mm" height="148mm" viewBox="0 0 105 148">
+  <defs>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2e6b4f"/>
+      <stop offset="0.5" stop-color="#5e9c7c"/>
+      <stop offset="1" stop-color="#2e6b4f"/>
+    </linearGradient>
+    <g id="corner">
+      <path d="M0 10 Q0 0 10 0" fill="none" stroke="#2e6b4f" stroke-width="0.6"/>
+      <path d="M2.5 10 Q2.5 2.5 10 2.5" fill="none" stroke="#2e6b4f" stroke-width="0.3"/>
+      <circle cx="4.2" cy="4.2" r="1.1" fill="#2e6b4f"/>
+    </g>
+  </defs>
+  <rect x="0" y="0" width="105" height="148" fill="#fbfdf9"/>
+  <g opacity="0.35" fill="none" stroke="#9cc5ad" stroke-width="0.25">
+    <circle cx="52.5" cy="78" r="30"/>
+    <circle cx="52.5" cy="78" r="24"/>
+    <circle cx="52.5" cy="78" r="18"/>
+    <path d="M22.5 78 C37.5 58 67.5 98 82.5 78 C67.5 58 37.5 98 22.5 78 Z"/>
+    <path d="M52.5 48 C32.5 63 72.5 93 52.5 108 C32.5 93 72.5 63 52.5 48 Z"/>
+  </g>
+  <rect x="4" y="4" width="97" height="140" fill="none" stroke="#2e6b4f" stroke-width="1.2"/>
+  <rect x="6.5" y="6.5" width="92" height="135" fill="none" stroke="#2e6b4f" stroke-width="0.3"/>
+  <rect x="6.5" y="6.5" width="92" height="4" fill="url(#band)"/>
+  <use href="#corner" transform="translate(8 12)"/>
+  <use href="#corner" transform="translate(97 12) scale(-1 1)"/>
+  <use href="#corner" transform="translate(8 140) scale(1 -1)"/>
+  <use href="#corner" transform="translate(97 140) rotate(180)"/>
+  <g stroke="#2e6b4f" stroke-width="0.2">
+    <line x1="14" y1="54" x2="91" y2="54"/>
+    <line x1="14" y1="64" x2="91" y2="64"/>
+    <line x1="14" y1="74" x2="91" y2="74"/>
+    <line x1="14" y1="84" x2="91" y2="84"/>
+    <line x1="14" y1="94" x2="91" y2="94"/>
+  </g>
+  <circle cx="80" cy="120" r="11" fill="none" stroke="#c62828" stroke-width="0.4" stroke-dasharray="1 0.8"/>
+  <polygon points="14,104 18,106 14,108" fill="#2e6b4f"/>
+</svg>

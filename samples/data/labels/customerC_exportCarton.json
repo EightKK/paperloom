@@ -1,0 +1,34 @@
+[
+  {
+    "values": {
+      "customerNameEn": "Pacific Machinery Inc.",
+      "shipToAddress": "Pacific Machinery Inc. Long Beach Warehouse, 1200 Harbor Blvd, Long Beach, CA 90813, USA",
+      "customerOrderNo": "PMI-PO-24-0917",
+      "customerPartNo": "PM-77012",
+      "itemNameEn": "Bracket, Aluminum A5052",
+      "quantity": 200,
+      "netWeightKg": 17.0,
+      "grossWeightKg": 18.2,
+      "packageNumber": 1,
+      "packageCount": 2,
+      "countryOfOrigin": "JP",
+      "ssccBarcode": "(00)045699510000012006"
+    }
+  },
+  {
+    "values": {
+      "customerNameEn": "Pacific Machinery Inc.",
+      "shipToAddress": "Pacific Machinery Inc. Long Beach Warehouse, 1200 Harbor Blvd, Long Beach, CA 90813, USA",
+      "customerOrderNo": "PMI-PO-24-0917",
+      "customerPartNo": "PM-77012",
+      "itemNameEn": "Bracket, Aluminum A5052",
+      "quantity": 150,
+      "netWeightKg": 12.75,
+      "grossWeightKg": 13.9,
+      "packageNumber": 2,
+      "packageCount": 2,
+      "countryOfOrigin": "JP",
+      "ssccBarcode": "(00)045699510000012013"
+    }
+  }
+]

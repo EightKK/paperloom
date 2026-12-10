@@ -1,0 +1,665 @@
+{
+  "$schema": "../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "qualifiedInvoice",
+  "version": 1,
+  "title": "適格請求書（インボイス）",
+  "description": "適格請求書（A4 縦・流し込み型）。登録番号、取引年月日、取引内容と軽減税率の対象である旨（税率の欄に ※）、税率ごとに区分した対価の合計と適用税率、税率ごとの消費税額、宛先をそろえる。税率ごとの合計と端数処理はアプリが計算して taxSummary に渡す。明細が多いと複数ページになり、表の見出しを繰り返す。",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 13
+  },
+  "pagination": {
+    "mode": "flow",
+    "pageNumber": {
+      "position": "bottom-center",
+      "format": "current-total",
+      "fontPt": 8,
+      "color": "#4f5f66"
+    }
+  },
+  "inputs": {
+    "values": {
+      "invoiceNo": {
+        "type": "string",
+        "label": "請求書番号",
+        "required": true
+      },
+      "invoiceDate": {
+        "type": "date",
+        "label": "請求日",
+        "required": true
+      },
+      "dueDate": {
+        "type": "date",
+        "label": "お支払期限",
+        "required": true
+      },
+      "registrationNo": {
+        "type": "string",
+        "label": "登録番号（T＋13桁）",
+        "required": true
+      },
+      "customerName": {
+        "type": "string",
+        "label": "宛先",
+        "required": true
+      },
+      "subject": {
+        "type": "string",
+        "label": "件名"
+      },
+      "issuerName": {
+        "type": "string",
+        "label": "発行事業者",
+        "required": true
+      },
+      "issuerAddress": {
+        "type": "string",
+        "label": "発行事業者の住所"
+      },
+      "issuerPhone": {
+        "type": "string",
+        "label": "電話番号"
+      },
+      "contactPerson": {
+        "type": "string",
+        "label": "担当"
+      },
+      "subtotal": {
+        "type": "number",
+        "label": "小計（税抜）",
+        "required": true
+      },
+      "taxTotal": {
+        "type": "number",
+        "label": "消費税",
+        "required": true
+      },
+      "totalAmount": {
+        "type": "number",
+        "label": "合計（税込）",
+        "required": true
+      },
+      "bankAccount": {
+        "type": "string",
+        "label": "振込先（改行で区切る）"
+      },
+      "remarks": {
+        "type": "string",
+        "label": "備考"
+      }
+    },
+    "lists": {
+      "lines": {
+        "label": "明細",
+        "fields": {
+          "date": {
+            "type": "date",
+            "label": "取引日",
+            "required": true
+          },
+          "itemCode": {
+            "type": "string",
+            "label": "品番"
+          },
+          "itemName": {
+            "type": "string",
+            "label": "品名",
+            "required": true
+          },
+          "quantity": {
+            "type": "number",
+            "label": "数量",
+            "required": true
+          },
+          "unit": {
+            "type": "string",
+            "label": "単位"
+          },
+          "unitPrice": {
+            "type": "number",
+            "label": "単価"
+          },
+          "amount": {
+            "type": "number",
+            "label": "金額（税抜）",
+            "required": true
+          },
+          "taxRate": {
+            "type": "number",
+            "label": "税率（10 か 8）",
+            "required": true
+          }
+        }
+      },
+      "taxSummary": {
+        "label": "税率ごとの合計",
+        "fields": {
+          "label": {
+            "type": "string",
+            "label": "税率区分",
+            "required": true
+          },
+          "base": {
+            "type": "number",
+            "label": "対象金額（税抜）",
+            "required": true
+          },
+          "tax": {
+            "type": "number",
+            "label": "消費税額",
+            "required": true
+          }
+        }
+      }
+    }
+  },
+  "formats": {
+    "yen": {
+      "type": "number"
+    },
+    "quantity": {
+      "type": "number"
+    },
+    "date": {
+      "type": "date",
+      "pattern": "yyyy年M月d日"
+    },
+    "monthDay": {
+      "type": "date",
+      "pattern": "M/d"
+    },
+    "taxRate": {
+      "type": "map",
+      "entries": {
+        "10": "10%",
+        "8": "※8%"
+      }
+    }
+  },
+  "texts": {
+    "honorific": "御中"
+  },
+  "body": {
+    "type": "stack",
+    "children": [
+      {
+        "type": "row",
+        "verticalAlign": "middle",
+        "children": [
+          {
+            "type": "image",
+            "src": "images/aoba-logo.png",
+            "alt": "AOBA",
+            "widthMm": 26,
+            "heightMm": 9.5
+          },
+          {
+            "type": "text",
+            "text": "請 求 書",
+            "weight": 1,
+            "fontPt": 19,
+            "bold": true,
+            "align": "center",
+            "color": "#124f43"
+          },
+          {
+            "type": "spacer",
+            "widthMm": 26
+          }
+        ]
+      },
+      {
+        "type": "spacer",
+        "heightMm": 6
+      },
+      {
+        "type": "row",
+        "gapMm": 9,
+        "children": [
+          {
+            "type": "stack",
+            "weight": 1.25,
+            "gapMm": 1.6,
+            "children": [
+              {
+                "type": "row",
+                "gapMm": 2,
+                "verticalAlign": "bottom",
+                "children": [
+                  {
+                    "type": "text",
+                    "field": "customerName",
+                    "fontPt": 13,
+                    "bold": true
+                  },
+                  {
+                    "type": "text",
+                    "field": "$text.honorific",
+                    "fontPt": 11
+                  }
+                ]
+              },
+              {
+                "type": "rule",
+                "thicknessMm": 0.3,
+                "color": "#68998e"
+              },
+              {
+                "type": "text",
+                "field": "subject",
+                "prefix": "件名　",
+                "fontPt": 9
+              },
+              {
+                "type": "text",
+                "text": "下記のとおりご請求申し上げます。",
+                "fontPt": 9
+              },
+              {
+                "type": "spacer",
+                "heightMm": 2.5
+              },
+              {
+                "type": "row",
+                "gapMm": 3,
+                "verticalAlign": "bottom",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "ご請求金額（税込）",
+                    "widthMm": 36,
+                    "fontPt": 10,
+                    "bold": true
+                  },
+                  {
+                    "type": "text",
+                    "field": "totalAmount",
+                    "weight": 1,
+                    "fontPt": 20,
+                    "bold": true,
+                    "align": "right",
+                    "format": "yen",
+                    "prefix": "¥ ",
+                    "suffix": " -"
+                  }
+                ]
+              },
+              {
+                "type": "rule",
+                "thicknessMm": 0.6,
+                "color": "#124f43"
+              },
+              {
+                "type": "row",
+                "gapMm": 3,
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "お支払期限",
+                    "widthMm": 36,
+                    "fontPt": 9
+                  },
+                  {
+                    "type": "text",
+                    "field": "dueDate",
+                    "weight": 1,
+                    "fontPt": 9.5,
+                    "bold": true,
+                    "align": "right",
+                    "format": "date"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "stack",
+            "weight": 1,
+            "gapMm": 0.8,
+            "children": [
+              {
+                "type": "row",
+                "gapMm": 2,
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "請求書番号",
+                    "widthMm": 22,
+                    "fontPt": 8,
+                    "color": "#4f5f66"
+                  },
+                  {
+                    "type": "text",
+                    "field": "invoiceNo",
+                    "weight": 1,
+                    "fontPt": 9,
+                    "bold": true,
+                    "align": "right"
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "gapMm": 2,
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "請求日",
+                    "widthMm": 22,
+                    "fontPt": 8,
+                    "color": "#4f5f66"
+                  },
+                  {
+                    "type": "text",
+                    "field": "invoiceDate",
+                    "weight": 1,
+                    "fontPt": 9,
+                    "bold": false,
+                    "align": "right",
+                    "format": "date"
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "gapMm": 2,
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "登録番号",
+                    "widthMm": 22,
+                    "fontPt": 8,
+                    "color": "#4f5f66"
+                  },
+                  {
+                    "type": "text",
+                    "field": "registrationNo",
+                    "weight": 1,
+                    "fontPt": 9,
+                    "bold": true,
+                    "align": "right"
+                  }
+                ]
+              },
+              {
+                "type": "spacer",
+                "heightMm": 2
+              },
+              {
+                "type": "text",
+                "field": "issuerName",
+                "fontPt": 10.5,
+                "bold": true,
+                "align": "right"
+              },
+              {
+                "type": "text",
+                "field": "issuerAddress",
+                "fontPt": 8.5,
+                "align": "right"
+              },
+              {
+                "type": "text",
+                "field": "issuerPhone",
+                "prefix": "TEL ",
+                "fontPt": 8.5,
+                "align": "right"
+              },
+              {
+                "type": "text",
+                "field": "contactPerson",
+                "prefix": "担当 ",
+                "fontPt": 8.5,
+                "align": "right"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "spacer",
+        "heightMm": 6
+      },
+      {
+        "type": "table",
+        "source": "lines",
+        "fontPt": 8.5,
+        "headerFontPt": 8,
+        "headerFill": "#dfeae7",
+        "stripeFill": "#f6f9f8",
+        "lineColor": "#9fb5b0",
+        "emptyText": "明細はありません",
+        "columns": [
+          {
+            "header": "日付",
+            "field": "date",
+            "weight": 8,
+            "align": "center",
+            "format": "monthDay"
+          },
+          {
+            "header": "品番",
+            "field": "itemCode",
+            "weight": 15
+          },
+          {
+            "header": "品名",
+            "field": "itemName",
+            "weight": 36
+          },
+          {
+            "header": "数量",
+            "field": "quantity",
+            "weight": 8,
+            "align": "right",
+            "format": "quantity"
+          },
+          {
+            "header": "単位",
+            "field": "unit",
+            "weight": 5,
+            "align": "center"
+          },
+          {
+            "header": "単価",
+            "field": "unitPrice",
+            "weight": 10,
+            "align": "right",
+            "format": "yen"
+          },
+          {
+            "header": "金額（税抜）",
+            "field": "amount",
+            "weight": 12,
+            "align": "right",
+            "format": "yen"
+          },
+          {
+            "header": "税率",
+            "field": "taxRate",
+            "weight": 7,
+            "align": "center",
+            "format": "taxRate"
+          }
+        ]
+      },
+      {
+        "type": "spacer",
+        "heightMm": 5
+      },
+      {
+        "type": "row",
+        "gapMm": 9,
+        "children": [
+          {
+            "type": "stack",
+            "weight": 1.1,
+            "gapMm": 1.5,
+            "children": [
+              {
+                "type": "text",
+                "text": "※印は軽減税率（8%）の対象品目です。",
+                "fontPt": 8.5
+              },
+              {
+                "type": "spacer",
+                "heightMm": 2
+              },
+              {
+                "type": "text",
+                "text": "お振込先",
+                "fontPt": 9,
+                "bold": true
+              },
+              {
+                "type": "rule",
+                "thicknessMm": 0.2,
+                "color": "#9fb5b0"
+              },
+              {
+                "type": "text",
+                "field": "bankAccount",
+                "fontPt": 8.5,
+                "lineHeight": 1.45
+              },
+              {
+                "type": "text",
+                "text": "振込手数料は貴社にてご負担くださいますようお願いいたします。",
+                "fontPt": 7.5,
+                "color": "#4f5f66"
+              }
+            ]
+          },
+          {
+            "type": "stack",
+            "weight": 1,
+            "gapMm": 1.2,
+            "children": [
+              {
+                "type": "table",
+                "source": "taxSummary",
+                "fontPt": 8.5,
+                "headerFontPt": 8,
+                "headerFill": "#dfeae7",
+                "lineColor": "#9fb5b0",
+                "columns": [
+                  {
+                    "header": "税率区分",
+                    "field": "label",
+                    "weight": 13
+                  },
+                  {
+                    "header": "対象金額（税抜）",
+                    "field": "base",
+                    "weight": 12,
+                    "align": "right",
+                    "format": "yen"
+                  },
+                  {
+                    "header": "消費税額",
+                    "field": "tax",
+                    "weight": 9,
+                    "align": "right",
+                    "format": "yen"
+                  }
+                ]
+              },
+              {
+                "type": "spacer",
+                "heightMm": 1.5
+              },
+              {
+                "type": "row",
+                "gapMm": 2,
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "小計（税抜）",
+                    "weight": 1,
+                    "fontPt": 9.5,
+                    "bold": false
+                  },
+                  {
+                    "type": "text",
+                    "field": "subtotal",
+                    "weight": 1,
+                    "fontPt": 9.5,
+                    "bold": false,
+                    "align": "right",
+                    "format": "yen",
+                    "prefix": "¥ "
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "gapMm": 2,
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "消費税",
+                    "weight": 1,
+                    "fontPt": 9.5,
+                    "bold": false
+                  },
+                  {
+                    "type": "text",
+                    "field": "taxTotal",
+                    "weight": 1,
+                    "fontPt": 9.5,
+                    "bold": false,
+                    "align": "right",
+                    "format": "yen",
+                    "prefix": "¥ "
+                  }
+                ]
+              },
+              {
+                "type": "rule",
+                "thicknessMm": 0.5,
+                "color": "#124f43"
+              },
+              {
+                "type": "row",
+                "gapMm": 2,
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "合計（税込）",
+                    "weight": 1,
+                    "fontPt": 11,
+                    "bold": true
+                  },
+                  {
+                    "type": "text",
+                    "field": "totalAmount",
+                    "weight": 1,
+                    "fontPt": 11,
+                    "bold": true,
+                    "align": "right",
+                    "format": "yen",
+                    "prefix": "¥ "
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "spacer",
+        "heightMm": 4
+      },
+      {
+        "type": "text",
+        "field": "remarks",
+        "prefix": "備考　",
+        "fontPt": 8.5,
+        "emptyText": ""
+      }
+    ]
+  }
+}

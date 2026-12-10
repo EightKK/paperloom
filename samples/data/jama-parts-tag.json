@@ -1,0 +1,71 @@
+[
+  {
+    "values": {
+      "customerName": "東都自動車株式会社 本社工場",
+      "deliveryDate": "2026-12-05",
+      "deliveryTime": "08:30",
+      "deliveryRun": "03",
+      "partNo": "89441-52130",
+      "partNoSuffix": "00",
+      "partName": "サーミスタ アッセンブリ 吸気温センサ用",
+      "quantity": 200,
+      "orderQuantity": 1200,
+      "plantCode": "1A20",
+      "dockCode": "L12-260",
+      "issueNo": "26120508000000001",
+      "supplierName": "青葉電子部品株式会社 日本工場",
+      "supplierCode": "A123450",
+      "supplierMemo": "製造ロット 2612A／検査済",
+      "remarks": "",
+      "lotNo": "2612A",
+      "shipDate": "2026-12-04",
+      "qrData": "[)>\u001e06\u001dP89441-52130\u001dQ200\u001dVA123450\u001dK26120508000000001\u001d9K10\u001e\u0004"
+    }
+  },
+  {
+    "values": {
+      "customerName": "東都自動車株式会社 本社工場",
+      "deliveryDate": "2026-12-05",
+      "deliveryTime": "08:30",
+      "deliveryRun": "03",
+      "partNo": "89441-52140",
+      "partNoSuffix": "00",
+      "partName": "サーミスタ アッセンブリ 冷却水温センサ用",
+      "quantity": 150,
+      "orderQuantity": 600,
+      "plantCode": "1A20",
+      "dockCode": "L12-260",
+      "issueNo": "26120508000000002",
+      "supplierName": "青葉電子部品株式会社 日本工場",
+      "supplierCode": "A123450",
+      "supplierMemo": "製造ロット 2612B／検査済",
+      "remarks": "",
+      "lotNo": "2612B",
+      "shipDate": "2026-12-04",
+      "qrData": "[)>\u001e06\u001dP89441-52140\u001dQ150\u001dVA123450\u001dK26120508000000002\u001d9K10\u001e\u0004"
+    }
+  },
+  {
+    "values": {
+      "customerName": "東都自動車株式会社 本社工場",
+      "deliveryDate": "2026-12-05",
+      "deliveryTime": "08:30",
+      "deliveryRun": "03",
+      "partNo": "82715-0K010",
+      "partNoSuffix": "A1",
+      "partName": "ハーネス中継コネクタ 12極 防水",
+      "quantity": 500,
+      "orderQuantity": 1500,
+      "plantCode": "1A20",
+      "dockCode": "L07-113",
+      "issueNo": "26120508000000003",
+      "supplierName": "青葉電子部品株式会社 日本工場",
+      "supplierCode": "A123450",
+      "supplierMemo": "製造ロット 2611F／検査済",
+      "remarks": "",
+      "lotNo": "2611F",
+      "shipDate": "2026-12-04",
+      "qrData": "[)>\u001e06\u001dP82715-0K010\u001dQ500\u001dVA123450\u001dK26120508000000003\u001d9K10\u001e\u0004"
+    }
+  }
+]

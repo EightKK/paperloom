@@ -1,0 +1,916 @@
+{
+  "$schema": "../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "waybill",
+  "version": 1,
+  "title": "送り状（宅配便・丸ゴシック）",
+  "description": "架空の配送会社「ひばり便」の送り状。書体は丸ゴシック（font: rounded）、色は橙と紺。郵便番号は桁枠（cells）、伝票番号は NW-7（codabar）、時間帯は書式（map）で選んだものだけ ● にする。1件1枚。",
+  "paper": {
+    "widthMm": 108,
+    "heightMm": 178,
+    "marginMm": 0
+  },
+  "pagination": {
+    "mode": "single"
+  },
+  "inputs": {
+    "values": {
+      "trackingNo": {
+        "type": "string",
+        "label": "伝票番号（表示用）",
+        "required": true
+      },
+      "trackingBarcode": {
+        "type": "string",
+        "label": "NW-7 の値（スタート・ストップ文字付き）",
+        "required": true
+      },
+      "toPostalCode": {
+        "type": "string",
+        "label": "お届け先 郵便番号（123-4567）",
+        "required": true
+      },
+      "toPhone": {
+        "type": "string",
+        "label": "お届け先 電話"
+      },
+      "toAddress": {
+        "type": "string",
+        "label": "お届け先 住所",
+        "required": true
+      },
+      "toCompany": {
+        "type": "string",
+        "label": "お届け先 会社・部署"
+      },
+      "toName": {
+        "type": "string",
+        "label": "お届け先 氏名",
+        "required": true
+      },
+      "fromPostalCode": {
+        "type": "string",
+        "label": "ご依頼主 郵便番号（123-4567）",
+        "required": true
+      },
+      "fromPhone": {
+        "type": "string",
+        "label": "ご依頼主 電話"
+      },
+      "fromAddress": {
+        "type": "string",
+        "label": "ご依頼主 住所",
+        "required": true
+      },
+      "fromCompany": {
+        "type": "string",
+        "label": "ご依頼主 会社・部署"
+      },
+      "fromName": {
+        "type": "string",
+        "label": "ご依頼主 氏名",
+        "required": true
+      },
+      "contents": {
+        "type": "string",
+        "label": "品名"
+      },
+      "deliveryDate": {
+        "type": "date",
+        "label": "お届け希望日"
+      },
+      "timeSlot": {
+        "type": "string",
+        "label": "時間帯（AM・14・16・18・19）"
+      },
+      "fragile": {
+        "type": "string",
+        "label": "ワレモノ（yes）"
+      },
+      "keepUpright": {
+        "type": "string",
+        "label": "天地無用（yes）"
+      },
+      "coolType": {
+        "type": "string",
+        "label": "クール区分（chilled・frozen）"
+      },
+      "acceptedOn": {
+        "type": "date",
+        "label": "受付日"
+      },
+      "originCode": {
+        "type": "string",
+        "label": "発店コード"
+      },
+      "destinationCode": {
+        "type": "string",
+        "label": "着店コード",
+        "required": true
+      }
+    }
+  },
+  "font": "rounded",
+  "formats": {
+    "monthDay": {
+      "type": "date",
+      "pattern": "M月d日（EEE）"
+    },
+    "date": {
+      "type": "date",
+      "pattern": "yyyy/MM/dd"
+    },
+    "fragile": {
+      "type": "map",
+      "entries": {
+        "yes": "▲ ワレモノ注意"
+      },
+      "fallback": ""
+    },
+    "upright": {
+      "type": "map",
+      "entries": {
+        "yes": "▲ 天地無用"
+      },
+      "fallback": ""
+    },
+    "cool": {
+      "type": "map",
+      "entries": {
+        "chilled": "＊ 冷蔵",
+        "frozen": "＊ 冷凍"
+      },
+      "fallback": ""
+    },
+    "coolBand": {
+      "type": "map",
+      "entries": {
+        "chilled": "クール便 冷蔵",
+        "frozen": "クール便 冷凍"
+      },
+      "fallback": ""
+    },
+    "slotAM": {
+      "type": "map",
+      "entries": {
+        "AM": "● 午前中"
+      },
+      "fallback": "○ 午前中"
+    },
+    "slot14": {
+      "type": "map",
+      "entries": {
+        "14": "● 14-16時"
+      },
+      "fallback": "○ 14-16時"
+    },
+    "slot16": {
+      "type": "map",
+      "entries": {
+        "16": "● 16-18時"
+      },
+      "fallback": "○ 16-18時"
+    },
+    "slot18": {
+      "type": "map",
+      "entries": {
+        "18": "● 18-20時"
+      },
+      "fallback": "○ 18-20時"
+    },
+    "slot19": {
+      "type": "map",
+      "entries": {
+        "19": "● 19-21時"
+      },
+      "fallback": "○ 19-21時"
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 0,
+        "widthMm": 108,
+        "heightMm": 13,
+        "fill": "#ef7d00",
+        "stroke": "#ef7d00"
+      },
+      {
+        "type": "text",
+        "text": "ひばり便",
+        "xMm": 4,
+        "yMm": 0.5,
+        "widthMm": 40,
+        "heightMm": 12,
+        "fontPt": 19,
+        "bold": true,
+        "color": "#ffffff",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "宅配便 送り状",
+        "xMm": 36,
+        "yMm": 2,
+        "widthMm": 30,
+        "heightMm": 4.5,
+        "fontPt": 8,
+        "bold": true,
+        "color": "#ffffff",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "（荷札・配達控え）",
+        "xMm": 36,
+        "yMm": 6.5,
+        "widthMm": 30,
+        "heightMm": 4.5,
+        "fontPt": 7,
+        "color": "#ffffff",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "お問い合わせ伝票番号",
+        "xMm": 4,
+        "yMm": 15,
+        "widthMm": 50,
+        "heightMm": 3.5,
+        "fontPt": 6.5,
+        "color": "#5b6670",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "trackingNo",
+        "xMm": 4,
+        "yMm": 18.5,
+        "widthMm": 52,
+        "heightMm": 8,
+        "fontPt": 15,
+        "bold": true,
+        "color": "#1d3557",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "barcode",
+        "symbology": "codabar",
+        "xMm": 57,
+        "yMm": 14.5,
+        "widthMm": 48,
+        "heightMm": 11.5,
+        "field": "trackingBarcode"
+      },
+      {
+        "type": "text",
+        "field": "trackingBarcode",
+        "xMm": 57,
+        "yMm": 26.3,
+        "widthMm": 48,
+        "heightMm": 3.5,
+        "fontPt": 6.5,
+        "align": "center",
+        "color": "#5b6670",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 3,
+        "yMm": 34,
+        "widthMm": 102,
+        "heightMm": 41,
+        "stroke": "#1d3557",
+        "strokeWidthMm": 0.5,
+        "radiusMm": 2
+      },
+      {
+        "type": "rect",
+        "xMm": 5,
+        "yMm": 31.4,
+        "widthMm": 22,
+        "heightMm": 5.2,
+        "fill": "#1d3557",
+        "stroke": "#1d3557",
+        "radiusMm": 1
+      },
+      {
+        "type": "text",
+        "text": "お届け先",
+        "xMm": 5,
+        "yMm": 31.4,
+        "widthMm": 22,
+        "heightMm": 5.2,
+        "fontPt": 7.5,
+        "bold": true,
+        "color": "#ffffff",
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "〒",
+        "xMm": 6,
+        "yMm": 38,
+        "widthMm": 4,
+        "heightMm": 6,
+        "fontPt": 10,
+        "color": "#1d3557",
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "toPostalCode",
+        "xMm": 10,
+        "yMm": 37.8,
+        "widthMm": 36,
+        "heightMm": 6.4,
+        "fontPt": 11,
+        "cells": {
+          "count": 8,
+          "lineMm": 0.25,
+          "lineColor": "#1d3557"
+        },
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "toPhone",
+        "xMm": 50,
+        "yMm": 37.8,
+        "widthMm": 53,
+        "heightMm": 6.4,
+        "fontPt": 9,
+        "prefix": "TEL ",
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "toAddress",
+        "xMm": 6,
+        "yMm": 45.5,
+        "widthMm": 97,
+        "heightMm": 10,
+        "fontPt": 10,
+        "verticalAlign": "top",
+        "lineHeight": 1.3
+      },
+      {
+        "type": "text",
+        "field": "toCompany",
+        "xMm": 6,
+        "yMm": 56,
+        "widthMm": 97,
+        "heightMm": 5,
+        "fontPt": 9,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "row",
+        "xMm": 6,
+        "yMm": 61,
+        "widthMm": 97,
+        "heightMm": 9,
+        "gapMm": 2,
+        "verticalAlign": "bottom",
+        "children": [
+          {
+            "type": "text",
+            "field": "toName",
+            "fontPt": 16,
+            "bold": true
+          },
+          {
+            "type": "text",
+            "text": "様",
+            "fontPt": 12
+          }
+        ]
+      },
+      {
+        "type": "rect",
+        "xMm": 3,
+        "yMm": 81,
+        "widthMm": 102,
+        "heightMm": 34,
+        "stroke": "#ef7d00",
+        "strokeWidthMm": 0.5,
+        "radiusMm": 2
+      },
+      {
+        "type": "rect",
+        "xMm": 5,
+        "yMm": 78.4,
+        "widthMm": 22,
+        "heightMm": 5.2,
+        "fill": "#ef7d00",
+        "stroke": "#ef7d00",
+        "radiusMm": 1
+      },
+      {
+        "type": "text",
+        "text": "ご依頼主",
+        "xMm": 5,
+        "yMm": 78.4,
+        "widthMm": 22,
+        "heightMm": 5.2,
+        "fontPt": 7.5,
+        "bold": true,
+        "color": "#ffffff",
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "〒",
+        "xMm": 6,
+        "yMm": 85,
+        "widthMm": 4,
+        "heightMm": 6,
+        "fontPt": 10,
+        "color": "#ef7d00",
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "fromPostalCode",
+        "xMm": 10,
+        "yMm": 84.8,
+        "widthMm": 36,
+        "heightMm": 6.4,
+        "fontPt": 11,
+        "cells": {
+          "count": 8,
+          "lineMm": 0.25,
+          "lineColor": "#ef7d00"
+        },
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "fromPhone",
+        "xMm": 50,
+        "yMm": 84.8,
+        "widthMm": 53,
+        "heightMm": 6.4,
+        "fontPt": 9,
+        "prefix": "TEL ",
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "fromAddress",
+        "xMm": 6,
+        "yMm": 92.5,
+        "widthMm": 97,
+        "heightMm": 8,
+        "fontPt": 8.5,
+        "verticalAlign": "top",
+        "lineHeight": 1.3
+      },
+      {
+        "type": "text",
+        "field": "fromCompany",
+        "xMm": 6,
+        "yMm": 100.5,
+        "widthMm": 97,
+        "heightMm": 5,
+        "fontPt": 8,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "row",
+        "xMm": 6,
+        "yMm": 105.5,
+        "widthMm": 97,
+        "heightMm": 7,
+        "gapMm": 2,
+        "verticalAlign": "bottom",
+        "children": [
+          {
+            "type": "text",
+            "field": "fromName",
+            "fontPt": 11,
+            "bold": true
+          },
+          {
+            "type": "text",
+            "text": "様",
+            "fontPt": 9
+          }
+        ]
+      },
+      {
+        "type": "rect",
+        "xMm": 3,
+        "yMm": 119,
+        "widthMm": 72,
+        "heightMm": 11,
+        "stroke": "#5b6670",
+        "strokeWidthMm": 0.25,
+        "radiusMm": 1.5
+      },
+      {
+        "type": "text",
+        "text": "品名",
+        "xMm": 5,
+        "yMm": 119.4,
+        "widthMm": 20,
+        "heightMm": 3.5,
+        "fontPt": 6.5,
+        "color": "#5b6670",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "contents",
+        "xMm": 5,
+        "yMm": 122.5,
+        "widthMm": 68,
+        "heightMm": 7,
+        "fontPt": 10,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 77,
+        "yMm": 119,
+        "widthMm": 28,
+        "heightMm": 11,
+        "stroke": "#5b6670",
+        "strokeWidthMm": 0.25,
+        "radiusMm": 1.5
+      },
+      {
+        "type": "text",
+        "text": "個数",
+        "xMm": 79,
+        "yMm": 119.4,
+        "widthMm": 20,
+        "heightMm": 3.5,
+        "fontPt": 6.5,
+        "color": "#5b6670",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "row",
+        "xMm": 79,
+        "yMm": 122.5,
+        "widthMm": 24,
+        "heightMm": 7,
+        "gapMm": 1,
+        "verticalAlign": "middle",
+        "children": [
+          {
+            "type": "text",
+            "field": "$record.number",
+            "fontPt": 12,
+            "bold": true,
+            "weight": 1,
+            "align": "right"
+          },
+          {
+            "type": "text",
+            "text": "/",
+            "fontPt": 10
+          },
+          {
+            "type": "text",
+            "field": "$record.count",
+            "fontPt": 12,
+            "bold": true,
+            "weight": 1
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "text": "お届け希望日",
+        "xMm": 3,
+        "yMm": 132.5,
+        "widthMm": 40,
+        "heightMm": 3.5,
+        "fontPt": 6.5,
+        "color": "#5b6670",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "deliveryDate",
+        "xMm": 3,
+        "yMm": 136,
+        "widthMm": 30,
+        "heightMm": 7,
+        "fontPt": 12,
+        "format": "monthDay",
+        "bold": true,
+        "color": "#1d3557",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "お届け希望時間帯",
+        "xMm": 34,
+        "yMm": 132.5,
+        "widthMm": 40,
+        "heightMm": 3.5,
+        "fontPt": 6.5,
+        "color": "#5b6670",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 34.0,
+        "yMm": 136,
+        "widthMm": 13.6,
+        "heightMm": 7,
+        "stroke": "#1d3557",
+        "strokeWidthMm": 0.3,
+        "radiusMm": 3.5
+      },
+      {
+        "type": "text",
+        "field": "timeSlot",
+        "xMm": 34.0,
+        "yMm": 136,
+        "widthMm": 13.6,
+        "heightMm": 7,
+        "fontPt": 7,
+        "format": "slotAM",
+        "align": "center",
+        "color": "#1d3557",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 48.3,
+        "yMm": 136,
+        "widthMm": 13.6,
+        "heightMm": 7,
+        "stroke": "#1d3557",
+        "strokeWidthMm": 0.3,
+        "radiusMm": 3.5
+      },
+      {
+        "type": "text",
+        "field": "timeSlot",
+        "xMm": 48.3,
+        "yMm": 136,
+        "widthMm": 13.6,
+        "heightMm": 7,
+        "fontPt": 7,
+        "format": "slot14",
+        "align": "center",
+        "color": "#1d3557",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 62.6,
+        "yMm": 136,
+        "widthMm": 13.6,
+        "heightMm": 7,
+        "stroke": "#1d3557",
+        "strokeWidthMm": 0.3,
+        "radiusMm": 3.5
+      },
+      {
+        "type": "text",
+        "field": "timeSlot",
+        "xMm": 62.6,
+        "yMm": 136,
+        "widthMm": 13.6,
+        "heightMm": 7,
+        "fontPt": 7,
+        "format": "slot16",
+        "align": "center",
+        "color": "#1d3557",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 76.9,
+        "yMm": 136,
+        "widthMm": 13.6,
+        "heightMm": 7,
+        "stroke": "#1d3557",
+        "strokeWidthMm": 0.3,
+        "radiusMm": 3.5
+      },
+      {
+        "type": "text",
+        "field": "timeSlot",
+        "xMm": 76.9,
+        "yMm": 136,
+        "widthMm": 13.6,
+        "heightMm": 7,
+        "fontPt": 7,
+        "format": "slot18",
+        "align": "center",
+        "color": "#1d3557",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 91.2,
+        "yMm": 136,
+        "widthMm": 13.6,
+        "heightMm": 7,
+        "stroke": "#1d3557",
+        "strokeWidthMm": 0.3,
+        "radiusMm": 3.5
+      },
+      {
+        "type": "text",
+        "field": "timeSlot",
+        "xMm": 91.2,
+        "yMm": 136,
+        "widthMm": 13.6,
+        "heightMm": 7,
+        "fontPt": 7,
+        "format": "slot19",
+        "align": "center",
+        "color": "#1d3557",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "お取り扱い",
+        "xMm": 3,
+        "yMm": 146,
+        "widthMm": 30,
+        "heightMm": 3.5,
+        "fontPt": 6.5,
+        "color": "#5b6670",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "fragile",
+        "xMm": 3,
+        "yMm": 149.5,
+        "widthMm": 33,
+        "heightMm": 6.5,
+        "fontPt": 9,
+        "format": "fragile",
+        "bold": true,
+        "color": "#ef7d00",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "keepUpright",
+        "xMm": 36,
+        "yMm": 149.5,
+        "widthMm": 33,
+        "heightMm": 6.5,
+        "fontPt": 9,
+        "format": "upright",
+        "bold": true,
+        "color": "#ef7d00",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "coolType",
+        "xMm": 69,
+        "yMm": 149.5,
+        "widthMm": 36,
+        "heightMm": 6.5,
+        "fontPt": 9,
+        "format": "cool",
+        "bold": true,
+        "color": "#1f6fb2",
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "box",
+        "xMm": 66,
+        "yMm": 2.2,
+        "widthMm": 38,
+        "heightMm": 8.6,
+        "fill": "#1f6fb2",
+        "stroke": "#ffffff",
+        "strokeWidthMm": 0.4,
+        "when": {
+          "field": "coolType",
+          "isEmpty": false
+        },
+        "description": "クール便のときだけ表示する",
+        "children": [
+          {
+            "type": "text",
+            "field": "coolType",
+            "format": "coolBand",
+            "xMm": 0,
+            "yMm": 0,
+            "widthMm": 38,
+            "heightMm": 8.6,
+            "fontPt": 11,
+            "bold": true,
+            "color": "#ffffff",
+            "align": "center",
+            "verticalAlign": "middle"
+          }
+        ]
+      },
+      {
+        "type": "rect",
+        "xMm": 0,
+        "yMm": 158,
+        "widthMm": 108,
+        "heightMm": 20,
+        "fill": "#fff3e3",
+        "stroke": "#fff3e3"
+      },
+      {
+        "type": "text",
+        "text": "受付日",
+        "xMm": 4,
+        "yMm": 159,
+        "widthMm": 30,
+        "heightMm": 3.5,
+        "fontPt": 6.5,
+        "color": "#5b6670",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "acceptedOn",
+        "xMm": 4,
+        "yMm": 162.5,
+        "widthMm": 30,
+        "heightMm": 6,
+        "fontPt": 9,
+        "format": "date",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "発店コード",
+        "xMm": 4,
+        "yMm": 169,
+        "widthMm": 30,
+        "heightMm": 3.5,
+        "fontPt": 6.5,
+        "color": "#5b6670",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "originCode",
+        "xMm": 4,
+        "yMm": 172.2,
+        "widthMm": 30,
+        "heightMm": 5,
+        "fontPt": 9,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "着店コード",
+        "xMm": 40,
+        "yMm": 159,
+        "widthMm": 64,
+        "heightMm": 3.5,
+        "fontPt": 6.5,
+        "color": "#5b6670",
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "destinationCode",
+        "xMm": 40,
+        "yMm": 162,
+        "widthMm": 64,
+        "heightMm": 15,
+        "fontPt": 30,
+        "bold": true,
+        "color": "#1d3557",
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      }
+    ]
+  }
+}

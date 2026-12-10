@@ -1,0 +1,468 @@
+{
+  "$schema": "../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "customerA_partsTag",
+  "version": 1,
+  "title": "現品票（東和自動車工業向け）",
+  "description": "東和自動車工業に納める部品の箱に貼る現品票。100×70mm。QR は ISO/IEC 15434（書式 06）で、中身は派生項目 jamaQr（得意先品番・数量・ロット・納入日・注文番号）。",
+  "paper": {
+    "widthMm": 100,
+    "heightMm": 70,
+    "marginMm": 0
+  },
+  "pagination": {
+    "mode": "single"
+  },
+  "inputs": {
+    "values": {
+      "customerPartNo": {
+        "type": "string",
+        "label": "得意先品番",
+        "required": true
+      },
+      "itemName": {
+        "type": "string",
+        "label": "品名",
+        "required": true
+      },
+      "quantity": {
+        "type": "number",
+        "label": "数量",
+        "required": true
+      },
+      "deliveryDate": {
+        "type": "date",
+        "label": "納入日",
+        "required": true
+      },
+      "deliveryDock": {
+        "type": "string",
+        "label": "受入場所"
+      },
+      "plantCode": {
+        "type": "string",
+        "label": "工場"
+      },
+      "customerOrderNo": {
+        "type": "string",
+        "label": "注文番号",
+        "required": true
+      },
+      "lotNo": {
+        "type": "string",
+        "label": "ロット"
+      },
+      "packageNumber": {
+        "type": "number",
+        "label": "何箱目か",
+        "required": true
+      },
+      "packageCount": {
+        "type": "number",
+        "label": "箱の数",
+        "required": true
+      },
+      "jamaQr": {
+        "type": "string",
+        "label": "QR の中身",
+        "required": true,
+        "description": "派生項目。ISO/IEC 15434（書式 06）の文字列"
+      }
+    }
+  },
+  "formats": {
+    "date": {
+      "type": "date",
+      "pattern": "yyyy/MM/dd"
+    }
+  },
+  "texts": {
+    "title": "現品票",
+    "supplier": "納入業者　青葉電子部品株式会社",
+    "dockHeading": "受入場所"
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "rect",
+        "xMm": 2,
+        "yMm": 2,
+        "widthMm": 96,
+        "heightMm": 66,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.4
+      },
+      {
+        "type": "rect",
+        "xMm": 2,
+        "yMm": 2,
+        "widthMm": 96,
+        "heightMm": 9,
+        "fill": "#000000"
+      },
+      {
+        "type": "text",
+        "field": "$text.title",
+        "xMm": 4,
+        "yMm": 2.5,
+        "widthMm": 40,
+        "heightMm": 8,
+        "fontPt": 14,
+        "bold": true,
+        "color": "#ffffff",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$text.supplier",
+        "xMm": 44,
+        "yMm": 2.5,
+        "widthMm": 52,
+        "heightMm": 8,
+        "fontPt": 7,
+        "color": "#ffffff",
+        "align": "right",
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "得意先品番",
+        "xMm": 4,
+        "yMm": 12.3,
+        "widthMm": 30,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "customerPartNo",
+        "xMm": 4,
+        "yMm": 15.2,
+        "widthMm": 59,
+        "heightMm": 8,
+        "fontPt": 18,
+        "bold": true,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "品名",
+        "xMm": 4,
+        "yMm": 23.6,
+        "widthMm": 30,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "itemName",
+        "xMm": 4,
+        "yMm": 26.5,
+        "widthMm": 59,
+        "heightMm": 5.5,
+        "fontPt": 10,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 4,
+        "yMm": 33.5,
+        "widthMm": 28,
+        "heightMm": 12,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "数量",
+        "xMm": 4.8,
+        "yMm": 33.9,
+        "widthMm": 26.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "quantity",
+        "xMm": 5,
+        "yMm": 37,
+        "widthMm": 26,
+        "heightMm": 8,
+        "fontPt": 16,
+        "bold": true,
+        "align": "right",
+        "format": {
+          "type": "number"
+        },
+        "suffix": " 個",
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 33,
+        "yMm": 33.5,
+        "widthMm": 30,
+        "heightMm": 12,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "納入日",
+        "xMm": 33.8,
+        "yMm": 33.9,
+        "widthMm": 28.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "deliveryDate",
+        "xMm": 34,
+        "yMm": 37,
+        "widthMm": 28,
+        "heightMm": 8,
+        "fontPt": 12,
+        "bold": true,
+        "format": "date",
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 4,
+        "yMm": 46.5,
+        "widthMm": 40,
+        "heightMm": 9.5,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "field": "$text.dockHeading",
+        "xMm": 4.8,
+        "yMm": 46.9,
+        "widthMm": 38.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "deliveryDock",
+        "xMm": 5,
+        "yMm": 49.6,
+        "widthMm": 38,
+        "heightMm": 6,
+        "fontPt": 10,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 45,
+        "yMm": 46.5,
+        "widthMm": 18,
+        "heightMm": 9.5,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "工場",
+        "xMm": 45.8,
+        "yMm": 46.9,
+        "widthMm": 16.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "plantCode",
+        "xMm": 46,
+        "yMm": 49.6,
+        "widthMm": 16,
+        "heightMm": 6,
+        "fontPt": 10,
+        "align": "center",
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 4,
+        "yMm": 57,
+        "widthMm": 34,
+        "heightMm": 9.5,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "注文番号",
+        "xMm": 4.8,
+        "yMm": 57.4,
+        "widthMm": 32.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "customerOrderNo",
+        "xMm": 5,
+        "yMm": 60.1,
+        "widthMm": 32,
+        "heightMm": 6,
+        "fontPt": 9.5,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 39,
+        "yMm": 57,
+        "widthMm": 24,
+        "heightMm": 9.5,
+        "stroke": "#000000",
+        "strokeWidthMm": 0.25
+      },
+      {
+        "type": "text",
+        "text": "ロット",
+        "xMm": 39.8,
+        "yMm": 57.4,
+        "widthMm": 22.4,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "lotNo",
+        "xMm": 40,
+        "yMm": 60.1,
+        "widthMm": 22,
+        "heightMm": 6,
+        "fontPt": 9.5,
+        "fit": "shrink",
+        "minFontPt": 6,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 64.5,
+        "yMm": 11,
+        "toXMm": 64.5,
+        "toYMm": 68,
+        "thicknessMm": 0.3
+      },
+      {
+        "type": "barcode",
+        "symbology": "qrcode",
+        "xMm": 67,
+        "yMm": 13.5,
+        "widthMm": 28,
+        "heightMm": 28,
+        "field": "jamaQr",
+        "errorCorrection": "M"
+      },
+      {
+        "type": "text",
+        "text": "ISO/IEC 15434",
+        "xMm": 65,
+        "yMm": 42.2,
+        "widthMm": 33,
+        "heightMm": 3.2,
+        "fontPt": 5.5,
+        "color": "#555555",
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 64.5,
+        "yMm": 46.5,
+        "toXMm": 98,
+        "toYMm": 46.5,
+        "thicknessMm": 0.3
+      },
+      {
+        "type": "text",
+        "text": "箱",
+        "xMm": 66,
+        "yMm": 47.2,
+        "widthMm": 30,
+        "heightMm": 3.2,
+        "fontPt": 6.2,
+        "color": "#555555",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "packageNumber",
+        "xMm": 65.5,
+        "yMm": 52,
+        "widthMm": 14,
+        "heightMm": 9,
+        "fontPt": 18,
+        "bold": true,
+        "align": "right",
+        "format": {
+          "type": "number"
+        },
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "/",
+        "xMm": 79.5,
+        "yMm": 52,
+        "widthMm": 4,
+        "heightMm": 9,
+        "fontPt": 12,
+        "align": "center",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "packageCount",
+        "xMm": 83.5,
+        "yMm": 52,
+        "widthMm": 13,
+        "heightMm": 9,
+        "fontPt": 12,
+        "format": {
+          "type": "number"
+        },
+        "verticalAlign": "middle"
+      }
+    ]
+  }
+}

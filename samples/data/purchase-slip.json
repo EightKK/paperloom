@@ -1,0 +1,181 @@
+{
+  "values": {
+    "slipNo": "PS-261206-018",
+    "receivedDate": "2026-12-06",
+    "supplierCode": "S-0412",
+    "supplierName": "東和精機株式会社 厚木営業所",
+    "companyName": "青葉電子部品株式会社 資材課"
+  },
+  "lists": {
+    "lines": [
+      {
+        "line": 1,
+        "itemCode": "NTC-10K-3435",
+        "itemName": "NTC サーミスタ 10 kΩ",
+        "spec": "B=3435K",
+        "lotNumber": "TW-26A-001",
+        "quantity": 1250,
+        "unit": "個",
+        "unitPrice": 38,
+        "amount": 47500,
+        "remarks": ""
+      },
+      {
+        "line": 2,
+        "itemCode": "RES-0603-4K7",
+        "itemName": "チップ抵抗 4.7 kΩ 0603",
+        "spec": "±1%",
+        "lotNumber": "TW-26A-014",
+        "quantity": 10000,
+        "unit": "個",
+        "unitPrice": 2,
+        "amount": 20000,
+        "remarks": "リール品"
+      },
+      {
+        "line": 3,
+        "itemCode": "CAP-1206-10U",
+        "itemName": "積層セラミックコンデンサ 10 µF 25 V",
+        "spec": "X7R 1206",
+        "lotNumber": "TW-26A-022",
+        "quantity": 4000,
+        "unit": "個",
+        "unitPrice": 11,
+        "amount": 44000,
+        "remarks": "前回の発注残 1,000 個を含む"
+      },
+      {
+        "line": 4,
+        "itemCode": "CON-XH-4P",
+        "itemName": "基板用コネクタ 4 極",
+        "spec": "2.5 mm",
+        "lotNumber": "",
+        "quantity": 600,
+        "unit": "個",
+        "unitPrice": 24,
+        "amount": 14400,
+        "remarks": ""
+      },
+      {
+        "line": 5,
+        "itemCode": "PCB-TH-220",
+        "itemName": "温度センサ基板 TH-220 ベア基板",
+        "spec": "FR-4 1.6t",
+        "lotNumber": "TW-26A-030",
+        "quantity": 300,
+        "unit": "枚",
+        "unitPrice": 480,
+        "amount": 144000,
+        "remarks": "受入検査あり"
+      },
+      {
+        "line": 6,
+        "itemCode": "CBL-AWG24-500",
+        "itemName": "リード線 AWG24 黒 500 mm",
+        "spec": "UL1007",
+        "lotNumber": "TW-26B-002",
+        "quantity": 2000,
+        "unit": "本",
+        "unitPrice": 15,
+        "amount": 30000,
+        "remarks": ""
+      },
+      {
+        "line": 7,
+        "itemCode": "HSG-TH-220",
+        "itemName": "樹脂ケース TH-220 用（上下セット・ねじ付き）",
+        "spec": "PBT 黒",
+        "lotNumber": "TW-26B-007",
+        "quantity": 300,
+        "unit": "組",
+        "unitPrice": 210,
+        "amount": 63000,
+        "remarks": ""
+      },
+      {
+        "line": 8,
+        "itemCode": "SCR-M2-6",
+        "itemName": "なべ小ねじ M2×6",
+        "spec": "SUS",
+        "lotNumber": "",
+        "quantity": 5000,
+        "unit": "本",
+        "unitPrice": 3,
+        "amount": 15000,
+        "remarks": "端数は次回納品"
+      },
+      {
+        "line": 9,
+        "itemCode": "LBL-TH-220",
+        "itemName": "銘板ラベル TH-220",
+        "spec": "PET 白",
+        "lotNumber": "TW-26B-011",
+        "quantity": 300,
+        "unit": "枚",
+        "unitPrice": 18,
+        "amount": 5400,
+        "remarks": ""
+      },
+      {
+        "line": 10,
+        "itemCode": "TAP-KPT-10",
+        "itemName": "耐熱テープ 10 mm×33 m",
+        "spec": "ポリイミド",
+        "lotNumber": "TW-26B-015",
+        "quantity": 20,
+        "unit": "巻",
+        "unitPrice": 1450,
+        "amount": 29000,
+        "remarks": ""
+      },
+      {
+        "line": 11,
+        "itemCode": "SLD-SAC305-0.8",
+        "itemName": "やに入りはんだ SAC305 φ0.8 500 g",
+        "spec": "鉛フリー",
+        "lotNumber": "TW-26B-019",
+        "quantity": 10,
+        "unit": "巻",
+        "unitPrice": 9800,
+        "amount": 98000,
+        "remarks": "単価改定（12 月納品分から）"
+      },
+      {
+        "line": 12,
+        "itemCode": "BOX-TH-220-10",
+        "itemName": "個装箱 TH-220 10 個入",
+        "spec": "",
+        "lotNumber": "",
+        "quantity": 30,
+        "unit": "箱",
+        "unitPrice": 120,
+        "amount": 3600,
+        "remarks": ""
+      },
+      {
+        "line": 13,
+        "itemCode": "DES-SG-5G",
+        "itemName": "シリカゲル乾燥剤 5 g",
+        "spec": "",
+        "lotNumber": "TW-26B-027",
+        "quantity": 300,
+        "unit": "個",
+        "unitPrice": 6,
+        "amount": 1800,
+        "remarks": ""
+      },
+      {
+        "line": 14,
+        "itemCode": "FRT-SHIP",
+        "itemName": "運賃",
+        "spec": "",
+        "lotNumber": "",
+        "quantity": 1,
+        "unit": "式",
+        "unitPrice": 3500,
+        "amount": 3500,
+        "remarks": ""
+      }
+    ]
+  }
+}

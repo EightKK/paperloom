@@ -1,0 +1,271 @@
+{
+  "$schema": "../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "partsQuotation",
+  "version": 1,
+  "title": "部品見積明細書",
+  "description": "A4 縦の部品見積明細書。明細は流し込みの2段（上段に品番・メーカー・数量、下段に品名・納期・単位）で、No.・単価・金額・備考は上下2段をつないだ欄。備考が長い行は、上段と下段の高さを広げる。",
+  "paper": { "widthMm": 210, "heightMm": 297, "marginMm": 12 },
+  "pagination": {
+    "mode": "flow",
+    "pageNumber": { "position": "bottom-center", "format": "current-total", "fontPt": 8.5 }
+  },
+  "inputs": {
+    "values": {
+      "quotationNo": { "type": "string", "label": "見積番号", "required": true, "maxLength": 16 },
+      "quotationDate": { "type": "date", "label": "見積日", "required": true },
+      "validUntil": { "type": "date", "label": "有効期限" },
+      "customerName": { "type": "string", "label": "見積先", "required": true, "maxLength": 30 },
+      "companyName": { "type": "string", "label": "見積元", "required": true, "maxLength": 24 },
+      "department": { "type": "string", "label": "部署", "maxLength": 24 },
+      "contact": { "type": "string", "label": "担当", "maxLength": 24 },
+      "note": { "type": "string", "label": "備考", "maxLength": 200 }
+    },
+    "lists": {
+      "lines": {
+        "label": "見積明細",
+        "maxRows": 200,
+        "fields": {
+          "line": { "type": "number", "label": "行", "max": 999 },
+          "partNo": { "type": "string", "label": "品番", "required": true, "maxLength": 20 },
+          "partName": { "type": "string", "label": "品名", "maxLength": 30 },
+          "maker": { "type": "string", "label": "メーカー", "maxLength": 12 },
+          "deliveryDate": { "type": "date", "label": "納期" },
+          "quantity": { "type": "number", "label": "数量", "required": true, "max": 99999 },
+          "unit": { "type": "string", "label": "単位", "maxLength": 3 },
+          "unitPrice": { "type": "number", "label": "単価", "max": 9999999 },
+          "amount": { "type": "number", "label": "金額", "max": 999999999 },
+          "remarks": { "type": "string", "label": "備考", "maxLength": 40 }
+        }
+      }
+    }
+  },
+  "formats": {
+    "date": { "type": "date", "pattern": "yyyy年M月d日" },
+    "shortDate": { "type": "date", "pattern": "yyyy/MM/dd" },
+    "count": { "type": "number" },
+    "yen": { "type": "number" }
+  },
+  "body": {
+    "type": "stack",
+    "children": [
+      {
+        "type": "row",
+        "verticalAlign": "bottom",
+        "gapMm": 4,
+        "children": [
+          {
+            "type": "text",
+            "text": "部品見積明細書",
+            "weight": 1,
+            "fontPt": 18,
+            "bold": true,
+            "color": "#2f4858"
+          },
+          {
+            "type": "stack",
+            "widthMm": 64,
+            "gapMm": 0.8,
+            "children": [
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "見積番号",
+                    "widthMm": 18,
+                    "fontPt": 8.5,
+                    "color": "#51606a"
+                  },
+                  {
+                    "type": "text",
+                    "field": "quotationNo",
+                    "weight": 1,
+                    "fontPt": 9,
+                    "bold": true,
+                    "align": "right"
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "見積日",
+                    "widthMm": 18,
+                    "fontPt": 8.5,
+                    "color": "#51606a"
+                  },
+                  {
+                    "type": "text",
+                    "field": "quotationDate",
+                    "format": "date",
+                    "weight": 1,
+                    "fontPt": 9,
+                    "align": "right"
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "有効期限",
+                    "widthMm": 18,
+                    "fontPt": 8.5,
+                    "color": "#51606a"
+                  },
+                  {
+                    "type": "text",
+                    "field": "validUntil",
+                    "format": "date",
+                    "weight": 1,
+                    "fontPt": 9,
+                    "align": "right"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      { "type": "spacer", "heightMm": 3 },
+      { "type": "rule", "thicknessMm": 0.6, "color": "#2f4858" },
+      { "type": "spacer", "heightMm": 5 },
+      {
+        "type": "row",
+        "gapMm": 8,
+        "children": [
+          {
+            "type": "stack",
+            "weight": 1.3,
+            "gapMm": 1.5,
+            "children": [
+              {
+                "type": "text",
+                "field": "customerName",
+                "suffix": " 御中",
+                "fontPt": 12,
+                "bold": true
+              },
+              { "type": "rule", "thicknessMm": 0.3, "color": "#7d8c95" },
+              { "type": "text", "text": "下記のとおりお見積り申し上げます。", "fontPt": 9 }
+            ]
+          },
+          {
+            "type": "stack",
+            "weight": 1,
+            "gapMm": 0.5,
+            "children": [
+              {
+                "type": "text",
+                "field": "companyName",
+                "fontPt": 10.5,
+                "bold": true,
+                "align": "right"
+              },
+              { "type": "text", "field": "department", "fontPt": 9, "align": "right" },
+              {
+                "type": "text",
+                "field": "contact",
+                "prefix": "担当 ",
+                "fontPt": 9,
+                "align": "right"
+              }
+            ]
+          }
+        ]
+      },
+      { "type": "spacer", "heightMm": 5 },
+      {
+        "type": "row",
+        "verticalAlign": "middle",
+        "children": [
+          {
+            "type": "text",
+            "text": "お見積金額（税抜）",
+            "widthMm": 40,
+            "heightMm": 9,
+            "fontPt": 9.5,
+            "bold": true,
+            "color": "#ffffff",
+            "backgroundColor": "#2f4858",
+            "align": "center",
+            "verticalAlign": "middle"
+          },
+          {
+            "type": "text",
+            "field": "$list.lines.sum.amount",
+            "format": "yen",
+            "suffix": " 円",
+            "widthMm": 56,
+            "heightMm": 9,
+            "fontPt": 14,
+            "bold": true,
+            "align": "right",
+            "verticalAlign": "middle",
+            "backgroundColor": "#e8eef1"
+          },
+          { "type": "spacer", "weight": 1 }
+        ]
+      },
+      { "type": "spacer", "heightMm": 5 },
+      {
+        "id": "lineTable",
+        "type": "table",
+        "description": "2段の明細。lower のある列は上段・下段に分かれ、No.・単価・金額・備考は上下2段をつないだ欄になる",
+        "source": "lines",
+        "fontPt": 8.5,
+        "headerFontPt": 8,
+        "lineColor": "#7d8c95",
+        "headerFill": "#2f4858",
+        "headerColor": "#ffffff",
+        "stripeFill": "#f1f5f7",
+        "emptyText": "見積の明細はありません。",
+        "columns": [
+          { "header": "No.", "field": "line", "weight": 5, "align": "center", "format": "count" },
+          {
+            "header": "品番",
+            "field": "partNo",
+            "weight": 31,
+            "lower": { "header": "品名", "field": "partName" }
+          },
+          {
+            "header": "メーカー",
+            "field": "maker",
+            "weight": 16,
+            "lower": { "header": "納期", "field": "deliveryDate", "format": "shortDate" }
+          },
+          {
+            "header": "数量",
+            "field": "quantity",
+            "weight": 10,
+            "align": "right",
+            "format": "count",
+            "lower": { "header": "単位", "field": "unit", "align": "center" }
+          },
+          {
+            "header": "単価",
+            "field": "unitPrice",
+            "weight": 12,
+            "align": "right",
+            "format": "yen"
+          },
+          {
+            "header": "金額",
+            "field": "amount",
+            "weight": 14,
+            "align": "right",
+            "format": "yen",
+            "color": "#1f3a4a"
+          },
+          { "header": "備考", "field": "remarks", "weight": 18 }
+        ]
+      },
+      { "type": "spacer", "heightMm": 4 },
+      { "type": "text", "field": "note", "fontPt": 8.5, "color": "#3d4a52" }
+    ]
+  }
+}

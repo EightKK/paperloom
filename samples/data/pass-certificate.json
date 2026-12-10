@@ -1,0 +1,27 @@
+[
+  {
+    "values": {
+      "itemName": "NTC サーミスタ 10 kΩ",
+      "model": "NTC-10K-3435",
+      "lotNo": "LOT-JP-261204-A",
+      "quantity": 1250,
+      "inspectedOn": "2026-12-04",
+      "judgement": "合格",
+      "inspector": "山本",
+      "certificateNo": "QA-2612-0417"
+    }
+  },
+  {
+    "values": {
+      "itemName": "チップサージアブソーバ 12 V",
+      "model": "SA-0603-12V",
+      "lotNo": "LOT-JP-261204-C",
+      "quantity": 2400,
+      "inspectedOn": "2026-12-04",
+      "judgement": "合格",
+      "inspector": "高橋",
+      "certificateNo": "QA-2612-0419",
+      "reissued": "true"
+    }
+  }
+]

@@ -1,0 +1,1161 @@
+[
+  {
+    "values": {
+      "orderNo": "MO-2612-0418",
+      "itemCode": "SH-4410-A",
+      "itemName": "ドライブシャフト（φ32 段付き）",
+      "drawingNo": "DWG-SH-4410",
+      "drawingRevision": "C",
+      "lotNo": "L2612-0418",
+      "quantity": 120,
+      "unit": "本",
+      "specialInstructions": "特急：12/9 朝の便で出荷。焼入れ後の曲がりに注意し、振れは全数を記録すること。",
+      "docNo": "WI-SH4410-010",
+      "revision": "Rev.4",
+      "revisedOn": "2026-10-15",
+      "author": "工機課 森",
+      "checker": "品証 中村",
+      "approver": "製造部長 小林",
+      "opSeq": 10,
+      "opName": "材料切断",
+      "workCenter": "切断",
+      "machine": "バンドソー HB-2",
+      "program": null,
+      "setupMin": 10,
+      "runMinPerPc": 0.8,
+      "opStatus": "DONE",
+      "figure": "none",
+      "ppeGlasses": "yes",
+      "ppeGloves": "yes",
+      "ppeEarplugs": "no",
+      "ppeShoes": "yes",
+      "hazard": "刃の回転中に手を近づけない。切断片の落下に注意する。",
+      "scanCode": "OP:MO-2612-0418:10"
+    },
+    "lists": {
+      "steps": [
+        {
+          "no": 1,
+          "title": "材料の確認",
+          "detail": "材料の表示（S45C・φ40）とミルシートを照合する",
+          "keyPoint": "識別色（青）を確かめる",
+          "reason": "異材の混入を防ぐ",
+          "timeSec": null
+        },
+        {
+          "no": 2,
+          "title": "長さの設定",
+          "detail": "ストッパーを 190mm に合わせて固定する",
+          "keyPoint": "試し切りで 190±1 を確かめる",
+          "reason": "長さ不足は後で取り返せない",
+          "timeSec": 60
+        },
+        {
+          "no": 3,
+          "title": "切断",
+          "detail": "クランプして切断する。切粉はブラシで除く",
+          "keyPoint": "送りは 40mm/min",
+          "reason": "送りが速いと切断面が曲がる",
+          "timeSec": 48
+        },
+        {
+          "no": 4,
+          "title": "識別",
+          "detail": "切断面にロット番号を書く",
+          "keyPoint": "油性マーカー（白）",
+          "reason": "ロットを追えるようにする",
+          "timeSec": 10
+        }
+      ],
+      "checks": [],
+      "tools": [
+        {
+          "kind": "治具",
+          "code": "J-CUT-04",
+          "name": "ストッパー治具",
+          "note": ""
+        },
+        {
+          "kind": "工具",
+          "code": "BS-40",
+          "name": "バンドソー刃",
+          "note": "切断 800 回で交換"
+        },
+        {
+          "kind": "測定具",
+          "code": "VC-200",
+          "name": "ノギス 200mm",
+          "note": "校正 2027/03"
+        }
+      ]
+    }
+  },
+  {
+    "values": {
+      "orderNo": "MO-2612-0418",
+      "itemCode": "SH-4410-A",
+      "itemName": "ドライブシャフト（φ32 段付き）",
+      "drawingNo": "DWG-SH-4410",
+      "drawingRevision": "C",
+      "lotNo": "L2612-0418",
+      "quantity": 120,
+      "unit": "本",
+      "specialInstructions": "特急：12/9 朝の便で出荷。焼入れ後の曲がりに注意し、振れは全数を記録すること。",
+      "docNo": "WI-SH4410-020",
+      "revision": "Rev.4",
+      "revisedOn": "2026-10-15",
+      "author": "工機課 森",
+      "checker": "品証 中村",
+      "approver": "製造部長 小林",
+      "opSeq": 20,
+      "opName": "旋盤 荒加工",
+      "workCenter": "旋盤",
+      "machine": "NC旋盤 LB-3000 #1",
+      "program": "O4410A",
+      "setupMin": 25,
+      "runMinPerPc": 2.5,
+      "opStatus": "DONE",
+      "figure": "turning",
+      "ppeGlasses": "yes",
+      "ppeGloves": "no",
+      "ppeEarplugs": "no",
+      "ppeShoes": "yes",
+      "hazard": "回転中は手袋をしない（巻き込まれ）。扉を閉めてから起動する。",
+      "scanCode": "OP:MO-2612-0418:20"
+    },
+    "lists": {
+      "steps": [
+        {
+          "no": 1,
+          "title": "段取り",
+          "detail": "プログラム O4410A を呼び出し、工具の補正値を確かめる",
+          "keyPoint": "補正番号 T0101〜T0303",
+          "reason": "前のロットの補正を持ち越さない",
+          "timeSec": 600
+        },
+        {
+          "no": 2,
+          "title": "チャッキング",
+          "detail": "材料を生爪でつかむ",
+          "keyPoint": "突き出し 160mm",
+          "reason": "突き出しが長いとびびる",
+          "timeSec": 20
+        },
+        {
+          "no": 3,
+          "title": "加工",
+          "detail": "外径を荒削りし、仕上げ代 0.5 を残す",
+          "keyPoint": "切込み 2.0、送り 0.3",
+          "reason": "仕上げ代が足りないと黒皮が残る",
+          "timeSec": 150
+        }
+      ],
+      "checks": [],
+      "tools": [
+        {
+          "kind": "工具",
+          "code": "CNMG120408-PM",
+          "name": "荒加工バイト",
+          "note": "コーナー寿命 80 本"
+        },
+        {
+          "kind": "治具",
+          "code": "SJ-4410",
+          "name": "生爪",
+          "note": ""
+        },
+        {
+          "kind": "測定具",
+          "code": "VC-200",
+          "name": "ノギス 200mm",
+          "note": "校正 2027/03"
+        }
+      ]
+    }
+  },
+  {
+    "values": {
+      "orderNo": "MO-2612-0418",
+      "itemCode": "SH-4410-A",
+      "itemName": "ドライブシャフト（φ32 段付き）",
+      "drawingNo": "DWG-SH-4410",
+      "drawingRevision": "C",
+      "lotNo": "L2612-0418",
+      "quantity": 120,
+      "unit": "本",
+      "specialInstructions": "特急：12/9 朝の便で出荷。焼入れ後の曲がりに注意し、振れは全数を記録すること。",
+      "docNo": "WI-SH4410-030",
+      "revision": "Rev.4",
+      "revisedOn": "2026-10-15",
+      "author": "工機課 森",
+      "checker": "品証 中村",
+      "approver": "製造部長 小林",
+      "opSeq": 30,
+      "opName": "旋盤 仕上げ加工",
+      "workCenter": "旋盤",
+      "machine": "NC旋盤 LB-3000 #2",
+      "program": "O4410C",
+      "setupMin": 30,
+      "runMinPerPc": 3.2,
+      "opStatus": "DONE",
+      "figure": "turning",
+      "ppeGlasses": "yes",
+      "ppeGloves": "no",
+      "ppeEarplugs": "no",
+      "ppeShoes": "yes",
+      "hazard": "回転中は手袋をしない（巻き込まれ）。扉を閉めてから起動する。",
+      "scanCode": "OP:MO-2612-0418:30"
+    },
+    "lists": {
+      "steps": [
+        {
+          "no": 1,
+          "title": "段取り",
+          "detail": "プログラム O4410C を呼び出し、工具の補正値を確かめる",
+          "keyPoint": "補正番号 T0101〜T0505",
+          "reason": "前のロットの補正を持ち越さない",
+          "timeSec": 600
+        },
+        {
+          "no": 2,
+          "title": "チャッキング",
+          "detail": "荒加工品を生爪でつかみ、センターで押す",
+          "keyPoint": "つかみ代 25mm、振れ 0.05 以下",
+          "reason": "振れがそのまま加工精度に出る",
+          "timeSec": 30
+        },
+        {
+          "no": 3,
+          "title": "初品の加工",
+          "detail": "シングルブロックで1本を加工する",
+          "keyPoint": "図の ① φ32 部、② φ30.3 部",
+          "reason": "研削代が足りないと研削で直せない",
+          "timeSec": 200
+        },
+        {
+          "no": 4,
+          "title": "初品の検査",
+          "detail": "外径と全長を測り、記録欄に書く",
+          "keyPoint": "合格するまで量産に入らない",
+          "reason": "不良の量産を防ぐ",
+          "timeSec": 120
+        },
+        {
+          "no": 5,
+          "title": "量産",
+          "detail": "連続で運転し、5本ごとに外径を測る",
+          "keyPoint": "寸法が公差の中央から 0.004 ずれたら補正",
+          "reason": "工具の摩耗で寸法がずれる",
+          "timeSec": 192
+        },
+        {
+          "no": 6,
+          "title": "切粉の処理",
+          "detail": "1時間ごとに切粉を取り除く",
+          "keyPoint": "巻き付いた切粉は止めてから除く",
+          "reason": "製品の傷と巻き込まれを防ぐ",
+          "timeSec": null
+        }
+      ],
+      "checks": [
+        {
+          "item": "外径 φ32 h6",
+          "spec": "φ32 −0.016／0",
+          "instrument": "外側マイクロメータ 25-50",
+          "frequency": "初品・5本ごと",
+          "n1": 31.992,
+          "n2": 31.99,
+          "n3": 31.995,
+          "judgment": "合格"
+        },
+        {
+          "item": "全長",
+          "spec": "185 ±0.1",
+          "instrument": "ノギス 200",
+          "frequency": "初品・10本ごと",
+          "n1": 185.02,
+          "n2": 184.98,
+          "n3": 185.03,
+          "judgment": "合格"
+        }
+      ],
+      "tools": [
+        {
+          "kind": "工具",
+          "code": "DCLNR2525M12",
+          "name": "外径仕上げバイト（CNMG120404）",
+          "note": "コーナー寿命 60 本"
+        },
+        {
+          "kind": "治具",
+          "code": "SJ-4410",
+          "name": "生爪",
+          "note": ""
+        },
+        {
+          "kind": "治具",
+          "code": "RC-3",
+          "name": "回転センター",
+          "note": ""
+        },
+        {
+          "kind": "測定具",
+          "code": "OM-25-50",
+          "name": "外側マイクロメータ 25-50",
+          "note": "校正 2027/03"
+        }
+      ]
+    }
+  },
+  {
+    "values": {
+      "orderNo": "MO-2612-0418",
+      "itemCode": "SH-4410-A",
+      "itemName": "ドライブシャフト（φ32 段付き）",
+      "drawingNo": "DWG-SH-4410",
+      "drawingRevision": "C",
+      "lotNo": "L2612-0418",
+      "quantity": 120,
+      "unit": "本",
+      "specialInstructions": "特急：12/9 朝の便で出荷。焼入れ後の曲がりに注意し、振れは全数を記録すること。",
+      "docNo": "WI-SH4410-040",
+      "revision": "Rev.4",
+      "revisedOn": "2026-10-15",
+      "author": "工機課 森",
+      "checker": "品証 中村",
+      "approver": "製造部長 小林",
+      "opSeq": 40,
+      "opName": "キー溝加工",
+      "workCenter": "MC",
+      "machine": "立形MC MB-46V",
+      "program": "O4410K",
+      "setupMin": 20,
+      "runMinPerPc": 1.8,
+      "opStatus": "DONE",
+      "figure": "milling",
+      "ppeGlasses": "yes",
+      "ppeGloves": "no",
+      "ppeEarplugs": "no",
+      "ppeShoes": "yes",
+      "hazard": "主軸の回転中に治具へ手を入れない。切粉はエアで飛ばさない。",
+      "scanCode": "OP:MO-2612-0418:40"
+    },
+    "lists": {
+      "steps": [
+        {
+          "no": 1,
+          "title": "段取り",
+          "detail": "Vブロック治具 J-MC-4410 をテーブルの基準に合わせる",
+          "keyPoint": "基準ピンの位置を確かめる",
+          "reason": "キー溝の位置がずれる",
+          "timeSec": 900
+        },
+        {
+          "no": 2,
+          "title": "取り付け",
+          "detail": "段部を基準ピンに当て、クランプする",
+          "keyPoint": "図の ③ 端面から 12mm",
+          "reason": "位相と位置を決める",
+          "timeSec": 25
+        },
+        {
+          "no": 3,
+          "title": "加工",
+          "detail": "プログラム O4410K でキー溝を削る",
+          "keyPoint": "エンドミル φ8（2枚刃）",
+          "reason": "",
+          "timeSec": 108
+        },
+        {
+          "no": 4,
+          "title": "検査",
+          "detail": "栓ゲージで溝幅を、デプスゲージで深さを確かめる",
+          "keyPoint": "通りが入り、止まりが入らないこと",
+          "reason": "組み付けでキーがはまらない",
+          "timeSec": 30
+        },
+        {
+          "no": 5,
+          "title": "バリの除去",
+          "detail": "溝の縁のバリを取る",
+          "keyPoint": "面取り C0.2 程度",
+          "reason": "",
+          "timeSec": null
+        }
+      ],
+      "checks": [
+        {
+          "item": "キー溝幅 8 N9",
+          "spec": "8 −0.036／0",
+          "instrument": "栓ゲージ 8N9（通り・止まり）",
+          "frequency": "全数",
+          "n1": null,
+          "n2": null,
+          "n3": null,
+          "judgment": "合格"
+        },
+        {
+          "item": "キー溝深さ",
+          "spec": "4.0 +0.2／0",
+          "instrument": "デプスゲージ",
+          "frequency": "初品・10本ごと",
+          "n1": 4.08,
+          "n2": 4.11,
+          "n3": 4.06,
+          "judgment": "合格"
+        }
+      ],
+      "tools": [
+        {
+          "kind": "工具",
+          "code": "EM-8-2F",
+          "name": "エンドミル φ8（2枚刃）",
+          "note": "120 本で交換"
+        },
+        {
+          "kind": "治具",
+          "code": "J-MC-4410",
+          "name": "Vブロック治具",
+          "note": ""
+        },
+        {
+          "kind": "測定具",
+          "code": "PG-8N9",
+          "name": "栓ゲージ 8N9",
+          "note": ""
+        },
+        {
+          "kind": "測定具",
+          "code": "DG-150",
+          "name": "デプスゲージ",
+          "note": ""
+        }
+      ]
+    }
+  },
+  {
+    "values": {
+      "orderNo": "MO-2612-0418",
+      "itemCode": "SH-4410-A",
+      "itemName": "ドライブシャフト（φ32 段付き）",
+      "drawingNo": "DWG-SH-4410",
+      "drawingRevision": "C",
+      "lotNo": "L2612-0418",
+      "quantity": 120,
+      "unit": "本",
+      "specialInstructions": "特急：12/9 朝の便で出荷。焼入れ後の曲がりに注意し、振れは全数を記録すること。",
+      "docNo": "WI-SH4410-050",
+      "revision": "Rev.4",
+      "revisedOn": "2026-10-15",
+      "author": "工機課 森",
+      "checker": "品証 中村",
+      "approver": "製造部長 小林",
+      "opSeq": 50,
+      "opName": "バリ取り・洗浄",
+      "workCenter": "仕上",
+      "machine": "手作業・洗浄機 WS-1",
+      "program": null,
+      "setupMin": 5,
+      "runMinPerPc": 1,
+      "opStatus": "DONE",
+      "figure": "none",
+      "ppeGlasses": "yes",
+      "ppeGloves": "yes",
+      "ppeEarplugs": "no",
+      "ppeShoes": "yes",
+      "hazard": "洗浄液が目に入らないようにする。",
+      "scanCode": "OP:MO-2612-0418:50"
+    },
+    "lists": {
+      "steps": [
+        {
+          "no": 1,
+          "title": "バリ取り",
+          "detail": "キー溝の端と段部の角のバリを取る",
+          "keyPoint": "スクレーパーを使う",
+          "reason": "組み付けで傷を付けない",
+          "timeSec": 30
+        },
+        {
+          "no": 2,
+          "title": "洗浄",
+          "detail": "洗浄機で 5 分洗う",
+          "keyPoint": "かごに 20 本まで",
+          "reason": "切粉と油を落とす",
+          "timeSec": 300
+        },
+        {
+          "no": 3,
+          "title": "乾燥",
+          "detail": "エアで水気を飛ばす",
+          "keyPoint": "キー溝の中も",
+          "reason": "さびを防ぐ",
+          "timeSec": 15
+        },
+        {
+          "no": 4,
+          "title": "外観の確認",
+          "detail": "打痕・さびがないことを確かめる",
+          "keyPoint": "",
+          "reason": "",
+          "timeSec": null
+        }
+      ],
+      "checks": [],
+      "tools": [
+        {
+          "kind": "工具",
+          "code": "SC-01",
+          "name": "スクレーパー",
+          "note": ""
+        },
+        {
+          "kind": "設備",
+          "code": "WS-1",
+          "name": "洗浄機",
+          "note": ""
+        }
+      ]
+    }
+  },
+  {
+    "values": {
+      "orderNo": "MO-2612-0418",
+      "itemCode": "SH-4410-A",
+      "itemName": "ドライブシャフト（φ32 段付き）",
+      "drawingNo": "DWG-SH-4410",
+      "drawingRevision": "C",
+      "lotNo": "L2612-0418",
+      "quantity": 120,
+      "unit": "本",
+      "specialInstructions": "特急：12/9 朝の便で出荷。焼入れ後の曲がりに注意し、振れは全数を記録すること。",
+      "docNo": "WI-SH4410-060",
+      "revision": "Rev.4",
+      "revisedOn": "2026-10-15",
+      "author": "工機課 森",
+      "checker": "品証 中村",
+      "approver": "製造部長 小林",
+      "opSeq": 60,
+      "opName": "高周波焼入れ・焼戻し",
+      "workCenter": "外注",
+      "machine": "東北熱処理（株）",
+      "program": null,
+      "setupMin": 0,
+      "runMinPerPc": 0,
+      "opStatus": "DONE",
+      "figure": "none",
+      "ppeGlasses": "no",
+      "ppeGloves": "yes",
+      "ppeEarplugs": "no",
+      "ppeShoes": "yes",
+      "hazard": "荷崩れに注意して運ぶ。",
+      "scanCode": "OP:MO-2612-0418:60"
+    },
+    "lists": {
+      "steps": [
+        {
+          "no": 1,
+          "title": "出荷の準備",
+          "detail": "専用パレットに 20 本ずつ並べる",
+          "keyPoint": "製品どうしを当てない",
+          "reason": "打痕を防ぐ",
+          "timeSec": null
+        },
+        {
+          "no": 2,
+          "title": "書類",
+          "detail": "外注伝票と熱処理の条件書を添える",
+          "keyPoint": "条件：HRC 52〜58、有効硬化層 2.0〜3.0",
+          "reason": "条件の取り違えを防ぐ",
+          "timeSec": null
+        },
+        {
+          "no": 3,
+          "title": "受け入れ",
+          "detail": "戻ってきたら成績書の硬さを確かめる",
+          "keyPoint": "記録欄に3点を書く",
+          "reason": "硬さの不足は後で直せない",
+          "timeSec": null
+        },
+        {
+          "no": 4,
+          "title": "外観",
+          "detail": "焼割れ・曲がりがないことを確かめる",
+          "keyPoint": "",
+          "reason": "",
+          "timeSec": null
+        }
+      ],
+      "checks": [
+        {
+          "item": "表面硬さ",
+          "spec": "HRC 52〜58",
+          "instrument": "外注先の成績書",
+          "frequency": "ロットごと",
+          "n1": 55.0,
+          "n2": 56.0,
+          "n3": 54.0,
+          "judgment": "合格"
+        }
+      ],
+      "tools": [
+        {
+          "kind": "治具",
+          "code": "PL-SH-20",
+          "name": "専用パレット（20本）",
+          "note": ""
+        }
+      ]
+    }
+  },
+  {
+    "values": {
+      "orderNo": "MO-2612-0418",
+      "itemCode": "SH-4410-A",
+      "itemName": "ドライブシャフト（φ32 段付き）",
+      "drawingNo": "DWG-SH-4410",
+      "drawingRevision": "C",
+      "lotNo": "L2612-0418",
+      "quantity": 120,
+      "unit": "本",
+      "specialInstructions": "特急：12/9 朝の便で出荷。焼入れ後の曲がりに注意し、振れは全数を記録すること。",
+      "docNo": "WI-SH4410-070",
+      "revision": "Rev.4",
+      "revisedOn": "2026-10-15",
+      "author": "工機課 森",
+      "checker": "品証 中村",
+      "approver": "製造部長 小林",
+      "opSeq": 70,
+      "opName": "曲がり矯正・振れ確認",
+      "workCenter": "仕上",
+      "machine": "油圧プレス PR-20",
+      "program": null,
+      "setupMin": 10,
+      "runMinPerPc": 1.5,
+      "opStatus": "RUNNING",
+      "figure": "inspection",
+      "ppeGlasses": "yes",
+      "ppeGloves": "yes",
+      "ppeEarplugs": "no",
+      "ppeShoes": "yes",
+      "hazard": "プレスの加圧中に手を入れない。両手で操作する。",
+      "scanCode": "OP:MO-2612-0418:70"
+    },
+    "lists": {
+      "steps": [
+        {
+          "no": 1,
+          "title": "振れの測定",
+          "detail": "両センターで支え、1回転させて A・B の振れを読む",
+          "keyPoint": "図の ④ 2 か所",
+          "reason": "熱処理で曲がっている",
+          "timeSec": 40
+        },
+        {
+          "no": 2,
+          "title": "矯正",
+          "detail": "0.03 を超えるものはプレスで矯正する",
+          "keyPoint": "押し量は少しずつ（0.1mm ずつ）",
+          "reason": "押しすぎると逆に曲がる",
+          "timeSec": 45
+        },
+        {
+          "no": 3,
+          "title": "再測定",
+          "detail": "矯正したものはもう一度測る",
+          "keyPoint": "合格まで繰り返す（3回まで）",
+          "reason": "3回で直らないものは保留にする",
+          "timeSec": 30
+        },
+        {
+          "no": 4,
+          "title": "記録",
+          "detail": "振れの値を記録欄に書く",
+          "keyPoint": "",
+          "reason": "",
+          "timeSec": null
+        }
+      ],
+      "checks": [
+        {
+          "item": "振れ（A・B）",
+          "spec": "0.03 以下",
+          "instrument": "ダイヤルゲージ（両センター）",
+          "frequency": "全数",
+          "n1": 0.012,
+          "n2": 0.018,
+          "n3": 0.025,
+          "judgment": null
+        }
+      ],
+      "tools": [
+        {
+          "kind": "設備",
+          "code": "PR-20",
+          "name": "油圧プレス 20t",
+          "note": ""
+        },
+        {
+          "kind": "治具",
+          "code": "CT-02",
+          "name": "両センター台",
+          "note": ""
+        },
+        {
+          "kind": "測定具",
+          "code": "DI-001",
+          "name": "ダイヤルゲージ 0.001",
+          "note": "校正 2027/01"
+        }
+      ]
+    }
+  },
+  {
+    "values": {
+      "orderNo": "MO-2612-0418",
+      "itemCode": "SH-4410-A",
+      "itemName": "ドライブシャフト（φ32 段付き）",
+      "drawingNo": "DWG-SH-4410",
+      "drawingRevision": "C",
+      "lotNo": "L2612-0418",
+      "quantity": 120,
+      "unit": "本",
+      "specialInstructions": "特急：12/9 朝の便で出荷。焼入れ後の曲がりに注意し、振れは全数を記録すること。",
+      "docNo": "WI-SH4410-080",
+      "revision": "Rev.4",
+      "revisedOn": "2026-10-15",
+      "author": "工機課 森",
+      "checker": "品証 中村",
+      "approver": "製造部長 小林",
+      "opSeq": 80,
+      "opName": "円筒研削（ベアリング部）",
+      "workCenter": "研削",
+      "machine": "円筒研削盤 GP-25",
+      "program": "G4410",
+      "setupMin": 35,
+      "runMinPerPc": 2.8,
+      "opStatus": "PLANNED",
+      "figure": "grinding",
+      "ppeGlasses": "yes",
+      "ppeGloves": "no",
+      "ppeEarplugs": "yes",
+      "ppeShoes": "yes",
+      "hazard": "砥石の正面に立たない。ドレッシングの後は1分間空転させる。",
+      "scanCode": "OP:MO-2612-0418:80"
+    },
+    "lists": {
+      "steps": [
+        {
+          "no": 1,
+          "title": "ドレッシング",
+          "detail": "砥石をドレッシングし、1分間空転させる",
+          "keyPoint": "ダイヤモンドドレッサー",
+          "reason": "目詰まりで面粗さが悪くなる",
+          "timeSec": 180
+        },
+        {
+          "no": 2,
+          "title": "段取り",
+          "detail": "ケレを取り付け、両センターで支える",
+          "keyPoint": "センター穴の汚れを拭く",
+          "reason": "振れが残る",
+          "timeSec": 30
+        },
+        {
+          "no": 3,
+          "title": "初品の研削",
+          "detail": "プログラム G4410 で 1 本を研削する",
+          "keyPoint": "図の ⑤ φ30 k6",
+          "reason": "",
+          "timeSec": 168
+        },
+        {
+          "no": 4,
+          "title": "寸法の確認",
+          "detail": "電気マイクロメータで全数を測る",
+          "keyPoint": "+0.002〜+0.015",
+          "reason": "ベアリングのはめあい",
+          "timeSec": 20
+        },
+        {
+          "no": 5,
+          "title": "面粗さの確認",
+          "detail": "初品と 30 本ごとに面粗さを測る",
+          "keyPoint": "Ra 0.8 以下",
+          "reason": "",
+          "timeSec": 60
+        },
+        {
+          "no": 6,
+          "title": "量産",
+          "detail": "連続で研削し、砥石の摩耗を補正する",
+          "keyPoint": "",
+          "reason": "",
+          "timeSec": null
+        }
+      ],
+      "checks": [
+        {
+          "item": "研削外径 φ30 k6",
+          "spec": "φ30 +0.015／+0.002",
+          "instrument": "電気マイクロメータ",
+          "frequency": "全数",
+          "n1": null,
+          "n2": null,
+          "n3": null,
+          "judgment": null
+        },
+        {
+          "item": "面粗さ",
+          "spec": "Ra 0.8 以下",
+          "instrument": "表面粗さ計",
+          "frequency": "初品・30本ごと",
+          "n1": null,
+          "n2": null,
+          "n3": null,
+          "judgment": null
+        }
+      ],
+      "tools": [
+        {
+          "kind": "工具",
+          "code": "WA60K",
+          "name": "砥石 WA60K",
+          "note": "ドレッシング 20 本ごと"
+        },
+        {
+          "kind": "治具",
+          "code": "DOG-30",
+          "name": "ケレ（回し金）",
+          "note": ""
+        },
+        {
+          "kind": "測定具",
+          "code": "EM-01",
+          "name": "電気マイクロメータ",
+          "note": "毎日始業時にマスターで合わせる"
+        },
+        {
+          "kind": "測定具",
+          "code": "SR-210",
+          "name": "表面粗さ計",
+          "note": ""
+        }
+      ]
+    }
+  },
+  {
+    "values": {
+      "orderNo": "MO-2612-0418",
+      "itemCode": "SH-4410-A",
+      "itemName": "ドライブシャフト（φ32 段付き）",
+      "drawingNo": "DWG-SH-4410",
+      "drawingRevision": "C",
+      "lotNo": "L2612-0418",
+      "quantity": 120,
+      "unit": "本",
+      "specialInstructions": "特急：12/9 朝の便で出荷。焼入れ後の曲がりに注意し、振れは全数を記録すること。",
+      "docNo": "WI-SH4410-090",
+      "revision": "Rev.4",
+      "revisedOn": "2026-10-15",
+      "author": "工機課 森",
+      "checker": "品証 中村",
+      "approver": "製造部長 小林",
+      "opSeq": 90,
+      "opName": "中間検査",
+      "workCenter": "品質保証",
+      "machine": "検査室",
+      "program": null,
+      "setupMin": 0,
+      "runMinPerPc": 0.6,
+      "opStatus": "PLANNED",
+      "figure": "inspection",
+      "ppeGlasses": "no",
+      "ppeGloves": "no",
+      "ppeEarplugs": "no",
+      "ppeShoes": "yes",
+      "hazard": "",
+      "scanCode": "OP:MO-2612-0418:90"
+    },
+    "lists": {
+      "steps": [
+        {
+          "no": 1,
+          "title": "外観",
+          "detail": "焼割れ・打痕・さびを拡大鏡で確かめる",
+          "keyPoint": "研削部は特に注意",
+          "reason": "",
+          "timeSec": 20
+        },
+        {
+          "no": 2,
+          "title": "研削部の寸法",
+          "detail": "研削外径を抜き取りで測る",
+          "keyPoint": "研削の記録と照合する",
+          "reason": "",
+          "timeSec": 15
+        },
+        {
+          "no": 3,
+          "title": "記録",
+          "detail": "検査の結果を記録欄に書き、検印を押す",
+          "keyPoint": "",
+          "reason": "",
+          "timeSec": null
+        }
+      ],
+      "checks": [
+        {
+          "item": "外観（焼割れ・打痕）",
+          "spec": "割れ・打痕のないこと",
+          "instrument": "目視・拡大鏡",
+          "frequency": "全数",
+          "n1": null,
+          "n2": null,
+          "n3": null,
+          "judgment": null
+        }
+      ],
+      "tools": [
+        {
+          "kind": "測定具",
+          "code": "LP-10",
+          "name": "拡大鏡 10 倍",
+          "note": ""
+        }
+      ]
+    }
+  },
+  {
+    "values": {
+      "orderNo": "MO-2612-0418",
+      "itemCode": "SH-4410-A",
+      "itemName": "ドライブシャフト（φ32 段付き）",
+      "drawingNo": "DWG-SH-4410",
+      "drawingRevision": "C",
+      "lotNo": "L2612-0418",
+      "quantity": 120,
+      "unit": "本",
+      "specialInstructions": "特急：12/9 朝の便で出荷。焼入れ後の曲がりに注意し、振れは全数を記録すること。",
+      "docNo": "WI-SH4410-100",
+      "revision": "Rev.4",
+      "revisedOn": "2026-10-15",
+      "author": "工機課 森",
+      "checker": "品証 中村",
+      "approver": "製造部長 小林",
+      "opSeq": 100,
+      "opName": "防錆処理",
+      "workCenter": "仕上",
+      "machine": "防錆槽 RT-1",
+      "program": null,
+      "setupMin": 5,
+      "runMinPerPc": 0.3,
+      "opStatus": "PLANNED",
+      "figure": "none",
+      "ppeGlasses": "yes",
+      "ppeGloves": "yes",
+      "ppeEarplugs": "no",
+      "ppeShoes": "yes",
+      "hazard": "防錆油は換気のよい場所で扱う。",
+      "scanCode": "OP:MO-2612-0418:100"
+    },
+    "lists": {
+      "steps": [
+        {
+          "no": 1,
+          "title": "浸漬",
+          "detail": "防錆油に 30 秒浸ける",
+          "keyPoint": "かごに 20 本まで",
+          "reason": "",
+          "timeSec": 30
+        },
+        {
+          "no": 2,
+          "title": "液切り",
+          "detail": "かごを傾けて 5 分置く",
+          "keyPoint": "",
+          "reason": "梱包材を汚さない",
+          "timeSec": 300
+        },
+        {
+          "no": 3,
+          "title": "確認",
+          "detail": "塗りむらがないことを確かめる",
+          "keyPoint": "",
+          "reason": "",
+          "timeSec": null
+        }
+      ],
+      "checks": [],
+      "tools": [
+        {
+          "kind": "設備",
+          "code": "RT-1",
+          "name": "防錆槽",
+          "note": ""
+        }
+      ]
+    }
+  },
+  {
+    "values": {
+      "orderNo": "MO-2612-0418",
+      "itemCode": "SH-4410-A",
+      "itemName": "ドライブシャフト（φ32 段付き）",
+      "drawingNo": "DWG-SH-4410",
+      "drawingRevision": "C",
+      "lotNo": "L2612-0418",
+      "quantity": 120,
+      "unit": "本",
+      "specialInstructions": "特急：12/9 朝の便で出荷。焼入れ後の曲がりに注意し、振れは全数を記録すること。",
+      "docNo": "WI-SH4410-110",
+      "revision": "Rev.4",
+      "revisedOn": "2026-10-15",
+      "author": "工機課 森",
+      "checker": "品証 中村",
+      "approver": "製造部長 小林",
+      "opSeq": 110,
+      "opName": "最終検査",
+      "workCenter": "品質保証",
+      "machine": "三次元測定機 CMM-1",
+      "program": "CMM-4410",
+      "setupMin": 15,
+      "runMinPerPc": 1.2,
+      "opStatus": "PLANNED",
+      "figure": "inspection",
+      "ppeGlasses": "no",
+      "ppeGloves": "no",
+      "ppeEarplugs": "no",
+      "ppeShoes": "yes",
+      "hazard": "",
+      "scanCode": "OP:MO-2612-0418:110"
+    },
+    "lists": {
+      "steps": [
+        {
+          "no": 1,
+          "title": "測定の準備",
+          "detail": "測定室で 1 時間ならす",
+          "keyPoint": "温度 20±1℃",
+          "reason": "温度で寸法が変わる",
+          "timeSec": null
+        },
+        {
+          "no": 2,
+          "title": "三次元測定",
+          "detail": "プログラム CMM-4410 で 5 本を測る",
+          "keyPoint": "抜取 n=5",
+          "reason": "",
+          "timeSec": 420
+        },
+        {
+          "no": 3,
+          "title": "外観",
+          "detail": "全数の外観を確かめる",
+          "keyPoint": "",
+          "reason": "",
+          "timeSec": 10
+        },
+        {
+          "no": 4,
+          "title": "成績書",
+          "detail": "成績書を作り、品質保証の確認印をもらう",
+          "keyPoint": "",
+          "reason": "",
+          "timeSec": null
+        }
+      ],
+      "checks": [
+        {
+          "item": "全寸法",
+          "spec": "図面 DWG-SH-4410 による",
+          "instrument": "三次元測定機（CMM-4410）",
+          "frequency": "抜取 n=5",
+          "n1": null,
+          "n2": null,
+          "n3": null,
+          "judgment": null
+        }
+      ],
+      "tools": [
+        {
+          "kind": "設備",
+          "code": "CMM-1",
+          "name": "三次元測定機",
+          "note": ""
+        }
+      ]
+    }
+  },
+  {
+    "values": {
+      "orderNo": "MO-2612-0418",
+      "itemCode": "SH-4410-A",
+      "itemName": "ドライブシャフト（φ32 段付き）",
+      "drawingNo": "DWG-SH-4410",
+      "drawingRevision": "C",
+      "lotNo": "L2612-0418",
+      "quantity": 120,
+      "unit": "本",
+      "specialInstructions": "特急：12/9 朝の便で出荷。焼入れ後の曲がりに注意し、振れは全数を記録すること。",
+      "docNo": "WI-SH4410-120",
+      "revision": "Rev.4",
+      "revisedOn": "2026-10-15",
+      "author": "工機課 森",
+      "checker": "品証 中村",
+      "approver": "製造部長 小林",
+      "opSeq": 120,
+      "opName": "梱包・出荷",
+      "workCenter": "出荷",
+      "machine": "梱包場",
+      "program": null,
+      "setupMin": 5,
+      "runMinPerPc": 0.4,
+      "opStatus": "PLANNED",
+      "figure": "none",
+      "ppeGlasses": "no",
+      "ppeGloves": "yes",
+      "ppeEarplugs": "no",
+      "ppeShoes": "yes",
+      "hazard": "箱は 15kg まで。重いものは2人で運ぶ。",
+      "scanCode": "OP:MO-2612-0418:120"
+    },
+    "lists": {
+      "steps": [
+        {
+          "no": 1,
+          "title": "梱包",
+          "detail": "仕切りに 12 本ずつ入れ、キーを同梱する",
+          "keyPoint": "キーの数を数える",
+          "reason": "キーの入れ忘れ",
+          "timeSec": 20
+        },
+        {
+          "no": 2,
+          "title": "表示",
+          "detail": "現品票を箱の側面に貼る",
+          "keyPoint": "",
+          "reason": "",
+          "timeSec": null
+        },
+        {
+          "no": 3,
+          "title": "出荷の確認",
+          "detail": "出荷指示と数量・ロットを照合する",
+          "keyPoint": "",
+          "reason": "",
+          "timeSec": null
+        }
+      ],
+      "checks": [],
+      "tools": [
+        {
+          "kind": "梱包材",
+          "code": "BOX-SH-12",
+          "name": "段ボール（仕切り付き）",
+          "note": ""
+        }
+      ]
+    }
+  }
+]
