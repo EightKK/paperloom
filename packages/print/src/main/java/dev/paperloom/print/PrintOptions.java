@@ -113,6 +113,12 @@ public final class PrintOptions {
   /** 用紙の1辺の上限（mm）。ロール紙の長尺を含めても、これを超える値は単位の誤りとみなす。 */
   private static final double MAX_MEDIA_MM = 10_000;
 
+  /**
+   * IPP で送る用紙の大きさの単位（1/100 mm の整数。PWG 5100.7）。1 以上でなければならないので、丸めて 0 になる
+   * 大きさは受け付けない。
+   */
+  private static final double MEDIA_UNITS_PER_MM = 100;
+
   /** IPP の keyword に使える文字（RFC 8011 5.1.4）。用紙の名前と給紙口は keyword でプリンタに送る。 */
   private static final Pattern KEYWORD = Pattern.compile("[A-Za-z0-9._-]{1,255}");
 
@@ -269,7 +275,10 @@ public final class PrintOptions {
       return this;
     }
 
-    /** 用紙を大きさ（mm）で選ぶ。ラベルのように、名前のない大きさにも使える。 */
+    /**
+     * 用紙を大きさ（mm）で選ぶ。ラベルのように、名前のない大きさにも使える。0.005 mm 以上 10,000 mm 以下
+     * （IPP では 1/100 mm に丸めて送るので、それより小さい値は 0 になってしまう）。
+     */
     public Builder mediaSizeMm(double widthMm, double heightMm) {
       if (!isMediaLength(widthMm) || !isMediaLength(heightMm)) {
         throw new IllegalArgumentException("用紙の大きさ（mm）が誤っています：" + widthMm + " × " + heightMm);
@@ -314,7 +323,7 @@ public final class PrintOptions {
     }
 
     private static boolean isMediaLength(double mm) {
-      return mm > 0 && mm <= MAX_MEDIA_MM;
+      return mm > 0 && mm <= MAX_MEDIA_MM && Math.round(mm * MEDIA_UNITS_PER_MM) >= 1;
     }
 
     private static String keyword(String value, String label) {

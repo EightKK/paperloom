@@ -72,6 +72,16 @@ class PrintOptionsTest {
     assertThrows(IllegalArgumentException.class, () -> PrintOptions.builder().mediaSizeMm(Double.POSITIVE_INFINITY, 100));
   }
 
+  @Test
+  void 送る単位の_1_100_mm_で_0_になる大きさは断る() {
+    // IPP では 1/100 mm の整数に丸めて送り、PWG 5100.7 は 1 以上を求める。
+    assertThrows(IllegalArgumentException.class, () -> PrintOptions.builder().mediaSizeMm(0.004, 40));
+    assertThrows(IllegalArgumentException.class, () -> PrintOptions.builder().mediaSizeMm(40, 0.0049));
+    assertThrows(IllegalArgumentException.class, () -> PrintOptions.builder().mediaSizeMm(Double.MIN_VALUE, 40));
+    assertEquals(new PrintOptions.MediaSize(0.005, 0.01),
+        PrintOptions.builder().mediaSizeMm(0.005, 0.01).build().mediaSize().orElseThrow());
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {"", "tray 1", "tray\n1", "トレイ", "a/b", "a;b"})
   void keywordに使えない文字は断る(String value) {
