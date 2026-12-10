@@ -32,7 +32,7 @@ class MesStoreTest {
 
   @Test
   void 実績を進めている最中に読んでも版と中身は同じ時点のもの() throws Exception {
-    AppProperties properties = new AppProperties("../forms", "data", "../../../fonts", work.toString(), Map.of());
+    AppProperties properties = new AppProperties("../forms", "data", "../../../fonts", work.toString(), List.of());
     MesStore store = new MesStore(properties);
     ShopfloorController controller = new ShopfloorController(store, new MesEvents(store),
         new ShopfloorDocuments(new FormCatalog(properties), new PdfRenderer(properties)),

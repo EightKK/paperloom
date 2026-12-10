@@ -14,7 +14,7 @@ import example.businessapp.web.ApiErrors;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Map;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -42,7 +42,7 @@ class FormCatalogTest {
         { "forms": [ { "id": "itemLabel", "title": "現品票", "publishedVersion": 2,
             "versions": [ { "version": 2, "file": "wrong.json" } ] } ] }
         """);
-    catalog = new FormCatalog(new AppProperties(forms.toString(), work.toString(), work.toString(), work.toString(), Map.of()));
+    catalog = new FormCatalog(new AppProperties(forms.toString(), work.toString(), work.toString(), work.toString(), List.of()));
   }
 
   @Test

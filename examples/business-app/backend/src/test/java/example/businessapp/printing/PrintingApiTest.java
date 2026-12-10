@@ -51,8 +51,10 @@ class PrintingApiTest {
   @DynamicPropertySource
   static void printers(DynamicPropertyRegistry registry) {
     registry.add("business-app.work-dir", () -> workDir.toString());
-    registry.add("business-app.printers.label", LABEL::uri);
-    registry.add("business-app.printers.offline", () -> "socket://127.0.0.1:" + OFFLINE.getLocalPort());
+    registry.add("business-app.printers[0].name", () -> "label");
+    registry.add("business-app.printers[0].uri", LABEL::uri);
+    registry.add("business-app.printers[1].name", () -> "offline");
+    registry.add("business-app.printers[1].uri", () -> "socket://127.0.0.1:" + OFFLINE.getLocalPort());
   }
 
   @AfterAll
