@@ -55,8 +55,8 @@ public final class PdfImages {
   }
 
   /** 解像度の範囲。72dpi 未満は文字が読めず、1200dpi を超える画像は帳票では使わない。 */
-  private static final int MIN_DPI = 72;
-  private static final int MAX_DPI = 1200;
+  static final int MIN_DPI = 72;
+  static final int MAX_DPI = 1200;
 
   /** 描いた1ページの画像を受け取る処理。 */
   @FunctionalInterface

@@ -2,8 +2,13 @@ package dev.paperloom.pdf.draw;
 
 import dev.paperloom.pdf.geometry.BezierArc;
 import dev.paperloom.pdf.text.Units;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.NoninvertibleTransformException;
+import java.awt.geom.Point2D;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.apache.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState;
@@ -33,6 +38,17 @@ public final class Canvas {
   private final PDPageContentStream stream;
   private final double pageHeightMm;
 
+  /**
+   * 今の座標（mm）から用紙の座標（左上が原点の mm）への変換。rotate・translate で変わり、save・restore で戻す。
+   * バーコードをドットの格子に揃える（{@link #alignToDots(Rect)}）ために持つ。
+   */
+  private AffineTransform transform = new AffineTransform();
+
+  private final Deque<AffineTransform> savedTransforms = new ArrayDeque<>();
+
+  /** 揃えるドットの格子（1mm あたりのドットの数）。0 なら揃えない。 */
+  private double dotsPerMm;
+
   public Canvas(PDPageContentStream stream, double pageHeightMm) {
     this.stream = stream;
     this.pageHeightMm = pageHeightMm;
@@ -40,11 +56,49 @@ public final class Canvas {
 
   /** 描画の状態（色・線・切り抜き）を保存する。restore と対にする。 */
   public void save() {
+    savedTransforms.push(new AffineTransform(transform));
     run(stream::saveGraphicsState);
   }
 
   public void restore() {
+    transform = savedTransforms.pop();
     run(stream::restoreGraphicsState);
+  }
+
+  /** 以降の {@link #alignToDots(Rect)} で、この密度（1mm あたりのドットの数）の格子に揃える。 */
+  public void alignToDots(double dotsPerMm) {
+    this.dotsPerMm = dotsPerMm;
+  }
+
+  /**
+   * 四角形の左上の角が、用紙の上でドットの格子に乗るように、四角形を最大で半ドットずらす。ラベルプリンタ向けに描くとき
+   * （{@link #alignToDots(double)}）だけ動かす。回転が 90 度の倍数でないとき（格子に揃える意味がない）は動かさない。
+   */
+  public Rect alignToDots(Rect rect) {
+    if (dotsPerMm <= 0 || !axisAligned()) {
+      return rect;
+    }
+    Point2D corner = transform.transform(new Point2D.Double(rect.x(), rect.y()), null);
+    Point2D delta =
+        new Point2D.Double(
+            Math.round(corner.getX() * dotsPerMm) / dotsPerMm - corner.getX(),
+            Math.round(corner.getY() * dotsPerMm) / dotsPerMm - corner.getY());
+    try {
+      Point2D local = transform.inverseTransform(delta, null);
+      Point2D origin = transform.inverseTransform(new Point2D.Double(0, 0), null);
+      return new Rect(
+          rect.x() + local.getX() - origin.getX(), rect.y() + local.getY() - origin.getY(), rect.width(), rect.height());
+    } catch (NoninvertibleTransformException error) {
+      return rect;
+    }
+  }
+
+  /** 今の変換が、90 度の倍数の回転と平行移動だけか。 */
+  private boolean axisAligned() {
+    double tolerance = 1e-9;
+    boolean straight = Math.abs(transform.getShearX()) < tolerance && Math.abs(transform.getShearY()) < tolerance;
+    boolean quarter = Math.abs(transform.getScaleX()) < tolerance && Math.abs(transform.getScaleY()) < tolerance;
+    return straight || quarter;
   }
 
   /** 以降の描画を、点（cx, cy。mm）を中心に時計回りに degrees 度回す（save・restore の間で使う）。 */
@@ -56,6 +110,8 @@ public final class Canvas {
           matrix.concatenate(Matrix.getTranslateInstance(-pdfX(cx), -pdfY(cy)));
           stream.transform(matrix);
         });
+    // 用紙の座標は下向きの y なので、時計回りは正の角度。
+    transform.rotate(Math.toRadians(degrees), cx, cy);
   }
 
   /** 以降の描画を、右へ dx・下へ dy（mm）ずらす（save・restore の間で使う）。 */
@@ -64,6 +120,7 @@ public final class Canvas {
       return;
     }
     run(() -> stream.transform(Matrix.getTranslateInstance(pt(dx), -pt(dy))));
+    transform.translate(dx, dy);
   }
 
   /** 以降の塗りと線の不透明度（0〜1）。save・restore の間で使う。 */

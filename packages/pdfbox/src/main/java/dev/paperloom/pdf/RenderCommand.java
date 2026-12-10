@@ -5,9 +5,11 @@ import dev.paperloom.pdf.definition.FormData;
 import dev.paperloom.pdf.text.FontLibrary;
 import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.validation.PaperloomValidator;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +30,8 @@ import java.util.logging.Logger;
  *     [--no-print] [--no-copy] [--no-edit]
  *     [--preview-background] [--offset 右mm,下mm] [--check]
  *     [--strict]                                 … 描けない部品があれば PDF を作らない（終了コード 1）
+ *     [--printer-language sbpl|zpl --dpi 203 [--copies 部数]]
+ *                                                … PDF の代わりにラベルプリンタの言語のデータを書き出す
  * </pre>
  *
  * <p>検証の問題と、描くときに見つけた問題（描けなかった部品。{@link RenderIssue}）を標準エラーに出す。
@@ -95,6 +99,13 @@ public final class RenderCommand {
     } catch (RenderException error) {
       // 問題は描くときに標準エラーへ出した（onRenderIssue）。
       return EXIT_INVALID;
+    } catch (IllegalArgumentException error) {
+      // ラベルプリンタの言語で描けない大きさのページ。解像度と部数は引数を読むときに確かめている。
+      if (parsed.printerLanguage() == null) {
+        throw error;
+      }
+      err.println(error.getMessage());
+      return EXIT_INVALID;
     }
     return EXIT_OK;
   }
@@ -149,6 +160,14 @@ public final class RenderCommand {
       SplitOutputs outputs = new SplitOutputs(output);
       renderer.renderEach(jobs.get(0).definition(), jobs.get(0).records(), parsed.split(), parsed.options(),
           (index, chunk) -> outputs.open(index + 1, parsed.replace()));
+      return;
+    }
+    if (parsed.printerLanguage() != null) {
+      ByteArrayOutputStream pdf = new ByteArrayOutputStream();
+      renderer.renderAll(jobs, parsed.options(), pdf);
+      byte[] data =
+          LabelPrinterData.create(pdf.toByteArray(), parsed.printerLanguage(), parsed.dpi(), parsed.copies());
+      Files.write(output, data);
       return;
     }
     try (OutputStream stream = new LazyFileOutputStream(output)) {

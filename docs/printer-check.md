@@ -79,3 +79,28 @@ SATO などのラベルプリンタで、ブラウザから印刷したラベル
 ## 6. ほかの大きさのラベルで確かめる
 
 確認用の定義を複製し、`paper` の `widthMm`・`heightMm` を使うラベルの大きさにします。最初の部品（外枠の `rect`）の `widthMm`・`heightMm` も、用紙より 2mm 小さい値にします。ほかの部品は左上にまとまっているので、動かさなくても使えます。AI に頼むときは「printer-check-scale-v1.json を 100×50mm のラベル用に複製して」のように伝えます。
+
+## 7. SBPL・ZPL のデータを直接送って確かめる
+
+PDF を印刷できないラベルプリンタには、Java のライブラリで SBPL か ZPL のデータにして送ります（[ADR 0008](adr/0008-label-printer-languages.md)）。命令は各社の説明書をもとに作っていて、機種ごとの違いがありうるので、使う機種で一度この手順を行ってください。ドライバと印刷画面の設定（手順1・4）は要りません。
+
+1. 書体を取得し（`packages/pdfbox/scripts/download-fonts.sh fonts`）、`mvn install -DskipTests` でライブラリを作る。
+2. `packages/pdfbox` で、確認用の帳票をプリンタの言語のデータにする。`--printer-language` は `sbpl` か `zpl`、`--dpi` はプリンタの解像度（SATO は 203・305・609、Zebra は 203・300・600）にする。
+
+   ```sh
+   F=../../examples/business-app/forms
+   mvn -q dependency:build-classpath -Dmdep.outputFile=classpath.txt
+   java -cp "target/classes:$(cat classpath.txt)" dev.paperloom.pdf.RenderCommand \
+     $F/definitions/printer-check-scale-v1.json $F/data/printer-check.json scale.sbpl \
+     --fonts ../../fonts --assets $F --printer-language sbpl --dpi 203
+   ```
+
+3. Raw（ポート 9100）で送る：`java -cp ../print/target/classes dev.paperloom.print.PrintCommand socket://<プリンタのアドレス> scale.sbpl`
+4. 2・3 の手順で、バーコードの帳票（`printer-check-barcode-v2.json`）も送る。
+5. 2章の手順5・6と同じように、3章の表で寸法・線・文字・バーコードを確かめ、記録表に「送り方：SBPL（または ZPL）・解像度」と書く。
+
+| 起きたこと                            | 疑うこと                                                                                           |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| 何も出ない・命令の文字がそのまま出る  | プリンタの言語の設定（SBPL・ZPL のエミュレーション）と、Raw（9100）を受け付ける設定                |
+| ラベルが縦か横に伸び縮みする          | `--dpi` とプリンタの解像度の違い                                                                   |
+| 1〜数ドットずれる・ラベルの長さが違う | 機種の原点と、ラベルの大きさの命令の違い。PDF と同じく `--offset` で補正し、結果を記録して知らせる |
