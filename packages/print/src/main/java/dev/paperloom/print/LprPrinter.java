@@ -82,6 +82,11 @@ public final class LprPrinter implements NetworkPrinter {
     this.settings = Objects.requireNonNull(settings, "settings");
   }
 
+  /** 次のジョブの番号。3桁に収まるよう、999 の次は 0 に戻る。 */
+  static int nextJobNumber(int current) {
+    return (current + 1) % JOB_NUMBER_LIMIT;
+  }
+
   /** 36 進の乱数を、0 で埋めて決まった桁数にする。ほかのプロセスと重なりにくいよう、SecureRandom で作る。 */
   private static String randomToken() {
     long bound = 1;
@@ -101,7 +106,7 @@ public final class LprPrinter implements NetworkPrinter {
   public PrintReceipt print(PrintDocument document, PrintOptions options) {
     rejectUnsupported(options);
     // 既定のロケールによっては ASCII でない数字になるので、ロケールを決めて書く（ファイル名は ASCII で送る）。
-    String number = String.format(Locale.ROOT, "%03d", JOB_NUMBER.getAndUpdate(current -> (current + 1) % JOB_NUMBER_LIMIT));
+    String number = String.format(Locale.ROOT, "%03d", JOB_NUMBER.getAndUpdate(LprPrinter::nextJobNumber));
     String controlName = "cfA" + number + HOST;
     String dataName = "dfA" + number + HOST;
     byte[] control = LprControlFile.build(
