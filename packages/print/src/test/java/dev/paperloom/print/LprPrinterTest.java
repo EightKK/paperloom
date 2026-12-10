@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
@@ -92,6 +93,24 @@ class LprPrinterTest {
     assertTrue(server.controlFile().startsWith("H" + host + "\n"), server.controlFile());
     // RFC 1179 の H の行のホスト名は 31 文字まで。
     assertTrue(host.length() <= 31, host);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"ar-SA-u-nu-arab", "hi-IN-u-nu-deva", "th-TH-u-nu-thai", "fa-IR"})
+  void 既定のロケールによらず_番号と長さはASCIIの数字で送る(String languageTag) throws Exception {
+    Locale original = Locale.getDefault();
+    Locale.setDefault(Locale.forLanguageTag(languageTag));
+    try {
+      NetworkPrinter printer = printerOf(new FakeLpdServer());
+      printer.print(PrintDocument.of(DATA, PrintDocument.FORMAT_RAW), PrintOptions.builder().copies(2).build());
+    } finally {
+      Locale.setDefault(original);
+    }
+    server.awaitFinished();
+
+    assertTrue(CONTROL_HEADER.matcher(server.controlHeader()).matches(), server.controlHeader());
+    assertTrue(DATA_HEADER.matcher(server.dataHeader()).matches(), server.dataHeader());
+    assertTrue(server.controlFile().chars().allMatch(c -> c < 0x80), server.controlFile());
   }
 
   @Test

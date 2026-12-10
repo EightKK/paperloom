@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -88,7 +89,8 @@ public final class LprPrinter implements NetworkPrinter {
   @Override
   public PrintReceipt print(PrintDocument document, PrintOptions options) {
     rejectUnsupported(options);
-    String number = String.format("%03d", JOB_NUMBER.getAndUpdate(current -> (current + 1) % JOB_NUMBER_LIMIT));
+    // 既定のロケールによっては ASCII でない数字になるので、ロケールを決めて書く（ファイル名は ASCII で送る）。
+    String number = String.format(Locale.ROOT, "%03d", JOB_NUMBER.getAndUpdate(current -> (current + 1) % JOB_NUMBER_LIMIT));
     String controlName = "cfA" + number + HOST;
     String dataName = "dfA" + number + HOST;
     byte[] control = LprControlFile.build(
