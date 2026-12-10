@@ -1,0 +1,106 @@
+{
+  "values": {
+    "estimateNo": "QT-2612-0093",
+    "estimateDate": "2026-12-05",
+    "customerName": "東都機材株式会社",
+    "subject": "恒温槽 温度監視盤 2台の製作",
+    "deliveryTerm": "ご注文後 8 週間",
+    "deliveryPlace": "貴社 川崎工場",
+    "paymentTerms": "月末締め 翌月末 銀行振込",
+    "validUntil": "2027-01-31",
+    "issuerName": "青葉電子部品株式会社",
+    "issuerPostal": "980-0811",
+    "issuerAddress": "宮城県仙台市青葉区一番町 9-9",
+    "issuerPhone": "TEL 022-000-0001　FAX 022-000-0002",
+    "contactPerson": "営業部　青葉",
+    "subtotal": 1732800,
+    "tax": 173280,
+    "totalAmount": 1906080,
+    "remarks": "・運賃は上記に含みます。\n・現地据付の日程は別途ご相談ください。\n・仕様変更の場合は再見積とさせていただきます。"
+  },
+  "lists": {
+    "lines": [
+      {
+        "no": 1,
+        "itemName": "制御盤 筐体加工（SPCC t1.6 焼付塗装）",
+        "quantity": 2,
+        "unit": "台",
+        "unitPrice": 186000,
+        "amount": 372000,
+        "note": ""
+      },
+      {
+        "no": 2,
+        "itemName": "端子台・配線一式",
+        "quantity": 2,
+        "unit": "式",
+        "unitPrice": 64500,
+        "amount": 129000,
+        "note": ""
+      },
+      {
+        "no": 3,
+        "itemName": "PLC ユニット（CPU・入出力 32点）",
+        "quantity": 2,
+        "unit": "台",
+        "unitPrice": 148000,
+        "amount": 296000,
+        "note": ""
+      },
+      {
+        "no": 4,
+        "itemName": "タッチパネル 7インチ",
+        "quantity": 2,
+        "unit": "台",
+        "unitPrice": 92000,
+        "amount": 184000,
+        "note": ""
+      },
+      {
+        "no": 5,
+        "itemName": "温度センサ NTC 10kΩ（防水ケーブル 2m）",
+        "quantity": 12,
+        "unit": "個",
+        "unitPrice": 3800,
+        "amount": 45600,
+        "note": ""
+      },
+      {
+        "no": 6,
+        "itemName": "非常停止スイッチ・表示灯",
+        "quantity": 2,
+        "unit": "式",
+        "unitPrice": 18600,
+        "amount": 37200,
+        "note": ""
+      },
+      {
+        "no": 7,
+        "itemName": "ソフトウェア作成（ラダー・画面）",
+        "quantity": 1,
+        "unit": "式",
+        "unitPrice": 420000,
+        "amount": 420000,
+        "note": ""
+      },
+      {
+        "no": 8,
+        "itemName": "現地据付・試運転調整",
+        "quantity": 3,
+        "unit": "人日",
+        "unitPrice": 68000,
+        "amount": 204000,
+        "note": "別途協議"
+      },
+      {
+        "no": 9,
+        "itemName": "取扱説明書・完成図書",
+        "quantity": 1,
+        "unit": "式",
+        "unitPrice": 45000,
+        "amount": 45000,
+        "note": ""
+      }
+    ]
+  }
+}

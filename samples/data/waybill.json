@@ -1,0 +1,52 @@
+[
+  {
+    "values": {
+      "trackingNo": "4126-8803-5172",
+      "trackingBarcode": "A412688035172A",
+      "toPostalCode": "210-0869",
+      "toPhone": "044-000-1234",
+      "toAddress": "神奈川県川崎市川崎区東扇島 1-2\n東都機材株式会社 川崎物流センター 3番バース",
+      "toCompany": "資材課",
+      "toName": "東都 次郎",
+      "fromPostalCode": "980-0811",
+      "fromPhone": "022-000-0001",
+      "fromAddress": "宮城県仙台市青葉区一番町 9-9",
+      "fromCompany": "青葉電子部品株式会社 出荷センター",
+      "fromName": "青葉 一郎",
+      "contents": "電子部品（サーミスタ）・精密機器",
+      "deliveryDate": "2026-12-07",
+      "timeSlot": "AM",
+      "fragile": "yes",
+      "keepUpright": "yes",
+      "coolType": "",
+      "acceptedOn": "2026-12-05",
+      "originCode": "040-112",
+      "destinationCode": "023-456"
+    }
+  },
+  {
+    "values": {
+      "trackingNo": "4126-8803-5181",
+      "trackingBarcode": "A412688035181A",
+      "toPostalCode": "210-0869",
+      "toPhone": "044-000-1234",
+      "toAddress": "神奈川県川崎市川崎区東扇島 1-2\n東都機材株式会社 川崎物流センター 3番バース",
+      "toCompany": "資材課",
+      "toName": "東都 花子",
+      "fromPostalCode": "980-0811",
+      "fromPhone": "022-000-0001",
+      "fromAddress": "宮城県仙台市青葉区一番町 9-9",
+      "fromCompany": "青葉電子部品株式会社 出荷センター",
+      "fromName": "青葉 一郎",
+      "contents": "検査用サンプル（要冷蔵）",
+      "deliveryDate": "2026-12-07",
+      "timeSlot": "18",
+      "fragile": "",
+      "keepUpright": "",
+      "coolType": "chilled",
+      "acceptedOn": "2026-12-05",
+      "originCode": "040-112",
+      "destinationCode": "023-456"
+    }
+  }
+]

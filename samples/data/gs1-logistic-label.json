@@ -1,0 +1,56 @@
+[
+  {
+    "values": {
+      "shipFromName": "青葉電子部品株式会社 日本工場",
+      "shipFromAddress": "宮城県仙台市青葉区一番町 9-9\n出荷センター",
+      "shipToName": "東都機材株式会社 川崎物流センター",
+      "shipToAddress": "神奈川県川崎市川崎区東扇島 1-2\n3番バース",
+      "sscc": "349123452612040019",
+      "gtin": "14912345000016",
+      "count": 24,
+      "bestBefore": "2027-03-31",
+      "batch": "2612A",
+      "purchaseOrder": "PO-2612-00731",
+      "description": "NTC サーミスタ 10 kΩ（1ケース 2,500個入）",
+      "barcodeTradeItem": "(02)14912345000016(37)24",
+      "barcodeDateBatch": "(15)270331(10)2612A",
+      "barcodeSscc": "(00)349123452612040019"
+    }
+  },
+  {
+    "values": {
+      "shipFromName": "青葉電子部品株式会社 日本工場",
+      "shipFromAddress": "宮城県仙台市青葉区一番町 9-9\n出荷センター",
+      "shipToName": "東都機材株式会社 川崎物流センター",
+      "shipToAddress": "神奈川県川崎市川崎区東扇島 1-2\n3番バース",
+      "sscc": "349123452612040026",
+      "gtin": "14912345000016",
+      "count": 24,
+      "bestBefore": "2027-03-31",
+      "batch": "2612A",
+      "purchaseOrder": "PO-2612-00731",
+      "description": "NTC サーミスタ 10 kΩ（1ケース 2,500個入）",
+      "barcodeTradeItem": "(02)14912345000016(37)24",
+      "barcodeDateBatch": "(15)270331(10)2612A",
+      "barcodeSscc": "(00)349123452612040026"
+    }
+  },
+  {
+    "values": {
+      "shipFromName": "青葉電子部品株式会社 日本工場",
+      "shipFromAddress": "宮城県仙台市青葉区一番町 9-9\n出荷センター",
+      "shipToName": "東都機材株式会社 川崎物流センター",
+      "shipToAddress": "神奈川県川崎市川崎区東扇島 1-2\n3番バース",
+      "sscc": "349123452612040033",
+      "gtin": "14912345000016",
+      "count": 16,
+      "bestBefore": "2027-04-07",
+      "batch": "2612B",
+      "purchaseOrder": "PO-2612-00731",
+      "description": "NTC サーミスタ 10 kΩ（1ケース 2,500個入）",
+      "barcodeTradeItem": "(02)14912345000016(37)16",
+      "barcodeDateBatch": "(15)270407(10)2612B",
+      "barcodeSscc": "(00)349123452612040033"
+    }
+  }
+]

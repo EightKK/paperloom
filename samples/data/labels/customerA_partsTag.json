@@ -1,0 +1,47 @@
+[
+  {
+    "values": {
+      "customerPartNo": "85310-TW204",
+      "itemName": "ブラケット（アルミ A5052）",
+      "quantity": 100,
+      "deliveryDate": "2026-12-08",
+      "deliveryDock": "受入3番",
+      "plantCode": "P1",
+      "customerOrderNo": "TW-PO-558120",
+      "lotNo": "L2612A",
+      "packageNumber": 1,
+      "packageCount": 3,
+      "jamaQr": "[)>\u001e06\u001dP85310-TW204\u001dQ100\u001d1TL2612A\u001d6D20261208\u001dKTW-PO-558120\u001e\u0004"
+    }
+  },
+  {
+    "values": {
+      "customerPartNo": "85310-TW204",
+      "itemName": "ブラケット（アルミ A5052）",
+      "quantity": 100,
+      "deliveryDate": "2026-12-08",
+      "deliveryDock": "受入3番",
+      "plantCode": "P1",
+      "customerOrderNo": "TW-PO-558120",
+      "lotNo": "L2612A",
+      "packageNumber": 2,
+      "packageCount": 3,
+      "jamaQr": "[)>\u001e06\u001dP85310-TW204\u001dQ100\u001d1TL2612A\u001d6D20261208\u001dKTW-PO-558120\u001e\u0004"
+    }
+  },
+  {
+    "values": {
+      "customerPartNo": "85310-TW204",
+      "itemName": "ブラケット（アルミ A5052）",
+      "quantity": 60,
+      "deliveryDate": "2026-12-08",
+      "deliveryDock": "受入3番",
+      "plantCode": "P1",
+      "customerOrderNo": "TW-PO-558120",
+      "lotNo": "L2612A",
+      "packageNumber": 3,
+      "packageCount": 3,
+      "jamaQr": "[)>\u001e06\u001dP85310-TW204\u001dQ60\u001d1TL2612A\u001d6D20261208\u001dKTW-PO-558120\u001e\u0004"
+    }
+  }
+]

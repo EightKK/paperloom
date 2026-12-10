@@ -1,0 +1,460 @@
+{
+  "$schema": "../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "deliverySet",
+  "version": 1,
+  "title": "3枚複写の納品書セット",
+  "description": "複写式の伝票を1回の発行で作る。copies で納品書（控）・納品書・受領書の3部を続けて描き、表題は $copy.label、受領印の欄は $copy.id で受領書だけに出す。控には透かし「控」を重ねる。A5 横、1ページ6行。",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 148,
+    "marginMm": 8
+  },
+  "pagination": {
+    "mode": "fixedRows",
+    "list": "lines",
+    "rowsPerPage": 6
+  },
+  "inputs": {
+    "values": {
+      "deliveryNo": {
+        "type": "string",
+        "label": "納品番号",
+        "required": true
+      },
+      "deliveryDate": {
+        "type": "date",
+        "label": "納品日",
+        "required": true
+      },
+      "customerName": {
+        "type": "string",
+        "label": "納品先",
+        "required": true
+      },
+      "note": {
+        "type": "string",
+        "label": "備考"
+      }
+    },
+    "lists": {
+      "lines": {
+        "label": "明細",
+        "fields": {
+          "itemCode": {
+            "type": "string",
+            "label": "品目コード",
+            "required": true
+          },
+          "itemName": {
+            "type": "string",
+            "label": "品名"
+          },
+          "quantity": {
+            "type": "number",
+            "label": "数量",
+            "required": true
+          },
+          "unit": {
+            "type": "string",
+            "label": "単位"
+          },
+          "unitPrice": {
+            "type": "number",
+            "label": "単価"
+          },
+          "amount": {
+            "type": "number",
+            "label": "金額"
+          },
+          "remarks": {
+            "type": "string",
+            "label": "備考"
+          }
+        }
+      }
+    }
+  },
+  "formats": {
+    "number": {
+      "type": "number"
+    },
+    "date": {
+      "type": "date",
+      "pattern": "yyyy年M月d日"
+    }
+  },
+  "watermark": {
+    "text": "控",
+    "when": {
+      "field": "$copy.id",
+      "equals": "office"
+    },
+    "fontPt": 90,
+    "angleDeg": 0,
+    "opacity": 0.12,
+    "color": "#1f5f8b"
+  },
+  "copies": [
+    {
+      "id": "office",
+      "label": "納品書（控）"
+    },
+    {
+      "id": "customer",
+      "label": "納品書"
+    },
+    {
+      "id": "receipt",
+      "label": "受領書"
+    }
+  ],
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "text",
+        "field": "$copy.label",
+        "xMm": 0,
+        "yMm": 0,
+        "widthMm": 90,
+        "heightMm": 10,
+        "fontPt": 17,
+        "bold": true,
+        "color": "#1f5f8b",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$copy.number",
+        "xMm": 0,
+        "yMm": 10,
+        "widthMm": 90,
+        "heightMm": 4,
+        "fontPt": 7,
+        "prefix": "複写 ",
+        "suffix": " 枚目",
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "deliveryNo",
+        "xMm": 120,
+        "yMm": 0,
+        "widthMm": 74,
+        "heightMm": 5,
+        "fontPt": 10,
+        "prefix": "No. ",
+        "align": "right",
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "deliveryDate",
+        "xMm": 120,
+        "yMm": 5,
+        "widthMm": 74,
+        "heightMm": 4.5,
+        "fontPt": 8.5,
+        "format": "date",
+        "prefix": "納品日 ",
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "customerName",
+        "xMm": 0,
+        "yMm": 16,
+        "widthMm": 100,
+        "heightMm": 7,
+        "fontPt": 12.5,
+        "suffix": " 御中",
+        "bold": true,
+        "fit": "shrink",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "line",
+        "xMm": 0,
+        "yMm": 23.4,
+        "toXMm": 100,
+        "toYMm": 23.4,
+        "thicknessMm": 0.3,
+        "color": "#1f5f8b"
+      },
+      {
+        "type": "text",
+        "text": "下記のとおり納品いたします。",
+        "xMm": 0,
+        "yMm": 24.5,
+        "widthMm": 100,
+        "heightMm": 4.5,
+        "fontPt": 8,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "image",
+        "src": "images/aoba-logo.png",
+        "alt": "AOBAのロゴ",
+        "xMm": 120,
+        "yMm": 13,
+        "widthMm": 18,
+        "heightMm": 6.6
+      },
+      {
+        "type": "text",
+        "text": "青葉電子部品株式会社",
+        "xMm": 140,
+        "yMm": 12.5,
+        "widthMm": 54,
+        "heightMm": 5,
+        "fontPt": 9.5,
+        "bold": true,
+        "align": "right",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "〒980-0811 仙台市青葉区一番町4-1-25",
+        "xMm": 140,
+        "yMm": 17.5,
+        "widthMm": 54,
+        "heightMm": 4,
+        "fontPt": 7,
+        "align": "right",
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "TEL 022-555-0123　営業部",
+        "xMm": 140,
+        "yMm": 21.5,
+        "widthMm": 54,
+        "heightMm": 4,
+        "fontPt": 7,
+        "align": "right",
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "id": "lines",
+        "type": "fixedTable",
+        "source": "lines",
+        "xMm": 0,
+        "yMm": 31,
+        "headerHeightMm": 6,
+        "rowHeightMm": 8,
+        "fontPt": 8.5,
+        "headerFill": "#e5eef4",
+        "lineMm": 0.2,
+        "lineColor": "#2b3a40",
+        "columns": [
+          {
+            "header": "品目コード",
+            "field": "itemCode",
+            "widthMm": 30
+          },
+          {
+            "header": "品名",
+            "field": "itemName",
+            "widthMm": 62
+          },
+          {
+            "header": "数量",
+            "field": "quantity",
+            "widthMm": 18,
+            "align": "right",
+            "format": "number"
+          },
+          {
+            "header": "単位",
+            "field": "unit",
+            "widthMm": 10,
+            "align": "center"
+          },
+          {
+            "header": "単価",
+            "field": "unitPrice",
+            "widthMm": 20,
+            "align": "right",
+            "format": "number"
+          },
+          {
+            "header": "金額",
+            "field": "amount",
+            "widthMm": 26,
+            "align": "right",
+            "format": "number"
+          },
+          {
+            "header": "備考",
+            "field": "remarks",
+            "widthMm": 28
+          }
+        ]
+      },
+      {
+        "type": "rect",
+        "xMm": 102,
+        "yMm": 87,
+        "widthMm": 66,
+        "heightMm": 7,
+        "fill": "#f3f7fa",
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "text": "このページの小計",
+        "xMm": 103,
+        "yMm": 87,
+        "widthMm": 30,
+        "heightMm": 7,
+        "fontPt": 8,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.sum.amount",
+        "xMm": 130,
+        "yMm": 87,
+        "widthMm": 37,
+        "heightMm": 7,
+        "fontPt": 9.5,
+        "format": "number",
+        "prefix": "¥",
+        "align": "right",
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "rect",
+        "xMm": 102,
+        "yMm": 94,
+        "widthMm": 66,
+        "heightMm": 8,
+        "fill": "#e5eef4",
+        "strokeWidthMm": 0.2,
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "text": "合計（税抜）",
+        "xMm": 103,
+        "yMm": 94,
+        "widthMm": 30,
+        "heightMm": 8,
+        "fontPt": 8.5,
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$list.lines.sum.amount",
+        "xMm": 130,
+        "yMm": 94,
+        "widthMm": 37,
+        "heightMm": 8,
+        "fontPt": 11,
+        "format": "number",
+        "prefix": "¥",
+        "align": "right",
+        "bold": true,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "備考",
+        "xMm": 0,
+        "yMm": 89,
+        "widthMm": 96,
+        "heightMm": 4,
+        "fontPt": 7,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "note",
+        "xMm": 0,
+        "yMm": 93,
+        "widthMm": 96,
+        "heightMm": 12,
+        "fontPt": 8,
+        "verticalAlign": "top"
+      },
+      {
+        "type": "rect",
+        "xMm": 170,
+        "yMm": 87,
+        "widthMm": 24,
+        "heightMm": 26,
+        "strokeWidthMm": 0.3,
+        "when": {
+          "field": "$copy.id",
+          "equals": "receipt"
+        },
+        "stroke": "#2b3a40"
+      },
+      {
+        "type": "text",
+        "text": "受領印",
+        "xMm": 170,
+        "yMm": 87,
+        "widthMm": 24,
+        "heightMm": 5,
+        "fontPt": 7.5,
+        "align": "center",
+        "backgroundColor": "#e5eef4",
+        "when": {
+          "field": "$copy.id",
+          "equals": "receipt"
+        },
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "text": "上記の品物を正に受領いたしました。",
+        "xMm": 0,
+        "yMm": 108,
+        "widthMm": 150,
+        "heightMm": 5,
+        "fontPt": 8.5,
+        "bold": true,
+        "when": {
+          "field": "$copy.id",
+          "equals": "receipt"
+        },
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.number",
+        "xMm": 150,
+        "yMm": 121,
+        "widthMm": 36,
+        "heightMm": 5,
+        "fontPt": 8,
+        "suffix": " /",
+        "align": "right",
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "$page.count",
+        "xMm": 187,
+        "yMm": 121,
+        "widthMm": 7,
+        "heightMm": 5,
+        "fontPt": 8,
+        "color": "#4f5f66",
+        "verticalAlign": "middle"
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "values": {
+      "shipToName": "みどりマート 東日本物流センター",
+      "deliveryDate": "2026-12-06",
+      "customerPartNo": "M-50021",
+      "itemName": "有機グラノーラ 500g",
+      "quantity": 12,
+      "expiresOn": "2027-05-31",
+      "lotNo": "G261128",
+      "gs1FoodCase": "(01)14912345678901(17)270531(10)G261128"
+    }
+  },
+  {
+    "values": {
+      "shipToName": "みどりマート 東日本物流センター",
+      "deliveryDate": "2026-12-06",
+      "customerPartNo": "M-50021",
+      "itemName": "有機グラノーラ 500g",
+      "quantity": 12,
+      "expiresOn": "2027-05-31",
+      "lotNo": "G261128",
+      "gs1FoodCase": "(01)14912345678901(17)270531(10)G261128"
+    }
+  }
+]

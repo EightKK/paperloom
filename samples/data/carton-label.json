@@ -1,0 +1,50 @@
+[
+  {
+    "values": {
+      "cartonNo": "CT-261205-0001",
+      "shipToName": "東都計測機器株式会社 本社工場",
+      "shipToAddress": "東京都港区芝公園3-5-8\n第2倉庫 受入口B",
+      "itemCode": "NTC-10K-3435",
+      "itemName": "NTC サーミスタ 10 kΩ（リール）",
+      "quantity": 4000,
+      "lotNo": "LOT2612A",
+      "shipDate": "2026-12-05",
+      "pdf417Data": "TO:TK001|ITEM:NTC-10K-3435|QTY:4000|LOT:LOT2612A|CT:0001",
+      "gs1Data": "(01)04912345678904(10)LOT2612A",
+      "itf14": "14912345678901",
+      "reissued": "false"
+    }
+  },
+  {
+    "values": {
+      "cartonNo": "CT-261205-0002",
+      "shipToName": "東都計測機器株式会社 本社工場",
+      "shipToAddress": "東京都港区芝公園3-5-8\n第2倉庫 受入口B",
+      "itemCode": "NTC-47K-3950",
+      "itemName": "NTC サーミスタ 47 kΩ（リール）",
+      "quantity": 4000,
+      "lotNo": "LOT2612B",
+      "shipDate": "2026-12-05",
+      "pdf417Data": "TO:TK001|ITEM:NTC-47K-3950|QTY:4000|LOT:LOT2612B|CT:0002",
+      "gs1Data": "(01)04912345678911(10)LOT2612B",
+      "itf14": "14912345678918",
+      "reissued": "true"
+    }
+  },
+  {
+    "values": {
+      "cartonNo": "CT-261205-0003",
+      "shipToName": "東都計測機器株式会社 本社工場",
+      "shipToAddress": "東京都港区芝公園3-5-8\n第2倉庫 受入口B",
+      "itemCode": "SA-0603-12V",
+      "itemName": "チップサージアブソーバ 12 V",
+      "quantity": 10000,
+      "lotNo": "LOT2612C",
+      "shipDate": "2026-12-05",
+      "pdf417Data": "TO:TK001|ITEM:SA-0603-12V|QTY:10000|LOT:LOT2612C|CT:0003",
+      "gs1Data": "(01)04912345678928(10)LOT2612C",
+      "itf14": "14912345678925",
+      "reissued": "false"
+    }
+  }
+]
