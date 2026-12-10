@@ -96,3 +96,5 @@ Java の描画は、同じ形式の規則を Java で実装したものです（
 | IPP    | `ipp://`・`ipps://`         | 複合機。指定を伝えられ、プリンタとジョブの状態も分かる |
 | LPR    | `lpd://ホスト/キューの名前` | IPP を使えない複合機・プリンタ                         |
 | Raw    | `socket://ホスト`           | ラベルプリンタ（PDF か、プリンタの言語のデータを送る） |
+
+作例（[`examples/business-app`](../examples/business-app/README.md)）のサーバが、この流れを組み込んだ例です（`example.businessapp.printing`）。
