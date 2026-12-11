@@ -1,9 +1,17 @@
 import { DEFAULTS } from '../definition/defaults.js';
 import type { DateFormat } from '../definition/value-format.js';
-import { parseIsoDate, toUtcDate, type CalendarDate } from './iso-date.js';
+import {
+  parseIsoDate,
+  parseIsoDateTime,
+  parseIsoTime,
+  toUtcDate,
+  type CalendarDate,
+  type ClockTime,
+} from './iso-date.js';
 
 /**
- * 日付（YYYY-MM-DD）を、書式の pattern に従って文字にする。
+ * 日付（YYYY-MM-DD）、日時（YYYY-MM-DDTHH:mm・YYYY-MM-DDTHH:mm:ss）と時刻（HH:mm・HH:mm:ss）を、書式の
+ * pattern に従って文字にする。
  *
  * | トークン | 意味 | ja | en |
  * |---|---|---|---|
@@ -12,8 +20,46 @@ import { parseIsoDate, toUtcDate, type CalendarDate } from './iso-date.js';
  * | MM・M | 月（2桁・そのまま） | 12 | 12 |
  * | dd・d | 日（2桁・そのまま） | 04 | 04 |
  * | EEEE・EEE | 曜日（長い・短い） | 金曜日・金 | Friday・Fri |
+ * | HH・H | 時（24時間。2桁・そのまま）。日時・時刻の値だけ | 09・9 | 09・9 |
+ * | hh・h | 時（12時間。2桁・そのまま。0時と12時は 12）。日時・時刻の値だけ | 09・9 | 09・9 |
+ * | mm・m | 分（2桁・そのまま）。日時・時刻の値だけ | 05・5 | 05・5 |
+ * | ss | 秒（2桁）。日時・時刻の値だけ | 00 | 00 |
+ * | a | 午前・午後。日時・時刻の値だけ | 午前 | AM |
+ *
+ * 時刻の値（HH:mm）では、日付のトークンは置き換えず、そのままの文字にする。時刻のトークンが1つもない書式
+ * （yyyy/MM/dd など）では、値をそのまま返す（書式の文字だけが出て値が消えないように。読めない値と同じ扱い）。
  */
-const TOKENS = /yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|EEE/g;
+const DATE_TOKENS = /yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|EEE/g;
+
+/**
+ * 日時の値に使うトークン。時刻のトークンは日時の値にだけ当て、日付の値ではそのままの文字にする
+ * （今までの日付の書式に書かれた h・m・a などの文字を変えないため）。
+ */
+const DATE_TIME_TOKENS = /yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|EEE|HH|H|hh|h|mm|m|ss|a/g;
+
+/** 時刻の値に使うトークン。 */
+const TIME_ONLY_TOKENS = /HH|H|hh|h|mm|m|ss|a/g;
+
+/**
+ * 書式が時刻を書くか（HH・H・hh・mm・ss のどれかがある）。日付の値に時刻の書式を当てていないかの検証に使う。
+ * 1文字の h・m と a は見ない。日付の書式では今まで文字のまま出していたので（4th・am など）、警告にすると
+ * 正しい書式まで知らせてしまうため。
+ */
+const TIME_TOKENS = /H|hh|mm|ss/;
+
+/**
+ * 書式が日付を書くか（yyyy・yy・M・d・EEE のどれかがある）。時刻の値に日付の書式を当てていないかの検証に使う。
+ * M と d は、日付・日時の値ではいつもトークンとして読む文字なので、1文字でも日付を書くつもりと見なす。
+ */
+const DATE_PART_TOKENS = /yy|M|d|EEE/;
+
+export function hasTimeTokens(pattern: string): boolean {
+  return TIME_TOKENS.test(pattern);
+}
+
+export function hasDateTokens(pattern: string): boolean {
+  return DATE_PART_TOKENS.test(pattern);
+}
 
 /**
  * 和暦にする最初の日（明治6年1月1日）。この日に太陽暦に改めたので、それより前の日付は元号の年と1対1に
@@ -22,12 +68,61 @@ const TOKENS = /yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|EEE/g;
 const FIRST_JAPANESE_CALENDAR_DATE: CalendarDate = { year: 1873, month: 1, day: 1 };
 
 export function formatDate(value: string, format: DateFormat): string {
-  const date = parseIsoDate(value);
-  if (date === undefined) {
-    return value;
-  }
   const locale = format.locale ?? DEFAULTS.dateLocale;
-  return format.pattern.replace(TOKENS, (token) => tokenText(token, date, format, locale));
+  const date = parseIsoDate(value);
+  if (date !== undefined) {
+    return format.pattern.replace(DATE_TOKENS, (token) => tokenText(token, date, format, locale));
+  }
+  const dateTime = parseIsoDateTime(value);
+  if (dateTime === undefined) {
+    const time = parseIsoTime(value);
+    return time === undefined || format.pattern.search(TIME_ONLY_TOKENS) === -1
+      ? value
+      : format.pattern.replace(
+          TIME_ONLY_TOKENS,
+          (token) => timeTokenText(token, time, locale) ?? token,
+        );
+  }
+  return format.pattern.replace(
+    DATE_TIME_TOKENS,
+    (token) =>
+      timeTokenText(token, dateTime, locale) ?? tokenText(token, dateTime.date, format, locale),
+  );
+}
+
+/** 時刻のトークンの文字。時刻のトークンでなければ undefined（日付のトークン）。 */
+function timeTokenText(token: string, time: ClockTime, locale: 'ja' | 'en'): string | undefined {
+  const twelveHour = time.hour % 12 === 0 ? 12 : time.hour % 12;
+  switch (token) {
+    case 'HH':
+      return twoDigits(time.hour);
+    case 'H':
+      return String(time.hour);
+    case 'hh':
+      return twoDigits(twelveHour);
+    case 'h':
+      return String(twelveHour);
+    case 'mm':
+      return twoDigits(time.minute);
+    case 'm':
+      return String(time.minute);
+    case 'ss':
+      return twoDigits(time.second);
+    case 'a':
+      return MERIDIEM[locale][time.hour < 12 ? 0 : 1];
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * 午前・午後の文字。Intl の dayPeriod は版によって「午前」「AM」「a.m.」などに変わるので、表で持つ
+ * （Java と同じ結果にするため）。
+ */
+const MERIDIEM = { ja: ['午前', '午後'], en: ['AM', 'PM'] } as const;
+
+function twoDigits(value: number): string {
+  return String(value).padStart(2, '0');
 }
 
 function tokenText(

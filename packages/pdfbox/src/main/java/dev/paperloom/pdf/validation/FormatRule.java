@@ -3,6 +3,7 @@ package dev.paperloom.pdf.validation;
 import dev.paperloom.pdf.definition.FormDefinition;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.values.FieldReference;
+import dev.paperloom.pdf.values.DateFormatter;
 import dev.paperloom.pdf.values.ValueFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -91,8 +92,29 @@ final class FormatRule {
       return List.of(Issue.error("reference.unknown_format", path, "書式「" + spec + "」が帳票定義の formats にありません"));
     }
     String type = String.valueOf(format.raw("type"));
-    String expected = "date".equals(type) ? "date" : "number".equals(type) ? "number" : null;
-    if (expected == null || valueType == null || expected.equals(valueType)) {
+    // 日付の書式は date・datetime・time のどれにも使える。時刻を書く書式を date に、日付を書く書式を time に使うと、
+    // その部分は書式の文字のまま出る。
+    if ("date".equals(type) && "date".equals(valueType) && DateFormatter.hasTimeTokens(format.string("pattern"))) {
+      return List.of(
+          Issue.warning(
+              "reference.format_type_mismatch",
+              path,
+              "時刻（HH・H・hh・mm・ss）を書く日付の書式を date の値に使っています。時刻は書式の文字のまま表示されます。"
+                  + "時刻も印字するなら、項目の型を datetime にしてください"));
+    }
+    if ("date".equals(type) && "time".equals(valueType) && DateFormatter.hasDateTokens(format.string("pattern"))) {
+      return List.of(
+          Issue.warning(
+              "reference.format_type_mismatch",
+              path,
+              "日付（yyyy・yy・M・d・EEE）を書く書式を time の値に使っています。日付は書式の文字のまま表示されます。"
+                  + "日付も印字するなら、項目の型を datetime にしてください"));
+    }
+    List<String> expected =
+        "date".equals(type)
+            ? List.of("date", "datetime", "time")
+            : "number".equals(type) ? List.of("number") : null;
+    if (expected == null || valueType == null || expected.contains(valueType)) {
       return List.of();
     }
     return List.of(

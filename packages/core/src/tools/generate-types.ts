@@ -20,6 +20,8 @@ const TS_TYPES: Readonly<Record<FieldSpec['type'], string>> = {
   string: 'string',
   number: 'number',
   date: 'string',
+  datetime: 'string',
+  time: 'string',
 };
 
 /**

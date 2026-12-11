@@ -65,7 +65,7 @@ export const dateFormatSchema = z
       .string()
       .min(1)
       .describe(
-        '日付の形。yyyy・yy（年）、MMMM・MMM（月の名前）、MM・M（月）、dd・d（日）、EEEE・EEE（曜日）を置き換える。例：yyyy/MM/dd、yyyy年M月d日（EEE）、MMM d, yyyy',
+        '日付の形。yyyy・yy（年）、MMMM・MMM（月の名前）、MM・M（月）、dd・d（日）、EEEE・EEE（曜日）を置き換える。datetime の値では、HH・H（時。24時間）、hh・h（時。12時間）、mm・m（分）、ss（秒）、a（午前・午後、AM・PM）も置き換える。time の値では時刻の記号だけを置き換える。例：yyyy/MM/dd、yyyy年M月d日（EEE）、MMM d, yyyy、yyyy/MM/dd HH:mm、H時m分',
       ),
     locale: z
       .enum(['ja', 'en'])
@@ -81,7 +81,9 @@ export const dateFormatSchema = z
       ),
   })
   .strict()
-  .describe('日付の書式。入力は YYYY-MM-DD の文字列');
+  .describe(
+    '日付と日時の書式。入力は YYYY-MM-DD（date）、YYYY-MM-DDTHH:mm[:ss]（datetime）か HH:mm[:ss]（time）の文字列',
+  );
 
 export const textFormatSchema = z
   .object({

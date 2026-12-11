@@ -1,5 +1,5 @@
 {
-  "description": "日付の書式（format の type が date）の結果を、core（formatValue）と Java（ValueFormatter）で突き合わせる。西暦の yyyy は4桁にそろえる。和暦は太陽暦に改めた明治6年1月1日（1873-01-01）からで、それより前は西暦で書く。元号の最初の年は「元」と書く",
+  "description": "日付の書式（format の type が date）の結果を、core（formatValue）と Java（ValueFormatter）で突き合わせる。西暦の yyyy は4桁にそろえる。和暦は太陽暦に改めた明治6年1月1日（1873-01-01）からで、それより前は西暦で書く。元号の最初の年は「元」と書く。日時（YYYY-MM-DDTHH:mm[:ss]）では時刻のトークン（HH・H・hh・h・mm・m・ss・a）も置き換え、日付の値では時刻のトークンをそのままの文字にする。時差の付いた値・存在しない時刻は、そのまま返す",
   "cases": [
     {
       "value": "2026-12-04",
@@ -80,6 +80,216 @@
       "value": "2026-02-30",
       "format": { "type": "date", "pattern": "yyyy/MM/dd" },
       "expected": "2026-02-30"
+    },
+    {
+      "value": "2026-12-04T09:05",
+      "format": { "type": "date", "pattern": "yyyy/MM/dd HH:mm" },
+      "expected": "2026/12/04 09:05"
+    },
+    {
+      "value": "2026-12-04T09:05:07",
+      "format": { "type": "date", "pattern": "H時m分ss秒" },
+      "expected": "9時5分07秒"
+    },
+    {
+      "value": "2026-12-04T23:59:59",
+      "format": { "type": "date", "pattern": "yyyy年M月d日（EEE） HH:mm:ss" },
+      "expected": "2026年12月4日（金） 23:59:59"
+    },
+    {
+      "value": "2026-12-04T00:30",
+      "format": { "type": "date", "pattern": "a h:mm" },
+      "expected": "午前 12:30"
+    },
+    {
+      "value": "2026-12-04T12:00",
+      "format": { "type": "date", "pattern": "hh:mm a", "locale": "en" },
+      "expected": "12:00 PM"
+    },
+    {
+      "value": "2026-12-04T13:07",
+      "format": { "type": "date", "pattern": "a h時m分" },
+      "expected": "午後 1時7分"
+    },
+    {
+      "value": "2026-12-04T09:05",
+      "format": { "type": "date", "pattern": "MMM d, yyyy h:mm a", "locale": "en" },
+      "expected": "Dec 4, 2026 9:05 AM"
+    },
+    {
+      "value": "2019-05-01T08:00",
+      "format": { "type": "date", "pattern": "yyyy年M月d日 a h時", "calendar": "japanese" },
+      "expected": "令和元年5月1日 午前 8時"
+    },
+    {
+      "value": "2026-12-04T09:05",
+      "format": { "type": "date", "pattern": "yyyy/MM/dd" },
+      "expected": "2026/12/04"
+    },
+    {
+      "value": "2026-12-04",
+      "format": { "type": "date", "pattern": "yyyy/MM/dd HH:mm" },
+      "expected": "2026/12/04 HH:mm"
+    },
+    {
+      "value": "2026-12-04",
+      "format": { "type": "date", "pattern": "d a h m" },
+      "expected": "4 a h m"
+    },
+    {
+      "value": "2026-12-04T24:00",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "2026-12-04T24:00"
+    },
+    {
+      "value": "2026-12-04T09:60",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "2026-12-04T09:60"
+    },
+    {
+      "value": "2026-12-04T09:05:60",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "2026-12-04T09:05:60"
+    },
+    {
+      "value": "2026-02-30T09:00",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "2026-02-30T09:00"
+    },
+    {
+      "value": "2026-12-04T09:05Z",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "2026-12-04T09:05Z"
+    },
+    {
+      "value": "2026-12-04T09:05+09:00",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "2026-12-04T09:05+09:00"
+    },
+    {
+      "value": "2026-12-04 09:05",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "2026-12-04 09:05"
+    },
+    {
+      "value": "2026-12-04T09:05:07.123",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "2026-12-04T09:05:07.123"
+    },
+    {
+      "value": "2026-12-04T9:05",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "2026-12-04T9:05"
+    },
+    {
+      "value": "13:07",
+      "format": { "type": "date", "pattern": "a h:mm" },
+      "expected": "午後 1:07"
+    },
+    {
+      "value": "13:07",
+      "format": { "type": "date", "pattern": "h:mm a", "locale": "en" },
+      "expected": "1:07 PM"
+    },
+    {
+      "value": "09:05:07",
+      "format": { "type": "date", "pattern": "HH:mm:ss" },
+      "expected": "09:05:07"
+    },
+    {
+      "value": "09:05",
+      "format": { "type": "date", "pattern": "H時m分" },
+      "expected": "9時5分"
+    },
+    {
+      "value": "09:05",
+      "format": { "type": "date", "pattern": "HH:mm:ss" },
+      "expected": "09:05:00"
+    },
+    {
+      "value": "00:00",
+      "format": { "type": "date", "pattern": "a hh:mm" },
+      "expected": "午前 12:00"
+    },
+    {
+      "value": "12:00",
+      "format": { "type": "date", "pattern": "a h:mm" },
+      "expected": "午後 12:00"
+    },
+    {
+      "value": "23:59:59",
+      "format": { "type": "date", "pattern": "hh:mm:ss a", "locale": "en" },
+      "expected": "11:59:59 PM"
+    },
+    {
+      "value": "13:07",
+      "format": { "type": "date", "pattern": "yyyy/MM/dd HH:mm" },
+      "expected": "yyyy/MM/dd 13:07"
+    },
+    {
+      "value": "13:07",
+      "format": { "type": "date", "pattern": "EEE d日 H時" },
+      "expected": "EEE d日 13時"
+    },
+    {
+      "value": "24:00",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "24:00"
+    },
+    {
+      "value": "13:60",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "13:60"
+    },
+    {
+      "value": "13:07:60",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "13:07:60"
+    },
+    {
+      "value": "9:05",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "9:05"
+    },
+    {
+      "value": "13:07Z",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "13:07Z"
+    },
+    {
+      "value": "13:07:00.5",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "13:07:00.5"
+    },
+    {
+      "value": "T13:07",
+      "format": { "type": "date", "pattern": "HH:mm" },
+      "expected": "T13:07"
+    },
+    {
+      "value": "10:30",
+      "format": { "type": "date", "pattern": "yyyy/MM/dd" },
+      "expected": "10:30"
+    },
+    {
+      "value": "13:07",
+      "format": { "type": "date", "pattern": "MMMM d, yyyy", "locale": "en" },
+      "expected": "13:07"
+    },
+    {
+      "value": "13:07",
+      "format": { "type": "date", "pattern": "EEEE" },
+      "expected": "13:07"
+    },
+    {
+      "value": "2024-02-29T13:07",
+      "format": { "type": "date", "pattern": "yyyy/MM/dd HH:mm" },
+      "expected": "2024/02/29 13:07"
+    },
+    {
+      "value": "2025-02-29T13:07",
+      "format": { "type": "date", "pattern": "yyyy/MM/dd HH:mm" },
+      "expected": "2025-02-29T13:07"
     }
   ]
 }

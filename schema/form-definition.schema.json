@@ -338,9 +338,59 @@
                   "type"
                 ],
                 "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "datetime"
+                  },
+                  "label": {
+                    "description": "項目の日本語名",
+                    "type": "string"
+                  },
+                  "required": {
+                    "description": "必須の項目か。省略すると false",
+                    "type": "boolean"
+                  },
+                  "description": {
+                    "description": "人やAIのための説明",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "time"
+                  },
+                  "label": {
+                    "description": "項目の日本語名",
+                    "type": "string"
+                  },
+                  "required": {
+                    "description": "必須の項目か。省略すると false",
+                    "type": "boolean"
+                  },
+                  "description": {
+                    "description": "人やAIのための説明",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false
               }
             ],
-            "description": "項目の仕様。type は string・number・date（YYYY-MM-DD の文字列）。文字は maxLength、数値は min・max で上限・下限を書ける"
+            "description": "項目の仕様。type は string・number・date（YYYY-MM-DD の文字列）・datetime（YYYY-MM-DDTHH:mm か YYYY-MM-DDTHH:mm:ss の文字列。時差は付けない）・time（HH:mm か HH:mm:ss の文字列）。文字は maxLength、数値は min・max で上限・下限を書ける"
           }
         },
         "lists": {
@@ -459,9 +509,59 @@
                         "type"
                       ],
                       "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "datetime"
+                        },
+                        "label": {
+                          "description": "項目の日本語名",
+                          "type": "string"
+                        },
+                        "required": {
+                          "description": "必須の項目か。省略すると false",
+                          "type": "boolean"
+                        },
+                        "description": {
+                          "description": "人やAIのための説明",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "time"
+                        },
+                        "label": {
+                          "description": "項目の日本語名",
+                          "type": "string"
+                        },
+                        "required": {
+                          "description": "必須の項目か。省略すると false",
+                          "type": "boolean"
+                        },
+                        "description": {
+                          "description": "人やAIのための説明",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": false
                     }
                   ],
-                  "description": "項目の仕様。type は string・number・date（YYYY-MM-DD の文字列）。文字は maxLength、数値は min・max で上限・下限を書ける"
+                  "description": "項目の仕様。type は string・number・date（YYYY-MM-DD の文字列）・datetime（YYYY-MM-DDTHH:mm か YYYY-MM-DDTHH:mm:ss の文字列。時差は付けない）・time（HH:mm か HH:mm:ss の文字列）。文字は maxLength、数値は min・max で上限・下限を書ける"
                 },
                 "description": "1行が持つ項目"
               },
@@ -813,7 +913,7 @@
             "pattern": {
               "type": "string",
               "minLength": 1,
-              "description": "日付の形。yyyy・yy（年）、MMMM・MMM（月の名前）、MM・M（月）、dd・d（日）、EEEE・EEE（曜日）を置き換える。例：yyyy/MM/dd、yyyy年M月d日（EEE）、MMM d, yyyy"
+              "description": "日付の形。yyyy・yy（年）、MMMM・MMM（月の名前）、MM・M（月）、dd・d（日）、EEEE・EEE（曜日）を置き換える。datetime の値では、HH・H（時。24時間）、hh・h（時。12時間）、mm・m（分）、ss（秒）、a（午前・午後、AM・PM）も置き換える。time の値では時刻の記号だけを置き換える。例：yyyy/MM/dd、yyyy年M月d日（EEE）、MMM d, yyyy、yyyy/MM/dd HH:mm、H時m分"
             },
             "locale": {
               "description": "月の名前と曜日の言語。ja は「12月」「金」、en は「Dec」「Fri」。省略すると ja",
@@ -837,7 +937,7 @@
             "pattern"
           ],
           "additionalProperties": false,
-          "description": "日付の書式。入力は YYYY-MM-DD の文字列"
+          "description": "日付と日時の書式。入力は YYYY-MM-DD（date）、YYYY-MM-DDTHH:mm[:ss]（datetime）か HH:mm[:ss]（time）の文字列"
         },
         {
           "type": "object",

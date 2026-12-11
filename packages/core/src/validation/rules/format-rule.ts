@@ -2,18 +2,21 @@ import type { Component } from '../../definition/components.js';
 import type { FormDefinition } from '../../definition/form-definition.js';
 import type { FieldType } from '../../definition/inputs.js';
 import { tableCellsOf } from '../../definition/table-columns.js';
-import type { FormatSpec } from '../../definition/value-format.js';
+import type { FormatSpec, ValueFormat } from '../../definition/value-format.js';
 import { parseFieldReference } from '../../values/field-reference.js';
 import { createError, createWarning, type Issue } from '../issue.js';
 import type { DefinitionRule } from './definition-rule.js';
 import { ownValue } from '../../values/own-value.js';
 import { referenceTypeOf } from '../../values/reference-type.js';
 import { resolveFormat } from '../../values/resolve-format.js';
+import { hasDateTokens, hasTimeTokens } from '../../values/format-date.js';
 
 /**
  * 部品の書式（format）を確かめる。
  * - 名前で参照した書式が、帳票定義の formats にあるか
- * - 書式の種類が、値の型に合っているか（日付の書式を数値に使っていないか、など）
+ * - 書式の種類が、値の型に合っているか（日付の書式を数値に使っていないか、など）。日付の書式は date・datetime・
+ *   time のどれにも使える。時刻（HH・H・hh・mm・ss）を書く書式を date の値に、日付（yyyy・yy・M・d・EEE）を書く書式を
+ *   time の値に使うと、その部分は書式の文字のまま出る
  */
 export const formatRule: DefinitionRule = (definition, visits) =>
   visits
@@ -77,16 +80,46 @@ function checkFormat(definition: FormDefinition, target: FormatTarget): Issue[] 
       ),
     ];
   }
-  const expected =
-    format.type === 'date' ? 'date' : format.type === 'number' ? 'number' : undefined;
-  if (expected === undefined || target.valueType === undefined || target.valueType === expected) {
+  return checkFormatType(format, target.valueType, target.path);
+}
+
+/** 書式の種類が値の型に合うか。日付の書式は date・datetime・time のどれにも使える。 */
+function checkFormatType(
+  format: ValueFormat,
+  valueType: FieldType | undefined,
+  path: string,
+): Issue[] {
+  if (format.type === 'date' && valueType === 'date' && hasTimeTokens(format.pattern)) {
+    return [
+      createWarning(
+        'reference.format_type_mismatch',
+        path,
+        `時刻（HH・H・hh・mm・ss）を書く日付の書式を date の値に使っています。時刻は書式の文字のまま表示されます。時刻も印字するなら、項目の型を datetime にしてください`,
+      ),
+    ];
+  }
+  if (format.type === 'date' && valueType === 'time' && hasDateTokens(format.pattern)) {
+    return [
+      createWarning(
+        'reference.format_type_mismatch',
+        path,
+        `日付（yyyy・yy・M・d・EEE）を書く書式を time の値に使っています。日付は書式の文字のまま表示されます。日付も印字するなら、項目の型を datetime にしてください`,
+      ),
+    ];
+  }
+  const expected: Partial<Record<ValueFormat['type'], readonly FieldType[]>> = {
+    date: ['date', 'datetime', 'time'],
+    number: ['number'],
+  };
+  const types = expected[format.type];
+  if (types === undefined || valueType === undefined || types.includes(valueType)) {
     return [];
   }
   return [
     createWarning(
       'reference.format_type_mismatch',
-      target.path,
-      `${format.type} の書式を ${target.valueType} の値に使っています。値がそのまま表示されることがあります`,
+      path,
+      `${format.type} の書式を ${valueType} の値に使っています。値がそのまま表示されることがあります`,
     ),
   ];
 }

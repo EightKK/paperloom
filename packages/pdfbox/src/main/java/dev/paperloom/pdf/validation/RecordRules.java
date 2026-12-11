@@ -17,7 +17,12 @@ import java.util.Map;
 final class RecordRules {
 
   private static final Map<String, String> TYPE_NAMES =
-      Map.of("string", "文字列", "number", "数値", "date", "YYYY-MM-DD 形式の日付の文字列");
+      Map.of(
+          "string", "文字列",
+          "number", "数値",
+          "date", "YYYY-MM-DD 形式の日付の文字列",
+          "datetime", "YYYY-MM-DDTHH:mm か YYYY-MM-DDTHH:mm:ss 形式の日時の文字列（時差を付けない）",
+          "time", "HH:mm か HH:mm:ss 形式の時刻の文字列");
 
   private RecordRules() {}
 
@@ -149,6 +154,8 @@ final class RecordRules {
       case "number" -> value instanceof Number number && Double.isFinite(number.doubleValue());
       // 描くとき（日付の書式）と同じ読み方で、存在する日付か（2月30日などは合わない）を確かめる。
       case "date" -> value instanceof String text && DateFormatter.parseIsoDate(text) != null;
+      case "datetime" -> value instanceof String text && DateFormatter.parseIsoDateTime(text) != null;
+      case "time" -> value instanceof String text && DateFormatter.parseIsoTime(text) != null;
       default -> true;
     };
   }
