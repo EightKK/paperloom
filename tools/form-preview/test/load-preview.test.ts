@@ -43,6 +43,17 @@ describe('buildSampleRecords', () => {
     expect(record?.lists?.['lines']?.[1]).toEqual({ name: '品名2' });
   });
 
+  it('日時・時刻の項目には、今の日付と時と分を入れる', () => {
+    const now = new Date(2026, 11, 5, 9, 7, 30);
+    const times: Inputs = {
+      values: { printedAt: { type: 'datetime' }, startsAt: { type: 'time' } },
+    };
+    for (const style of ['label', 'long'] as const) {
+      const [record] = buildSampleRecords(times, style, now);
+      expect(record?.values).toEqual({ printedAt: '2026-12-05T09:07', startsAt: '09:07' });
+    }
+  });
+
   it('long では文字の項目を長い文字にする', () => {
     const [record] = buildSampleRecords(inputs, 'long', today);
     expect(record?.values?.['deliveryNo']).toBe('納品番号'.repeat(10));

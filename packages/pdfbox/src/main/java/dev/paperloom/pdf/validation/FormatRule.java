@@ -99,7 +99,7 @@ final class FormatRule {
           Issue.warning(
               "reference.format_type_mismatch",
               path,
-              "時刻（HH・hh・mm・ss）を書く日付の書式を date の値に使っています。時刻は書式の文字のまま表示されます。"
+              "時刻（HH・H・hh・mm・ss）を書く日付の書式を date の値に使っています。時刻は書式の文字のまま表示されます。"
                   + "時刻も印字するなら、項目の型を datetime にしてください"));
     }
     if ("date".equals(type) && "time".equals(valueType) && DateFormatter.hasDateTokens(format.string("pattern"))) {
@@ -107,7 +107,7 @@ final class FormatRule {
           Issue.warning(
               "reference.format_type_mismatch",
               path,
-              "日付（yyyy・MM・dd・EEE）を書く書式を time の値に使っています。日付は書式の文字のまま表示されます。"
+              "日付（yyyy・yy・M・d・EEE）を書く書式を time の値に使っています。日付は書式の文字のまま表示されます。"
                   + "日付も印字するなら、項目の型を datetime にしてください"));
     }
     List<String> expected =

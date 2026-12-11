@@ -265,6 +265,31 @@
       "value": "T13:07",
       "format": { "type": "date", "pattern": "HH:mm" },
       "expected": "T13:07"
+    },
+    {
+      "value": "10:30",
+      "format": { "type": "date", "pattern": "yyyy/MM/dd" },
+      "expected": "10:30"
+    },
+    {
+      "value": "13:07",
+      "format": { "type": "date", "pattern": "MMMM d, yyyy", "locale": "en" },
+      "expected": "13:07"
+    },
+    {
+      "value": "13:07",
+      "format": { "type": "date", "pattern": "EEEE" },
+      "expected": "13:07"
+    },
+    {
+      "value": "2024-02-29T13:07",
+      "format": { "type": "date", "pattern": "yyyy/MM/dd HH:mm" },
+      "expected": "2024/02/29 13:07"
+    },
+    {
+      "value": "2025-02-29T13:07",
+      "format": { "type": "date", "pattern": "yyyy/MM/dd HH:mm" },
+      "expected": "2025-02-29T13:07"
     }
   ]
 }

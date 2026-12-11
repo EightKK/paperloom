@@ -4,7 +4,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { afterAll, describe, expect, it } from 'vitest';
-import { generateJavaRecord, generateTypeScriptTypes, type FormDefinition } from '../src/index.js';
+import {
+  generateJavaRecord,
+  generateTypeScriptTypes,
+  validateRecords,
+  type FormDefinition,
+} from '../src/index.js';
 import { copy, flowDefinition } from './fixtures.js';
 import { validDefinitionOf } from './helpers.js';
 
@@ -65,12 +70,23 @@ describe('生成するコードのコメント', () => {
   const workDirectory = mkdtempSync(join(tmpdir(), 'paperloom-generate-types-'));
   afterAll(() => rmSync(workDirectory, { recursive: true, force: true }));
 
-  /** 生成した record を javac でコンパイルし、結果と出力先を返す。 */
-  function compileJava(source: string, name: string, caseName: string) {
+  /**
+   * 生成した record を javac でコンパイルし、結果と出力先を返す。extra は、同じ example.forms に置く
+   * ほかのクラス（名前とソース）。
+   */
+  function compileJava(
+    source: string,
+    name: string,
+    caseName: string,
+    extra: Readonly<Record<string, string>> = {},
+  ) {
     const sources = join(workDirectory, caseName, 'src');
     const classes = join(workDirectory, caseName, 'classes');
+    const files = { [name]: source, ...extra };
     writeJavaSource(sources, 'dev/paperloom/pdf/definition/FormData.java', FORM_DATA_STUB);
-    writeJavaSource(sources, `example/forms/${name}.java`, source);
+    for (const [className, text] of Object.entries(files)) {
+      writeJavaSource(sources, `example/forms/${className}.java`, text);
+    }
     const result = spawnSync(
       'javac',
       [
@@ -79,7 +95,7 @@ describe('生成するコードのコメント', () => {
         '-d',
         classes,
         join(sources, 'dev/paperloom/pdf/definition/FormData.java'),
-        join(sources, `example/forms/${name}.java`),
+        ...Object.keys(files).map((className) => join(sources, `example/forms/${className}.java`)),
       ],
       { encoding: 'utf8' },
     );
@@ -134,6 +150,48 @@ describe('生成するコードのコメント', () => {
     expect(result.stderr).toBe('');
     expect(result.status).toBe(0);
   });
+
+  // LocalDateTime・LocalTime は秒より細かい部分を切り捨てて渡す。秒が 0 なら秒を書かない形（HH:mm）になるが、
+  // それも印字データとして受け付ける形であることを、実際に動かして確かめる。
+  it.skipIf(!hasJavac)(
+    'Java：日時・時刻は、印字データとして受け付ける秒までの文字列にして渡す',
+    () => {
+      const input = copy(flowDefinition) as Record<string, any>;
+      input.inputs.values = {
+        title: { type: 'string' },
+        printedAt: { type: 'datetime' },
+        startsAt: { type: 'time' },
+        endsAt: { type: 'time' },
+      };
+      const definition = validDefinitionOf(input);
+      const main = [
+        'package example.forms;',
+        '',
+        'public class Main {',
+        '  public static void main(String[] args) {',
+        '    var values = new TestFlowData.Values(',
+        '        null,',
+        '        java.time.LocalDateTime.of(2026, 12, 4, 13, 7, 5, 999_999_999),',
+        '        java.time.LocalTime.of(9, 5),',
+        '        java.time.LocalTime.of(23, 59, 59, 1));',
+        '    System.out.print(new TestFlowData(values, java.util.List.of()).toFormData().values());',
+        '  }',
+        '}',
+        '',
+      ].join('\n');
+      const { result, classes } = compileJava(
+        generateJavaRecord(definition, { packageName: 'example.forms' }),
+        'TestFlowData',
+        'times',
+        { Main: main },
+      );
+      expect(result.stderr).toBe('');
+      const run = spawnSync('java', ['-cp', classes, 'example.forms.Main'], { encoding: 'utf8' });
+      expect(run.stdout).toBe('{printedAt=2026-12-04T13:07:05, startsAt=09:05, endsAt=23:59:59}');
+      const values = { printedAt: '2026-12-04T13:07:05', startsAt: '09:05', endsAt: '23:59:59' };
+      expect(validateRecords(definition, { values, lists: { lines: [] } }).ok).toBe(true);
+    },
+  );
 });
 
 /** 生成した record が使う Paperloom の FormData の代わり（コンパイルのためだけのもの）。 */

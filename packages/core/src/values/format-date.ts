@@ -26,7 +26,8 @@ import {
  * | ss | 秒（2桁）。日時・時刻の値だけ | 00 | 00 |
  * | a | 午前・午後。日時・時刻の値だけ | 午前 | AM |
  *
- * 時刻の値（HH:mm）では、日付のトークンは置き換えず、そのままの文字にする。
+ * 時刻の値（HH:mm）では、日付のトークンは置き換えず、そのままの文字にする。時刻のトークンが1つもない書式
+ * （yyyy/MM/dd など）では、値をそのまま返す（書式の文字だけが出て値が消えないように。読めない値と同じ扱い）。
  */
 const DATE_TOKENS = /yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|EEE/g;
 
@@ -39,11 +40,18 @@ const DATE_TIME_TOKENS = /yyyy|yy|MMMM|MMM|MM|M|dd|d|EEEE|EEE|HH|H|hh|h|mm|m|ss|
 /** 時刻の値に使うトークン。 */
 const TIME_ONLY_TOKENS = /HH|H|hh|h|mm|m|ss|a/g;
 
-/** 書式が時刻を書くか（HH・hh・mm・ss のどれかがある）。日付の値に時刻の書式を当てていないかの検証に使う。 */
-const TIME_TOKENS = /HH|hh|mm|ss/;
+/**
+ * 書式が時刻を書くか（HH・H・hh・mm・ss のどれかがある）。日付の値に時刻の書式を当てていないかの検証に使う。
+ * 1文字の h・m と a は見ない。日付の書式では今まで文字のまま出していたので（4th・am など）、警告にすると
+ * 正しい書式まで知らせてしまうため。
+ */
+const TIME_TOKENS = /H|hh|mm|ss/;
 
-/** 書式が日付を書くか（yyyy・yy・MM・dd・EEE のどれかがある）。時刻の値に日付の書式を当てていないかの検証に使う。 */
-const DATE_PART_TOKENS = /yy|MM|dd|EEE/;
+/**
+ * 書式が日付を書くか（yyyy・yy・M・d・EEE のどれかがある）。時刻の値に日付の書式を当てていないかの検証に使う。
+ * M と d は、日付・日時の値ではいつもトークンとして読む文字なので、1文字でも日付を書くつもりと見なす。
+ */
+const DATE_PART_TOKENS = /yy|M|d|EEE/;
 
 export function hasTimeTokens(pattern: string): boolean {
   return TIME_TOKENS.test(pattern);
@@ -68,7 +76,7 @@ export function formatDate(value: string, format: DateFormat): string {
   const dateTime = parseIsoDateTime(value);
   if (dateTime === undefined) {
     const time = parseIsoTime(value);
-    return time === undefined
+    return time === undefined || format.pattern.search(TIME_ONLY_TOKENS) === -1
       ? value
       : format.pattern.replace(
           TIME_ONLY_TOKENS,

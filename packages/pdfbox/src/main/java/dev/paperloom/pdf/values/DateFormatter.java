@@ -17,7 +17,8 @@ import java.util.regex.Pattern;
 /**
  * 日付（YYYY-MM-DD）、日時（YYYY-MM-DDTHH:mm・YYYY-MM-DDTHH:mm:ss）と時刻（HH:mm・HH:mm:ss）を、書式の
  * pattern に従って文字にする。core の values/format-date.ts と同じ規則（値の読み方は values/iso-date.ts と同じ）。
- * 時刻の値では、日付のトークンは置き換えず、そのままの文字にする。
+ * 時刻の値では、日付のトークンは置き換えず、そのままの文字にする。時刻のトークンが1つもない書式では、値をそのまま
+ * 返す（書式の文字だけが出て値が消えないように）。
  *
  * <table>
  *   <tr><th>記号</th><th>意味</th><th>ja</th><th>en</th></tr>
@@ -48,11 +49,14 @@ public final class DateFormatter {
   /** 時刻の値に使うトークン。 */
   private static final Pattern TIME_ONLY_TOKENS = Pattern.compile("HH|H|hh|h|mm|m|ss|a");
 
-  /** 書式が時刻を書くか（HH・hh・mm・ss のどれかがある）。 */
-  private static final Pattern TIME_TOKENS = Pattern.compile("HH|hh|mm|ss");
+  /**
+   * 書式が時刻を書くか（HH・H・hh・mm・ss のどれかがある）。1文字の h・m と a は見ない（日付の書式では今まで
+   * 文字のまま出していたので、警告にすると正しい書式まで知らせてしまうため。core と同じ）。
+   */
+  private static final Pattern TIME_TOKENS = Pattern.compile("H|hh|mm|ss");
 
-  /** 書式が日付を書くか（yyyy・yy・MM・dd・EEE のどれかがある）。 */
-  private static final Pattern DATE_PART_TOKENS = Pattern.compile("yy|MM|dd|EEE");
+  /** 書式が日付を書くか（yyyy・yy・M・d・EEE のどれかがある）。M と d は1文字でも日付を書くつもりと見なす。 */
+  private static final Pattern DATE_PART_TOKENS = Pattern.compile("yy|M|d|EEE");
 
   /** 時差を付けない時刻。秒は省いてもよい。 */
   private static final Pattern ISO_TIME = Pattern.compile("^(\\d{2}):(\\d{2})(?::(\\d{2}))?$");
@@ -80,7 +84,7 @@ public final class DateFormatter {
     LocalDateTime dateTime = parseIsoDateTime(value);
     if (dateTime == null) {
       LocalTime time = parseIsoTime(value);
-      if (time == null) {
+      if (time == null || !TIME_ONLY_TOKENS.matcher(format.string("pattern")).find()) {
         return value;
       }
       return replace(TIME_ONLY_TOKENS, format.string("pattern"), token -> timeTokenText(token, time, locale));
@@ -94,12 +98,12 @@ public final class DateFormatter {
         });
   }
 
-  /** 書式が時刻（HH・hh・mm・ss）を書くか。日付の値に時刻の書式を当てていないかの検証に使う。 */
+  /** 書式が時刻（HH・H・hh・mm・ss）を書くか。日付の値に時刻の書式を当てていないかの検証に使う。 */
   public static boolean hasTimeTokens(String pattern) {
     return TIME_TOKENS.matcher(pattern).find();
   }
 
-  /** 書式が日付（yyyy・yy・MM・dd・EEE）を書くか。時刻の値に日付の書式を当てていないかの検証に使う。 */
+  /** 書式が日付（yyyy・yy・M・d・EEE）を書くか。時刻の値に日付の書式を当てていないかの検証に使う。 */
   public static boolean hasDateTokens(String pattern) {
     return DATE_PART_TOKENS.matcher(pattern).find();
   }

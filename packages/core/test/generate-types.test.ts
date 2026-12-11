@@ -142,7 +142,7 @@ describe('印字データの型の生成', () => {
     const result = validateDefinition(input);
     if (!result.ok) throw new Error(JSON.stringify(result.issues));
     const ts = generateTypeScriptTypes(result.value);
-    expect(ts).toContain('/** 印刷日時・YYYY-MM-DDTHH:mm:ss */');
+    expect(ts).toContain('/** 印刷日時・YYYY-MM-DDTHH:mm[:ss] */');
     expect(ts).toContain('readonly printedAt?: string | null;');
     const java = generateJavaRecord(result.value, { packageName: 'example' });
     expect(java).toContain('LocalDateTime printedAt');
@@ -157,7 +157,7 @@ describe('印字データの型の生成', () => {
     const result = validateDefinition(input);
     if (!result.ok) throw new Error(JSON.stringify(result.issues));
     const ts = generateTypeScriptTypes(result.value);
-    expect(ts).toContain('/** 開始時刻・HH:mm:ss */');
+    expect(ts).toContain('/** 開始時刻・HH:mm[:ss] */');
     expect(ts).toContain('readonly startsAt?: string | null;');
     const java = generateJavaRecord(result.value, { packageName: 'example' });
     expect(java).toContain('LocalTime startsAt');

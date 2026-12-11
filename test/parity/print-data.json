@@ -163,6 +163,14 @@
       "name": "日時の項目に時刻",
       "data": [{ "values": { "t": "09:05" } }],
       "issues": ["data.type_mismatch /0/values/t"]
+    },
+    {
+      "name": "日時のうるう日（2024年はある・2025年はない）",
+      "data": [
+        { "values": { "t": "2024-02-29T13:07" } },
+        { "values": { "t": "2025-02-29T13:07" } }
+      ],
+      "issues": ["data.type_mismatch /1/values/t"]
     }
   ]
 }

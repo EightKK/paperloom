@@ -15,7 +15,7 @@ import { hasDateTokens, hasTimeTokens } from '../../values/format-date.js';
  * 部品の書式（format）を確かめる。
  * - 名前で参照した書式が、帳票定義の formats にあるか
  * - 書式の種類が、値の型に合っているか（日付の書式を数値に使っていないか、など）。日付の書式は date・datetime・
- *   time のどれにも使える。時刻（HH・hh・mm・ss）を書く書式を date の値に、日付（yyyy・MM・dd・EEE）を書く書式を
+ *   time のどれにも使える。時刻（HH・H・hh・mm・ss）を書く書式を date の値に、日付（yyyy・yy・M・d・EEE）を書く書式を
  *   time の値に使うと、その部分は書式の文字のまま出る
  */
 export const formatRule: DefinitionRule = (definition, visits) =>
@@ -94,7 +94,7 @@ function checkFormatType(
       createWarning(
         'reference.format_type_mismatch',
         path,
-        `時刻（HH・hh・mm・ss）を書く日付の書式を date の値に使っています。時刻は書式の文字のまま表示されます。時刻も印字するなら、項目の型を datetime にしてください`,
+        `時刻（HH・H・hh・mm・ss）を書く日付の書式を date の値に使っています。時刻は書式の文字のまま表示されます。時刻も印字するなら、項目の型を datetime にしてください`,
       ),
     ];
   }
@@ -103,7 +103,7 @@ function checkFormatType(
       createWarning(
         'reference.format_type_mismatch',
         path,
-        `日付（yyyy・MM・dd・EEE）を書く書式を time の値に使っています。日付は書式の文字のまま表示されます。日付も印字するなら、項目の型を datetime にしてください`,
+        `日付（yyyy・yy・M・d・EEE）を書く書式を time の値に使っています。日付は書式の文字のまま表示されます。日付も印字するなら、項目の型を datetime にしてください`,
       ),
     ];
   }

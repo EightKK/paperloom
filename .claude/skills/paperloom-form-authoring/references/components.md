@@ -251,11 +251,11 @@ Any component may have `when`. If the condition is false the component is not dr
 Notes:
 
 - Date pattern tokens are `yyyy`, `yy`, `MMMM`, `MMM`, `MM`, `M`, `dd`, `d`, `EEEE` and `EEE`. The letters y, M, d and E are always read as tokens, so keep them out of literal text.
-- On a `datetime` value the same `date` format also replaces `HH`/`H` (24-hour), `hh`/`h` (12-hour; 0 and 12 o'clock are 12), `mm`/`m` (minutes), `ss` (seconds) and `a` (午前/午後, AM/PM with `en`), so keep H, h, m, s and a out of literal text too. Examples: `yyyy/MM/dd HH:mm`, `M月d日 a h時m分`, `MMM d, yyyy h:mm a` with `en`. On a `date` value these letters stay literal, and a pattern with `HH`/`hh`/`mm`/`ss` on a `date` field is `reference.format_type_mismatch`: make the field `datetime`. On a `time` value only the time tokens are replaced (`a h:mm` → `午後 1:07`); a pattern with `yyyy`/`yy`/`MM`/`dd`/`EEE` on a `time` field is `reference.format_type_mismatch`.
+- On a `datetime` value the same `date` format also replaces `HH`/`H` (24-hour), `hh`/`h` (12-hour; 0 and 12 o'clock are 12), `mm`/`m` (minutes), `ss` (seconds) and `a` (午前/午後, AM/PM with `en`), so keep H, h, m, s and a out of literal text too. Examples: `yyyy/MM/dd HH:mm`, `M月d日 a h時m分`, `MMM d, yyyy h:mm a` with `en`. Put words such as "at" or "Printed" in `prefix`/`suffix`, not in the pattern (`at` would become `PMt`). On a `date` value these letters stay literal, and a pattern with `HH`/`H`/`hh`/`mm`/`ss` on a `date` field is `reference.format_type_mismatch`: make the field `datetime`. On a `time` value only the time tokens are replaced (`a h:mm` → `午後 1:07`), a pattern without any time token prints the value as is, and a pattern with `yyyy`/`yy`/`M`/`d`/`EEE` on a `time` field is `reference.format_type_mismatch`.
 - `MMMM`/`MMM` are month names and `EEEE`/`EEE` weekdays, in the language of `locale`. `en`: `December`/`Dec`, `Friday`/`Fri`. `ja`: `12月`/`12月`, `金曜日`/`金` (so `M月d日（EEE）` gives `12月4日（金）`).
 - English documents: `{ "type": "date", "pattern": "MMM d, yyyy", "locale": "en" }` (US style) or `"d MMMM yyyy"` (UK style).
 - Values that do not fit the format are printed as they are.
-- A `number` format on a non-number field, or a `date` format on a non-date field, produces the warning `reference.format_type_mismatch`.
+- A `number` format on a non-number field, or a `date` format on a field that is not `date`, `datetime` or `time`, produces the warning `reference.format_type_mismatch`.
 - A `number` format applied to a string value formats it only if it is a plain decimal (`1250`, `-3.5`, `.5`, `1e3`, surrounding spaces allowed). Anything else (`0x10`, `12f`, `1,000`, full-width digits) is shown as is.
 
 ## Formats and texts: where to put settings
