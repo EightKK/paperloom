@@ -101,20 +101,17 @@ async function settle(): Promise<void> {
 }
 
 onMounted(settle);
+// 補正は用紙上の位置だけを変える。親が毎回新しいオブジェクトを渡しても、同値なら再診断しない。
+const offsetX = computed(() => props.printOffset?.xMm ?? 0);
+const offsetY = computed(() => props.printOffset?.yMm ?? 0);
+watch([offsetX, offsetY], settle);
 // 入力が変わったら、描き直して診断結果を通知し直す（書体が変わると折り返しや縮小も変わる）。
 // deep：reactive な印字データの中身をその場で書き換えたときも気づくため。印字データは values と一覧の行の
 // 浅い形なので、段数を限らずにたどっても、変更ごとに印字データの量に比例する1回だけで済む。
-// 入力を1つの watch で見張るのは、いくつ同時に変わっても描き直しと通知を1回にするため
+// 補正以外の入力を1つの watch で見張るのは、いくつ同時に変わっても描き直しと通知を1回にするため
 // （書体や画像の解決だけが変わったときもページを作り直すが、どちらもめったに変わらない）。
 watch(
-  () => [
-    props.definition,
-    props.records,
-    props.fontFamily,
-    props.labelSkip,
-    props.resolveAsset,
-    props.printOffset,
-  ],
+  () => [props.definition, props.records, props.fontFamily, props.labelSkip, props.resolveAsset],
   () => {
     inputsVersion.value++;
     void settle();
@@ -128,7 +125,7 @@ watch(
     ref="root"
     class="pl-document"
     :data-pl-ready="isReady ? 'true' : 'false'"
-    :data-pl-generation="inputsVersion"
+    :data-pl-generation="`${inputsVersion}/${offsetX}/${offsetY}`"
     :data-pl-page-css="pageCss"
     :data-pl-form="definition.id"
     :data-pl-version="definition.version"
