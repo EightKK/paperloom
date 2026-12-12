@@ -33,9 +33,14 @@ export function nextFrame(): Promise<void> {
 }
 
 /** 帳票の要素が描画を終えるまで待つ。timeoutMs を過ぎたら例外を投げる。 */
-export async function waitUntilReady(root: HTMLElement, timeoutMs = 10_000): Promise<void> {
+export async function waitUntilReady(
+  root: HTMLElement,
+  timeoutMs = 10_000,
+  checkTarget?: () => void,
+): Promise<void> {
   const startedAt = Date.now();
   while (root.getAttribute(READY_ATTRIBUTE) !== 'true') {
+    checkTarget?.();
     if (Date.now() - startedAt > timeoutMs) {
       throw new Error('帳票の描画が終わりませんでした');
     }

@@ -117,7 +117,12 @@ public final class IppPrinter implements NetworkPrinter {
   public JobStatus job(int jobId, String userName) {
     IppMessage response = client.send(IppOperation.GET_JOB_ATTRIBUTES,
         IppRequests.getJobAttributes(address, userName(userName), checkJobId(jobId)), null);
-    return IppResults.job(response, false, address.uri());
+    JobStatus status = IppResults.job(response, false, address.uri());
+    if (status.id() != jobId) {
+      throw new PrintException(PrintException.Reason.INVALID_RESPONSE, false,
+          "問い合わせたジョブ番号（" + jobId + "）と応答（" + status.id() + "）が一致しません：" + address.uri(), null);
+    }
+    return status;
   }
 
   /**

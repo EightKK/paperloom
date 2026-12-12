@@ -63,6 +63,11 @@
 }
 
 @media print {
+  /* 文書から継承する変数で Shadow DOM 内のほかの帳票も隠す。 */
+  .pl-document:not([data-pl-print-target]) {
+    display: var(--pl-other-document-display, revert-layer);
+  }
+
   /* 用紙の大きさと余白は @page で指定するので、ページの要素は余白を持たない。 */
   .pl-sheet {
     width: auto;

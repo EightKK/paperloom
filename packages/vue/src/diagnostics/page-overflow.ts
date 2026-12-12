@@ -34,7 +34,13 @@ export function collectPageOverflows(root: HTMLElement): Issue[] {
     (content) => {
       const labels = Array.from(content.querySelectorAll<HTMLElement>(LABEL_SELECTOR));
       const areas = labels.length > 0 ? labels : [content];
-      return areas.flatMap((area) => overflowsIn(area, labels.length > 0));
+      const sheet = content.parentElement;
+      const owner = content.closest<HTMLElement>('.pl-document') ?? root;
+      const x = parseFloat(owner.style.getPropertyValue('--pl-print-offset-x')) || 0;
+      const y = parseFloat(owner.style.getPropertyValue('--pl-print-offset-y')) || 0;
+      // 補正でクリップ領域も一緒に動く。動かない用紙の四辺も別に確かめる。
+      const paper = sheet && (x || y) ? sheet.getBoundingClientRect() : undefined;
+      return areas.flatMap((area) => overflowsIn(area, labels.length > 0, paper, x, y));
     },
   );
 }
@@ -42,6 +48,7 @@ export function collectPageOverflows(root: HTMLElement): Issue[] {
 interface Overflow {
   readonly element: HTMLElement;
   readonly excessMm: Excess;
+  readonly offset: boolean;
 }
 
 /** 描ける領域の四辺から外に出た長さ（mm）。出ていなければ 0 以下。 */
@@ -52,22 +59,52 @@ interface Excess {
   readonly right: number;
 }
 
-function overflowsIn(area: HTMLElement, isLabel: boolean): Issue[] {
+function overflowsIn(
+  area: HTMLElement,
+  isLabel: boolean,
+  paper: DOMRect | undefined,
+  x: number,
+  y: number,
+): Issue[] {
   const areaRect = area.getBoundingClientRect();
   const mmPerPx = MM_PER_PX / scaleOf(area, areaRect);
+  const visible =
+    paper === undefined
+      ? areaRect
+      : {
+          top: Math.max(areaRect.top, paper.top - y / mmPerPx),
+          bottom: Math.min(areaRect.bottom, paper.bottom - y / mmPerPx),
+          left: Math.max(areaRect.left, paper.left - x / mmPerPx),
+          right: Math.min(areaRect.right, paper.right - x / mmPerPx),
+        };
   const overflows = Array.from(area.querySelectorAll<HTMLElement>('[data-pl-path]'))
     .filter(isComponent)
-    .map((element) => ({
-      element,
-      excessMm: excessOf(element.getBoundingClientRect(), areaRect, mmPerPx),
-    }))
-    .filter(({ excessMm }) => Object.values(excessMm).some((value) => value > TOLERANCE_MM));
-  return innermost(overflows).map(({ element, excessMm }) => ({
+    .map((element) => {
+      const rect = element.getBoundingClientRect();
+      const original = excessOf(rect, areaRect, mmPerPx);
+      // 透明な本体の枠自体には印字内容がない。元からの配置違反は補正と区別する。
+      const offset = visible !== areaRect && !outside(original) && !transparentBody(element);
+      return { element, offset, excessMm: offset ? excessOf(rect, visible, mmPerPx) : original };
+    })
+    .filter(({ excessMm }) => outside(excessMm));
+  return innermost(overflows).map(({ element, excessMm, offset }) => ({
     severity: 'error',
     code: 'render.page_overflow',
     path: element.getAttribute('data-pl-path') ?? '',
-    message: messageOf(excessMm, isLabel),
+    message: messageOf(excessMm, isLabel, offset),
   }));
+}
+
+function outside(excess: Excess): boolean {
+  return Object.values(excess).some((value) => value > TOLERANCE_MM);
+}
+
+function transparentBody(element: HTMLElement): boolean {
+  return (
+    element.getAttribute('data-pl-path') === '/body' &&
+    !element.style.backgroundColor &&
+    !element.querySelector(':scope > .pl-box__stroke')
+  );
 }
 
 function isComponent(element: HTMLElement): boolean {
@@ -85,7 +122,7 @@ function scaleOf(area: HTMLElement, areaRect: DOMRect): number {
   return area.offsetWidth > 0 && areaRect.width > 0 ? areaRect.width / area.offsetWidth : 1;
 }
 
-function excessOf(rect: DOMRect, area: DOMRect, mmPerPx: number): Excess {
+function excessOf(rect: DOMRect, area: Pick<DOMRect, keyof Excess>, mmPerPx: number): Excess {
   return {
     top: (area.top - rect.top) * mmPerPx,
     bottom: (rect.bottom - area.bottom) * mmPerPx,
@@ -110,10 +147,12 @@ const SIDE_NAMES: Readonly<Record<keyof Excess, string>> = {
 };
 
 /** Java の描画（PageBounds）と同じ文。長さは 0.1mm 単位に丸める。 */
-function messageOf(excessMm: Excess, isLabel: boolean): string {
+function messageOf(excessMm: Excess, isLabel: boolean, offset: boolean): string {
   const sides = (Object.keys(SIDE_NAMES) as (keyof Excess)[])
     .filter((side) => excessMm[side] > TOLERANCE_MM)
     .map((side) => `${SIDE_NAMES[side]}に約 ${Math.round(excessMm[side] * 10) / 10}mm`);
+  if (offset)
+    return `印字位置補正により用紙の${sides.join('・')} はみ出しています。補正値を確認してください`;
   const area = isLabel ? 'ラベル1面' : '用紙の描ける領域';
   return `${area}から、${sides.join('・')} はみ出しています。はみ出した部分は印刷されません`;
 }

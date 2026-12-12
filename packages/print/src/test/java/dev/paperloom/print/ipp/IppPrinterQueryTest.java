@@ -36,6 +36,15 @@ class IppPrinterQueryTest {
   }
 
   @Test
+  void 問い合わせた番号と異なるジョブの応答は受け付けない() {
+    fake.respond(request -> FakeIppPrinter.Reply.ipp(FakeIppPrinter.success(request,
+        IppPrinterPrintTest.job(43, 9, "none"))));
+    PrintException error = assertThrows(PrintException.class, () -> printer.job(42));
+    assertEquals(PrintException.Reason.INVALID_RESPONSE, error.reason());
+    assertFalse(error.documentSent());
+  }
+
+  @Test
   void status_はプリンタの状態と理由と形式を返す() {
     fake.respond(request -> FakeIppPrinter.Reply.ipp(FakeIppPrinter.success(request,
         new IppGroup(IppTag.PRINTER_ATTRIBUTES, List.of(

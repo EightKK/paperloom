@@ -15,7 +15,7 @@ import java.util.Map;
 final class InputsRule {
 
   /** 印字データの数の範囲（JavaScript の Number.MAX_SAFE_INTEGER。core の SAFE_NUMBER_LIMIT と同じ）。 */
-  private static final double SAFE_NUMBER_LIMIT = 9007199254740991.0;
+  static final double SAFE_NUMBER_LIMIT = 9007199254740991.0;
 
   private InputsRule() {}
 

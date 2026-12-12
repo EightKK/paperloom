@@ -236,3 +236,33 @@ describe('collectDiagnostics の render.page_overflow', () => {
     expect(collectDiagnostics(root).map(({ path }) => path)).toEqual(['/body/children/1']);
   });
 });
+
+it('補正で余白に入っても用紙内なら通し、用紙から欠けると部品を知らせる', () => {
+  const root = pagedSheet('<div data-pl-path="/body/children/0"></div>', {
+    '/body/children/0': { left: 80, top: 0, width: 20, height: 5 },
+  });
+  place(element(root, '.pl-sheet'), { top: -2, left: -2, width: 104, height: 64 });
+  root.style.setProperty('--pl-print-offset-x', '2mm');
+  expect(collectDiagnostics(root)).toEqual([]);
+  root.style.setProperty('--pl-print-offset-x', '3mm');
+  expect(collectDiagnostics(root)).toMatchObject([
+    { code: 'render.page_overflow', path: '/body/children/0' },
+  ]);
+});
+
+it.each(['stroke', 'fill'])('親から調べても補正で欠けた本体の%sを知らせる', (kind) => {
+  const root = pagedSheet('', {});
+  root.className = 'pl-document';
+  const parent = document.createElement('div');
+  parent.append(root);
+  place(element(root, '.pl-sheet'), { top: 0, left: 0, width: 100, height: 60 });
+  root.style.setProperty('--pl-print-offset-x', '-1mm');
+  expect(collectDiagnostics(parent)).toEqual([]);
+  const body = element(root, '.pl-box') as HTMLElement;
+  if (kind === 'stroke') body.innerHTML = '<svg class="pl-box__stroke"></svg>';
+  else body.style.backgroundColor = '#000000';
+  expect(collectDiagnostics(parent)).toMatchObject([
+    { path: '/body', message: expect.stringContaining('印字位置補正') },
+  ]);
+  expect(collectDiagnostics(root)).toEqual(collectDiagnostics(parent));
+});

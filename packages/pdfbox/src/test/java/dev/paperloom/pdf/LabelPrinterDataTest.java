@@ -70,6 +70,32 @@ class LabelPrinterDataTest {
   }
 
   @Test
+  void 回転したPDFの寸法と端の黒い領域を両言語で保つ() throws IOException {
+    try (PDDocument document = new PDDocument()) {
+      for (int angle : List.of(0, 90, 180, 270)) {
+        PDPage page = new PDPage(new PDRectangle(144, 72));
+        page.setRotation(angle);
+        document.addPage(page);
+        try (PDPageContentStream stream = new PDPageContentStream(document, page)) {
+          stream.addRect(8, 8, 128, 56);
+          stream.fill();
+        }
+      }
+      ByteArrayOutputStream output = new ByteArrayOutputStream();
+      document.save(output);
+      byte[] pdf = output.toByteArray();
+      List<Bitmap> pages = ZplReader.read(
+          new String(LabelPrinterData.create(pdf, Language.ZPL, 72, 1), StandardCharsets.US_ASCII));
+      assertEquals(pages, SbplReader.read(LabelPrinterData.create(pdf, Language.SBPL, 72, 1)));
+      assertEquals(List.of(144, 72, 144, 72), pages.stream().map(Bitmap::width).toList());
+      assertEquals(List.of(72, 144, 72, 144), pages.stream().map(Bitmap::height).toList());
+      for (Bitmap page : pages) {
+        assertTrue(page.black(page.width() - 12, page.height() - 12));
+      }
+    }
+  }
+
+  @Test
   void ラベルプリンタの解像度の呼び名はドット毎mmの密度で描く() throws IOException {
     assertEquals(203.2, LabelPrinterData.dotsPerInch(203), 1e-9);
     assertEquals(304.8, LabelPrinterData.dotsPerInch(305), 1e-9);

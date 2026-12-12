@@ -1,3 +1,6 @@
+import { SAFE_NUMBER_LIMIT } from '../definition/form-data.js';
+import { paginate } from '../pagination/paginate.js';
+import { resolveFieldValue } from '../values/resolve-value.js';
 import { findBarcodeProblem } from '../barcode/render-barcode.js';
 import type { FontKey } from '../definition/fonts.js';
 import type { FormData, ScalarValue } from '../definition/form-data.js';
@@ -43,7 +46,7 @@ function valuesAt(
   }));
 }
 
-/** 1件の印字データについて、画像・バーコード・文字の問題を、この順で返す。 */
+/** 1件の印字データについて、集計・画像・バーコード・文字の問題を、この順で返す。 */
 export function checkRecordContent(
   definition: FormDefinition,
   targets: ContentTargets,
@@ -52,6 +55,7 @@ export function checkRecordContent(
 ): Issue[] {
   const formats = definition.formats ?? {};
   return [
+    ...checkSums(definition, targets, data, basePath),
     ...targets.images.flatMap((source) => checkImagePaths(source, data, basePath)),
     ...targets.barcodes.flatMap((target) => checkBarcodes(definition, target, data, basePath)),
     ...targets.texts.flatMap((target) => checkCharacters(target, data, basePath, formats)),
@@ -146,4 +150,44 @@ function missingCharactersByFont(
     missingByFont.set(font, missing);
   }
   return missingByFont;
+}
+
+/** 各行が安全でも、合計・頁計・繰越が安全な範囲を超えることがある。
+ * 通常の値なら再度ページ分けしない。超えうる場合だけ描画と同じ明細条件・ページ境界で確かめる。
+ */
+function checkSums(
+  definition: FormDefinition,
+  targets: ContentTargets,
+  data: FormData,
+  basePath: string,
+): Issue[] {
+  if (
+    targets.sums.size === 0 ||
+    !Object.values(data.lists ?? {}).some((rows) =>
+      rows.some((row) =>
+        Object.values(row).some(
+          (value) =>
+            typeof value === 'number' && Math.abs(value) * rows.length >= SAFE_NUMBER_LIMIT,
+        ),
+      ),
+    )
+  )
+    return [];
+  const pages = paginate(definition, [data]);
+  const issues: Issue[] = [];
+  for (const field of targets.sums) {
+    const page = pages.find(({ scope }) => {
+      const value = resolveFieldValue(field, scope);
+      return typeof value === 'number' && Math.abs(value) > SAFE_NUMBER_LIMIT;
+    });
+    if (page)
+      issues.push(
+        createError(
+          'data.out_of_range',
+          basePath + '/lists',
+          `「${field}」の集計結果が安全な数値の範囲を超えます`,
+        ),
+      );
+  }
+  return issues;
 }

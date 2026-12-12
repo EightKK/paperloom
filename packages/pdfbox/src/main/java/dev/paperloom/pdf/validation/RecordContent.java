@@ -10,6 +10,9 @@ import dev.paperloom.pdf.validation.ContentTargets.Source;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.validation.ContentTargets.TextTarget;
 import dev.paperloom.pdf.validation.ContentTargets.TextUse;
+import dev.paperloom.pdf.pagination.Paginator;
+import dev.paperloom.pdf.pagination.RenderPage;
+import dev.paperloom.pdf.values.ValueResolver;
 import dev.paperloom.pdf.values.ScalarValues;
 import dev.paperloom.pdf.values.ValueFormatter;
 import java.util.ArrayList;
@@ -38,18 +41,21 @@ final class RecordContent {
    */
   private static final Set<String> CAPACITY_ONLY = Set.of("qrcode", "datamatrix", "pdf417");
 
+  private final FormDefinition definition;
   private final ContentTargets targets;
   /** 帳票定義の formats。FormDefinition.formats() は呼ぶたびに作るので、印字データの値ごとに作らないよう1回だけ読む。 */
   private final Map<String, JsonObject> formats;
 
   RecordContent(FormDefinition definition) {
+    this.definition = definition;
     this.targets = new ContentTargets(definition.json());
     this.formats = definition.formats();
   }
 
-  /** 1件の印字データについて、画像・バーコード・文字の問題を、この順で返す。 */
+  /** 1件の印字データについて、集計・画像・バーコード・文字の問題を、この順で返す。 */
   List<Issue> check(FormData data, String basePath) {
     List<Issue> issues = new ArrayList<>();
+    checkSums(data, basePath, issues);
     for (Source source : targets.images()) {
       for (Located located : valuesAt(source, data, basePath)) {
         checkImagePath(located, issues);
@@ -146,5 +152,24 @@ final class RecordContent {
           .addAll(FontCoverage.unsupportedCharacters(use.font(), use.printed(value, formats)));
     }
     return missingByFont;
+  }
+
+  /** 安全な範囲を超えうる値があるときだけ、描画と同じ明細条件・ページ境界で集計を確かめる。 */
+  private void checkSums(FormData data, String basePath, List<Issue> issues) {
+    if (targets.sums().isEmpty() || data.lists().values().stream().noneMatch(rows ->
+        rows.stream().anyMatch(row -> row.values().stream().anyMatch(value ->
+            value instanceof Number n && Math.abs(n.doubleValue()) * rows.size() >= InputsRule.SAFE_NUMBER_LIMIT)))) {
+      return;
+    }
+    List<RenderPage> pages = Paginator.paginate(definition, List.of(data), 0);
+    for (String field : targets.sums()) {
+      for (RenderPage page : pages) {
+        Object value = ValueResolver.resolve(field, page.scope());
+        if (value instanceof Number n && Math.abs(n.doubleValue()) > InputsRule.SAFE_NUMBER_LIMIT) {
+          issues.add(Issue.error("data.out_of_range", basePath + "/lists", "「" + field + "」の集計結果が安全な数値の範囲を超えます"));
+          break;
+        }
+      }
+    }
   }
 }

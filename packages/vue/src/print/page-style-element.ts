@@ -11,6 +11,7 @@ const STYLE_ATTRIBUTE = 'data-paperloom-page';
 
 interface PageStyleEntry {
   css: string;
+  printing: boolean;
 }
 
 /** 文書ごとの、表示中の帳票の @page。後ろほど新しい。 */
@@ -32,8 +33,8 @@ export interface PageStyle {
  * pageStyle.update('@page { size: 70mm 40mm; margin: 0mm; }');
  * pageStyle.release();
  */
-export function claimPageStyle(target: Document = document): PageStyle {
-  const entry: PageStyleEntry = { css: '' };
+export function claimPageStyle(target: Document = document, printing = false): PageStyle {
+  const entry: PageStyleEntry = { css: '', printing };
   const entries = entriesByDocument.get(target) ?? [];
   entriesByDocument.set(target, [...entries, entry]);
   return {
@@ -51,7 +52,9 @@ export function claimPageStyle(target: Document = document): PageStyle {
 
 /** 最後に登録した帳票の @page を style 要素に書く。登録がなければ要素を取り除く。 */
 function renderPageStyle(target: Document): void {
-  const current = entriesByDocument.get(target)?.at(-1);
+  // 印刷画面が非同期で開く間に別の帳票が追加されても用紙を変えない。
+  const entries = entriesByDocument.get(target);
+  const current = entries?.find((entry) => entry.printing) ?? entries?.at(-1);
   let element = target.head.querySelector<HTMLStyleElement>(`style[${STYLE_ATTRIBUTE}]`);
   if (current === undefined) {
     element?.remove();
