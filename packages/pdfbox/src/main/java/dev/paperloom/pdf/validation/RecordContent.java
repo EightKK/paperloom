@@ -52,7 +52,7 @@ final class RecordContent {
     this.formats = definition.formats();
   }
 
-  /** 1件の印字データについて、画像・バーコード・文字の問題を、この順で返す。 */
+  /** 1件の印字データについて、集計・画像・バーコード・文字の問題を、この順で返す。 */
   List<Issue> check(FormData data, String basePath) {
     List<Issue> issues = new ArrayList<>();
     checkSums(data, basePath, issues);

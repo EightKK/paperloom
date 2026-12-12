@@ -46,7 +46,7 @@ function valuesAt(
   }));
 }
 
-/** 1件の印字データについて、画像・バーコード・文字の問題を、この順で返す。 */
+/** 1件の印字データについて、集計・画像・バーコード・文字の問題を、この順で返す。 */
 export function checkRecordContent(
   definition: FormDefinition,
   targets: ContentTargets,

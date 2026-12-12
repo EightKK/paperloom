@@ -55,15 +55,16 @@ export interface TextTarget {
 
 /** 帳票定義から集めた、確かめる値の一覧。 */
 export interface ContentTargets {
-  /** 画像のパスを持つ values の項目（image の field）。 */
+  /** 部品と透かしの field が参照する合計・頁計・繰越。 */
   readonly sums: ReadonlySet<string>;
+  /** 画像のパスを持つ values の項目（image の field）。 */
   readonly images: readonly ValueSource[];
   readonly barcodes: readonly BarcodeTarget[];
   readonly texts: readonly TextTarget[];
 }
 
 /**
- * 帳票定義から、画像のパス・バーコード・文字として描く値の一覧を作る。部品の出てきた順に並ぶ。
+ * 帳票定義から、集計・画像のパス・バーコード・文字として描く値の一覧を作る。部品の出てきた順に並ぶ。
  *
  * @example contentTargetsOf(definition).barcodes[0]?.source // { kind: 'value', key: 'code' }
  */
