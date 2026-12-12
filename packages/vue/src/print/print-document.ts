@@ -40,22 +40,28 @@ export async function printDocument(root?: HTMLElement): Promise<void> {
     };
     await waitUntilReady(element, undefined, checkTarget);
     checkTarget();
-    const css = element.dataset.plPageCss;
-    if (!css) throw new Error('印刷する帳票の用紙設定が見つかりません');
-    const style = claimPageStyle(doc, true);
-    try {
-      element.setAttribute('data-pl-print-target', '');
-      style.update(
-        css +
-          '\n@media print { :root { --pl-other-document-display: none; } .pl-document:not([data-pl-print-target]) { display: none !important; } }',
-      );
-      await openPrintDialog(view);
-    } finally {
-      element.removeAttribute('data-pl-print-target');
-      style.release();
-    }
+    await printTarget(element, view);
   } finally {
     printing.delete(doc);
+  }
+}
+
+/** 対象の帳票と用紙設定を印刷画面が閉じるまで保持する。 */
+async function printTarget(element: HTMLElement, view: Window): Promise<void> {
+  const doc = element.ownerDocument;
+  const css = element.dataset.plPageCss;
+  if (!css) throw new Error('印刷する帳票の用紙設定が見つかりません');
+  const style = claimPageStyle(doc, true);
+  try {
+    element.setAttribute('data-pl-print-target', '');
+    style.update(
+      css +
+        '\n@media print { :root { --pl-other-document-display: none; } .pl-document:not([data-pl-print-target]) { display: none !important; } }',
+    );
+    await openPrintDialog(view);
+  } finally {
+    element.removeAttribute('data-pl-print-target');
+    style.release();
   }
 }
 
