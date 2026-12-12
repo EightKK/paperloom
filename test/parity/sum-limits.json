@@ -1,0 +1,168 @@
+{
+  "definition": {
+    "formatVersion": 1,
+    "id": "sumLimits",
+    "version": 1,
+    "title": "集計の突き合わせ",
+    "paper": { "widthMm": 210, "heightMm": 148, "marginMm": 10 },
+    "pagination": { "mode": "fixedRows", "list": "lines", "rowsPerPage": 3 },
+    "inputs": {
+      "lists": {
+        "lines": {
+          "fields": {
+            "kind": { "type": "string" },
+            "name": { "type": "string" },
+            "amount": { "type": "number" }
+          },
+          "detailWhen": { "field": "kind", "equals": "detail" }
+        }
+      }
+    },
+    "body": {
+      "type": "box",
+      "children": [
+        {
+          "type": "fixedTable",
+          "source": "lines",
+          "xMm": 0,
+          "yMm": 0,
+          "rowHeightMm": 8,
+          "columns": [
+            { "header": "品名", "field": "name", "widthMm": 100 },
+            { "header": "金額", "field": "amount", "widthMm": 40 }
+          ]
+        },
+        {
+          "type": "text",
+          "field": "$page.sum.amount",
+          "xMm": 0,
+          "yMm": 50,
+          "widthMm": 80,
+          "heightMm": 6
+        },
+        {
+          "type": "text",
+          "field": "$page.carriedSum.amount",
+          "xMm": 0,
+          "yMm": 60,
+          "widthMm": 80,
+          "heightMm": 6
+        },
+        {
+          "type": "text",
+          "field": "$list.lines.sum.amount",
+          "xMm": 0,
+          "yMm": 70,
+          "widthMm": 80,
+          "heightMm": 6
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "安全な上限",
+      "data": { "lists": { "lines": [{ "kind": "detail", "amount": 9007199254740991 }] } },
+      "issues": []
+    },
+    {
+      "name": "頁計のみ超過",
+      "data": {
+        "lists": {
+          "lines": [
+            { "kind": "detail", "amount": -2 },
+            { "kind": "detail", "amount": 0 },
+            { "kind": "detail", "amount": 0 },
+            { "kind": "detail", "amount": 9007199254740991 },
+            { "kind": "detail", "amount": 2 }
+          ]
+        }
+      },
+      "issues": [
+        "data.out_of_range /lists 「$page.sum.amount」の集計結果が安全な数値の範囲を超えます"
+      ]
+    },
+    {
+      "name": "繰越のみ超過",
+      "data": {
+        "lists": {
+          "lines": [
+            { "kind": "detail", "amount": 9007199254740991 },
+            { "kind": "detail", "amount": 0 },
+            { "kind": "detail", "amount": 0 },
+            { "kind": "detail", "amount": 2 },
+            { "kind": "detail", "amount": 0 },
+            { "kind": "detail", "amount": 0 },
+            { "kind": "detail", "amount": -2 }
+          ]
+        }
+      },
+      "issues": [
+        "data.out_of_range /lists 「$page.carriedSum.amount」の集計結果が安全な数値の範囲を超えます"
+      ]
+    },
+    {
+      "name": "負の頁計と一覧の合計が下限を超える",
+      "data": {
+        "lists": {
+          "lines": [
+            { "kind": "detail", "amount": -9007199254740991 },
+            { "kind": "detail", "amount": -2 }
+          ]
+        }
+      },
+      "issues": [
+        "data.out_of_range /lists 「$page.sum.amount」の集計結果が安全な数値の範囲を超えます",
+        "data.out_of_range /lists 「$list.lines.sum.amount」の集計結果が安全な数値の範囲を超えます"
+      ]
+    },
+    {
+      "name": "頁計・繰越・一覧ともに超過",
+      "data": {
+        "lists": {
+          "lines": [
+            { "kind": "detail", "amount": 9007199254740991 },
+            { "kind": "detail", "amount": 2 },
+            { "kind": "detail", "amount": 0 },
+            { "kind": "detail", "amount": 0 }
+          ]
+        }
+      },
+      "issues": [
+        "data.out_of_range /lists 「$page.sum.amount」の集計結果が安全な数値の範囲を超えます",
+        "data.out_of_range /lists 「$page.carriedSum.amount」の集計結果が安全な数値の範囲を超えます",
+        "data.out_of_range /lists 「$list.lines.sum.amount」の集計結果が安全な数値の範囲を超えます"
+      ]
+    },
+    {
+      "name": "一覧だけ超過",
+      "data": {
+        "lists": {
+          "lines": [
+            { "kind": "detail", "amount": 9007199254740991 },
+            { "kind": "detail", "amount": 0 },
+            { "kind": "detail", "amount": 0 },
+            { "kind": "detail", "amount": 1 }
+          ]
+        }
+      },
+      "issues": [
+        "data.out_of_range /lists 「$list.lines.sum.amount」の集計結果が安全な数値の範囲を超えます"
+      ]
+    },
+    {
+      "name": "小計行を除外",
+      "data": {
+        "lists": {
+          "lines": [
+            { "kind": "detail", "amount": 9007199254740991 },
+            { "kind": "subtotal", "amount": 1 },
+            { "kind": "detail", "amount": 0 },
+            { "kind": "detail", "amount": 0 }
+          ]
+        }
+      },
+      "issues": []
+    }
+  ]
+}

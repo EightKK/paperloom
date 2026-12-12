@@ -163,3 +163,16 @@ describe('同じ値の省略（Java と同じ結果）', () => {
     expect(findRepeatedCells(hideRepeated, rows)).toEqual(hidden);
   });
 });
+
+describe('頁計・繰越・一覧の合計の範囲（Java と同じ結果）', () => {
+  const parity = readParity<PrintDataParity>('sum-limits.json');
+  const definition = validateDefinition(parity.definition);
+  it.each(parity.cases)('$name', ({ data, issues }) => {
+    if (!definition.ok) throw new Error(JSON.stringify(definition.issues));
+    const result = validateRecords(definition.value, data);
+    expect(result.issues.map((issue) => [issue.code, issue.path, issue.message].join(' '))).toEqual(
+      issues,
+    );
+    expect(result.ok).toBe(issues.length === 0);
+  });
+});

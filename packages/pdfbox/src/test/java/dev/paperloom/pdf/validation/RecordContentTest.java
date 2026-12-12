@@ -72,4 +72,17 @@ class RecordContentTest {
             .toList();
     assertEquals(expected, actual);
   }
+
+  @Test
+  void 頁計と繰越と一覧の合計の範囲をcoreと突き合わせる() {
+    JsonObject parity = ParityCases.read("sum-limits.json");
+    FormDefinition definition = new FormDefinition(parity.object("definition"));
+    assertEquals(List.of(), PaperloomValidator.validateDefinition(definition));
+    for (JsonObject item : parity.objects("cases")) {
+      List<Issue> issues = PaperloomValidator.validateRecordsJson(definition, item.raw("data"));
+      assertEquals(item.list("issues"), issues.stream()
+          .map(issue -> issue.code() + " " + issue.path() + " " + issue.message()).toList(), item.string("name"));
+      assertEquals(!issues.isEmpty(), PaperloomValidator.hasErrors(issues), item.string("name"));
+    }
+  }
 }
