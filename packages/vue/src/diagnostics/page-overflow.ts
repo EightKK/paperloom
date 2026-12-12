@@ -34,7 +34,12 @@ export function collectPageOverflows(root: HTMLElement): Issue[] {
     (content) => {
       const labels = Array.from(content.querySelectorAll<HTMLElement>(LABEL_SELECTOR));
       const areas = labels.length > 0 ? labels : [content];
-      return areas.flatMap((area) => overflowsIn(area, labels.length > 0));
+      const sheet = content.parentElement;
+      const x = parseFloat(root.style.getPropertyValue('--pl-print-offset-x')) || 0;
+      const y = parseFloat(root.style.getPropertyValue('--pl-print-offset-y')) || 0;
+      // 補正でクリップ領域も一緒に動く。動かない用紙の四辺も別に確かめる。
+      const paper = sheet && (x || y) ? sheet.getBoundingClientRect() : undefined;
+      return areas.flatMap((area) => overflowsIn(area, labels.length > 0, paper, x, y));
     },
   );
 }
@@ -52,14 +57,33 @@ interface Excess {
   readonly right: number;
 }
 
-function overflowsIn(area: HTMLElement, isLabel: boolean): Issue[] {
+function overflowsIn(
+  area: HTMLElement,
+  isLabel: boolean,
+  paper: DOMRect | undefined,
+  x: number,
+  y: number,
+): Issue[] {
   const areaRect = area.getBoundingClientRect();
   const mmPerPx = MM_PER_PX / scaleOf(area, areaRect);
+  const visible =
+    paper === undefined
+      ? areaRect
+      : {
+          top: Math.max(areaRect.top, paper.top - y / mmPerPx),
+          bottom: Math.min(areaRect.bottom, paper.bottom - y / mmPerPx),
+          left: Math.max(areaRect.left, paper.left - x / mmPerPx),
+          right: Math.min(areaRect.right, paper.right - x / mmPerPx),
+        };
   const overflows = Array.from(area.querySelectorAll<HTMLElement>('[data-pl-path]'))
     .filter(isComponent)
     .map((element) => ({
       element,
-      excessMm: excessOf(element.getBoundingClientRect(), areaRect, mmPerPx),
+      excessMm: excessOf(
+        element.getBoundingClientRect(),
+        element.getAttribute('data-pl-path') === '/body' ? areaRect : visible,
+        mmPerPx,
+      ),
     }))
     .filter(({ excessMm }) => Object.values(excessMm).some((value) => value > TOLERANCE_MM));
   return innermost(overflows).map(({ element, excessMm }) => ({
@@ -85,7 +109,7 @@ function scaleOf(area: HTMLElement, areaRect: DOMRect): number {
   return area.offsetWidth > 0 && areaRect.width > 0 ? areaRect.width / area.offsetWidth : 1;
 }
 
-function excessOf(rect: DOMRect, area: DOMRect, mmPerPx: number): Excess {
+function excessOf(rect: DOMRect, area: Pick<DOMRect, keyof Excess>, mmPerPx: number): Excess {
   return {
     top: (area.top - rect.top) * mmPerPx,
     bottom: (rect.bottom - area.bottom) * mmPerPx,

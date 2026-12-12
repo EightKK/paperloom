@@ -69,9 +69,8 @@ const pages = computed(() => {
 const assetResolver = computed<AssetResolver>(() => props.resolveAsset ?? (() => undefined));
 
 const pageStyle = claimPageStyle();
-watchEffect(() =>
-  pageStyle.update(buildPageCss(props.definition, { fontFamily: props.fontFamily })),
-);
+const pageCss = computed(() => buildPageCss(props.definition, { fontFamily: props.fontFamily }));
+watchEffect(() => pageStyle.update(pageCss.value));
 
 let renderCount = 0;
 
@@ -108,7 +107,14 @@ onMounted(settle);
 // 入力を1つの watch で見張るのは、いくつ同時に変わっても描き直しと通知を1回にするため
 // （書体や画像の解決だけが変わったときもページを作り直すが、どちらもめったに変わらない）。
 watch(
-  () => [props.definition, props.records, props.fontFamily, props.labelSkip, props.resolveAsset],
+  () => [
+    props.definition,
+    props.records,
+    props.fontFamily,
+    props.labelSkip,
+    props.resolveAsset,
+    props.printOffset,
+  ],
   () => {
     inputsVersion.value++;
     void settle();
@@ -122,6 +128,8 @@ watch(
     ref="root"
     class="pl-document"
     :data-pl-ready="isReady ? 'true' : 'false'"
+    :data-pl-generation="inputsVersion"
+    :data-pl-page-css="pageCss"
     :data-pl-form="definition.id"
     :data-pl-version="definition.version"
     :style="{

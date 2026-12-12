@@ -33,6 +33,7 @@ public final class PageBounds {
   private static final String[] SIDE_NAMES = {"上", "下", "左", "右"};
 
   private final Rect area;
+  private final Rect visible;
   private final boolean isLabel;
   /** はみ出した部品の場所と、四辺（上・下・左・右）から外に出た長さ（mm）。描いた順。 */
   private final Map<String, double[]> overflows = new LinkedHashMap<>();
@@ -42,6 +43,15 @@ public final class PageBounds {
    * @param isLabel ラベル用紙の1面か（文で「ラベル1面」と書く）
    */
   public PageBounds(Rect area, boolean isLabel) {
+    this(area, isLabel, area);
+  }
+
+  /** 補正後に用紙の端で欠ける部分を除く。部品の配置とクリップには元の area を使う。 */
+  public PageBounds(Rect area, boolean isLabel, Rect paper) {
+    double left = Math.max(area.x(), paper.x());
+    double top = Math.max(area.y(), paper.y());
+    this.visible = new Rect(left, top, Math.min(area.right(), paper.right()) - left,
+        Math.min(area.bottom(), paper.bottom()) - top);
     this.area = area;
     this.isLabel = isLabel;
   }
@@ -53,8 +63,9 @@ public final class PageBounds {
 
   /** 部品の枠を確かめ、はみ出していれば覚える。同じ部品の枠は、最初のものだけを覚える。 */
   void check(String path, Rect rect) {
+    Rect limit = "/body".equals(path) ? area : visible;
     double[] excess = {
-      area.y() - rect.y(), rect.bottom() - area.bottom(), area.x() - rect.x(), rect.right() - area.right()
+      limit.y() - rect.y(), rect.bottom() - limit.bottom(), limit.x() - rect.x(), rect.right() - limit.right()
     };
     for (double value : excess) {
       if (value > TOLERANCE_MM) {

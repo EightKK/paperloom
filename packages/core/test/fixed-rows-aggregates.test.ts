@@ -108,3 +108,14 @@ describe('同じ値の省略（hideRepeated）', () => {
     ]);
   });
 });
+
+it('頁計と繰越の範囲超過は、最終合計が相殺されても検出する', () => {
+  const definition = validDefinitionOf(fixedRowsDefinition);
+  const lines = [Number.MAX_SAFE_INTEGER, 2, 0, 0, 0, -2].map((amount) => ({ amount }));
+  const result = validateRecords(definition, [{ lists: { lines } }]);
+  expect(result.ok).toBe(false);
+  expect(result.issues.map((issue) => [issue.code, issue.path])).toEqual([
+    ['data.out_of_range', '/0/lists'],
+    ['data.out_of_range', '/0/lists'],
+  ]);
+});

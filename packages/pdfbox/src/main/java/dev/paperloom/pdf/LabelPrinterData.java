@@ -122,8 +122,10 @@ public final class LabelPrinterData {
       PDFRenderer renderer = new PDFRenderer(document);
       for (int page = 0; page < document.getNumberOfPages(); page++) {
         PDRectangle box = document.getPage(page).getCropBox();
-        int width = (int) Math.round(box.getWidth() * scale);
-        int height = (int) Math.round(box.getHeight() * scale);
+        // PDFRenderer がページの回転を適用するので、描画先も回転後の寸法にする。
+        boolean swap = document.getPage(page).getRotation() % 180 != 0;
+        int width = (int) Math.round((swap ? box.getHeight() : box.getWidth()) * scale);
+        int height = (int) Math.round((swap ? box.getWidth() : box.getHeight()) * scale);
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_BYTE_GRAY);
         Graphics2D graphics = image.createGraphics();
         try {

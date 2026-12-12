@@ -236,3 +236,16 @@ describe('collectDiagnostics の render.page_overflow', () => {
     expect(collectDiagnostics(root).map(({ path }) => path)).toEqual(['/body/children/1']);
   });
 });
+
+it('補正で余白に入っても用紙内なら通し、用紙から欠けると部品を知らせる', () => {
+  const root = pagedSheet('<div data-pl-path="/body/children/0"></div>', {
+    '/body/children/0': { left: 80, top: 0, width: 20, height: 5 },
+  });
+  place(element(root, '.pl-sheet'), { top: -2, left: -2, width: 104, height: 64 });
+  root.style.setProperty('--pl-print-offset-x', '2mm');
+  expect(collectDiagnostics(root)).toEqual([]);
+  root.style.setProperty('--pl-print-offset-x', '3mm');
+  expect(collectDiagnostics(root)).toMatchObject([
+    { code: 'render.page_overflow', path: '/body/children/0' },
+  ]);
+});

@@ -75,6 +75,7 @@ function showIssues(issues: Issue[]): void {
 </template>
 ```
 
+- `printDocument(root)` は指定した `PaperloomDocument` の要素（省略時は先頭）の描画を待ち、その用紙設定で印刷します。印刷中は同じ文書のほかの帳票を非表示にします。描画待ちの間に対象が変わった場合、対象が外れた場合、同時に再度呼び出した場合は Promise が失敗します。ブラウザの印刷メニューから直接印刷すると、この制御は働きません。
 - 帳票と同じ画面にある、印刷しない部品には `pl-screen-only` を付けます。
 - Nuxt では、印刷はブラウザでしか行えないため、`<ClientOnly>` の中に置きます。
 - 日本語フォントを同梱して使ってください（端末ごとに書体が変わると、折り返しが変わります）。帳票定義が使う書体を読み込んでいないと、`rendered` に `render.font_unavailable` が届きます。

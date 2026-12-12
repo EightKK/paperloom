@@ -103,6 +103,15 @@ class PageOverflowTest {
   }
 
   @Test
+  void 補正で用紙から欠ける部品はstrictで止める() throws IOException {
+    FormDefinition definition = DefinitionLoader.load(directory().resolve("lot-label-inside.json"));
+    List<FormData> records = FormData.listFromFile(directory().resolve("lot-label-data.json"));
+    RenderOptions options = RenderOptions.builder().strict(true).printOffsetMm(0, 6).build();
+    RenderException error = assertThrows(RenderException.class, () -> renderer().render(definition, records, options));
+    assertEquals("render.page_overflow", error.issues().getFirst().issue().code());
+  }
+
+  @Test
   void strict_でも用紙の中に収まれば_PDF_を作る() throws IOException {
     FormDefinition definition = DefinitionLoader.load(directory().resolve("lot-label-inside.json"));
     List<FormData> records = FormData.listFromFile(directory().resolve("lot-label-data.json"));

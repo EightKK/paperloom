@@ -56,6 +56,7 @@ export interface TextTarget {
 /** 帳票定義から集めた、確かめる値の一覧。 */
 export interface ContentTargets {
   /** 画像のパスを持つ values の項目（image の field）。 */
+  readonly sums: ReadonlySet<string>;
   readonly images: readonly ValueSource[];
   readonly barcodes: readonly BarcodeTarget[];
   readonly texts: readonly TextTarget[];
@@ -69,11 +70,13 @@ export interface ContentTargets {
 export function contentTargetsOf(definition: FormDefinition): ContentTargets {
   const collector = new TargetCollector(definition.font ?? DEFAULTS.font);
   for (const { component } of walkComponents(definition)) {
+    if ('field' in component) collector.addSum(component.field);
     collector.addComponent(component);
   }
   const watermark = definition.watermark;
   if (watermark?.field !== undefined) {
     // 透かしは書式を使わず、値をそのまま描く（vue の watermarkTextOf と同じ）。
+    collector.addSum(watermark.field);
     collector.addText(valueSourceOf(watermark.field), watermark.font, {});
   }
   return collector.targets();
@@ -90,11 +93,18 @@ export function sourceKeyOf(source: ValueSource): string {
 
 /** 部品をたどりながら、確かめる値を集める。同じ値の描き方は1つの対象にまとめる。 */
 class TargetCollector {
+  private readonly sums = new Set<string>();
   private readonly images: ValueSource[] = [];
   private readonly barcodes: BarcodeTarget[] = [];
   private readonly texts = new Map<string, { readonly source: ValueSource; uses: TextUse[] }>();
 
   constructor(private readonly formFont: FontKey) {}
+
+  addSum(field?: string): void {
+    if (field === undefined) return;
+    const kind = parseFieldReference(field)?.kind;
+    if (kind === 'listSum' || kind === 'pageSum' || kind === 'pageCarriedSum') this.sums.add(field);
+  }
 
   addComponent(component: Component): void {
     if (component.type === 'text' && component.field !== undefined) {
@@ -168,7 +178,12 @@ class TargetCollector {
   }
 
   targets(): ContentTargets {
-    return { images: this.images, barcodes: this.barcodes, texts: [...this.texts.values()] };
+    return {
+      sums: this.sums,
+      images: this.images,
+      barcodes: this.barcodes,
+      texts: [...this.texts.values()],
+    };
   }
 }
 

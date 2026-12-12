@@ -81,15 +81,17 @@ final class PageDrawer {
               canvas,
               () -> {
                 double margin = PageContexts.contentOriginMm(paper);
+                Rect physicalPage = new Rect(-options.printOffsetXMm(), -options.printOffsetYMm(),
+                    paper.widthMm(), paper.heightMm());
                 if (page.isLabelSheet()) {
                   LabelGrid grid = LabelGrid.of(definition.pagination());
                   for (RenderPage.RenderLabel label : page.labels()) {
                     Rect area = new Rect(margin + label.xMm(), margin + label.yMm(), grid.labelWidthMm(), grid.labelHeightMm());
-                    drawBody(definition, label.scope(), new PageBounds(area, true), canvas);
+                    drawBody(definition, label.scope(), new PageBounds(area, true, physicalPage), canvas);
                   }
                 } else {
                   Rect area = new Rect(margin, margin, paper.contentWidthMm(), paper.contentHeightMm());
-                  drawBody(definition, page.scope(), new PageBounds(area, false), canvas);
+                  drawBody(definition, page.scope(), new PageBounds(area, false, physicalPage), canvas);
                 }
               });
         });

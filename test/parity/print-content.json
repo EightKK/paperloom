@@ -61,6 +61,7 @@
       "lists": {
         "lines": {
           "fields": {
+            "amount": { "type": "number" },
             "item": {
               "type": "string"
             },
@@ -80,6 +81,7 @@
     "body": {
       "type": "stack",
       "children": [
+        { "type": "text", "field": "$list.lines.sum.amount" },
         {
           "type": "text",
           "field": "name"
@@ -205,6 +207,18 @@
     }
   },
   "cases": [
+    {
+      "name": "明細ごとには安全でも合計が範囲を超える",
+      "data": { "lists": { "lines": [{ "amount": 9007199254740991 }, { "amount": 2 }] } },
+      "issues": ["data.out_of_range /lists"]
+    },
+    {
+      "name": "途中の累計だけが範囲を超えても最終合計が安全なら通る",
+      "data": {
+        "lists": { "lines": [{ "amount": -9007199254740991 }, { "amount": -2 }, { "amount": 2 }] }
+      },
+      "issues": []
+    },
     {
       "name": "正しい値（髙・﨑は書体にある）",
       "data": {

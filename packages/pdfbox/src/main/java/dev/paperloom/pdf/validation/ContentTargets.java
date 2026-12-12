@@ -7,6 +7,8 @@ import dev.paperloom.pdf.values.ValueFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.Map;
 
 /**
@@ -53,10 +55,24 @@ final class ContentTargets {
   /** 値の在りかごとの、その値の描き方。 */
   private final Map<String, TextTarget> texts = new LinkedHashMap<>();
 
+  private final Set<String> sums = new LinkedHashSet<>();
+
+  Set<String> sums() {
+    return sums;
+  }
+
+  private void addSum(JsonObject component) {
+    if (!component.has("field")) return;
+    String field = component.string("field");
+    FieldReference parsed = FieldReference.parse(field);
+    if (parsed != null && parsed.field() != null) sums.add(field);
+  }
+
   ContentTargets(JsonObject root) {
     String formFont = root.string("font", Defaults.FONT);
     for (ComponentVisit visit : ComponentVisit.walk(root)) {
       JsonObject component = visit.component();
+      addSum(component);
       switch (visit.type()) {
         case "text" -> {
           Source source = valueSource(component);
@@ -84,6 +100,7 @@ final class ContentTargets {
     }
     if (root.has("watermark")) {
       JsonObject watermark = root.object("watermark");
+      addSum(watermark);
       Source source = valueSource(watermark);
       if (source != null) {
         // 透かしは書式を使わず、値をそのまま描く（ComponentText.unformattedTextOf と同じ）。
