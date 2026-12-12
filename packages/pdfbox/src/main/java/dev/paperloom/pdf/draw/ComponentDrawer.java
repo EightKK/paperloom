@@ -48,7 +48,10 @@ public final class ComponentDrawer {
    * @param path 部品の場所（/body/children/0 など）
    */
   public static void draw(JsonObject component, String path, Rect rect, DrawContext context) {
-    context.checkPageBounds(path, rect);
+    // 透明な本体の枠は用紙いっぱいでも、補正で欠ける印字内容がない。子は個別に調べる。
+    if (!ComponentPaths.BODY.equals(path) || component.has("stroke") || component.has("fill")) {
+      context.checkPageBounds(path, rect);
+    }
     int rotation = (int) component.number("rotateDeg", Defaults.ROTATE_DEG);
     if (rotation == 0) {
       drawUnrotated(component, path, rect, context);

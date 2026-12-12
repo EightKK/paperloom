@@ -103,6 +103,25 @@ class PageOverflowTest {
   }
 
   @Test
+  void 補正で本体の枠線や塗りが欠けるときは補正を案内する() {
+    for (String key : List.of("stroke", "fill")) {
+      FormDefinition definition = new FormDefinition(Json.parseObject("""
+          {"formatVersion":1,"id":"painted","version":1,"title":"補正",
+           "paper":{"widthMm":100,"heightMm":60,"marginMm":0},"pagination":{"mode":"single"},
+           "inputs":{"values":{"lot":{"type":"string"}}},
+           "body":{"type":"box","%s":"#000000","children":[
+             {"type":"text","field":"lot","xMm":5,"yMm":5,"widthMm":20,"heightMm":5}]}}
+          """.formatted(key)));
+      List<FormData> records = FormData.listFromJson("{\"values\":{\"lot\":\"A\"}}");
+      RenderOptions options = RenderOptions.builder().strict(true).printOffsetMm(-1, 0).build();
+      RenderException error = assertThrows(RenderException.class, () -> renderer().render(definition, records, options));
+      assertEquals("/body", error.issues().getFirst().issue().path());
+      assertEquals("印字位置補正により用紙の左に約 1mm はみ出しています。補正値を確認してください",
+          error.issues().getFirst().issue().message());
+    }
+  }
+
+  @Test
   void 補正で用紙から欠ける部品はstrictで止める() throws IOException {
     FormDefinition definition = DefinitionLoader.load(directory().resolve("lot-label-inside.json"));
     List<FormData> records = FormData.listFromFile(directory().resolve("lot-label-data.json"));
