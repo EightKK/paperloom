@@ -69,6 +69,11 @@ public class Printers {
     if (!name.equals(name.strip()) || name.codePoints().anyMatch(Character::isISOControl)) {
       throw new IllegalStateException(where + "のプリンタの名前に、前後の空白か制御文字があります");
     }
+    // 状態の API（/api/printers/{名前}/status）は名前を URL のパスで受け取る。サーバ（Tomcat）はパスの中の / と \ を、
+    // %2F のように書いても断るので、この名前では状態を読めない。
+    if (name.contains("/") || name.contains("\\")) {
+      throw new IllegalStateException(where + "のプリンタの名前に / か \\ があります（使えません）");
+    }
     if (name.codePointCount(0, name.length()) > MAX_NAME_LENGTH) {
       throw new IllegalStateException(where + "のプリンタの名前が長すぎます（" + MAX_NAME_LENGTH + " 文字まで）");
     }

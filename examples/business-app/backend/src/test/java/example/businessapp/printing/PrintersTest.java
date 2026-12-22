@@ -88,6 +88,15 @@ class PrintersTest {
         .isInstanceOf(IllegalStateException.class).hasMessageContaining("business-app.printers[0].name");
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {"1F/mfp", "1F\\mfp"})
+  void 名前に斜線があれば起動を止める(String name) {
+    assertThatThrownBy(() -> new Printers(withPrinter(name, "socket://192.0.2.30")))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("business-app.printers[0].name")
+        .hasMessageContaining("/ か \\");
+  }
+
   @Test
   void 名前がなければ起動を止める() {
     List<PrinterSetting> settings = new ArrayList<>();
