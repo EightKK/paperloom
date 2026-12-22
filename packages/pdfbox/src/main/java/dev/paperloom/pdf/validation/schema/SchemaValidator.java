@@ -182,6 +182,8 @@ public final class SchemaValidator {
           && names.get("pattern") instanceof String pattern
           && !SchemaScalarRules.pattern(pattern).matcher(key).find()) {
         issues.add(Issue.error(code, childPath, "名前は英字で始まり、英数字と _ だけを使ってください（「" + key + "」）"));
+        // 使えない名前の下の値は、名前を直すまで確かめない（core の zod と同じ）。1つの書き誤りを重ねて知らせない。
+        continue;
       }
       if (properties.containsKey(key)) {
         check((Map<String, Object>) properties.get(key), entry.getValue(), childPath, issues);

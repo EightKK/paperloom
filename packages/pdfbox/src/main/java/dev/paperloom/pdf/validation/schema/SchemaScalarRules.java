@@ -29,14 +29,16 @@ final class SchemaScalarRules {
     }
   }
 
-  /** 文字数（コードポイントで数える）と pattern。 */
+  /** 文字数（コードポイントで数える）と pattern。両方に合わない値も1件だけ知らせる（core と同じ）。 */
   static void checkString(Map<String, Object> schema, String value, String path, String code, List<Issue> issues) {
     int length = value.codePointCount(0, value.length());
     if (schema.get("minLength") instanceof Number minimum && length < minimum.intValue()) {
       issues.add(Issue.error(code, path, minimum.intValue() + " 文字以上にしてください"));
+      return;
     }
     if (schema.get("maxLength") instanceof Number maximum && length > maximum.intValue()) {
       issues.add(Issue.error(code, path, maximum.intValue() + " 文字以下にしてください"));
+      return;
     }
     if (schema.get("pattern") instanceof String pattern && !pattern(pattern).matcher(value).find()) {
       String hint = schema.get("description") instanceof String description ? "：" + description : "";

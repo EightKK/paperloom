@@ -3047,6 +3047,179 @@
           "path": "/extends"
         }
       ]
+    },
+    {
+      "name": "使えない名前の書式は、中の誤りを重ねて知らせない",
+      "base": "single",
+      "with": {
+        "formats": {
+          "1a": {
+            "type": "zz"
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/formats/1a"
+        }
+      ]
+    },
+    {
+      "name": "使えない名前の文言は、値の誤りを重ねて知らせない",
+      "base": "single",
+      "with": {
+        "texts": {
+          "1a": 1
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/texts/1a"
+        }
+      ]
+    },
+    {
+      "name": "1つの値が2つの下限に合わなくても1件だけ知らせる",
+      "base": "single",
+      "with": {
+        "paper": {
+          "widthMm": -70,
+          "heightMm": 50,
+          "marginMm": 5
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/paper/widthMm"
+        }
+      ]
+    },
+    {
+      "name": "1つの値が2つの上限に合わなくても1件だけ知らせる（版）",
+      "base": "single",
+      "with": {
+        "version": 9007199254740992
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/version"
+        }
+      ]
+    },
+    {
+      "name": "1つの値が2つの上限に合わなくても1件だけ知らせる（書式の中）",
+      "base": "single",
+      "with": {
+        "formats": {
+          "yen": {
+            "type": "number",
+            "fractionDigits": 9007199254740992
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/formats/yen/fractionDigits"
+        }
+      ]
+    },
+    {
+      "name": "長さと文字の種類の両方に合わなくても1件だけ知らせる",
+      "base": "single",
+      "with": {
+        "formats": {
+          "no": {
+            "type": "text",
+            "padStart": {
+              "length": 4,
+              "char": "🦄🦄"
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/formats/no/padStart/char"
+        }
+      ]
+    },
+    {
+      "name": "型の違う値は、型の誤りだけを知らせる",
+      "base": "single",
+      "with": {
+        "title": []
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/title"
+        }
+      ]
+    },
+    {
+      "name": "別々の値の誤りは、それぞれ知らせる",
+      "base": "single",
+      "with": {
+        "texts": {
+          "a": 1,
+          "b": 2
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/texts/a"
+        },
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/texts/b"
+        }
+      ]
+    },
+    {
+      "name": "基の定義の1つの値が2つの制約に合わないとき、誤りは1件と数える",
+      "definition": {
+        "formatVersion": 1,
+        "id": "variant",
+        "version": 1,
+        "title": "派生",
+        "extends": "./base.json"
+      },
+      "files": {
+        "./base.json": {
+          "base": "single",
+          "with": {
+            "paper": {
+              "widthMm": -70,
+              "heightMm": 50,
+              "marginMm": 5
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.extends_base_invalid",
+          "path": "/extends",
+          "message": "基の帳票定義「./base.json」にエラーが 1 件あります。先に基の定義を直してください"
+        }
+      ]
     }
   ]
 }
