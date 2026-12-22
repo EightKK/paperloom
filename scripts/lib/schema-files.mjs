@@ -1,5 +1,5 @@
-// npm run schema（scripts/generate-schema.mjs）が書き出す JSON Schema の置き場所と、Java のライブラリに写すファイル。
-// 生成するスクリプトと、写しが同じであることを確かめるテスト（test/pdfbox-schema.test.ts）が同じ一覧を使うよう、
+// npm run schema（scripts/generate/schema.mjs）が書き出す JSON Schema の置き場所と、Java のライブラリに写すファイル。
+// 生成するスクリプトと、写しが同じであることを確かめるテスト（test/consistency/pdfbox-schema.test.ts）が同じ一覧を使うよう、
 // 1か所に置く。別々に書くと、写すファイルを足したときに片方だけが変わり、確かめないまま古い写しが残るため。
 
 /** core から生成した JSON Schema の置き場所。 */

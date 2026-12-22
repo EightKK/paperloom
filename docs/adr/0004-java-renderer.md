@@ -35,7 +35,7 @@
 
 - 描画が2つになるので、結果がずれるおそれがある。次の3つで防ぐ。
   - `npm run compare-renderers`：作例の一覧のすべての帳票を、ブラウザと Java の両方で PDF にし、ページ数と見た目（画素の違いの割合）を突き合わせる
-  - `test/pdfbox-schema.test.ts`：Java の JSON Schema の写しが、core から生成したものと同じであることを確かめる
+  - `test/consistency/pdfbox-schema.test.ts`：Java の JSON Schema の写しが、core から生成したものと同じであることを確かめる
   - 作例の帳票定義と印字データは1か所だけに置き、Java の確認（`LibraryCheck`・`SampleRenderer`）も同じファイルを使う
 - 帳票定義の形式を変えるときは、core・vue・pdfbox の3つを同じ変更の中で直す（[開発標準](../development-standards.md) 2章）。
 - 画面の診断（文字のはみ出しなど）はブラウザで行う。Java は形式の検証と、描けなかった部品の診断（[ADR 0006](0006-java-render-diagnostics.md)）を行う。

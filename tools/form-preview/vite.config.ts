@@ -4,7 +4,7 @@ import { defineConfig } from 'vite';
 import { previewFiles } from './server/preview-files.js';
 
 /**
- * 帳票プレビューの開発サーバ。scripts/form-preview.mjs から起動する。
+ * 帳票プレビューの開発サーバ。scripts/check/form-preview.mjs から起動する。
  * ライブラリは作例アプリと同じく、ビルドした dist ではなくソースを直接読み込む。
  * ライブラリを直したときも、ビルドせずにプレビューへ反映されるようにするため。
  */

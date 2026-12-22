@@ -52,7 +52,7 @@ $Services = [ordered]@{
 }
 
 # 帳票の6書体。ファイル名は Java の FontLibrary と packages/pdfbox/scripts/download-fonts.sh と同じ
-# （test/font-files.test.ts で一致を確かめる）
+# （test/consistency/font-files.test.ts で一致を確かめる）
 $FontBaseUrl = 'https://raw.githubusercontent.com/google/fonts/main/ofl'
 $FontEntries = @(
   'bizudgothic/BIZUDGothic', 'bizudmincho/BIZUDMincho', 'bizudpgothic/BIZUDPGothic',

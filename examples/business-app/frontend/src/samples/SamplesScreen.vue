@@ -33,7 +33,7 @@ import { useDirectPrint } from './use-direct-print.js';
  * サーバにプリンタを設定していれば、サーバの PDF をそのプリンタへ直接送れる（use-direct-print.ts）。
  *
  * URL の definition・data・assets でファイルを直接指定すると、一覧を使わずにその帳票だけを描く
- * （描画の確認のコマンド scripts/render-check.mjs が使う）。
+ * （描画の確認のコマンド scripts/check/render-check.mjs が使う）。
  */
 const props = defineProps({
   server: { type: Object as PropType<ServerStatus>, default: undefined },

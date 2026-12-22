@@ -1,4 +1,4 @@
-// npm run font-coverage（scripts/generate-font-coverage.mjs）が作るファイル。手で直さない。
+// npm run font-coverage（scripts/generate/font-coverage.mjs）が作るファイル。手で直さない。
 // 書体ごとに、同梱の書体ファイル（TTF）に字形のある文字の範囲。
 // 範囲は「前の範囲からの空き.範囲の長さ−1」を 36 進で書き、カンマで区切る。
 export const FONT_COVERAGE = {

@@ -21,7 +21,7 @@ public final class FontLibrary {
   /**
    * 帳票定義の font のキーと、Google Fonts のファイル名の前半（帳票定義の書体の順）。書体のファイル名はここにだけ書き、
    * Java のアプリは {@link #fileNames()} を使う。Java を読めないスクリプト（書体の取得・開発用の起動・字形の表の生成）は
-   * 同じ名前を写しているので、test/font-files.test.ts が写しとの一致を確かめる。
+   * 同じ名前を写しているので、test/consistency/font-files.test.ts が写しとの一致を確かめる。
    */
   private static final List<Map.Entry<String, String>> FILE_STEMS =
       List.of(
