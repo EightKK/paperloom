@@ -156,7 +156,8 @@ final class SvgPath {
     segments.add(segment);
   }
 
-  private static Segment quadratic(double x0, double y0, double qx, double qy, double x, double y) {
+  /** 2次ベジェ曲線を3次ベジェ曲線の命令にする。 */
+  static Segment quadratic(double x0, double y0, double qx, double qy, double x, double y) {
     return new Segment(
         'C', new double[] {x0 + 2.0 / 3 * (qx - x0), y0 + 2.0 / 3 * (qy - y0), x + 2.0 / 3 * (qx - x), y + 2.0 / 3 * (qy - y), x, y});
   }

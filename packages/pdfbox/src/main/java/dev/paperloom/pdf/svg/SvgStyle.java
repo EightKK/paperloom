@@ -101,6 +101,20 @@ final class SvgStyle {
     "color", "visibility", "display", "opacity", "clip-path"
   };
 
+  /** 線を引く指定があるか。 */
+  boolean hasStroke() {
+    return !stroke.isNone() && strokeWidth > 0;
+  }
+
+  /** PDF と java.awt に渡す破線の並び。奇数個なら2回繰り返す（SVG の規則）。実線なら空。 */
+  float[] dashPattern() {
+    float[] dash = new float[dashArray.length % 2 == 0 ? dashArray.length : dashArray.length * 2];
+    for (int index = 0; index < dash.length; index++) {
+      dash[index] = (float) dashArray[index % dashArray.length];
+    }
+    return dash;
+  }
+
   /** ビューポートの幅・高さ・対角線の長さ（長さの百分率の基準。対角線は √((幅² + 高さ²) / 2)）。 */
   double viewportWidth() {
     return viewport[0];

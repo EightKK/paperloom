@@ -154,6 +154,25 @@ class SvgRendererTest {
     assertEquals(List.of(0.25f), fillAlphas(form(svg("<rect width=\"5\" height=\"5\" fill=\"rgb(0 0 0 / 25%)\"/>"))));
   }
 
+  // ---- グラデーションの線 ----
+
+  @Test
+  void グラデーションの線は輪郭で切り抜いて塗る() throws IOException {
+    String gradient = "<defs><linearGradient id=\"g\"><stop stop-color=\"red\"/><stop offset=\"1\" stop-color=\"blue\"/></linearGradient></defs>";
+    String content = content(svg(gradient + "<path d=\"M10 10H50V50\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"4\"/>"));
+    assertTrue(content.contains("W\nn"), content);
+    assertTrue(content.contains(" sh"), content);
+    // 線の外側の角（太さの半分だけ外）を通る。
+    assertTrue(content.contains("52 8 "), content);
+  }
+
+  @Test
+  void 細かい破線のグラデーションの線は上限で止める() {
+    String gradient = "<defs><linearGradient id=\"g\"><stop stop-color=\"red\"/></linearGradient></defs>";
+    String line = "<path d=\"M0 0H1000000V9\" fill=\"none\" stroke=\"url(#g)\" stroke-dasharray=\"0.001\"/>";
+    assertTimeoutPreemptively(LIMIT, () -> assertThrows(IllegalArgumentException.class, () -> form(svg(gradient + line))));
+  }
+
   // ---- 書き方の誤りで止めない ----
 
   @Test

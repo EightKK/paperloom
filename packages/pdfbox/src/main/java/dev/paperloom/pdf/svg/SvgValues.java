@@ -10,6 +10,8 @@ import java.util.Map;
  */
 final class SvgValues {
 
+  /** 小文字の x の高さ。書体の値は使わず、CSS で書体の値がないときに使う 0.5em にする。 */
+  private static final double EX_PER_EM = 0.5;
   private static final double BOLD_WEIGHT = 600;
   private static final double MIN_WEIGHT = 1;
   private static final double MAX_WEIGHT = 1000;
@@ -53,6 +55,17 @@ final class SvgValues {
   /** 0 以上の値。負の値は読めない値として fallback。 */
   static double nonNegative(double value, double fallback) {
     return value >= 0 ? value : fallback;
+  }
+
+  /** 長さ。em と ex は文字の大きさ（fontSize）に対する割合にする。読めない値は fallback。 */
+  static double fontRelativeLength(String text, double fontSize, double fallback, double percentBase) {
+    String lower = text.trim().toLowerCase(Locale.ROOT);
+    double ratio = lower.endsWith("em") ? 1 : lower.endsWith("ex") ? EX_PER_EM : 0;
+    if (ratio == 0) {
+      return SvgGeometry.length(lower, fallback, percentBase);
+    }
+    double value = SvgGeometry.length(lower.substring(0, lower.length() - 2), Double.NaN) * ratio * fontSize;
+    return SvgGeometry.isUsable(value) ? value : fallback;
   }
 
   /** 文字の大きさ。百分率と em は親の大きさに対する割合。0 以下や読めない値は無視する。 */

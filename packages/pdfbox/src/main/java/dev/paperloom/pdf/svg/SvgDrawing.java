@@ -46,7 +46,7 @@ final class SvgDrawing {
     this.ids = ids;
     this.styleSheet = styleSheet;
     this.painter = new SvgPainter(new SvgGradients(ids, viewBox, budget::count), budget);
-    this.text = new SvgText(fonts, styleSheet, budget);
+    this.text = new SvgText(fonts, styleSheet, painter, budget);
     this.images = images;
     this.out = out;
   }

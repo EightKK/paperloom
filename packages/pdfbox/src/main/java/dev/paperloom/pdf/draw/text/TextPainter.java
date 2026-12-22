@@ -45,8 +45,7 @@ public final class TextPainter {
         int end = runEnd(line, start);
         String text = textOf(glyphs, start, end);
         FontFace face = glyphs.get(start).face();
-        // どの書体にもない文字は描かない（幅だけ空ける）。書式の文字（幅 0）も描かない。
-        if (!text.isBlank() && isDrawable(glyphs.get(start))) {
+        if (!text.isBlank() && glyphs.get(start).isDrawable()) {
           canvas.text(
               text,
               face.pdfFont(),
@@ -71,19 +70,11 @@ public final class TextPainter {
     int end = start + 1;
     while (end < glyphs.size()
         && glyphs.get(end).face() == glyphs.get(start).face()
-        && isDrawable(glyphs.get(end)) == isDrawable(glyphs.get(start))
+        && glyphs.get(end).isDrawable() == glyphs.get(start).isDrawable()
         && line.gapPx(end - 1) == 0) {
       end++;
     }
     return end;
-  }
-
-  /**
-   * 描く文字か。書式の文字（ソフトハイフン・ゼロ幅スペース・異体字セレクタなど）は、書体に字形があっても描かない。
-   * ブラウザは描かないので、書体のソフトハイフンの字形や .notdef の四角を描くと見た目が違ってしまう。
-   */
-  private static boolean isDrawable(ShapedText.Glyph glyph) {
-    return !glyph.isInvisible() && glyph.face().hasGlyph(glyph.codePoint());
   }
 
   private static String textOf(List<ShapedText.Glyph> glyphs, int start, int end) {

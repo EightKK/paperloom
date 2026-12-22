@@ -34,6 +34,22 @@ final class SvgGradients {
     this.work = work;
   }
 
+  /** id の要素がグラデーションか。 */
+  boolean contains(String id) {
+    Element element = ids.get(id);
+    return element != null && SvgElements.tag(element).endsWith("Gradient");
+  }
+
+  /** グラデーションの代わりに使う1色（最初の色の区切り）。色の区切りがなければ null。 */
+  SvgColor firstColor(String id) {
+    List<double[]> stops = stops(ids.get(id));
+    if (stops.isEmpty()) {
+      return null;
+    }
+    double[] first = stops.get(0);
+    return new SvgColor((float) first[1], (float) first[2], (float) first[3], 1);
+  }
+
   /**
    * 切り抜いた領域を、id のグラデーションで塗る。id の要素がない・色の区切りがない・描けない変換のときは何もしない。
    *
