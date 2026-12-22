@@ -252,7 +252,6 @@ class PrintingApiTest {
 
   @Test
   void Raw_のプリンタに2部を求めると黙って1部にせず断る() throws InterruptedException {
-    assumeFonts();
     MvcTestResult result = mvc.post().uri(SAMPLE + "&printer=label&copies=2").exchange();
     // プリンタの都合（502）ではなく、この送り方では叶えられない要求なので 400。
     assertThat(result).hasStatus(400).bodyJson().extractingPath("$.reason").isEqualTo("UNSUPPORTED_OPTION");

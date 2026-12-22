@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.paperloom.print.JobState;
 import dev.paperloom.print.JobStatus;
+import dev.paperloom.print.PrintException;
 import dev.paperloom.print.PrintOptions;
 import dev.paperloom.print.PrintProtocol;
 import dev.paperloom.print.PrintReceipt;
@@ -37,7 +38,7 @@ class PdfSenderTest {
   }
 
   @Test
-  void Raw_には1部なら何も付けず_2部以上は付けてライブラリに断らせる() {
+  void Raw_には1部なら何も付けず_2部以上は付けて断れるようにする() {
     assertThat(PdfSender.optionsFor(PrintProtocol.RAW, "ラベル", null).specified()).isEmpty();
     assertThat(PdfSender.optionsFor(PrintProtocol.RAW, "ラベル", 1).specified()).isEmpty();
     assertThat(PdfSender.optionsFor(PrintProtocol.RAW, "ラベル", 2).specified()).containsExactly("copies");
@@ -55,6 +56,12 @@ class PdfSenderTest {
 
     assertThatThrownBy(() -> sender.send("label", "ラベル", 0, pdf)).isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(() -> sender.send("nowhere", "ラベル", null, pdf)).isInstanceOf(NoSuchElementException.class);
+    // Raw では部数を伝えられない。
+    assertThatThrownBy(() -> sender.send("label", "ラベル", 2, pdf))
+        .isInstanceOfSatisfying(PrintException.class, error -> {
+          assertThat(error.reason()).isEqualTo(PrintException.Reason.UNSUPPORTED_OPTION);
+          assertThat(error.documentSent()).isFalse();
+        });
   }
 
   @Test
