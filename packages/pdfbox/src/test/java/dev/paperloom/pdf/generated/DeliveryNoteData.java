@@ -55,7 +55,7 @@ public record DeliveryNoteData(Values values, List<LinesRow> lines) {
     put(valueMap, "shippingSite", values.shippingSite());
     put(valueMap, "note", values.note());
     Map<String, List<Map<String, Object>>> listMap = new LinkedHashMap<>();
-    listMap.put("lines", this.lines == null ? java.util.List.of() : this.lines.stream().map(DeliveryNoteData::linesRowMap).toList());
+    listMap.put("lines", this.lines == null ? java.util.List.of() : this.lines.stream().map(row -> linesRowMap(row)).toList());
     return new dev.paperloom.pdf.definition.FormData(valueMap, listMap);
   }
 

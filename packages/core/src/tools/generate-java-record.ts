@@ -75,7 +75,7 @@ export function generateJavaRecord(definition: FormDefinition, options: JavaType
     '',
     ...javaRecord(values),
     ...lists.flatMap((plan) => javaRecord(plan.row)),
-    ...javaToFormData(name, values, lists),
+    ...javaToFormData(values, lists),
     ...javaRowMaps(lists),
     ...JAVA_PUT,
     '}',
@@ -120,9 +120,10 @@ function javaRecord(plan: RecordPlan): string[] {
 
 /**
  * toFormData()。一覧の部品は this. を付けて参照する（一覧の名前が valueMap・listMap でも、
- * メソッドの中の変数と取り違えない）。
+ * メソッドの中の変数と取り違えない）。行を Map にするメソッドは、record の名前を付けて（OrderData::…）参照しない。
+ * 一覧の名前が record と同じだと、record ではなく一覧の部品と読まれ、コンパイルできない。
  */
-function javaToFormData(name: string, values: RecordPlan, lists: readonly ListPlan[]): string[] {
+function javaToFormData(values: RecordPlan, lists: readonly ListPlan[]): string[] {
   return [
     '  /** Paperloom の描画・検証に渡す形にする。null の項目は入れず、日付は YYYY-MM-DD、日時と時刻は秒までの文字列にする。 */',
     `  public ${PAPERLOOM_FORM_DATA} toFormData() {`,
@@ -133,7 +134,7 @@ function javaToFormData(name: string, values: RecordPlan, lists: readonly ListPl
     '    Map<String, List<Map<String, Object>>> listMap = new LinkedHashMap<>();',
     ...lists.map(
       (plan) =>
-        `    listMap.put("${plan.list}", this.${plan.component} == null ? ${EMPTY_LIST} : this.${plan.component}.stream().map(${name}::${plan.list}RowMap).toList());`,
+        `    listMap.put("${plan.list}", this.${plan.component} == null ? ${EMPTY_LIST} : this.${plan.component}.stream().map(row -> ${plan.list}RowMap(row)).toList());`,
     ),
     `    return new ${PAPERLOOM_FORM_DATA}(valueMap, listMap);`,
     '  }',
