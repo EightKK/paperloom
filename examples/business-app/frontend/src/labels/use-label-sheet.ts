@@ -1,9 +1,9 @@
 import { hasErrors, type FormData, type FormDefinition, type Issue } from '@paperloom/core';
-import { printDocument } from '@paperloom/vue';
 import { computed, ref, shallowRef, watch, type ComputedRef, type Ref, type ShallowRef } from 'vue';
 import { messageOf } from '../api/http.js';
 import type { LabelGroup, ShipmentLabels } from '../api/types.js';
 import { checkDefinitionJson, checkRecords } from '../forms-source.js';
+import { usePrintDialog } from '../use-print-dialog.js';
 
 /** サーバから受け取った帳票定義と印字データを、描く前に確かめた結果。 */
 export interface PreparedLabels {
@@ -53,7 +53,7 @@ export function useLabelSheet(
       rendered.value?.target === prepared.value &&
       !hasErrors(issues.value),
   );
-  const printError = ref('');
+  const { printError, openPrintDialog } = usePrintDialog();
   return {
     groupIndex,
     group,
@@ -68,7 +68,7 @@ export function useLabelSheet(
     canPrint,
     /** 印刷画面を開く。開けなかったときは、理由を printError に出す。 */
     print: async (): Promise<void> => {
-      if (canPrint.value) printError.value = await openPrintDialog();
+      if (canPrint.value) await openPrintDialog();
     },
     printError,
   };
@@ -101,17 +101,4 @@ function rendererOf(
       if (target !== undefined && target === prepared.value) rendered.value = { target, issues };
     };
   });
-}
-
-/**
- * ブラウザの印刷画面を開く。開けなかったら（帳票の要素が見つからないなど）、例外を残さずに理由を返す。
- * ボタンから呼ぶので、例外を投げると誰も受け取らない（unhandled rejection になる）。
- */
-async function openPrintDialog(): Promise<string> {
-  try {
-    await printDocument();
-    return '';
-  } catch (cause) {
-    return messageOf(cause);
-  }
 }

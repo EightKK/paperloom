@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { Issue } from '@paperloom/core';
-import { printDocument } from '@paperloom/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue';
 import SheetViewer from '../components/SheetViewer.vue';
+import { usePrintDialog } from '../use-print-dialog.js';
 import MonitorFacts from './MonitorFacts.vue';
 import type { Route } from './route.js';
 import { orderHeadlineOf, updatedAtText } from './order-text.js';
@@ -34,6 +34,7 @@ const doc = ref(props.route.doc);
 const op = ref(props.route.op);
 const revision = computed(() => shopfloor.state.value?.revision);
 const sheet = useDocument(orderNo, doc, op, revision);
+const { printError, openPrintDialog } = usePrintDialog();
 const order = computed(() =>
   shopfloor.state.value?.orders.find((entry) => entry.orderNo === orderNo.value),
 );
@@ -162,7 +163,7 @@ watch(
         </button>
         <button type="button" @click="toggleFullscreen">全画面</button>
         <!-- 今の指定の帳票が届き、エラーがなく、描画が終わるまでは印刷しない（作例の画面と同じ）。 -->
-        <button type="button" :disabled="!sheet.canPrint.value" @click="printDocument()">
+        <button type="button" :disabled="!sheet.canPrint.value" @click="openPrintDialog()">
           印刷
         </button>
       </div>
@@ -171,6 +172,7 @@ watch(
     <p v-if="sheet.error.value || shopfloor.error.value" class="monitor__missing" role="alert">
       {{ sheet.error.value || shopfloor.error.value }}
     </p>
+    <p v-if="printError" class="monitor__missing pl-screen-only" role="alert">{{ printError }}</p>
     <SheetViewer
       v-if="sheet.definition.value && sheet.checked.value"
       ref="viewer"

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { printDocument } from '@paperloom/vue';
 import { computed, onMounted, ref, watch, type PropType } from 'vue';
 import type { ServerStatus } from '../api/types.js';
 import type { FitMode } from '../components/fit-mode.js';
 import SheetViewer from '../components/SheetViewer.vue';
+import { usePrintDialog } from '../use-print-dialog.js';
 import OrderList from './OrderList.vue';
 import { updatedAtText } from './order-text.js';
 import { documentPdfPath, OPEN_TRAVELERS_PDF_PATH, workPackPdfPath } from './pdf-paths.js';
@@ -33,6 +33,7 @@ const order = computed(() =>
   shopfloor.state.value?.orders.find((entry) => entry.orderNo === orderNo.value),
 );
 const sheet = useDocument(orderNo, doc, op, revision);
+const { printError, openPrintDialog } = usePrintDialog();
 const issues = computed(() => [...sheet.issues.value, ...sheet.renderIssues.value]);
 const updatedAt = computed(() =>
   updatedAtText(shopfloor.state.value?.updatedAt, { withYear: true }),
@@ -128,11 +129,12 @@ onMounted(() => {
         @open-monitor="openMonitor"
         @open-document-pdf="openPdf(documentPdfUrl)"
         @open-work-pack-pdf="openPdf(workPackPdfUrl)"
-        @print="printDocument()"
+        @print="openPrintDialog()"
       />
       <p v-if="order" class="screen-title pl-screen-only">
         {{ order.orderNo }}　{{ sheet.title.value }}
       </p>
+      <p v-if="printError" class="load-error pl-screen-only" role="alert">{{ printError }}</p>
       <p v-if="sheet.error.value" class="load-error" role="alert">
         {{ sheet.error.value }}
       </p>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { createPrintRecord, type Catalog, type PrintRecord } from '@paperloom/core';
-import { printDocument } from '@paperloom/vue';
+import type { Catalog } from '@paperloom/core';
 import { computed, onMounted, ref, shallowRef, watch, type PropType } from 'vue';
 import { apiUrl, messageOf } from '../api/http.js';
 import type { ServerStatus } from '../api/types.js';
@@ -21,7 +20,9 @@ import {
 } from '../forms-source.js';
 import { IS_STATIC_SITE } from '../screen.js';
 import { useLatestLoad } from '../use-latest-load.js';
+import { usePrintDialog } from '../use-print-dialog.js';
 import { labelSkipOf } from './label-skip.js';
+import { tryCreatePrintRecord, type PrintRecordResult } from './print-record.js';
 import SampleSelector from './SampleSelector.vue';
 import SamplesPreview from './SamplesPreview.vue';
 import { samplesPdfPath, samplesPrintPath } from './samples-view.js';
@@ -50,7 +51,9 @@ const sheet = useLatestLoad<LoadedForm>((loaded) => [
 const { value: loaded, renderIssues, onRendered, canPrint, isLoading } = sheet;
 const catalogError = ref('');
 const loadError = computed(() => catalogError.value || sheet.error.value);
-const printRecord = ref<PrintRecord>();
+/** 直前の印刷の、発行の記録（例）。作れなかったときは、その理由。 */
+const printRecord = shallowRef<PrintRecordResult>();
+const { printError, openPrintDialog } = usePrintDialog();
 const showsJson = ref(false);
 const resolveAsset = shallowRef(assetResolverFor(FORMS_BASE_URL));
 /** ラベル用紙（labelSheet）の使用済みの面の数の、入力欄の値。URL の labelSkip でも渡せる。 */
@@ -110,6 +113,7 @@ watch(
 async function select(next: Selection): Promise<void> {
   selection.value = next;
   printRecord.value = undefined;
+  printError.value = '';
   direct.clear();
   history.replaceState(null, '', selectionToUrl(next) + (compares.value ? '&compare=1' : ''));
   const current = catalog.value;
@@ -131,11 +135,11 @@ async function print(): Promise<void> {
   const target = loaded.value;
   if (!canPrint.value || target?.definition === undefined) return;
   // 発行の記録は、印刷画面を開く前に作る。保存先への書き込みは業務アプリの役割。
-  const record = await createPrintRecord(target.definition, target.records);
+  const record = await tryCreatePrintRecord(target.definition, target.records);
   // 記録を作っているあいだに別の帳票を選んでいたら、選んでいない帳票を印刷しないように止める。
   if (loaded.value !== target || !canPrint.value) return;
   printRecord.value = record;
-  await printDocument();
+  await openPrintDialog();
 }
 
 onMounted(async () => {
@@ -161,6 +165,7 @@ onMounted(async () => {
   <div class="samples">
     <aside class="controls pl-screen-only">
       <p v-if="loadError" class="load-error" role="alert">{{ loadError }}</p>
+      <p v-if="printError" class="load-error" role="alert">{{ printError }}</p>
 
       <SampleSelector
         v-if="catalog && selection"
@@ -242,7 +247,8 @@ onMounted(async () => {
 
       <section v-if="printRecord" class="print-record">
         <h3>発行の記録（例）</h3>
-        <pre>{{ JSON.stringify(printRecord, null, 2) }}</pre>
+        <p v-if="printRecord.error" class="load-error">{{ printRecord.error }}</p>
+        <pre v-else>{{ JSON.stringify(printRecord.record, null, 2) }}</pre>
       </section>
 
       <button v-if="definition" type="button" class="secondary" @click="showsJson = !showsJson">
