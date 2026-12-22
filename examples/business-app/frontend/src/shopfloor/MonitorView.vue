@@ -3,6 +3,7 @@ import type { Issue } from '@paperloom/core';
 import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from 'vue';
 import SheetViewer from '../components/SheetViewer.vue';
 import { usePrintDialog } from '../use-print-dialog.js';
+import { monitorActionOf } from './monitor-keys.js';
 import MonitorFacts from './MonitorFacts.vue';
 import type { Route } from './route.js';
 import { orderHeadlineOf, updatedAtText } from './order-text.js';
@@ -106,13 +107,13 @@ function toggleFullscreen(): void {
   }
 }
 
-/** キーボード：Space でページ送りの一時停止、→ で次のページ、F で全画面。 */
+/** キーボードの操作（monitor-keys.ts）。 */
 function onKey(event: KeyboardEvent): void {
-  if (event.target instanceof HTMLInputElement) return;
-  if (event.key === ' ') isPaging.value = !isPaging.value;
-  else if (event.key === 'ArrowRight') paging.next();
-  else if (event.key === 'f' || event.key === 'F') toggleFullscreen();
-  else return;
+  const action = monitorActionOf(event);
+  if (action === undefined) return;
+  if (action === 'togglePaging') isPaging.value = !isPaging.value;
+  else if (action === 'nextPage') paging.next();
+  else toggleFullscreen();
   event.preventDefault();
 }
 
