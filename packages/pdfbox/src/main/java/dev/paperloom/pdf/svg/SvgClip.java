@@ -35,13 +35,13 @@ final class SvgClip {
   }
 
   /**
-   * 要素を切り抜く領域。clip-path の指定がない・参照先がない・扱えない指定（中に文字がある、囲みの分からない要素の
+   * clip-path を書いた要素を切り抜く領域。参照先がない・扱えない指定（中に文字がある、囲みの分からない要素の
    * objectBoundingBox）なら null（切り抜かない）。
    *
    * @param box 切り抜く要素の囲み [x, y, 幅, 高さ]。基本図形でなければ null
    */
   Region regionFor(SvgStyle target, double[] box) {
-    Element clipPath = target.clipPath == null ? null : ids.get(target.clipPath);
+    Element clipPath = ids.get(target.clipPath);
     if (clipPath == null || !SvgElements.tag(clipPath).equals("clipPath")) {
       return null;
     }

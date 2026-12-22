@@ -91,12 +91,16 @@ final class SvgDrawing {
       out.transform(transform);
     }
     List<SvgPath.Segment> shape = SvgShapes.of(element, style);
-    SvgClip.Region region = clip.regionFor(style, shape == null || shape.isEmpty() ? null : SvgPath.bounds(shape));
+    SvgClip.Region region = style.clipPath == null ? null : clip.regionFor(style, boundsOf(shape));
     if (region == null || painter.clip(region, out)) {
       draw(element, shape, style);
     }
     out.restoreGraphicsState();
     depth--;
+  }
+
+  private static double[] boundsOf(List<SvgPath.Segment> shape) {
+    return shape == null || shape.isEmpty() ? null : SvgPath.bounds(shape);
   }
 
   /** @param shape 図形の要素の命令の並び。図形の要素でなければ null */

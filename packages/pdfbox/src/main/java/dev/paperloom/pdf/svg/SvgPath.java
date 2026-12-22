@@ -2,6 +2,7 @@ package dev.paperloom.pdf.svg;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.DoubleStream;
 import org.apache.pdfbox.util.Matrix;
 
 /**
@@ -244,21 +245,43 @@ final class SvgPath {
     return new double[] {p[p.length - 2], p[p.length - 1]};
   }
 
-  /** 図形の囲み [x, y, 幅, 高さ]（objectBoundingBox のグラデーションの基準）。 */
+  /** 図形の囲み [x, y, 幅, 高さ]（objectBoundingBox の基準）。曲線は、制御点ではなく曲線の通るところで決める。 */
   static double[] bounds(List<Segment> segments) {
-    double minX = Double.MAX_VALUE;
-    double minY = Double.MAX_VALUE;
-    double maxX = -Double.MAX_VALUE;
-    double maxY = -Double.MAX_VALUE;
+    double[] min = {Double.MAX_VALUE, Double.MAX_VALUE};
+    double[] max = {-Double.MAX_VALUE, -Double.MAX_VALUE};
+    double[] last = {0, 0};
     for (Segment segment : segments) {
-      double[] p = segment.points();
-      for (int index = 0; index + 1 < p.length; index += 2) {
-        minX = Math.min(minX, p[index]);
-        maxX = Math.max(maxX, p[index]);
-        minY = Math.min(minY, p[index + 1]);
-        maxY = Math.max(maxY, p[index + 1]);
+      if (segment.type() == 'Z') {
+        continue;
       }
+      double[] p = segment.points();
+      double[] end = endOf(segment);
+      for (int axis = 0; axis < 2; axis++) {
+        min[axis] = Math.min(min[axis], end[axis]);
+        max[axis] = Math.max(max[axis], end[axis]);
+        if (segment.type() == 'C') {
+          for (double value : turningPoints(last[axis], p[axis], p[axis + 2], p[axis + 4])) {
+            min[axis] = Math.min(min[axis], value);
+            max[axis] = Math.max(max[axis], value);
+          }
+        }
+      }
+      last = end;
     }
-    return new double[] {minX, minY, maxX - minX, maxY - minY};
+    return new double[] {min[0], min[1], max[0] - min[0], max[1] - min[1]};
+  }
+
+  /** 3次ベジェ曲線の1つの座標が、途中で折り返すときの値（微分が 0 になる t が 0〜1 の間にあるところ）。 */
+  private static double[] turningPoints(double p0, double p1, double p2, double p3) {
+    double a = 3 * (p1 - p2) + p3 - p0;
+    double b = 2 * (p0 - 2 * p1 + p2);
+    double c = p1 - p0;
+    double root = Math.sqrt(b * b - 4 * a * c);
+    // a が 0（2次以下の曲線）でも割り算にならない形の解の公式を使う。解がなければ NaN になり、範囲の外として除かれる。
+    double q = -(b + Math.copySign(root, b)) / 2;
+    return DoubleStream.of(q / a, c / q)
+        .filter(t -> t > 0 && t < 1)
+        .map(t -> (1 - t) * (1 - t) * ((1 - t) * p0 + 3 * t * p1) + t * t * (3 * (1 - t) * p2 + t * p3))
+        .toArray();
   }
 }

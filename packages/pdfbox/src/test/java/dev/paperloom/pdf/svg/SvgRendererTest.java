@@ -240,6 +240,16 @@ class SvgRendererTest {
     assertEquals("000000 000000 ffffff", color(slice, 15, 20) + " " + color(slice, 65, 20) + " " + color(slice, 40, 40));
   }
 
+  // ---- グラデーションの基準の囲み ----
+
+  @Test
+  void 曲線の図形の囲みに制御点を含めない() {
+    // 頂点は t = 0.5 で y = 0。制御点（y = -20）まで含めると、囲みに対する割合で決まる色の境がずれる。
+    assertArrayEquals(new double[] {0, 0, 80, 60}, SvgPath.bounds(SvgPath.parse("M0 60 C0 -20 80 -20 80 60Z")), 1e-9);
+    assertArrayEquals(new double[] {0, 0, 40, 10}, SvgPath.bounds(SvgPath.parse("M0 0 Q20 20 40 0")), 1e-9);
+    assertArrayEquals(new double[] {10, 30, 60, 30}, SvgPath.bounds(SvgPath.parse("M10 60 A30 30 0 0 1 70 60Z")), 0.01);
+  }
+
   // ---- グラデーションの線 ----
 
   @Test
