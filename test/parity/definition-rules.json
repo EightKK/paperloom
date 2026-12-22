@@ -3220,6 +3220,35 @@
           "message": "基の帳票定義「./base.json」にエラーが 1 件あります。先に基の定義を直してください"
         }
       ]
+    },
+    {
+      "name": "知らせる文の長い値は、文字の途中で切らない",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "text",
+              "text": "A",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 10,
+              "heightMm": 5,
+              "rotateDeg": "あああああああああああああああああああああああああああああ🦄🦄"
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/body/children/0/rotateDeg",
+          "message": "次のどれかにしてください：0・90・180・270（文字列「あああああああああああああああああああああああああああああ🦄…」が書かれています）",
+          "javaMessage": "数値を指定してください（文字列「あああああああああああああああああああああああああああああ🦄…」 が書かれています）"
+        }
+      ]
     }
   ]
 }
