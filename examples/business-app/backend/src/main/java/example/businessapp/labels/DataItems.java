@@ -6,8 +6,6 @@ import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
-import java.util.Set;
-import java.util.TreeSet;
 
 /**
  * ラベルに渡せるデータ項目の全体：カタログの項目と派生項目。項目名から型と値を引く。
@@ -37,13 +35,6 @@ public final class DataItems {
       return item.type();
     }
     return derived.items().containsKey(key) ? DataType.STRING : null;
-  }
-
-  /** 値の項目の名前の一覧（並べ替えたもの）。 */
-  public Set<String> valueKeys() {
-    Set<String> keys = new TreeSet<>(catalog.values().keySet());
-    keys.addAll(derived.items().keySet());
-    return keys;
   }
 
   /**
