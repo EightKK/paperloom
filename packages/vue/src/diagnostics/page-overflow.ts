@@ -1,4 +1,5 @@
 import type { Issue } from '@paperloom/core';
+import { MM_PER_PX } from '../layout/css-units.js';
 
 /**
  * 大きさの決まった帳票（single・fixedRows・labelSheet）で、描ける領域（ラベル用紙では1面）からはみ出した部品を
@@ -25,9 +26,6 @@ const LINE_SHAPE_CLASS = 'pl-shape';
  * 入れ子の部品の丸めが重なっても誤って知らせない幅にする。Java の描画（PageBounds.TOLERANCE_MM）と同じ値。
  */
 const TOLERANCE_MM = 0.1;
-
-/** 1px あたりの mm（CSS の 96dpi）。 */
-const MM_PER_PX = 25.4 / 96;
 
 export function collectPageOverflows(root: HTMLElement): Issue[] {
   return Array.from(root.querySelectorAll<HTMLElement>(PAGED_CONTENT_SELECTOR)).flatMap(

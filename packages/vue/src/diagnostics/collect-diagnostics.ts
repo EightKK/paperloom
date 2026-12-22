@@ -1,4 +1,5 @@
 import { ISSUE_CODES, type Issue, type IssueCode } from '@paperloom/core';
+import { MM_PER_PX } from '../layout/css-units.js';
 import { isOverflowing, TOLERANCE_PX } from './measure-overflow.js';
 import { collectPageOverflows } from './page-overflow.js';
 
@@ -58,9 +59,6 @@ function collectOverflows(root: HTMLElement): Issue[] {
     ];
   });
 }
-
-/** 1px あたりの mm（CSS の 96dpi）。 */
-const MM_PER_PX = 25.4 / 96;
 
 function collectRowOverflows(root: HTMLElement): Issue[] {
   const rows = Array.from(root.querySelectorAll<HTMLElement>('.pl-row'));
