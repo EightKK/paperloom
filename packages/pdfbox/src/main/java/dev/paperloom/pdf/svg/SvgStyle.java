@@ -9,7 +9,10 @@ import org.w3c.dom.Element;
  */
 final class SvgStyle {
 
-  /** 塗りか線の指定。色（color）か、グラデーションの参照（gradientId）。どちらも null なら塗らない。 */
+  /**
+   * 塗りか線の指定。色（color）か、グラデーションの参照（gradientId）。どちらも null なら塗らない。参照と色の両方が
+   * あれば、色は参照先のグラデーションがないときの代わり（url(#id) red の red）。
+   */
   record Paint(SvgColor color, String gradientId) {
 
     static final Paint NONE = new Paint(null, null);
@@ -174,7 +177,7 @@ final class SvgStyle {
   private Paint paintOr(String text, Paint current) {
     String id = SvgValues.urlId(text);
     if (id != null) {
-      return new Paint(null, id);
+      return new Paint(SvgColor.parse(SvgValues.urlFallback(text), color), id);
     }
     if (SvgColor.isNone(text)) {
       return Paint.NONE;

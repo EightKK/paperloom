@@ -269,6 +269,48 @@ class SvgRendererTest {
     assertTimeoutPreemptively(LIMIT, () -> assertThrows(IllegalArgumentException.class, () -> form(svg(gradient + line))));
   }
 
+  // ---- CSS・switch・代わりの色 ----
+
+  @Test
+  void CSS_の規則は書いた順より詳細度を優先する() throws IOException {
+    String css = "<style>#a{fill:#010000} .b{fill:#ff0000} rect{fill:#0000ff}</style>";
+    assertTrue(content(svg(css + "<rect class=\"b\" width=\"5\" height=\"5\"/>")).contains("1 0 0 rg"));
+    assertTrue(content(svg(css + "<rect width=\"5\" height=\"5\"/>")).contains("0 0 1 rg"));
+    assertTrue(content(svg(css + "<rect id=\"a\" class=\"b\" width=\"5\" height=\"5\"/>")).contains("0.0039 0 0 rg"));
+    // 詳細度が同じなら、後に書いた規則を使う。
+    String same = "<style>.a{fill:red}</style><style>.b{fill:lime}</style><rect class=\"b a\" width=\"5\" height=\"5\"/>";
+    assertTrue(content(svg(same)).contains("0 1 0 rg"));
+  }
+
+  @Test
+  void グラデーションの色の区切りに_CSS_の規則を使う() throws IOException {
+    String svg =
+        "<style>.s{stop-color:red}</style><linearGradient id=\"g\"><stop class=\"s\"/></linearGradient>"
+            + "<rect width=\"80\" height=\"80\" fill=\"url(#g)\"/>";
+    assertEquals("ff0000", color(image(svg), 40, 40));
+  }
+
+  @Test
+  void switch_は条件に合う最初の候補だけを描く() throws IOException {
+    String choices =
+        "<switch><foreignObject width=\"9\" height=\"9\"/><rect systemLanguage=\"fr\" width=\"6\" height=\"6\"/>"
+            + "<rect systemLanguage=\"en, ja-JP\" width=\"5\" height=\"5\"/><rect width=\"7\" height=\"7\"/></switch>";
+    String content = content(svg(choices));
+    assertTrue(content.contains("5 5 l"), content);
+    assertFalse(content.contains("6 6 l") || content.contains("7 7 l"), content);
+    String extension = "<switch><g requiredExtensions=\"http://example.com/x\"><rect width=\"6\" height=\"6\"/></g><rect width=\"7\" height=\"7\"/></switch>";
+    assertFalse(content(svg(extension)).contains("6 6 l"));
+    assertTrue(content(svg(extension)).contains("7 7 l"));
+  }
+
+  @Test
+  void 参照先のない_url_は代わりの色で描く() throws IOException {
+    assertTrue(content(svg("<rect width=\"5\" height=\"5\" fill=\"url(#x) lime\"/>")).contains("0 1 0 rg"));
+    assertTrue(content(svg("<rect width=\"5\" height=\"5\" stroke=\"url(#x) lime\"/>")).contains("0 1 0 RG"));
+    assertFalse(content(svg("<rect width=\"5\" height=\"5\" fill=\"url(#x)\"/>")).contains("5 5 l"));
+    assertFalse(content(svg("<rect width=\"5\" height=\"5\" fill=\"url(#x) none\"/>")).contains("5 5 l"));
+  }
+
   // ---- 書き方の誤りで止めない ----
 
   @Test

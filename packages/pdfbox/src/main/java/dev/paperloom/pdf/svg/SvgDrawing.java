@@ -47,7 +47,7 @@ final class SvgDrawing {
       PDPageContentStream out) {
     this.ids = ids;
     this.styleSheet = styleSheet;
-    this.painter = new SvgPainter(new SvgGradients(ids, viewBox, budget::count), budget);
+    this.painter = new SvgPainter(new SvgGradients(ids, styleSheet, viewBox, budget::count), budget);
     this.clip = new SvgClip(ids, styleSheet, budget);
     this.text = new SvgText(fonts, styleSheet, painter, budget);
     this.images = images;
@@ -111,13 +111,24 @@ final class SvgDrawing {
       return;
     }
     switch (tag) {
-      case "g", "a", "switch" -> children(element, style);
+      case "g", "a" -> children(element, style);
+      case "switch" -> firstChoice(element, style);
       case "svg" -> nestedSvg(element, style);
       case "use" -> use(element, style);
       case "text" -> text.draw(element, style, out);
       case "image" -> images.draw(element, style, out);
       default -> {
         // 扱わない要素は描かない。
+      }
+    }
+  }
+
+  /** switch の子のうち、条件に合う最初の1つだけを描く。描けない要素（foreignObject）は飛ばし、代わりの候補を描く。 */
+  private void firstChoice(Element element, SvgStyle style) throws IOException {
+    for (Element child : SvgElements.elements(element)) {
+      if (!SvgElements.tag(child).equals("foreignObject") && SvgElements.meetsConditions(child)) {
+        element(child, style);
+        return;
       }
     }
   }

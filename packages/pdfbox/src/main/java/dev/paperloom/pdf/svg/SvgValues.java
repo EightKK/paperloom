@@ -46,6 +46,12 @@ final class SvgValues {
     return inner.startsWith("#") ? inner.substring(1) : null;
   }
 
+  /** url(#id) の後に書いた、参照先がないときの代わりの指定。なければ空。 */
+  static String urlFallback(String text) {
+    int close = text.indexOf(')');
+    return close < 0 ? "" : text.substring(close + 1);
+  }
+
   /** 角のとがりの上限。1 より小さい値は SVG では誤りなので無視する。 */
   static double miterLimit(String text, double parent) {
     double value = SvgGeometry.length(text, parent);

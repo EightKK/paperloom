@@ -132,7 +132,7 @@ public final class SvgRenderer {
    * 文書を知らない書き込み先では、SVG の文字にだけ使った書体が、保存のときの埋め込みから漏れる。
    */
   public PDFormXObject toForm() throws IOException {
-    styleSheet.resetMatches();
+    styleSheet.prepare();
     PDAppearanceStream form = new PDAppearanceStream(pdf);
     form.setBBox(new PDRectangle(0, 0, (float) viewBox[2], (float) viewBox[3]));
     form.setResources(new PDResources());
