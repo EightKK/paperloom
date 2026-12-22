@@ -3,13 +3,20 @@ package dev.paperloom.pdf.text;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import dev.paperloom.pdf.ParityCases;
 import dev.paperloom.pdf.TestPaths;
+import dev.paperloom.pdf.json.JsonObject;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /** 文字を枠に収める大きさ（fit: shrink・wrapShrink）。core の findFittingSize と同じ規則。 */
 class TextFitterTest {
@@ -36,5 +43,28 @@ class TextFitterTest {
       assertEquals(4.5, block.style().sizePt());
       assertEquals(true, tried.stream().allMatch(size -> size <= 4.5), "試した大きさ " + tried);
     }
+  }
+
+  static Stream<Arguments> parityCases() {
+    return ParityCases.read("fitting-size.json").objects("cases").stream()
+        .map(item -> Arguments.of(Named.of(item.string("name"), item)));
+  }
+
+  /** 縮小の探索。入力と期待値は test/parity/fitting-size.json で、core のテストも同じファイルを読む。 */
+  @ParameterizedTest
+  @MethodSource("parityCases")
+  void coreと同じ大きさまで縮める(JsonObject item) {
+    double boxPx = 100;
+    double limitPt = item.number("limitPt");
+    // 書体を使わずに確かめるため、limitPt 以下なら枠に収まり、超えれば収まらない幅の文字とする。
+    TextBlock block =
+        TextFitter.shrink(
+            style -> new TextBlock(List.of(), 0, style.sizePt() <= limitPt ? boxPx : boxPx * 2, style),
+            new TextStyle("gothic", false, item.number("maxPt"), 1.2, 0),
+            item.number("minPt"),
+            boxPx,
+            boxPx);
+    assertEquals(item.number("sizePt"), block.style().sizePt());
+    assertEquals(item.bool("fits", false), TextFitter.fits(block, boxPx, boxPx));
   }
 }

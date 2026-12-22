@@ -55,7 +55,9 @@ public final class TextFitter {
       return smallest;
     }
     int low = 0;
-    int high = (int) Math.floor((maxPt - lowerPt) / STEP_PT);
+    // 収まらないことが分かっている刻み。切り捨てると、まだ試していない最後の刻み（元の大きさのすぐ下）を
+    // 収まらないものとして扱い、1段小さい大きさを返してしまう。
+    int high = (int) Math.ceil((maxPt - lowerPt) / STEP_PT);
     TextBlock best = smallest;
     while (high - low > 1) {
       int middle = (low + high) / 2;

@@ -39,7 +39,9 @@ export function findFittingSize(search: FitSearch): FitResult {
   }
   // 刻みの数で探索し、小数の誤差が積み重ならないようにする。
   let low = 0; // 収まることが分かっている刻み（minPt からの数）
-  let high = Math.floor((maxPt - minPt) / stepPt); // 収まらないことが分かっている刻み
+  // 収まらないことが分かっている刻み。maxPt - minPt が刻みの倍数でないときは切り上げる。切り捨てると、まだ試していない
+  // 最後の刻み（maxPt のすぐ下）を収まらないものとして扱い、1段小さい大きさを返してしまう。
+  let high = Math.ceil((maxPt - minPt) / stepPt);
   while (high - low > 1) {
     const middle = Math.floor((low + high) / 2);
     if (fits(minPt + middle * stepPt)) {

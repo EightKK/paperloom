@@ -1,0 +1,69 @@
+{
+  "description": "fit: shrink・wrapShrink の縮小の探索（収まる最大の大きさを 0.25pt 刻みで求める）を、core（findFittingSize）と Java（TextFitter.shrink）で突き合わせる。limitPt 以下の大きさなら枠に収まるものとする",
+  "cases": [
+    {
+      "name": "刻みの倍数の幅で、途中の大きさに収まる",
+      "maxPt": 10,
+      "minPt": 5,
+      "limitPt": 7.6,
+      "sizePt": 7.5,
+      "fits": true
+    },
+    {
+      "name": "最後の刻み（元の大きさのすぐ下）に収まる",
+      "maxPt": 8.8,
+      "minPt": 5,
+      "limitPt": 8.75,
+      "sizePt": 8.75,
+      "fits": true
+    },
+    {
+      "name": "最後の刻みにだけ収まらない",
+      "maxPt": 8.8,
+      "minPt": 5,
+      "limitPt": 8.7,
+      "sizePt": 8.5,
+      "fits": true
+    },
+    {
+      "name": "幅が刻み1つに満たないときは、下限か元の大きさになる",
+      "maxPt": 5.2,
+      "minPt": 5,
+      "limitPt": 5.1,
+      "sizePt": 5,
+      "fits": true
+    },
+    {
+      "name": "幅が刻み1つより少し大きい",
+      "maxPt": 5.3,
+      "minPt": 5,
+      "limitPt": 5.25,
+      "sizePt": 5.25,
+      "fits": true
+    },
+    {
+      "name": "元の大きさで収まる",
+      "maxPt": 8.8,
+      "minPt": 5,
+      "limitPt": 9,
+      "sizePt": 8.8,
+      "fits": true
+    },
+    {
+      "name": "下限でも収まらない",
+      "maxPt": 8.8,
+      "minPt": 5,
+      "limitPt": 4,
+      "sizePt": 5,
+      "fits": false
+    },
+    {
+      "name": "下限が元の大きさより大きいときは、元の大きさのまま",
+      "maxPt": 4.5,
+      "minPt": 5,
+      "limitPt": 3,
+      "sizePt": 4.5,
+      "fits": false
+    }
+  ]
+}
