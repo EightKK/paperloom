@@ -11,6 +11,7 @@ import {
   watchEffect,
   type PropType,
 } from 'vue';
+import { useDrawInputs } from '../composables/use-draw-inputs.js';
 import { collectDiagnostics } from '../diagnostics/collect-diagnostics.js';
 import { findMissingFonts } from '../diagnostics/missing-fonts.js';
 import { inputsVersionKey, type AssetResolver, type PrintOffset } from '../injection.js';
@@ -26,6 +27,7 @@ import FormSheet from './FormSheet.vue';
  * 印字データは、配列を差し替えても、reactive な配列の中身をその場で書き換えても
  * （records[0].values.x = ... や行の追加・削除）描き直す。どちらも data-pl-ready をいったん "false" にし、
  * ページ分け・合計と繰越・文字の縮小・診断をやり直して、変更ごとに1回 rendered を通知する。
+ * rendered を受けた親の描き直しで参照だけが変わったときは、描き直さない（useDrawInputs）。
  * 印刷用の @page の CSS もこのコンポーネントが文書に設定する（同時に印刷できる帳票は1種類。
  * 複数表示しているときは最後に表示した帳票の @page を使い、外すと残った帳票の @page に戻す）。
  */
@@ -66,7 +68,7 @@ const pages = computed(() => {
   void inputsVersion.value;
   return paginate(props.definition, props.records, { labelSkip: props.labelSkip });
 });
-const assetResolver = computed<AssetResolver>(() => props.resolveAsset ?? (() => undefined));
+const { assetResolver, notify, isEchoOfNotification } = useDrawInputs(props);
 
 const pageStyle = claimPageStyle();
 const pageCss = computed(() => buildPageCss(props.definition, { fontFamily: props.fontFamily }));
@@ -94,10 +96,8 @@ async function settle(): Promise<void> {
   if (current !== renderCount) return;
   isReady.value = true;
   const fontFaces = element.ownerDocument.fonts ?? [];
-  emit('rendered', [
-    ...collectDiagnostics(element),
-    ...findMissingFonts(props.definition, fontFaces),
-  ]);
+  const issues = [...collectDiagnostics(element), ...findMissingFonts(props.definition, fontFaces)];
+  await notify(() => emit('rendered', issues));
 }
 
 onMounted(settle);
@@ -113,6 +113,7 @@ watch([offsetX, offsetY], settle);
 watch(
   () => [props.definition, props.records, props.fontFamily, props.labelSkip, props.resolveAsset],
   () => {
+    if (isEchoOfNotification()) return;
     inputsVersion.value++;
     void settle();
   },
