@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { OrderSummary } from '../src/api/types.js';
+import { operationForRouting } from '../src/shopfloor/route.js';
 import { orderHeadlineOf, updatedAtText } from '../src/shopfloor/order-text.js';
 import {
   documentPdfPath,
@@ -68,5 +69,22 @@ describe('画面に出す文', () => {
     const done = orderHeadlineOf({ ...ORDER, current: null, priority: '通常' });
     expect(done.current).toBe('全工程 完了');
     expect(done.isUrgent).toBe(false);
+  });
+});
+
+describe('製造指図を選び直したときの工程', () => {
+  const routing = [
+    { seq: 10, name: '切断' },
+    { seq: 15, name: '曲げ' },
+  ];
+
+  it('選んだ指図にない工程番号は、作業中の工程に戻す', () => {
+    expect(operationForRouting(30, routing)).toBe('current');
+  });
+
+  it('選んだ指図にもある工程番号と、番号でない選び方はそのまま使う', () => {
+    expect(operationForRouting(15, routing)).toBe(15);
+    expect(operationForRouting('all', routing)).toBe('all');
+    expect(operationForRouting('current', [])).toBe('current');
   });
 });
