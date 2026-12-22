@@ -1,3 +1,4 @@
+import { supportsHumanReadableText } from '../barcode/render-barcode.js';
 import type {
   Component,
   FixedTableColumn,
@@ -13,6 +14,7 @@ import type { ComponentVisit } from '../definition/walk-components.js';
 /**
  * 点検（lint.small_font）：読める大きさの目安より小さい文字。部品の文字のほか、縮小したときの文字
  * （text の shrink・wrapShrink、fixedTable の列）、表の列のバーコードの文字、ページ番号・透かしの文字を確かめる。
+ * バーコードの文字は、文字を添えて描く種類だけを確かめる（2次元などでは showText を書いても描かない）。
  */
 
 interface FontSize {
@@ -72,7 +74,7 @@ function componentFontSizesOf(component: Component, path: string): FontSize[] {
     case 'fixedTable':
       return tableFontSizesOf(component, path);
     case 'barcode':
-      return component.showText === true
+      return component.showText === true && supportsHumanReadableText(component.symbology)
         ? [
             {
               path: `${path}/textFontPt`,
@@ -124,7 +126,7 @@ function columnFontSizesOf(
     return [...(isShrinking ? shrunkCellFontSizesOf(column.fit, path, fontPt) : []), ...lower];
   }
   const barcodeText =
-    column.barcode.showText === true
+    column.barcode.showText === true && supportsHumanReadableText(column.barcode.symbology)
       ? [
           {
             path: `${path}/barcode/textFontPt`,

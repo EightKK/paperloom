@@ -36,6 +36,22 @@ describe('lintDefinition', () => {
     ).toEqual([]);
   });
 
+  it.each(['qrcode', 'pdf417', 'japanpost'])(
+    '文字を添えないバーコード（%s）の textFontPt は、描かないので知らせない',
+    (symbology) => {
+      const small = { symbology, showText: true, textFontPt: 5 };
+      expect(
+        lint((definition) => Object.assign(definition.body.children[1], small)).filter(
+          ({ code }) => code === 'lint.small_font',
+        ),
+      ).toEqual([]);
+      const definition = copy(flowDefinition) as Record<string, any>;
+      definition.body.children[1].columns[0].barcode = small;
+      const issues = lintDefinition(validDefinitionOf(definition));
+      expect(issues.filter(({ code }) => code === 'lint.small_font')).toEqual([]);
+    },
+  );
+
   it('dpi を渡すと、moduleMm がない・ドットの整数倍でないバーコードを知らせる', () => {
     expect(lint(() => undefined, { dpi: 203 })).toEqual([
       { code: 'lint.barcode_module', path: '/body/children/1' },
