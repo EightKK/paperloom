@@ -1,5 +1,6 @@
 package example.businessapp.labels;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -35,15 +36,18 @@ public final class DerivedItems {
 
   private final Map<String, DerivedItem> items;
 
-  private DerivedItems(Map<String, DerivedItem> items) {
+  private final List<String> loadProblems;
+
+  private DerivedItems(Map<String, DerivedItem> items, List<String> loadProblems) {
     this.items = Collections.unmodifiableMap(items);
+    this.loadProblems = List.copyOf(loadProblems);
   }
 
   public static DerivedItems none() {
-    return new DerivedItems(Map.of());
+    return new DerivedItems(Map.of(), List.of());
   }
 
-  /** 設定ファイルを読む。ファイルがなければ派生項目なし。 */
+  /** 設定ファイルを読む。ファイルがなければ派生項目なし。区切れないテンプレートは loadProblems に入れる。 */
   public static DerivedItems load(Path file) {
     if (!Files.isRegularFile(file)) {
       return none();
@@ -51,12 +55,22 @@ public final class DerivedItems {
     try {
       JsonNode root = new ObjectMapper().readTree(file.toFile());
       Map<String, DerivedItem> items = new LinkedHashMap<>();
+      List<String> problems = new ArrayList<>();
       for (Map.Entry<String, JsonNode> entry : root.path("items").properties()) {
         String template = entry.getValue().path("template").asText("");
+        List<Part> parts = List.of();
+        try {
+          parts = parse(template);
+        } catch (IllegalArgumentException error) {
+          // 項目は残す。なくすと、この項目を使う帳票定義まで「項目がない」という問題になり、原因が分かりにくい。
+          problems.add(entry.getKey() + "：" + error.getMessage());
+        }
         items.put(entry.getKey(), new DerivedItem(
-            entry.getKey(), entry.getValue().path("description").asText(""), template, parse(template)));
+            entry.getKey(), entry.getValue().path("description").asText(""), template, parts));
       }
-      return new DerivedItems(items);
+      return new DerivedItems(items, problems);
+    } catch (JsonProcessingException error) {
+      return new DerivedItems(Map.of(), List.of("JSON として読めません（" + error.getOriginalMessage() + "）"));
     } catch (IOException error) {
       throw new UncheckedIOException("派生項目の設定を読めません: " + file, error);
     }
@@ -64,6 +78,11 @@ public final class DerivedItems {
 
   public Map<String, DerivedItem> items() {
     return items;
+  }
+
+  /** 読むときに見つけた問題。1つでもあれば、この派生項目は使わない（{@link LabelSetupCheck}）。 */
+  public List<String> loadProblems() {
+    return loadProblems;
   }
 
   /** テンプレートを区切る。閉じていない { は例外にする。 */

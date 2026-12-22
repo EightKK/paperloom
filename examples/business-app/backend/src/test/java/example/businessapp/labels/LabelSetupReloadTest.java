@@ -60,4 +60,22 @@ class LabelSetupReloadTest {
     SetupView view = reloadWith("derived-items.json", "{deliveryDate:yyyyMMdd}", "{deliveryDate:yyyyMMddHH}");
     assertRefused(view, "derived-items.json", "{deliveryDate:yyyyMMddHH} の書式が正しくありません");
   }
+
+  @Test
+  void マスタの日付の誤りは_行の番号を付けて問題の一覧に出す() throws IOException {
+    SetupView view = reloadWith("label-assignments.json", "\"customer\":", "\"validFrom\": \"2026/04/01\", \"customer\":");
+    assertRefused(view, "label-assignments.json", "1行目", "validFrom", "2026/04/01");
+  }
+
+  @Test
+  void 閉じていないテンプレートは_項目の名前を付けて問題の一覧に出す() throws IOException {
+    SetupView view = reloadWith("derived-items.json", "{packageNumber:000}", "{packageNumber:000");
+    assertRefused(view, "derived-items.json", "packageKey", "閉じていません");
+  }
+
+  @Test
+  void JSON_として読めないファイルも問題の一覧に出す() throws IOException {
+    SetupView view = reloadWith("label-assignments.json", "\"assignments\": [", "\"assignments\": ");
+    assertRefused(view, "label-assignments.json", "JSON として読めません");
+  }
 }

@@ -99,6 +99,7 @@ public final class LabelSetupCheck {
 
   private static void checkDerivedItems(DataItems items, List<Problem> problems) {
     String where = "derived-items.json";
+    items.derived().loadProblems().forEach(message -> problems.add(new Problem(true, where, message)));
     for (DerivedItems.DerivedItem item : items.derived().items().values()) {
       if (items.catalog().values().containsKey(item.key())) {
         problems.add(new Problem(true, where, item.key() + "：カタログの項目と同じ名前です"));
@@ -126,6 +127,7 @@ public final class LabelSetupCheck {
   private static void checkPattern(
       String where, String key, DerivedItems.Part part, DataType type, List<Problem> problems) {
     try {
+      // 書式の文字として正しくても、値に当てると失敗するもの（日付に時刻の HH など）があるので、見本の値で試す。
       switch (type) {
         case DATE -> DataItems.format(SAMPLE_DATE, part.pattern());
         case NUMBER -> DataItems.format(SAMPLE_NUMBER, part.pattern());
@@ -157,6 +159,7 @@ public final class LabelSetupCheck {
 
   private static void checkAssignments(LabelSetup setup, List<Problem> problems) {
     String where = "label-assignments.json";
+    setup.assignments().loadProblems().forEach(message -> problems.add(new Problem(true, where, message)));
     List<LabelAssignments.Assignment> rows = setup.assignments().rows();
     Set<String> used = new HashSet<>();
     for (LabelAssignments.Assignment row : rows) {

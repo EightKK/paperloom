@@ -1,11 +1,13 @@
 package example.businessapp.labels;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -70,39 +72,66 @@ public final class LabelAssignments {
   }
 
   private final List<Assignment> rows;
+  private final List<String> loadProblems;
 
-  public LabelAssignments(List<Assignment> rows) {
+  private LabelAssignments(List<Assignment> rows, List<String> loadProblems) {
     this.rows = List.copyOf(rows);
+    this.loadProblems = List.copyOf(loadProblems);
   }
 
-  /** 設定ファイル（label-assignments.json）を読む。 */
+  /** 設定ファイル（label-assignments.json）を読む。読めない値は loadProblems に入れ、その行は使わない。 */
   public static LabelAssignments load(Path file) {
     try {
       JsonNode root = new ObjectMapper().readTree(file.toFile());
       List<Assignment> rows = new ArrayList<>();
+      List<String> problems = new ArrayList<>();
       int row = 0;
       for (JsonNode node : root.path("assignments")) {
         row++;
-        rows.add(new Assignment(
-            text(node, "customer"),
-            text(node, "shipTo"),
-            text(node, "itemCategory"),
-            text(node, "form"),
-            node.hasNonNull("version") ? node.get("version").asInt() : null,
-            node.hasNonNull("validFrom") ? LocalDate.parse(node.get("validFrom").asText()) : null,
-            node.hasNonNull("validTo") ? LocalDate.parse(node.get("validTo").asText()) : null,
-            text(node, "printer"),
-            text(node, "note"),
-            row));
+        try {
+          rows.add(assignment(node, row));
+        } catch (IllegalArgumentException error) {
+          problems.add(row + "行目：" + error.getMessage());
+        }
       }
-      return new LabelAssignments(rows);
+      return new LabelAssignments(rows, problems);
+    } catch (JsonProcessingException error) {
+      return new LabelAssignments(List.of(), List.of("JSON として読めません（" + error.getOriginalMessage() + "）"));
     } catch (IOException error) {
       throw new UncheckedIOException("ラベルの割り当てを読めません: " + file, error);
     }
   }
 
+  private static Assignment assignment(JsonNode node, int row) {
+    return new Assignment(
+        text(node, "customer"),
+        text(node, "shipTo"),
+        text(node, "itemCategory"),
+        text(node, "form"),
+        node.hasNonNull("version") ? node.get("version").asInt() : null,
+        date(node, "validFrom"),
+        date(node, "validTo"),
+        text(node, "printer"),
+        text(node, "note"),
+        row);
+  }
+
+  private static LocalDate date(JsonNode node, String key) {
+    String text = text(node, key);
+    try {
+      return text == null ? null : LocalDate.parse(text);
+    } catch (DateTimeParseException error) {
+      throw new IllegalArgumentException(key + "「" + text + "」を日付（2026-04-01 の形）として読めません", error);
+    }
+  }
+
   public List<Assignment> rows() {
     return rows;
+  }
+
+  /** 読むときに見つけた問題。1つでもあれば、この割り当ては使わない（{@link LabelSetupCheck}）。 */
+  public List<String> loadProblems() {
+    return loadProblems;
   }
 
   /**
