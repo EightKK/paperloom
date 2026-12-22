@@ -17,7 +17,8 @@
     "paperloom-generate-types": "./dist/cli/generate-types.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "THIRD-PARTY-NOTICES.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

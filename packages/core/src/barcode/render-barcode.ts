@@ -69,6 +69,7 @@ export function renderBarcode(request: BarcodeRequest): BarcodeResult {
     const svg = bwipjs.toSVG({
       bcid: input.bcid,
       text: input.text,
+      ...(input.raw === true ? { raw: true } : {}),
       scale: 1,
       // height は1次元バーコードのバーの高さ。2次元に渡すと縦だけが縮み、正方形でなくなる。
       ...(isTwoDimensional(request.symbology) || STACKED.includes(request.symbology)

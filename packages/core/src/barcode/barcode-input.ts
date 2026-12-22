@@ -1,3 +1,4 @@
+import { encodeDataMatrix } from './data-matrix/encode-data-matrix.js';
 import { encodeJapanPost } from './japan-post.js';
 // 型だけの読み込みなので、render-barcode.ts との間で実行時の循環にはならない。
 import type { BarcodeSymbology } from './render-barcode.js';
@@ -9,7 +10,13 @@ import type { BarcodeSymbology } from './render-barcode.js';
  */
 
 export type BwipInput =
-  | { readonly ok: true; readonly bcid: string; readonly text: string }
+  | {
+      readonly ok: true;
+      readonly bcid: string;
+      readonly text: string;
+      /** text が値でなく、符号化を済ませたコード語（^066^067 の形）か。 */
+      readonly raw?: boolean;
+    }
   | { readonly ok: false; readonly problem: string };
 
 /** 帳票定義の名前と bwip-js の名前が違うもの。NW-7 は bwip-js では rationalizedCodabar。 */
@@ -120,6 +127,9 @@ const VALUE_RULES: readonly ValueRule[] = [
 /**
  * 値を bwip-js に渡す種類と文字にする。カスタマバーコード（japanpost）は、ここで符号化した4状態のバーの形を
  * bwip-js の daft で描く（bwip-js の japanpost はチェックディジットを誤ることがあるため。japan-post.ts）。
+ * datamatrix も、ここで作ったコード語を渡す（bwip-js の符号化は、読み取れない図柄を作ることがあるため。
+ * data-matrix/encode-data-matrix.ts）。gs1-datamatrix は bwip-js の符号化のままにする。誤るのは Base256 に切り替えたときで、
+ * Base256 は ASCII 以外の文字（GS1 の値には使えない）があるときにしか選ばれないため。
  *
  * @returns 値がその種類の決まりに合わないときは ok: false と理由
  * @example bwipInputOf('codabar', 'A123A') // { ok: true, bcid: 'rationalizedCodabar', text: 'A123A' }
@@ -137,5 +147,16 @@ export function bwipInputOf(symbology: BarcodeSymbology, value: string): BwipInp
       ? { ok: true, bcid: 'daft', text: encoding.bars }
       : { ok: false, problem: encoding.message };
   }
+  if (symbology === 'datamatrix') {
+    const encoding = encodeDataMatrix(value);
+    return encoding.ok
+      ? { ok: true, bcid: 'datamatrix', text: rawTextOf(encoding.codewords), raw: true }
+      : { ok: false, problem: encoding.message };
+  }
   return { ok: true, bcid: BWIP_NAMES.get(symbology) ?? symbology, text: value };
+}
+
+/** コード語を、bwip-js の raw の書き方（3桁の数字の前に ^）にする。 */
+function rawTextOf(codewords: readonly number[]): string {
+  return codewords.map((codeword) => `^${String(codeword).padStart(3, '0')}`).join('');
 }

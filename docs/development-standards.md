@@ -145,11 +145,11 @@ Paperloom の開発で守る決まりごとをまとめます。人もAIも、�
 
 配るもの（npm のパッケージと Java の JAR）には、プロジェクトの LICENSE を含めます。
 
-| 配るもの                            | LICENSE の入れ方                                                                                                   | 確かめるもの                                                       |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| `@paperloom/core`・`@paperloom/vue` | npm はパッケージのフォルダの LICENSE しか入れないので、ルートの LICENSE の写しを各パッケージに置く（手で変えない） | `test/consistency/package-license.test.ts`（`npm pack --dry-run`） |
-| `paperloom-pdfbox` の JAR           | `pom.xml` の resources で `LICENSE` と `THIRD-PARTY-NOTICES.md`（移植した部分の表示）を `META-INF` に入れる        | `LicenseResourcesTest`（`META-INF` をクラスパスから読む）          |
-| `paperloom-print` の JAR            | `pom.xml` の resources で `LICENSE` を `META-INF` に入れる（移植した部分はない）                                   | `LicenseResourcesTest`（`META-INF` をクラスパスから読む）          |
+| 配るもの                            | LICENSE の入れ方                                                                                                                                                                                                 | 確かめるもの                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `@paperloom/core`・`@paperloom/vue` | npm はパッケージのフォルダの LICENSE しか入れないので、ルートの LICENSE の写しを各パッケージに置く（手で変えない）。core は、移植した部分の表示の `THIRD-PARTY-NOTICES.md` も `package.json` の `files` で入れる | `test/consistency/package-license.test.ts`（`npm pack --dry-run`） |
+| `paperloom-pdfbox` の JAR           | `pom.xml` の resources で `LICENSE` と `THIRD-PARTY-NOTICES.md`（移植した部分の表示）を `META-INF` に入れる                                                                                                      | `LicenseResourcesTest`（`META-INF` をクラスパスから読む）          |
+| `paperloom-print` の JAR            | `pom.xml` の resources で `LICENSE` を `META-INF` に入れる（移植した部分はない）                                                                                                                                 | `LicenseResourcesTest`（`META-INF` をクラスパスから読む）          |
 
 `@paperloom/vue` は `vue` と `@paperloom/core` をまとめず（external）、第三者のコードを含みません。第三者のコードをまとめる場合は、その表示も配ります。
 
