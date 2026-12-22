@@ -3,6 +3,7 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig, type Plugin } from 'vite';
+import { apiProxyTo } from './api-proxy.js';
 import { createFormsMiddleware } from './forms-middleware.js';
 
 /**
@@ -57,7 +58,7 @@ export default defineConfig({
     ],
   },
   server: {
-    proxy: { '/api': { target: BACKEND } },
+    proxy: { '/api': apiProxyTo(BACKEND) },
   },
   build: {
     // バーコード生成（bwip-js）が全種類の符号化を含むため、1ファイルが大きくなる。想定どおりなので警告の上限を上げる。
