@@ -155,4 +155,51 @@ describe('製造現場の帳票の読み込み', () => {
     expect(sheet.data.value).toBeUndefined();
     expect(sheet.canPrint.value).toBe(false);
   });
+
+  describe('読み込みに失敗したあと', () => {
+    const RETRY_WAIT_MS = 60_000;
+
+    /** 失敗してから、読み直しが始まるまで進める。始まった要求の数を返す。 */
+    async function waitForRetry(): Promise<number> {
+      const before = pending.length;
+      await vi.advanceTimersByTimeAsync(RETRY_WAIT_MS);
+      return pending.length - before;
+    }
+    /** 待っている要求を失敗させる。時計を止めているので、flush ではなくタイマーで続きを進める。 */
+    async function failLast(message: string): Promise<void> {
+      pending.at(-1)?.reject(new Error(message));
+      await vi.advanceTimersByTimeAsync(0);
+    }
+
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+
+    it('実績が変わらなくても、間を置いて読み直し、届いたら表示する', async () => {
+      const { sheet } = setup('MO-1');
+      await failLast('サーバに接続できません');
+      expect(await waitForRetry()).toBe(1);
+      await failLast('サーバに接続できません');
+      expect(await waitForRetry()).toBe(1);
+      pending.at(-1)?.resolve(documentOf('MO-1'));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(sheet.data.value?.title).toBe('MO-1 第1版');
+      expect(sheet.error.value).toBe('');
+      // 届いたら、もう読み直さない。
+      expect(await waitForRetry()).toBe(0);
+    });
+
+    it('読み直しているあいだも、失敗した理由を出したままにする', async () => {
+      const { sheet } = setup('MO-1');
+      await failLast('サーバに接続できません');
+      expect(await waitForRetry()).toBe(1);
+      expect(sheet.error.value).toBe('サーバに接続できません');
+    });
+
+    it('画面を閉じたら、読み直さない', async () => {
+      setup('MO-1');
+      await failLast('サーバに接続できません');
+      scope.stop();
+      expect(await waitForRetry()).toBe(0);
+    });
+  });
 });

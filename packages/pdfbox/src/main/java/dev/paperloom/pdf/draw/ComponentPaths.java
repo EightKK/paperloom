@@ -14,12 +14,12 @@ public final class ComponentPaths {
   private ComponentPaths() {}
 
   /** box・stack・row の子。index は children の中の位置（表示の条件で描かない子も数える）。 */
-  static String child(String parent, int index) {
+  public static String child(String parent, int index) {
     return parent + "/children/" + index;
   }
 
   /** 表（table・fixedTable）の列。列のバーコードの場所に使う。 */
-  static String column(String table, int index) {
+  public static String column(String table, int index) {
     return table + "/columns/" + index;
   }
 }

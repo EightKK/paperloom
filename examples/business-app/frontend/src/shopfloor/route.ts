@@ -1,3 +1,4 @@
+import type { OperationRef } from '../api/types.js';
 import type { FitMode } from '../components/fit-mode.js';
 
 /**
@@ -32,6 +33,17 @@ function operationChoiceOf(value: string | null): OperationChoice {
   if (value === 'all') return 'all';
   const seq = Number(value);
   return value !== null && Number.isInteger(seq) && seq > 0 ? seq : 'current';
+}
+
+/**
+ * 製造指図を選んだときに使う工程。前の指図で選んだ工程番号が、選んだ指図の工程になければ、作業中の工程に戻す。
+ * 番号を残すと、選択欄は空のまま、ない工程の作業指示書を求めてエラーになる。
+ */
+export function operationForRouting(
+  op: OperationChoice,
+  routing: readonly OperationRef[],
+): OperationChoice {
+  return typeof op !== 'number' || routing.some((entry) => entry.seq === op) ? op : 'current';
 }
 
 export function parseRoute(search: string): Route {

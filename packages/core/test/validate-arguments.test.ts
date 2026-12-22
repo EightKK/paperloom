@@ -92,4 +92,15 @@ describe('parseValidateArguments', () => {
     expect(parsed.ok).toBe(false);
     expect(parsed.ok ? '' : parsed.message).toContain('form.json');
   });
+
+  // 点検の基準だけを書いて --lint を忘れると、点検したつもりで点検を飛ばしてしまう。
+  it.each([
+    [['form.json', '--dpi', '203', '--monochrome'], '--dpi・--monochrome'],
+    [['form.json', '--min-font-pt', '6'], '--min-font-pt'],
+    [['--catalog', 'forms/catalog.json', '--monochrome'], '--monochrome'],
+  ])('--lint のない点検の基準（%j）は使い方の誤りにする', (argv, names) => {
+    const parsed = parseValidateArguments(argv);
+    expect(parsed.ok).toBe(false);
+    expect(parsed.ok ? '' : parsed.message).toContain(names);
+  });
 });

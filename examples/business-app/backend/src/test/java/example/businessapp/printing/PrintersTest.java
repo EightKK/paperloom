@@ -17,7 +17,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class PrintersTest {
 
   private static AppProperties withPrinters(List<PrinterSetting> printers) {
-    return new AppProperties("../forms", "data", "../../../fonts", "work", printers);
+    return new AppProperties("../../../samples", "data", "../../../fonts", "work", printers);
   }
 
   private static AppProperties withPrinter(String name, String uri) {
@@ -86,6 +86,15 @@ class PrintersTest {
   void 名前が空か_前後の空白や制御文字があれば起動を止める(String name) {
     assertThatThrownBy(() -> new Printers(withPrinter(name, "socket://192.0.2.30")))
         .isInstanceOf(IllegalStateException.class).hasMessageContaining("business-app.printers[0].name");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"1F/mfp", "1F\\mfp"})
+  void 名前に斜線があれば起動を止める(String name) {
+    assertThatThrownBy(() -> new Printers(withPrinter(name, "socket://192.0.2.30")))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("business-app.printers[0].name")
+        .hasMessageContaining("/ か \\");
   }
 
   @Test

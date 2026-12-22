@@ -5,9 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sun.management.ThreadMXBean;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Arrays;
@@ -81,6 +83,18 @@ class WebpDecoderTest {
     data[6] = (byte) 0xFF;
     data[7] = (byte) 0x7F;
     assertThrows(IOException.class, () -> WebpDecoder.decode(data));
+  }
+
+  @Test
+  void 可逆の画像は1画素を4バイトほどで読む() throws IOException {
+    // 以前は1画素に 24 バイト使い、A4 600dpi（ImageLimits が許す大きさ）の数十バイトの画像がメモリを使い果たして、
+    // 画像だけでなく帳票全体が OutOfMemoryError で止まっていた。空きメモリの量に左右されないよう、確保した量で確かめる。
+    byte[] data = riff(chunk("VP8L", vp8lHeader(1_000, 1_000)));
+    ThreadMXBean threads = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+    long before = threads.getCurrentThreadAllocatedBytes();
+    WebpDecoder.decode(data);
+    long bytesPerPixel = (threads.getCurrentThreadAllocatedBytes() - before) / (1_000 * 1_000);
+    assertTrue(bytesPerPixel < 6, bytesPerPixel + " バイト/画素");
   }
 
   // ---- 見出しを作る ----

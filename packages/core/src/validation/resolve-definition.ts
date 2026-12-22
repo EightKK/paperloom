@@ -8,7 +8,7 @@ import {
 } from '../definition/form-variant.js';
 import { createError, createWarning, type Issue, type ValidationResult } from './issue.js';
 import { findTooDeepNesting } from './nesting-depth.js';
-import { parseWithSchema } from './schema-issues.js';
+import { parseDefinition } from './definition-proto-keys.js';
 import { validateDefinition } from './validate-definition.js';
 import { ownValue } from '../values/own-value.js';
 
@@ -46,7 +46,7 @@ export async function resolveDefinition(
   if (tooDeep !== undefined) {
     return { ok: false, issues: [tooDeep] };
   }
-  const variant = parseWithSchema(formVariantSchema, input, 'schema.invalid');
+  const variant = parseDefinition(formVariantSchema, input);
   if (!variant.ok) {
     return variant;
   }

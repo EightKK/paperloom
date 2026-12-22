@@ -4,13 +4,13 @@ import dev.paperloom.pdf.text.FontFace;
 import dev.paperloom.pdf.text.FontSession;
 import dev.paperloom.pdf.text.ShapedText;
 import dev.paperloom.pdf.text.TextStyle;
+import java.awt.geom.Rectangle2D;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
 
 /**
  * SVG の文字（text・tspan）を帳票の書体で描く。font-family に Mincho・明朝・serif があれば明朝、Maru があれば
@@ -23,95 +23,105 @@ final class SvgText {
   /** 文字の行の高さ（文字の大きさに対する比。1行だけを描くので、字形を選ぶためだけに使う）。 */
   private static final double LINE_HEIGHT = 1.2;
 
+  /** 文字を書く処理。 */
+  @FunctionalInterface
+  interface GlyphWriter {
+    void write(PDPageContentStream out) throws IOException;
+  }
+
+  /** 位置の決まった文字と、その字形の並び。 */
+  private record Line(SvgTextLayout.Run run, ShapedText text) implements GlyphWriter {
+
+    /** 位置が PDF の数に収まるか。 */
+    boolean isUsable() {
+      return !text.isEmpty()
+          && SvgGeometry.isUsable(run.x())
+          && SvgGeometry.isUsable(run.x() + text.widthPx())
+          && SvgGeometry.isUsable(run.y());
+    }
+
+    /** 描く文字が1つでもあるか。ない文字で切り抜くと、切り抜かれずにグラデーションが全面に出る。 */
+    boolean hasDrawable() {
+      return text.glyphs().stream().anyMatch(glyph -> glyph.isDrawable() && !glyph.text().isBlank());
+    }
+
+    /** 書体が変わるところと、描かない文字（書体にない文字など）のところで区切って書く。 */
+    @Override
+    public void write(PDPageContentStream out) throws IOException {
+      List<ShapedText.Glyph> glyphs = text.glyphs();
+      double cursor = run.x();
+      int from = 0;
+      while (from < glyphs.size()) {
+        ShapedText.Glyph first = glyphs.get(from);
+        StringBuilder part = new StringBuilder();
+        double width = 0;
+        int to = from;
+        while (to < glyphs.size() && glyphs.get(to).face() == first.face() && glyphs.get(to).isDrawable() == first.isDrawable()) {
+          part.append(glyphs.get(to).text());
+          width += glyphs.get(to).advancePx();
+          to++;
+        }
+        if (first.isDrawable() && !part.toString().isBlank()) {
+          out.setFont(first.face().pdfFont(), (float) run.style().fontSize);
+          out.setTextMatrix(SvgGeometry.matrix(1, 0, 0, -1, cursor, run.y()));
+          out.showText(part.toString());
+        }
+        cursor += width;
+        from = to;
+      }
+    }
+  }
+
   private final FontSession fonts;
   private final SvgStyleSheet styleSheet;
+  private final SvgPainter painter;
   private final SvgDrawBudget budget;
 
-  SvgText(FontSession fonts, SvgStyleSheet styleSheet, SvgDrawBudget budget) {
+  SvgText(FontSession fonts, SvgStyleSheet styleSheet, SvgPainter painter, SvgDrawBudget budget) {
     this.fonts = fonts;
     this.styleSheet = styleSheet;
+    this.painter = painter;
     this.budget = budget;
   }
 
-  /** text 要素。x・y から書き始め、tspan の位置の指定で書く位置を動かす。 */
+  /** text 要素を描く。tspan の見た目と位置は {@link SvgTextLayout} が決める。 */
   void draw(Element element, SvgStyle style, PDPageContentStream out) throws IOException {
-    double[] position = {first(element, "x", 0), first(element, "y", 0)};
-    run(element, style, position, out);
-  }
-
-  private void run(Element element, SvgStyle style, double[] position, PDPageContentStream out) throws IOException {
-    NodeList nodes = element.getChildNodes();
-    for (int index = 0; index < nodes.getLength(); index++) {
-      Node node = nodes.item(index);
-      if (node.getNodeType() == Node.TEXT_NODE) {
-        String text = node.getTextContent().replaceAll("\\s+", " ");
-        if (!text.isBlank()) {
-          position[0] = line(text, style, position[0], position[1], out);
-        }
-      } else if (node instanceof Element child && SvgElements.tag(child).equals("tspan")) {
-        SvgStyle childStyle = SvgStyle.of(child, style, styleSheet.declarationsOf(child));
-        if (child.hasAttribute("x")) {
-          position[0] = first(child, "x", position[0]);
-        }
-        if (child.hasAttribute("y")) {
-          position[1] = first(child, "y", position[1]);
-        }
-        position[0] += first(child, "dx", 0);
-        position[1] += first(child, "dy", 0);
-        run(child, childStyle, position, out);
+    if (fonts == null) {
+      return;
+    }
+    List<Line> lines = new ArrayList<>();
+    for (SvgTextLayout.Run run : SvgTextLayout.of(element, style, styleSheet, (text, textStyle) -> shape(text, textStyle).widthPx())) {
+      budget.count(run.text().length());
+      Line line = new Line(run, shape(run.text(), run.style()));
+      if (line.isUsable()) {
+        lines.add(line);
+      }
+    }
+    double[] box = boxOf(lines);
+    for (Line line : lines) {
+      if (line.run().style().visible && line.hasDrawable()) {
+        painter.text(line.run().style(), box, line, out);
       }
     }
   }
 
-  /** 1行の文字を描き、次の文字の位置（x）を返す。 */
-  private double line(String text, SvgStyle style, double x, double y, PDPageContentStream out) throws IOException {
-    budget.count(text.length());
-    if (!style.visible || style.fill.color() == null || fonts == null || !SvgGeometry.isUsable(x) || !SvgGeometry.isUsable(y)) {
-      return x;
+  /** 文字全体の囲み [x, y, 幅, 高さ]。縦は、行ごとの先頭の書体の、ベースラインから上の高さと下の深さで決める。 */
+  private static double[] boxOf(List<Line> lines) {
+    Rectangle2D box = null;
+    for (Line line : lines) {
+      FontFace face = line.text().glyphs().get(0).face();
+      double size = line.run().style().fontSize;
+      double top = line.run().y() - face.ascentEm() * size;
+      double height = (face.ascentEm() + face.descentEm()) * size;
+      Rectangle2D lineBox = new Rectangle2D.Double(line.run().x(), top, line.text().widthPx(), height);
+      box = box == null ? lineBox : box.createUnion(lineBox);
     }
+    return box == null ? new double[4] : new double[] {box.getX(), box.getY(), box.getWidth(), box.getHeight()};
+  }
+
+  private ShapedText shape(String text, SvgStyle style) {
     TextStyle textStyle = new TextStyle(fontKeyOf(style.fontFamily), style.bold, style.fontSize * PT_PER_PX, LINE_HEIGHT, 0);
-    ShapedText shaped = ShapedText.shape(text, textStyle, fonts);
-    double width = shaped.widthPx();
-    double start =
-        switch (style.textAnchor) {
-          case "middle" -> x - width / 2;
-          case "end" -> x - width;
-          default -> x;
-        };
-    if (!SvgGeometry.isUsable(start) || !SvgGeometry.isUsable(start + width)) {
-      return x;
-    }
-    out.saveGraphicsState();
-    SvgColor color = style.fill.color();
-    SvgPainter.alpha(style.opacity * style.fillOpacity * color.alpha(), out);
-    out.setNonStrokingColor(color.red(), color.green(), color.blue());
-    double cursor = start;
-    List<ShapedText.Glyph> glyphs = shaped.glyphs();
-    int from = 0;
-    while (from < glyphs.size()) {
-      FontFace face = glyphs.get(from).face();
-      int to = from + 1;
-      while (to < glyphs.size() && glyphs.get(to).face() == face) {
-        to++;
-      }
-      StringBuilder run = new StringBuilder();
-      double runWidth = 0;
-      for (int index = from; index < to; index++) {
-        run.append(glyphs.get(index).text());
-        runWidth += glyphs.get(index).advancePx();
-      }
-      if (face.hasGlyph(glyphs.get(from).codePoint()) && !run.toString().isBlank()) {
-        out.beginText();
-        out.setFont(face.pdfFont(), (float) style.fontSize);
-        out.setTextMatrix(SvgGeometry.matrix(1, 0, 0, -1, cursor, y));
-        out.showText(run.toString());
-        out.endText();
-      }
-      cursor += runWidth;
-      from = to;
-    }
-    out.restoreGraphicsState();
-    return start + width;
+    return ShapedText.shape(text, textStyle, fonts);
   }
 
   /** font-family から帳票の書体のキーを選ぶ。 */
@@ -124,11 +134,5 @@ final class SvgText {
       return "mincho";
     }
     return "gothic";
-  }
-
-  /** 位置の属性（x・y・dx・dy）の最初の数。文字ごとの位置の並びは扱わない。 */
-  private static double first(Element element, String name, double fallback) {
-    double[] values = SvgGeometry.numbers(element.getAttribute(name));
-    return values.length > 0 ? values[0] : fallback;
   }
 }

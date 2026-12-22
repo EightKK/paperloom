@@ -27,17 +27,17 @@ import org.w3c.dom.NodeList;
  *   <li>図形：path・rect（角の丸み）・circle・ellipse・line・polyline・polygon
  *   <li>まとまり：g・svg・use（symbol を含む）・a。defs の中は参照されたときだけ描く
  *   <li>塗りと線：色・不透明度・塗りの規則・線の太さ・端・角・破線、線形と円形のグラデーション（不透明度は使わない）
- *   <li>切り抜き：clip-path（clipPath の中の図形）
+ *   <li>切り抜き：clip-path（clipPath の中の図形と use）
  *   <li>文字：text・tspan（帳票の書体で描く。font-family に Mincho・明朝・serif があれば明朝、Maru があれば丸ゴシック）
  *   <li>画像：image（data: の PNG・JPEG）
  *   <li>CSS：style 要素の .class・要素名・#id の規則と、style 属性
  * </ul>
  *
- * フィルタ・マスク・パターン・マーカーは描かない。
+ * フィルタ・マスク・パターン・マーカーは描かない。ほかの使えない指定は、README の「SVG で使えない指定」に書く。
  *
  * <p>このクラスは SVG を読み（id と CSS を集め、viewBox を決める）、描くのは {@link SvgDrawing} に任せる。基本図形は
- * {@link SvgShapes}、パスは {@link SvgPath}、塗りと線は {@link SvgPainter}、グラデーションは {@link SvgGradients}、
- * 文字は {@link SvgText}、画像は {@link SvgImages}、CSS は {@link SvgStyleSheet}、長さと変換は {@link SvgGeometry}、
+ * {@link SvgShapes}、パスは {@link SvgPath}、塗りと線は {@link SvgPainter}、切り抜きは {@link SvgClip}、グラデーションは {@link SvgGradients}、
+ * 文字は {@link SvgText}（位置は {@link SvgTextLayout}）、画像は {@link SvgImages}、CSS は {@link SvgStyleSheet}、長さと変換は {@link SvgGeometry}、
  * 塗りと線の指定の継承は {@link SvgStyle} が扱う。
  *
  * <p>SVG は外から差し替えられるデータなので、次のように扱って、どんな SVG でもスタックやメモリを使い果たさない。
@@ -132,7 +132,7 @@ public final class SvgRenderer {
    * 文書を知らない書き込み先では、SVG の文字にだけ使った書体が、保存のときの埋め込みから漏れる。
    */
   public PDFormXObject toForm() throws IOException {
-    styleSheet.resetMatches();
+    styleSheet.prepare();
     PDAppearanceStream form = new PDAppearanceStream(pdf);
     form.setBBox(new PDRectangle(0, 0, (float) viewBox[2], (float) viewBox[3]));
     form.setResources(new PDResources());

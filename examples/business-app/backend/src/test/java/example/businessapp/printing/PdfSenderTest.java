@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.paperloom.print.JobState;
 import dev.paperloom.print.JobStatus;
+import dev.paperloom.print.PrintException;
 import dev.paperloom.print.PrintOptions;
 import dev.paperloom.print.PrintProtocol;
 import dev.paperloom.print.PrintReceipt;
@@ -37,7 +38,7 @@ class PdfSenderTest {
   }
 
   @Test
-  void Raw_には1部なら何も付けず_2部以上は付けてライブラリに断らせる() {
+  void Raw_には1部なら何も付けず_2部以上は付けて断れるようにする() {
     assertThat(PdfSender.optionsFor(PrintProtocol.RAW, "ラベル", null).specified()).isEmpty();
     assertThat(PdfSender.optionsFor(PrintProtocol.RAW, "ラベル", 1).specified()).isEmpty();
     assertThat(PdfSender.optionsFor(PrintProtocol.RAW, "ラベル", 2).specified()).containsExactly("copies");
@@ -47,7 +48,7 @@ class PdfSenderTest {
   void プリンタの名前と部数の誤りは_PDF_を作る前に断る() {
     // 192.0.2.0/24 は文書用のアドレス（RFC 5737）。ここへは接続しない（断るのは接続より前）。
     AppProperties properties =
-        new AppProperties("../forms", "data", "../../../fonts", "work", List.of(new PrinterSetting("label", "socket://192.0.2.30")));
+        new AppProperties("../../../samples", "data", "../../../fonts", "work", List.of(new PrinterSetting("label", "socket://192.0.2.30")));
     PdfSender sender = new PdfSender(new Printers(properties));
     Supplier<byte[]> pdf = () -> {
       throw new AssertionError("PDF を作った");
@@ -55,6 +56,12 @@ class PdfSenderTest {
 
     assertThatThrownBy(() -> sender.send("label", "ラベル", 0, pdf)).isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(() -> sender.send("nowhere", "ラベル", null, pdf)).isInstanceOf(NoSuchElementException.class);
+    // Raw では部数を伝えられない。
+    assertThatThrownBy(() -> sender.send("label", "ラベル", 2, pdf))
+        .isInstanceOfSatisfying(PrintException.class, error -> {
+          assertThat(error.reason()).isEqualTo(PrintException.Reason.UNSUPPORTED_OPTION);
+          assertThat(error.documentSent()).isFalse();
+        });
   }
 
   @Test

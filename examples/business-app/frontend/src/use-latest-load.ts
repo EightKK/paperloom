@@ -35,7 +35,7 @@ interface LoadState<T> {
 export interface LoadOptions {
   /**
    * 読み込んでいるあいだも、前の結果を表示しておくか。同じ帳票を新しい実績で描き直すだけのときに使い、
-   * モニタの表示がちらつかないようにする。それでも印刷は、新しい結果の描画が終わるまでできない。
+   * モニタの表示がちらつかないようにする。前の失敗の理由も、結果が届くまで出しておく。それでも印刷は、新しい結果の描画が終わるまでできない。
    */
   readonly keepsShown?: boolean;
 }
@@ -101,8 +101,10 @@ export function useLatestLoad<T>(issuesOf: (value: T) => readonly Issue[]): Late
 
 /** 新しい読み込みの番号を振る。前の結果を残さないなら、表示と描画の診断も消す。 */
 function begin<T>(state: LoadState<T>, keepsShown: boolean): number {
-  state.error.value = '';
-  if (!keepsShown) show(state, undefined);
+  if (!keepsShown) {
+    state.error.value = '';
+    show(state, undefined);
+  }
   state.started.value += 1;
   return state.started.value;
 }
@@ -124,6 +126,7 @@ async function runLoad<T>(
     const value = await task();
     // 待っているあいだに次の読み込みが始まっていたら、古い結果は捨てる。
     if (token !== state.started.value) return;
+    state.error.value = '';
     show(state, { token, value });
   } catch (cause) {
     if (token !== state.started.value) return;

@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 /**
  * 得意先ごとのラベル。業務の処理（{@link LabelIssuer}）は得意先を知らず、帳票定義と割り当てのマスタで決まる。
  *
- * <p>作例では、帳票定義（forms/labels）とマスタ（data/labels）を作業用のフォルダ（{@link LabelWorkFolder}）に写して使う。
+ * <p>作例では、帳票定義（samples/labels）とマスタ（data/labels）を作業用のフォルダ（{@link LabelWorkFolder}）に写して使う。
  * 「得意先 E を足す」操作は、写しにファイルとマスタの行を足して読み直す（元のファイルは変えない）。
  */
 @Service

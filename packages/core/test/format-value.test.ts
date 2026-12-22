@@ -119,3 +119,13 @@ describe('日付の月の名前と曜日', () => {
     expect(format('MMM')).toBe('12月');
   });
 });
+
+describe('長い値の書式', () => {
+  it('長い数字の列に数字でない文字が続いても、長さに比例する時間で終わる', () => {
+    // 以前は桁の数の2乗の時間がかかり、4万文字で6秒ほど止まった。
+    const value = `${'1'.repeat(40_000)}x`;
+    const startedAt = performance.now();
+    expect(formatValue(value, { format: { type: 'number' } })).toBe(value);
+    expect(performance.now() - startedAt).toBeLessThan(1000);
+  });
+});

@@ -18,6 +18,16 @@ import { validDefinitionOf } from './helpers.js';
  * コメントを閉じる文字・改行・Java の \u の並びを含んでも、コンパイルでき、コードが紛れ込まないことを確かめる。
  */
 
+/**
+ * javac・java を動かす環境変数。JAVA_TOOL_OPTIONS などがあると JVM が標準エラーに「Picked up …」と書き、
+ * 警告が出ていないことを確かめられないので外す。
+ */
+const JAVA_ENVIRONMENT = Object.fromEntries(
+  Object.entries(process.env).filter(
+    ([name]) => !['JAVA_TOOL_OPTIONS', '_JAVA_OPTIONS', 'JDK_JAVA_OPTIONS'].includes(name),
+  ),
+);
+
 /** コメントを壊す文。改行の後ろは、そのままだとコードとして読まれる。 */
 const HOSTILE_TITLE =
   '危険な名前 C:\\users\\a */ \\u000a class InjectedTitle {}\nexport const injectedTitle = 1; class InjectedTitleLine {}';
@@ -65,7 +75,7 @@ describe('生成するコードのコメント', () => {
     expect(code).toContain('C:\\\\users\\\\a *\\/ \\\\u000a class InjectedTitle {} export const');
   });
 
-  const javac = spawnSync('javac', ['-version'], { encoding: 'utf8' });
+  const javac = spawnSync('javac', ['-version'], { encoding: 'utf8', env: JAVA_ENVIRONMENT });
   const hasJavac = javac.status === 0;
   const workDirectory = mkdtempSync(join(tmpdir(), 'paperloom-generate-types-'));
   afterAll(() => rmSync(workDirectory, { recursive: true, force: true }));
@@ -97,7 +107,7 @@ describe('生成するコードのコメント', () => {
         join(sources, 'dev/paperloom/pdf/definition/FormData.java'),
         ...Object.keys(files).map((className) => join(sources, `example/forms/${className}.java`)),
       ],
-      { encoding: 'utf8' },
+      { encoding: 'utf8', env: JAVA_ENVIRONMENT },
     );
     return { result, classes };
   }
@@ -151,6 +161,18 @@ describe('生成するコードのコメント', () => {
     expect(result.status).toBe(0);
   });
 
+  it.skipIf(!hasJavac)('Java：record と同じ名前の一覧があってもコンパイルできる', () => {
+    // 帳票の id が order、一覧が OrderData。record の名前（OrderData）が、一覧の部品の名前と重なる。
+    const input = copy(flowDefinition) as Record<string, any>;
+    input.id = 'order';
+    input.inputs.lists = { OrderData: { fields: { name: { type: 'string' } } } };
+    input.body.children = [];
+    const source = generateJavaRecord(validDefinitionOf(input), { packageName: 'example.forms' });
+    const { result } = compileJava(source, 'OrderData', 'same-name');
+    expect(result.stderr).toBe('');
+    expect(result.status).toBe(0);
+  });
+
   // LocalDateTime・LocalTime は秒より細かい部分を切り捨てて渡す。秒が 0 なら秒を書かない形（HH:mm）になるが、
   // それも印字データとして受け付ける形であることを、実際に動かして確かめる。
   it.skipIf(!hasJavac)(
@@ -186,7 +208,10 @@ describe('生成するコードのコメント', () => {
         { Main: main },
       );
       expect(result.stderr).toBe('');
-      const run = spawnSync('java', ['-cp', classes, 'example.forms.Main'], { encoding: 'utf8' });
+      const run = spawnSync('java', ['-cp', classes, 'example.forms.Main'], {
+        encoding: 'utf8',
+        env: JAVA_ENVIRONMENT,
+      });
       expect(run.stdout).toBe('{printedAt=2026-12-04T13:07:05, startsAt=09:05, endsAt=23:59:59}');
       const values = { printedAt: '2026-12-04T13:07:05', startsAt: '09:05', endsAt: '23:59:59' };
       expect(validateRecords(definition, { values, lists: { lines: [] } }).ok).toBe(true);

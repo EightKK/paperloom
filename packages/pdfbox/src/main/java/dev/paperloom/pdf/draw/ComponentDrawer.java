@@ -1,6 +1,14 @@
 package dev.paperloom.pdf.draw;
 
 import dev.paperloom.pdf.definition.Defaults;
+import dev.paperloom.pdf.draw.barcode.BarcodeDrawer;
+import dev.paperloom.pdf.draw.canvas.Canvas;
+import dev.paperloom.pdf.draw.canvas.Rect;
+import dev.paperloom.pdf.draw.image.ImageDrawer;
+import dev.paperloom.pdf.draw.layout.FlexLayout;
+import dev.paperloom.pdf.draw.table.FixedTableDrawer;
+import dev.paperloom.pdf.draw.table.FlowTable;
+import dev.paperloom.pdf.draw.text.TextDrawer;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.values.Conditions;

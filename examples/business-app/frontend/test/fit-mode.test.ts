@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitZoom, PX_PER_MM, resizedFrame } from '../src/components/fit-mode.js';
+import { fitZoom, previewZoomOf, PX_PER_MM, resizedFrame } from '../src/components/fit-mode.js';
 
 /**
  * 帳票を枠に合わせる拡大率。拡大率を変えるとスクロールバーが出入りして枠の大きさが変わり、それでまた拡大率が
@@ -43,5 +43,14 @@ describe('拡大率', () => {
 
   it('枠の大きさが分からないうちは原寸', () => {
     expect(fitZoom({ width: 0, height: 0 }, A4, 'width')).toBe(1);
+  });
+});
+
+describe('画面での拡大率', () => {
+  it('幅 120mm より狭い用紙は2倍、それ以外と読み込み中は等倍', () => {
+    expect(previewZoomOf(100)).toBe(2);
+    expect(previewZoomOf(120)).toBe(1);
+    expect(previewZoomOf(210)).toBe(1);
+    expect(previewZoomOf(undefined)).toBe(1);
   });
 });

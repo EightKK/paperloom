@@ -26,7 +26,7 @@ class GeneratedDataTest {
             ParityCases.directory()
                 .getParent()
                 .getParent()
-                .resolve("examples/business-app/forms/definitions/delivery-note-v1.json"));
+                .resolve("samples/definitions/delivery-note-v1.json"));
     DeliveryNoteData data =
         new DeliveryNoteData(
             new DeliveryNoteData.Values(

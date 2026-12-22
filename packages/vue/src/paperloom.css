@@ -8,6 +8,9 @@
   font-family: var(--pl-font-family);
   color: #000;
   line-height: 1.2;
+  /* fi・ffi などを合字の1字にしない。Java の PDF は1文字ずつ描く（合字にすると文字を抽出できない）ので、
+     合字にすると字の幅が変わり、折り返しや右揃えの位置が合わなくなる。 */
+  font-variant-ligatures: none;
   /* 塗りや背景色を、印刷設定の「背景のグラフィック」に関係なく印刷する。 */
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;

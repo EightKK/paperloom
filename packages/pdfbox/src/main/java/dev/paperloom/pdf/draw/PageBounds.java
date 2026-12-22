@@ -1,5 +1,6 @@
 package dev.paperloom.pdf.draw;
 
+import dev.paperloom.pdf.draw.canvas.Rect;
 import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.values.ScalarValues;
 import java.util.ArrayList;

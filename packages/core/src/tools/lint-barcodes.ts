@@ -54,13 +54,14 @@ function checkModule({ component, path }: ComponentVisit, dpi: number): Issue[] 
   if (Math.abs(dots - Math.round(dots)) * dotMm <= DOT_TOLERANCE_MM && Math.round(dots) >= 1) {
     return [];
   }
-  const lower = Math.max(Math.floor(dots), 1) * dotMm;
-  const upper = Math.ceil(dots) * dotMm;
+  // 1ドットより細いときは前後の幅がどちらも1ドットになるので、同じ値を2つ並べない。
+  const candidates = new Set([Math.max(Math.floor(dots), 1), Math.ceil(dots)]);
+  const advice = [...candidates].map((count) => `${(count * dotMm).toFixed(3)}mm`).join(' か ');
   return [
     createWarning(
       'lint.barcode_module',
       `${path}/moduleMm`,
-      `moduleMm ${component.moduleMm}mm は ${dpi}dpi のドット（${dotMm.toFixed(4)}mm）の整数倍ではありません。${lower.toFixed(3)}mm か ${upper.toFixed(3)}mm にしてください`,
+      `moduleMm ${component.moduleMm}mm は ${dpi}dpi のドット（${dotMm.toFixed(4)}mm）の整数倍ではありません。${advice} にしてください`,
     ),
   ];
 }

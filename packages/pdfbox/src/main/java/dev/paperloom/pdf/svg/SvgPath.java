@@ -2,6 +2,7 @@ package dev.paperloom.pdf.svg;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.DoubleStream;
 import org.apache.pdfbox.util.Matrix;
 
 /**
@@ -156,7 +157,8 @@ final class SvgPath {
     segments.add(segment);
   }
 
-  private static Segment quadratic(double x0, double y0, double qx, double qy, double x, double y) {
+  /** 2次ベジェ曲線を3次ベジェ曲線の命令にする。 */
+  static Segment quadratic(double x0, double y0, double qx, double qy, double x, double y) {
     return new Segment(
         'C', new double[] {x0 + 2.0 / 3 * (qx - x0), y0 + 2.0 / 3 * (qy - y0), x + 2.0 / 3 * (qx - x), y + 2.0 / 3 * (qy - y), x, y});
   }
@@ -177,21 +179,109 @@ final class SvgPath {
     return result;
   }
 
-  /** 図形の囲み [x, y, 幅, 高さ]（objectBoundingBox のグラデーションの基準）。 */
-  static double[] bounds(List<Segment> segments) {
-    double minX = Double.MAX_VALUE;
-    double minY = Double.MAX_VALUE;
-    double maxX = -Double.MAX_VALUE;
-    double maxY = -Double.MAX_VALUE;
+  /**
+   * 向き（座標の並びで囲む面積の符号）をそろえた命令の並び。向きの違う図形を1つのパスにまとめて非ゼロの規則で塗ると、
+   * 重なりが打ち消し合って穴が空く。図形の中の穴は、外側と逆の向きのまま残る。
+   */
+  static List<Segment> clockwise(List<Segment> segments) {
+    return signedArea(segments) < 0 ? reversed(segments) : segments;
+  }
+
+  /** 囲む面積の2倍（曲線は制御点を結んだ多角形で近似する）。符号だけを使う。 */
+  private static double signedArea(List<Segment> segments) {
+    double area = 0;
+    double[] start = {0, 0};
+    double[] last = {0, 0};
     for (Segment segment : segments) {
       double[] p = segment.points();
+      if (segment.type() == 'M') {
+        area += last[0] * start[1] - start[0] * last[1];
+        start = p;
+        last = p;
+        continue;
+      }
       for (int index = 0; index + 1 < p.length; index += 2) {
-        minX = Math.min(minX, p[index]);
-        maxX = Math.max(maxX, p[index]);
-        minY = Math.min(minY, p[index + 1]);
-        maxY = Math.max(maxY, p[index + 1]);
+        area += last[0] * p[index + 1] - p[index] * last[1];
+        last = new double[] {p[index], p[index + 1]};
       }
     }
-    return new double[] {minX, minY, maxX - minX, maxY - minY};
+    return area + last[0] * start[1] - start[0] * last[1];
+  }
+
+  /** 逆の向きにたどる命令の並び。ひと続きの線ごとに逆にして閉じる（塗りと切り抜きに使うので、閉じても領域は変わらない）。 */
+  private static List<Segment> reversed(List<Segment> segments) {
+    List<Segment> result = new ArrayList<>();
+    int end = segments.size();
+    while (end > 0) {
+      int start = end - 1;
+      while (start > 0 && segments.get(start).type() != 'M') {
+        start--;
+      }
+      reverse(segments.subList(start, end), result);
+      end = start;
+    }
+    return result;
+  }
+
+  private static void reverse(List<Segment> part, List<Segment> result) {
+    List<Segment> drawn = part.stream().filter(segment -> segment.type() != 'Z').toList();
+    if (drawn.isEmpty()) {
+      return;
+    }
+    result.add(new Segment('M', endOf(drawn.get(drawn.size() - 1))));
+    for (int index = drawn.size() - 1; index > 0; index--) {
+      double[] p = drawn.get(index).points();
+      double[] to = endOf(drawn.get(index - 1));
+      result.add(
+          drawn.get(index).type() == 'C'
+              ? new Segment('C', new double[] {p[2], p[3], p[0], p[1], to[0], to[1]})
+              : new Segment('L', to));
+    }
+    result.add(new Segment('Z', new double[0]));
+  }
+
+  private static double[] endOf(Segment segment) {
+    double[] p = segment.points();
+    return new double[] {p[p.length - 2], p[p.length - 1]};
+  }
+
+  /** 図形の囲み [x, y, 幅, 高さ]（objectBoundingBox の基準）。曲線は、制御点ではなく曲線の通るところで決める。 */
+  static double[] bounds(List<Segment> segments) {
+    double[] min = {Double.MAX_VALUE, Double.MAX_VALUE};
+    double[] max = {-Double.MAX_VALUE, -Double.MAX_VALUE};
+    double[] last = {0, 0};
+    for (Segment segment : segments) {
+      if (segment.type() == 'Z') {
+        continue;
+      }
+      double[] p = segment.points();
+      double[] end = endOf(segment);
+      for (int axis = 0; axis < 2; axis++) {
+        min[axis] = Math.min(min[axis], end[axis]);
+        max[axis] = Math.max(max[axis], end[axis]);
+        if (segment.type() == 'C') {
+          for (double value : turningPoints(last[axis], p[axis], p[axis + 2], p[axis + 4])) {
+            min[axis] = Math.min(min[axis], value);
+            max[axis] = Math.max(max[axis], value);
+          }
+        }
+      }
+      last = end;
+    }
+    return new double[] {min[0], min[1], max[0] - min[0], max[1] - min[1]};
+  }
+
+  /** 3次ベジェ曲線の1つの座標が、途中で折り返すときの値（微分が 0 になる t が 0〜1 の間にあるところ）。 */
+  private static double[] turningPoints(double p0, double p1, double p2, double p3) {
+    double a = 3 * (p1 - p2) + p3 - p0;
+    double b = 2 * (p0 - 2 * p1 + p2);
+    double c = p1 - p0;
+    double root = Math.sqrt(b * b - 4 * a * c);
+    // a が 0（2次以下の曲線）でも割り算にならない形の解の公式を使う。解がなければ NaN になり、範囲の外として除かれる。
+    double q = -(b + Math.copySign(root, b)) / 2;
+    return DoubleStream.of(q / a, c / q)
+        .filter(t -> t > 0 && t < 1)
+        .map(t -> (1 - t) * (1 - t) * ((1 - t) * p0 + 3 * t * p1) + t * t * (3 * (1 - t) * p2 + t * p3))
+        .toArray();
   }
 }

@@ -41,3 +41,16 @@ export function fitZoom(
   const value = Math.floor((fit === 'page' ? Math.min(byWidth, byHeight) : byWidth) * ZOOM_STEPS);
   return Number.isFinite(value) && value > 0 ? value / ZOOM_STEPS : 1;
 }
+
+/** これより幅の狭い用紙（ラベルなど）は、画面で見やすいように拡大して表示する。印刷には影響しない。 */
+const SMALL_PAPER_WIDTH_MM = 120;
+const SMALL_PAPER_ZOOM = 2;
+
+/**
+ * 画面に描くときの拡大率。用紙の幅が分からないとき（読み込み中）は拡大しない。
+ *
+ * @example previewZoomOf(50) // 2
+ */
+export function previewZoomOf(paperWidthMm: number | undefined): number {
+  return (paperWidthMm ?? Infinity) < SMALL_PAPER_WIDTH_MM ? SMALL_PAPER_ZOOM : 1;
+}

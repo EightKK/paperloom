@@ -12,14 +12,4 @@ public enum DataType {
   public String jsonName() {
     return name().toLowerCase(Locale.ROOT);
   }
-
-  /** 帳票定義の inputs の type から。知らない名前なら null。 */
-  public static DataType ofJsonName(String name) {
-    for (DataType type : values()) {
-      if (type.jsonName().equals(name)) {
-        return type;
-      }
-    }
-    return null;
-  }
 }

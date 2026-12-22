@@ -11,6 +11,7 @@ import java.net.http.HttpRequest.BodyPublisher;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -68,13 +69,14 @@ public final class IppTransport {
       // 何も送らないうちに断り、文書は送っていないと伝える。中断の印は、呼び出し側のために残す。
       throw TransportFailures.interrupted(address.uri());
     }
+    // HttpRequest の timeout は接続の時間も数えるので使わない（応答の待ち時間が短いと、接続を途中であきらめる）。
+    CountDownLatch started = new CountDownLatch(1);
     HttpRequest httpRequest = HttpRequest.newBuilder(endpoint)
-        .timeout(settings.responseTimeout())
         .header("Content-Type", CONTENT_TYPE)
-        .POST(body(request, document))
+        .POST(notifyingStart(body(request, document), started))
         .build();
     try (HttpClient client = newClient()) {
-      return exchange(client, httpRequest, document != null);
+      return exchange(client, httpRequest, started, document != null);
     }
   }
 
@@ -83,6 +85,14 @@ public final class IppTransport {
       return BodyPublishers.ofByteArray(request);
     }
     return BodyPublishers.concat(BodyPublishers.ofByteArray(request), BodyPublishers.ofByteArray(document));
+  }
+
+  /** 本文を送り始めるとき（接続と TLS の取り決めを終えた後）に started を知らせる。応答の待ち時間をここから数える。 */
+  private static BodyPublisher notifyingStart(BodyPublisher body, CountDownLatch started) {
+    return BodyPublishers.fromPublisher(subscriber -> {
+      started.countDown();
+      body.subscribe(subscriber);
+    }, body.contentLength());
   }
 
   private HttpClient newClient() {
@@ -96,17 +106,25 @@ public final class IppTransport {
   }
 
   /**
-   * 応答を待つ。HTTP クライアントの時間切れは応答の始まり（ヘッダ）までしか見ないので、本文を送ってこない相手でも
-   * 止まるよう、接続と応答の時間を足した時間で待つのをやめる。やめたときは通信を打ち切ってからクライアントを閉じる
-   * （閉じるときに、終わらない通信を待ち続けないため）。
+   * 応答を待つ。送り始めてから、本文を含む応答の全体が届くまでを、応答の待ち時間で打ち切る。送り始めないまま
+   * 止まる相手（TLS の取り決めに答えないなど）でも終わるよう、全体は接続と応答の時間を足した時間までにする。
+   * やめたときは通信を打ち切ってからクライアントを閉じる（閉じるときに、終わらない通信を待ち続けないため）。
    */
-  private byte[] exchange(HttpClient client, HttpRequest request, boolean hasDocument) {
+  private byte[] exchange(HttpClient client, HttpRequest request, CountDownLatch started, boolean hasDocument) {
     String uri = address.uri();
     CompletableFuture<HttpResponse<byte[]>> pending =
         client.sendAsync(request, info -> new BoundedBodySubscriber(MAX_RESPONSE_BYTES));
-    long deadlineMillis = settings.connectTimeout().plus(settings.responseTimeout()).toMillis();
+    // 接続できなかったときも、送り始めるのを待ち続けない。
+    pending.whenComplete((response, error) -> started.countDown());
+    long responseNanos = settings.responseTimeout().toNanos();
+    long totalNanos = settings.connectTimeout().toNanos() + responseNanos;
+    long start = System.nanoTime();
     try {
-      return checkStatus(pending.get(deadlineMillis, TimeUnit.MILLISECONDS), hasDocument);
+      // 時間内に送り始めなければ残りの時間がなくなり、次の get が時間切れにする。
+      started.await(totalNanos, TimeUnit.NANOSECONDS);
+      long remainingNanos = totalNanos - (System.nanoTime() - start);
+      HttpResponse<byte[]> response = pending.get(Math.min(responseNanos, remainingNanos), TimeUnit.NANOSECONDS);
+      return checkStatus(response, hasDocument);
     } catch (ExecutionException error) {
       throw TransportFailures.of(error.getCause(), hasDocument, uri);
     } catch (TimeoutException error) {

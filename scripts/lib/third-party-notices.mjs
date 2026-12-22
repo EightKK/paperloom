@@ -1,5 +1,5 @@
 // 1つのファイルにまとめた（バンドルした）他のライブラリの著作権表示と許諾の文を、JavaScript の注釈として作る。
-// SKILL に同梱する検証スクリプト（scripts/build-skill-validator.mjs）は zod・bwip-js を含めて配る。MIT などの
+// SKILL に同梱する検証スクリプト（scripts/generate/skill-validator.mjs）は zod・bwip-js を含めて配る。MIT などの
 // ライセンスは、複製に著作権表示と許諾の文を含めることを条件にしているが、minify すると元のファイルの注釈は消える。
 // bwip-js は BWIPP と stb_truetype を移植しており、それらの著作権表示は LICENSE ではなくソースの注釈にしかないので、
 // パッケージの LICENSE に加えて、まとめたファイルの中の「Copyright」を含む注釈も写す。

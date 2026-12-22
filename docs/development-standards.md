@@ -16,18 +16,19 @@ Paperloom の開発で守る決まりごとをまとめます。人もAIも、�
 
 ## 2. 全体構成と依存の向き
 
-| 場所                    | 役割                                                                                                                                   | 依存してよいもの                                                 |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `packages/core`         | 帳票定義の型・検証、値の解決と書式、ページ分割、バーコード生成、発行記録。画面や印刷を知らない                                         | zod、bwip-js                                                     |
-| `packages/vue`          | 帳票定義をVueの画面部品に描画する。印刷用CSSの生成、印刷の呼び出し、画面上の診断                                                       | `@paperloom/core`、vue                                           |
-| `packages/pdfbox`       | 帳票定義から Java（PDFBox）で PDF を作る。同じ形式の規則を Java で実装したもの。画面には依存しない                                     | PDFBox、Jackson（JSON Schema は `schema` の写し）                |
-| `packages/print`        | 印刷する文書（PDF など）を、ネットワークのプリンタ・複合機へ直接送る（IPP・LPR・Raw）。帳票定義も PDF の中身も知らない                 | なし（JDK だけ）                                                 |
-| `examples/business-app` | 業務アプリの作例（Vue の画面と Spring Boot のサーバ）と、作例の帳票定義・印字データ（`forms`）                                         | 上の4つ                                                          |
-| `tools/form-preview`    | 帳票定義を業務アプリなしでブラウザに描画して確かめる開発用のツール（`npm run form-preview`）                                           | `@paperloom/core`、`@paperloom/vue`、vue                         |
-| `scripts`               | 確認と生成のコマンド（`render-check`・`print-check`・`compare-renderers`・`npm run schema` など）。共通の処理は `scripts/lib` に置く   | ビルドした `@paperloom/core` と作例の画面、playwright-core、vite |
-| `test`                  | リポジトリ全体のテスト（スクリプト、生成物と写しの一致、ESLint の規則）と、core と Java のテストが同じ入力と期待値を読む `test/parity` | 上のすべて                                                       |
-| `schema`                | coreから生成したJSON Schema。手で編集しない                                                                                            | なし                                                             |
-| `docs`                  | 開発標準、構成、帳票定義の仕様、設計判断の記録                                                                                         | なし                                                             |
+| 場所                    | 役割                                                                                                                                                                                                          | 依存してよいもの                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `packages/core`         | 帳票定義の型・検証、値の解決と書式、ページ分割、バーコード生成、発行記録。画面や印刷を知らない                                                                                                                | zod、bwip-js                                                     |
+| `packages/vue`          | 帳票定義をVueの画面部品に描画する。印刷用CSSの生成、印刷の呼び出し、画面上の診断                                                                                                                              | `@paperloom/core`、vue                                           |
+| `packages/pdfbox`       | 帳票定義から Java（PDFBox）で PDF を作る。同じ形式の規則を Java で実装したもの。画面には依存しない                                                                                                            | PDFBox、Jackson（JSON Schema は `schema` の写し）                |
+| `packages/print`        | 印刷する文書（PDF など）を、ネットワークのプリンタ・複合機へ直接送る（IPP・LPR・Raw）。帳票定義も PDF の中身も知らない                                                                                        | なし（JDK だけ）                                                 |
+| `examples/business-app` | 業務アプリの作例（Vue の画面と Spring Boot のサーバ）。帳票は `samples` のものを使う                                                                                                                          | 上の4つ                                                          |
+| `samples`               | 帳票のサンプル（帳票定義・試し刷りの印字データ・画像・見本の画像）。作例・確認のコマンド・テストが使う唯一の置き場                                                                                            | なし                                                             |
+| `tools/form-preview`    | 帳票定義を業務アプリなしでブラウザに描画して確かめる開発用のツール（`npm run form-preview`）                                                                                                                  | `@paperloom/core`、`@paperloom/vue`、vue                         |
+| `scripts`               | コマンド。描いて確かめるものは `scripts/check`、生成物を作り直すものは `scripts/generate`、共通の処理は `scripts/lib` に置く                                                                                  | ビルドした `@paperloom/core` と作例の画面、playwright-core、vite |
+| `test`                  | パッケージをまたぐテスト。`test/parity` は core と Java のテストが両方で読む入力と期待値、`test/rendering` は Chrome で描く確認、`test/consistency` は生成物と写しの一致、`test/scripts` はスクリプトのテスト | 上のすべて                                                       |
+| `schema`                | coreから生成したJSON Schema。手で編集しない                                                                                                                                                                   | なし                                                             |
+| `docs`                  | 開発標準、構成、帳票定義の仕様、設計判断の記録                                                                                                                                                                | なし                                                             |
 
 - 依存は表の上から下への一方向だけにします。coreがvueや画面（DOM）に依存してはいけません。
 - 画面での表示と印刷はブラウザに任せます（[ADR 0001](adr/0001-delegate-printing-to-browser.md)）。サーバで PDF を作るときは、Java のライブラリ（`packages/pdfbox`）を使えます（[ADR 0004](adr/0004-java-renderer.md)）。印刷ダイアログを出さずに決まったプリンタへ出すときは、サーバから `packages/print` で送れます（[ADR 0007](adr/0007-direct-network-printing.md)）。
@@ -140,15 +141,15 @@ Paperloom の開発で守る決まりごとをまとめます。人もAIも、�
 2. 直近1年以内に更新されている
 3. 自作すると100行を超え、かつ仕様が深い（PDF、フォント、バーコードの符号化など）
 
-ライブラリを1つのファイルにまとめて配るもの（SKILL に同梱する検証スクリプト）には、MIT などの条件に従って、まとめたライブラリの著作権表示と許諾の文を含めます。`npm run build:skill` がパッケージの LICENSE とソースの注釈の著作権表示をファイルの末尾に書き足し、`test/skill.test.ts` で確かめています。
+ライブラリを1つのファイルにまとめて配るもの（SKILL に同梱する検証スクリプト）には、MIT などの条件に従って、まとめたライブラリの著作権表示と許諾の文を含めます。`npm run build:skill` がパッケージの LICENSE とソースの注釈の著作権表示をファイルの末尾に書き足し、`test/consistency/skill.test.ts` で確かめています。
 
 配るもの（npm のパッケージと Java の JAR）には、プロジェクトの LICENSE を含めます。
 
-| 配るもの                            | LICENSE の入れ方                                                                                                   | 確かめるもの                                              |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
-| `@paperloom/core`・`@paperloom/vue` | npm はパッケージのフォルダの LICENSE しか入れないので、ルートの LICENSE の写しを各パッケージに置く（手で変えない） | `test/package-license.test.ts`（`npm pack --dry-run`）    |
-| `paperloom-pdfbox` の JAR           | `pom.xml` の resources で `LICENSE` と `THIRD-PARTY-NOTICES.md`（移植した部分の表示）を `META-INF` に入れる        | `LicenseResourcesTest`（`META-INF` をクラスパスから読む） |
-| `paperloom-print` の JAR            | `pom.xml` の resources で `LICENSE` を `META-INF` に入れる（移植した部分はない）                                   | `LicenseResourcesTest`（`META-INF` をクラスパスから読む） |
+| 配るもの                            | LICENSE の入れ方                                                                                                                                                                                                 | 確かめるもの                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `@paperloom/core`・`@paperloom/vue` | npm はパッケージのフォルダの LICENSE しか入れないので、ルートの LICENSE の写しを各パッケージに置く（手で変えない）。core は、移植した部分の表示の `THIRD-PARTY-NOTICES.md` も `package.json` の `files` で入れる | `test/consistency/package-license.test.ts`（`npm pack --dry-run`） |
+| `paperloom-pdfbox` の JAR           | `pom.xml` の resources で `LICENSE` と `THIRD-PARTY-NOTICES.md`（移植した部分の表示）を `META-INF` に入れる                                                                                                      | `LicenseResourcesTest`（`META-INF` をクラスパスから読む）          |
+| `paperloom-print` の JAR            | `pom.xml` の resources で `LICENSE` を `META-INF` に入れる（移植した部分はない）                                                                                                                                 | `LicenseResourcesTest`（`META-INF` をクラスパスから読む）          |
 
 `@paperloom/vue` は `vue` と `@paperloom/core` をまとめず（external）、第三者のコードを含みません。第三者のコードをまとめる場合は、その表示も配ります。
 
@@ -174,6 +175,6 @@ Paperloom の開発で守る決まりごとをまとめます。人もAIも、�
 
 1. 作業を始める前に、この文書と `docs/definition-format.md` を読みます。
 2. 帳票定義を書いたら、`npm run validate -- <定義ファイル> <データファイル>`（SKILL では同梱の `scripts/validate.mjs`）で検証し、検証結果が0件になるまで直します。
-3. 帳票定義を書いたら、`npm run render-check -- <定義ファイル> <データファイル>` で描画し、出力されたページの画像を見て確かめます。作例の一覧（`examples/business-app/forms/catalog.json`）に加えた帳票は、`npm run compare-renderers -- --only <帳票の id>` で Java の結果とも突き合わせます。
+3. 帳票定義を書いたら、`npm run render-check -- <定義ファイル> <データファイル>` で描画し、出力されたページの画像を見て確かめます。作例の一覧（`samples/catalog.json`）に加えた帳票は、`npm run compare-renderers -- --only <帳票の id>` で Java の結果とも突き合わせます。
 4. 検証やテストを無効にしたり、例外として除外したりする変更をしません。
 5. 帳票定義の作成・更新では、SKILL（`.claude/skills/paperloom-form-authoring`）の手順に従います。部品・項目・既定値・検証結果のコードを変えたときは、同じ変更の中で SKILL の参照資料とテンプレートも直し、`npm run build:skill` で同梱の検証スクリプトを作り直します（どちらもテストで確かめています）。

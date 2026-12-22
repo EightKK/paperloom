@@ -1,10 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
-import type { FormData } from '../definition/form-data.js';
+import { formDataSchema, type FormData } from '../definition/form-data.js';
 import type { FormDefinition } from '../definition/form-definition.js';
 import { errorReasonOf, isJsonObject } from '../definition/unknown-value.js';
 import { resolveDefinition, type DefinitionLoader } from '../validation/resolve-definition.js';
 import { createError, type Issue, type ValidationResult } from '../validation/issue.js';
+import { parseWithSchema } from '../validation/schema-issues.js';
 
 export type JsonRead =
   { readonly ok: true; readonly value: unknown } | { readonly ok: false; readonly issue: Issue };
@@ -54,7 +55,7 @@ export type FormDataRead =
 
 /**
  * 印字データのファイル（sample-data の基の印字データ）を読む。配列なら最初の1件を使う。
- * 読めない・印字データの形（オブジェクト）でないときは、黙って無視せずに理由を返す（指定したファイルの
+ * 読めない・印字データの形（formDataSchema）でないときは、黙って無視せずに理由を返す（指定したファイルの
  * 書き誤りに気づかないまま、バーコードの項目が空のデータを作らないため）。
  *
  * @example await readFormDataFile('data.json') // { ok: true, value: { values: { … } } }
@@ -71,8 +72,14 @@ export async function readFormDataFile(file: string): Promise<FormDataRead> {
       message: `${file} は印字データ（{ "values": … } のオブジェクト）か、その配列にしてください`,
     };
   }
-  // 中身は、作った試験用の印字データと一緒に validateRecords で確かめる。
-  return { ok: true, value: value as FormData };
+  // 作った後のデータの検証（validateRecords）では、基の印字データの形の誤りは分からないので、ここで確かめる。
+  const data = parseWithSchema(formDataSchema, value, 'data.invalid');
+  if (!data.ok) {
+    const basePath = Array.isArray(input.value) ? '/0' : '';
+    const reasons = data.issues.map((issue) => `${basePath}${issue.path || '/'} ${issue.message}`);
+    return { ok: false, message: `${file} は印字データの形ではありません。${reasons.join('、')}` };
+  }
+  return { ok: true, value: data.value };
 }
 
 /**

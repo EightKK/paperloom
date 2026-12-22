@@ -157,15 +157,38 @@ function tokenText(
 
 const INTL_LOCALES = { ja: 'ja-JP', en: 'en-US' } as const;
 
-/** 月や曜日の名前。表を自前で持たず Intl を使う。時差で日付がずれないよう UTC で扱う。 */
+/** 和暦の元号と年を読むときの Intl の言語。帳票の書式の locale によらず日本語で書く。 */
+const JAPANESE_ERA_LOCALE = 'ja-JP-u-ca-japanese';
+
+/**
+ * 指定ごとの Intl.DateTimeFormat。作るのに時間がかかる一方、描画と印字データの検証は日付の値ごとに書式を当てるので、
+ * 同じ指定のものを使い回す（format-value.ts の Intl.NumberFormat と同じ）。指定は、言語と、月・曜日の長い名前と
+ * 短い名前、元号の組だけなので、表は大きくならない。
+ */
+const dateFormatters = new Map<string, Intl.DateTimeFormat>();
+
+/** 時差で日付がずれないよう UTC で扱う Intl.DateTimeFormat。 */
+function dateFormatterOf(
+  intlLocale: string,
+  options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat {
+  const key = `${intlLocale}/${options.month}/${options.weekday}/${options.era}`;
+  const cached = dateFormatters.get(key);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const formatter = new Intl.DateTimeFormat(intlLocale, { ...options, timeZone: 'UTC' });
+  dateFormatters.set(key, formatter);
+  return formatter;
+}
+
+/** 月や曜日の名前。表を自前で持たず Intl を使う。 */
 function dateName(
   date: CalendarDate,
   locale: 'ja' | 'en',
   options: Intl.DateTimeFormatOptions,
 ): string {
-  return new Intl.DateTimeFormat(INTL_LOCALES[locale], { ...options, timeZone: 'UTC' }).format(
-    toUtcDate(date),
-  );
+  return dateFormatterOf(INTL_LOCALES[locale], options).format(toUtcDate(date));
 }
 
 /** 西暦の年。ISO 8601 と同じく4桁にそろえる（99年は 0099）。 */
@@ -186,10 +209,9 @@ function japaneseEraYear(date: CalendarDate): string {
   if (isBefore(date, FIRST_JAPANESE_CALENDAR_DATE)) {
     return westernYear(date);
   }
-  const parts = new Intl.DateTimeFormat('ja-JP-u-ca-japanese', {
+  const parts = dateFormatterOf(JAPANESE_ERA_LOCALE, {
     era: 'long',
     year: 'numeric',
-    timeZone: 'UTC',
   }).formatToParts(toUtcDate(date));
   const era = parts.find((part) => part.type === 'era')?.value ?? '';
   const year = parts.find((part) => part.type === 'year')?.value ?? '';

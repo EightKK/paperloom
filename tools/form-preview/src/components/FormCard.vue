@@ -39,15 +39,41 @@ const props = defineProps({
   selected: { type: Object as PropType<SelectedComponent>, default: undefined },
 });
 
-const emit = defineEmits<{ select: [selected: SelectedComponent]; close: [] }>();
+const emit = defineEmits<{
+  /** 部品を選んだとき。選んでいた部品が描き直しでなくなったら undefined。 */
+  select: [selected: SelectedComponent | undefined];
+  close: [];
+}>();
+
+/** 描いた帳票から分かったこと。描き直しか、描けない帳票定義になったときに、まとめて入れ替える。 */
+interface Rendering {
+  readonly issues: readonly Issue[];
+  readonly items: readonly OverlayItem[];
+  readonly sheetCount: number;
+}
+const NOT_RENDERED: Rendering = { issues: [], items: [], sheetCount: 0 };
 
 const dataGroups = computed(() =>
   dataOptionsOf(dataCandidatesOf(props.entry.path, props.index), props.index.dataFiles),
 );
 const optgroups = computed(() => optgroupsOf(dataGroups.value));
-const dataKey = ref(defaultDataKeyOf(dataGroups.value));
+/** 選んだ印字データ。選んでいなければ undefined。 */
+const chosenDataKey = ref<string>();
+/**
+ * 描くのに使う印字データ。選んだファイルが置き場にないあいだは、既定のデータを使う。選んだ結果は残しておき、
+ * 書きかけの保存で一時的に読めなくなったデータは、直したら選び直す。
+ */
+const dataKey = computed({
+  get: () => {
+    const chosen = chosenDataKey.value;
+    const isKnown = chosen !== undefined && findDataOption(dataGroups.value, chosen) !== undefined;
+    return isKnown ? chosen : defaultDataKeyOf(dataGroups.value);
+  },
+  set: (key) => (chosenDataKey.value = key),
+});
 const loaded = shallowRef<LoadedPreview>();
 const loadError = ref<string>();
+const rendering = shallowRef(NOT_RENDERED);
 // 印字データを選び直したり保存したりして続けて読み込むと、前の読み込みが後から終わることがある。
 const runLatest = createLatestRunner();
 
@@ -63,6 +89,7 @@ async function load(): Promise<void> {
   if (outcome.kind === 'superseded') return;
   loaded.value = outcome.kind === 'done' ? outcome.value : undefined;
   loadError.value = outcome.kind === 'failed' ? outcome.message : undefined;
+  if (loaded.value?.definition === undefined) rendering.value = NOT_RENDERED;
 }
 watch([() => props.entry.path, dataKey, () => props.revision, () => props.source], load, {
   immediate: true,
@@ -76,9 +103,6 @@ const resolveAsset = computed<AssetResolver>(() => {
   };
 });
 
-const renderIssues = ref<Issue[]>([]);
-const items = shallowRef<OverlayItem[]>([]);
-const sheetCount = ref(0);
 // 帳票の要素。描ける帳票定義を読み込むと現れ、誤りがあると消える（消えると null になる）。
 const scaled = ref<HTMLElement | null>();
 // 帳票の等倍の大きさ。拡大（transform）の影響を受けない大きさを測る。
@@ -86,7 +110,7 @@ const natural = useNaturalSize(scaled);
 const overflowPaths = computed(
   () =>
     new Set(
-      renderIssues.value
+      rendering.value.issues
         .filter((issue) => issue.code === 'render.text_overflow')
         .map((issue) => issue.path),
     ),
@@ -97,12 +121,30 @@ const selectedPath = computed(() =>
 
 /** 描画が終わったら、部品の位置と大きさを測る。 */
 function onRendered(issues: Issue[]): void {
-  renderIssues.value = issues;
   const root = scaled.value?.querySelector<HTMLElement>(VUE_DOM.document);
   const definition = loaded.value?.definition;
   if (root === undefined || root === null || definition === undefined) return;
-  items.value = measureDocument(root, definition, props.zoom);
-  sheetCount.value = root.querySelectorAll(VUE_DOM.sheet).length;
+  rendering.value = {
+    issues,
+    items: measureDocument(root, definition, props.zoom),
+    sheetCount: root.querySelectorAll(VUE_DOM.sheet).length,
+  };
+  reselect();
+}
+
+/** 選んでいる部品の詳しい情報を、描き直した結果に入れ替える。 */
+function reselect(): void {
+  if (props.selected === undefined || selectedPath.value === undefined) return;
+  const { key, path, pageNumber } = props.selected.item;
+  // 同じ部品はページや面ごとにある。描き直しで部品が増減すると番号（key）がずれるので、場所の同じものから、
+  // 番号の同じもの、同じページのもの、最初のものの順に選ぶ。
+  const candidates = rendering.value.items.filter((candidate) => candidate.path === path);
+  const item =
+    candidates.find((candidate) => candidate.key === key) ??
+    candidates.find((candidate) => candidate.pageNumber === pageNumber) ??
+    candidates[0];
+  if (item === undefined) emit('select', undefined);
+  else select(item);
 }
 
 function select(item: OverlayItem): void {
@@ -115,14 +157,14 @@ function select(item: OverlayItem): void {
 }
 
 function selectPath(path: string): void {
-  const item = items.value.find((candidate) => candidate.path === path);
+  const item = rendering.value.items.find((candidate) => candidate.path === path);
   if (item !== undefined) select(item);
 }
 
 const summary = computed(() => {
   const preview = loaded.value;
   if (preview?.definition === undefined) return '';
-  return formSummaryOf(preview.definition, preview.records.length, sheetCount.value);
+  return formSummaryOf(preview.definition, preview.records.length, rendering.value.sheetCount);
 });
 </script>
 
@@ -162,7 +204,7 @@ const summary = computed(() => {
       />
       <IssueList title="印字データの検証" :issues="loaded.dataIssues" @select-path="selectPath" />
     </template>
-    <IssueList title="描画の診断" :issues="renderIssues" @select-path="selectPath" />
+    <IssueList title="描画の診断" :issues="rendering.issues" @select-path="selectPath" />
     <div
       v-if="loaded?.definition"
       class="card__sheet"
@@ -176,7 +218,7 @@ const summary = computed(() => {
           @rendered="onRendered"
         />
         <SheetOverlay
-          :items="items"
+          :items="rendering.items"
           :options="options"
           :overflow-paths="overflowPaths"
           :selected-path="selectedPath"
@@ -185,10 +227,10 @@ const summary = computed(() => {
         />
       </div>
     </div>
-    <details v-if="items.length > 0" class="card__components">
+    <details v-if="rendering.items.length > 0" class="card__components">
       <summary>部品の一覧（どこに・何を・何文字ぐらい）</summary>
       <ComponentTable
-        :items="items"
+        :items="rendering.items"
         :overflow-paths="overflowPaths"
         :selected-path="selectedPath"
         @select="select"

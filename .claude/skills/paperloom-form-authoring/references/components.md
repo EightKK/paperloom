@@ -150,6 +150,7 @@ Every component accepts `when?` (see "Conditional display" below).
 
 - `showText?`: prints the value under linear codes, at `textFontPt? = 7`. 2D codes, `pdf417` and `japanpost` never show text.
 - `rotateDeg?: 0 | 90 | 180 | 270` turns the code clockwise inside the given (post-rotation) box, e.g. a vertical code128 along a carton edge.
+- `code128`, `code39`, `codabar` and `gs1-128` values are limited to 500 characters (for `gs1-128`, count 3 extra characters per AI).
 - `errorCorrection?: L | M | Q | H = M` (QR only). `color?`.
 - Linear codes stretch to fill the box. 2D codes keep their aspect ratio, so make width equal to height.
 - `moduleMm?` (0.05–5) draws the code at that module width instead of stretching, centred in the box (linear codes and pdf417 keep the box height; 2D codes are `modules × moduleMm` square). If it does not fit the box, the code is not drawn and `render.barcode_invalid` reports the width needed. Not allowed for `japanpost` (`layout.module_not_supported`). Only on `barcode` components, not on table column barcodes.
@@ -218,7 +219,7 @@ Every component accepts `when?` (see "Conditional display" below).
 
 Sums require `F` to be a `number` field. For format type checks, `$text.name`, `$copy.label` and `$copy.id` are strings, `$page.isLast` is a boolean, and the other `$` references are numbers. Table and fixedTable columns take plain row keys only. `$copy.*` without `copies` gives `reference.copy_value_not_available`.
 
-Grouped reports (subtotals per customer and so on): the data producer computes the groups and inserts subtotal rows with a kind field; the library never groups or sums by key. In the form, use `detailWhen` on the list so totals skip those rows, `rowStyles` to make them bold or shaded, `hideRepeated` on the grouping columns, and `{ "field": "$page.isLast", "equals": true }` to show the grand total only on the last page (with `not` for a 「次頁へ続く」 note on the other pages). Example: `examples/business-app/forms/definitions/sales-ledger-v1.json`.
+Grouped reports (subtotals per customer and so on): the data producer computes the groups and inserts subtotal rows with a kind field; the library never groups or sums by key. In the form, use `detailWhen` on the list so totals skip those rows, `rowStyles` to make them bold or shaded, `hideRepeated` on the grouping columns, and `{ "field": "$page.isLast", "equals": true }` to show the grand total only on the last page (with `not` for a 「次頁へ続く」 note on the other pages). Example: `samples/definitions/sales-ledger-v1.json`.
 
 ## Conditional display (`when`)
 

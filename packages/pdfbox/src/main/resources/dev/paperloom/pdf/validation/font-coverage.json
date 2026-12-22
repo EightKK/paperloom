@@ -11,5 +11,13 @@
     "pmincho": "gothic",
     "oldmincho": "oldmincho",
     "rounded": "rounded"
+  },
+  "families": {
+    "gothic": "BIZ UDGothic",
+    "mincho": "BIZ UDMincho",
+    "pgothic": "BIZ UDPGothic",
+    "pmincho": "BIZ UDPMincho",
+    "oldmincho": "Zen Old Mincho",
+    "rounded": "Zen Maru Gothic"
   }
 }

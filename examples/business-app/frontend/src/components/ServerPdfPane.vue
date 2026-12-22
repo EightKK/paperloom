@@ -24,14 +24,14 @@ async function load(): Promise<void> {
   const current = ++request;
   loading.value = true;
   error.value = '';
+  // 届くまで前の PDF を出しておくと、選んだ帳票の PDF と取り違えて見比べてしまう。
+  release();
   try {
     const blob = await getBlob(props.url);
     if (current !== request) return;
-    release();
     objectUrl.value = URL.createObjectURL(blob);
   } catch (cause) {
     if (current !== request) return;
-    release();
     error.value = messageOf(cause);
   } finally {
     if (current === request) loading.value = false;
@@ -39,15 +39,17 @@ async function load(): Promise<void> {
 }
 
 watch(() => props.url, load, { immediate: true });
-onBeforeUnmount(release);
+onBeforeUnmount(() => {
+  // 読み込み中の要求を古いものにする。閉じた後に届いた PDF の URL を作ると、手放す人がいない。
+  request++;
+  release();
+});
 </script>
 
 <template>
   <div class="server-pdf">
     <p v-if="error" class="load-error" role="alert">サーバで PDF を作れません：{{ error }}</p>
-    <p v-else-if="loading && !objectUrl" class="server-pdf__loading">
-      サーバで PDF を作っています…
-    </p>
+    <p v-else-if="loading" class="server-pdf__loading">サーバで PDF を作っています…</p>
     <iframe
       v-if="objectUrl"
       class="server-pdf__frame"

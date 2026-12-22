@@ -268,6 +268,37 @@ class RenderCommandTest {
     }
   }
 
+  @Test
+  void 値がない_数でない_範囲の外の指定は_終了コード_2_でその指定の名前を出す() throws IOException {
+    write("definition.json", LABEL);
+    write("data.json", THREE_RECORDS);
+    List<List<String>> wrong =
+        List.of(
+            List.of("--split"),
+            List.of("--split", "abc"),
+            List.of("--split", "0"),
+            List.of("--split", "-1"),
+            List.of("--label-skip", "x"),
+            List.of("--dpi", "99999999999"),
+            List.of("--copies", "1.5"),
+            List.of("--offset", "1"),
+            List.of("--offset", "1,2,3"),
+            List.of("--offset", "NaN,0"),
+            List.of("--offset", "1,"),
+            List.of("--also", "definition.json"),
+            List.of("--title"),
+            List.of("--user-password"),
+            List.of("--fonts"));
+    for (List<String> options : wrong) {
+      List<String> arguments = new ArrayList<>(List.of("definition.json", "data.json", "out.pdf", "--fonts", "fonts"));
+      arguments.addAll(options);
+      Result result = run(arguments.toArray(String[]::new));
+      assertEquals(2, result.exitCode(), options + " " + result.err());
+      assertTrue(result.err().contains(options.get(0)), options + " " + result.err());
+      assertEquals(List.of(), pdfFiles(), options.toString());
+    }
+  }
+
   /** 終了コードと、標準エラーに出した文。 */
   record Result(int exitCode, String err) {}
 

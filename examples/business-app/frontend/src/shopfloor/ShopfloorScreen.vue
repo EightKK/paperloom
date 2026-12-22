@@ -1,13 +1,19 @@
 <script setup lang="ts">
-import { printDocument } from '@paperloom/vue';
 import { computed, onMounted, ref, watch, type PropType } from 'vue';
 import type { ServerStatus } from '../api/types.js';
 import type { FitMode } from '../components/fit-mode.js';
 import SheetViewer from '../components/SheetViewer.vue';
+import { usePrintDialog } from '../use-print-dialog.js';
 import OrderList from './OrderList.vue';
 import { updatedAtText } from './order-text.js';
 import { documentPdfPath, OPEN_TRAVELERS_PDF_PATH, workPackPdfPath } from './pdf-paths.js';
-import { routeToSearch, type DocumentKind, type OperationChoice, type Route } from './route.js';
+import {
+  operationForRouting,
+  routeToSearch,
+  type DocumentKind,
+  type OperationChoice,
+  type Route,
+} from './route.js';
 import ShopfloorSimulator from './ShopfloorSimulator.vue';
 import ShopfloorToolbar from './ShopfloorToolbar.vue';
 import { useDocument } from './use-document.js';
@@ -33,6 +39,7 @@ const order = computed(() =>
   shopfloor.state.value?.orders.find((entry) => entry.orderNo === orderNo.value),
 );
 const sheet = useDocument(orderNo, doc, op, revision);
+const { printError, openPrintDialog } = usePrintDialog();
 const issues = computed(() => [...sheet.issues.value, ...sheet.renderIssues.value]);
 const updatedAt = computed(() =>
   updatedAtText(shopfloor.state.value?.updatedAt, { withYear: true }),
@@ -55,14 +62,16 @@ watch([orderNo, doc, op], () =>
   history.replaceState(null, '', routeToSearch(currentRoute('console'))),
 );
 
-// 指図を指定していなければ、最初の指図を選ぶ。
+/** 製造指図を選ぶ。工程も同時に決める（別々に変えると、間違った組で帳票を求めてしまう）。 */
+function selectOrder(next: string | undefined): void {
+  orderNo.value = next;
+  op.value = operationForRouting(op.value, order.value?.routing ?? []);
+}
+
+// 指図を指定していないか、指定した指図がなければ、最初の指図を選ぶ。URL の工程番号も、ここで指図の工程に合わせる。
 watch(
   () => shopfloor.state.value?.orders,
-  (orders) => {
-    if (orderNo.value === undefined || order.value === undefined) {
-      orderNo.value = orders?.[0]?.orderNo;
-    }
-  },
+  (orders) => selectOrder(order.value?.orderNo ?? orders?.[0]?.orderNo),
 );
 
 /** 別タブでモニタ表示を開く。開いたタブは、実績が進むと自動で描き直す。 */
@@ -101,7 +110,7 @@ onMounted(() => {
         v-if="shopfloor.state.value"
         :orders="shopfloor.state.value.orders"
         :selected="orderNo"
-        @select="orderNo = $event"
+        @select="selectOrder"
       />
       <button
         type="button"
@@ -128,12 +137,13 @@ onMounted(() => {
         @open-monitor="openMonitor"
         @open-document-pdf="openPdf(documentPdfUrl)"
         @open-work-pack-pdf="openPdf(workPackPdfUrl)"
-        @print="printDocument()"
+        @print="openPrintDialog()"
       />
       <p v-if="order" class="screen-title pl-screen-only">
         {{ order.orderNo }}　{{ sheet.title.value }}
       </p>
-      <p v-if="sheet.error.value" class="load-error" role="alert">
+      <p v-if="printError" class="load-error pl-screen-only" role="alert">{{ printError }}</p>
+      <p v-if="sheet.error.value" class="load-error pl-screen-only" role="alert">
         {{ sheet.error.value }}
       </p>
       <!-- rendered には関数をそのまま渡す。描いた帳票の読み込みの番号を閉じ込めた関数なので、

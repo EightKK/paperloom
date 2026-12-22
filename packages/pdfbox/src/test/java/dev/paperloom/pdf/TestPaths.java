@@ -15,7 +15,7 @@ public final class TestPaths {
 
   /** 作例の帳票定義と印字データのフォルダ。 */
   public static Path samples() {
-    return root().resolve("examples/business-app/forms");
+    return root().resolve("samples");
   }
 
   /** 書体のフォルダ（環境変数 PAPERLOOM_FONTS）。なければ null（書体の要るテストは飛ばす）。 */

@@ -29,7 +29,7 @@ class PdfRendererTest {
   @TempDir Path work;
 
   private PdfRenderer renderer() {
-    return new PdfRenderer(new AppProperties("../forms", "data", fonts.toString(), work.toString(), List.of()));
+    return new PdfRenderer(new AppProperties("../../../samples", "data", fonts.toString(), work.toString(), List.of()));
   }
 
   /**

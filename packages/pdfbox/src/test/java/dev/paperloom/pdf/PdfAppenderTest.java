@@ -43,6 +43,26 @@ class PdfAppenderTest {
     assertEquals(expected, xObjectNames(merged));
   }
 
+  @Test
+  void ページのない_PDF_をつないでもしおりを付けない() throws IOException {
+    ByteArrayOutputStream empty = new ByteArrayOutputStream();
+    try (PDDocument document = new PDDocument()) {
+      document.save(empty);
+    }
+    List<PDDocument> sources = new ArrayList<>();
+    try (PDDocument document = new PDDocument()) {
+      document.addPage(new PDPage(PDRectangle.A6));
+      RenderOptions.AppendedPdf pdf = new RenderOptions.AppendedPdf("空", empty.toByteArray());
+      // しおりの行き先のページがないと、しおりを作るときに例外になる。
+      assertEquals(List.of(), PdfAppender.append(document, List.of(pdf), sources));
+      assertEquals(1, document.getNumberOfPages());
+    } finally {
+      for (PDDocument source : sources) {
+        source.close();
+      }
+    }
+  }
+
   /**
    * 画像を描いた1ページの PDF。画像のリソースはページではなく、親（ページの木）に置く。
    * PDF の仕様で認められた形で、こう書き出すソフトがある。

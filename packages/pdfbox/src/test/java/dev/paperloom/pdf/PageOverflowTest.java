@@ -29,7 +29,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 /**
  * 大きさの決まった帳票で、描ける領域（ラベル用紙では1面）からはみ出した部品を render.page_overflow で知らせる。
  * Java は描ける領域で切って描くので、知らせないとはみ出した部分（ロット番号など）が印刷物から黙って欠ける。
- * ブラウザの診断と同じ帳票定義・印字データ・期待値（リポジトリ最上位の test/page-overflow）を読む。
+ * ブラウザの診断と同じ帳票定義・印字データ・期待値（リポジトリ最上位の test/rendering/page-overflow）を読む。
  * 書体のフォルダ（PAPERLOOM_FONTS）があるときだけ動かす。
  */
 class PageOverflowTest {
@@ -183,6 +183,6 @@ class PageOverflowTest {
   }
 
   private static Path directory() {
-    return TestPaths.root().resolve("test/page-overflow");
+    return TestPaths.root().resolve("test/rendering/page-overflow");
   }
 }

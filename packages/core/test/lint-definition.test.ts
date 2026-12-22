@@ -36,6 +36,22 @@ describe('lintDefinition', () => {
     ).toEqual([]);
   });
 
+  it.each(['qrcode', 'pdf417', 'japanpost'])(
+    '文字を添えないバーコード（%s）の textFontPt は、描かないので知らせない',
+    (symbology) => {
+      const small = { symbology, showText: true, textFontPt: 5 };
+      expect(
+        lint((definition) => Object.assign(definition.body.children[1], small)).filter(
+          ({ code }) => code === 'lint.small_font',
+        ),
+      ).toEqual([]);
+      const definition = copy(flowDefinition) as Record<string, any>;
+      definition.body.children[1].columns[0].barcode = small;
+      const issues = lintDefinition(validDefinitionOf(definition));
+      expect(issues.filter(({ code }) => code === 'lint.small_font')).toEqual([]);
+    },
+  );
+
   it('dpi を渡すと、moduleMm がない・ドットの整数倍でないバーコードを知らせる', () => {
     expect(lint(() => undefined, { dpi: 203 })).toEqual([
       { code: 'lint.barcode_module', path: '/body/children/1' },
@@ -49,6 +65,18 @@ describe('lintDefinition', () => {
     expect(
       lint((definition) => (definition.body.children[1].moduleMm = 0.3), { dpi: 203 }),
     ).toEqual([{ code: 'lint.barcode_module', path: '/body/children/1/moduleMm' }]);
+  });
+
+  it('moduleMm の直し方は、1ドットより細いときは1ドットの幅だけを、それ以外は前後の幅を示す', () => {
+    const messageOf = (moduleMm: number): string => {
+      const definition = copy(labelDefinition) as Record<string, any>;
+      definition.body.children[1].moduleMm = moduleMm;
+      const issues = lintDefinition(validDefinitionOf(definition), { dpi: 203 });
+      return issues.find(({ code }) => code === 'lint.barcode_module')?.message ?? '';
+    };
+    expect(messageOf(0.06)).toContain('0.125mm にしてください');
+    expect(messageOf(0.06)).not.toContain('0.125mm か');
+    expect(messageOf(0.3)).toContain('0.250mm か 0.375mm にしてください');
   });
 
   it('枠いっぱいの1次元バーコードの左右に、2.5mm の余白がないと知らせる', () => {

@@ -1,5 +1,5 @@
 {
-  "description": "印字データの検証の結果を、core（validateRecords）と Java（PaperloomValidator.validateRecordsJson）で突き合わせる。issues は「コード 場所」の並び",
+  "description": "印字データの検証の結果を、core（validateRecords）と Java（PaperloomValidator.validateRecordsJson）で突き合わせる。issues は「コード 場所 文」の並び。形の誤り（data.invalid）は、core（zod）と Java（同梱の JSON Schema）が文を別々に作るので「コード 場所」だけを書き、文を比べない",
   "definition": {
     "formatVersion": 1,
     "id": "parity",
@@ -49,12 +49,14 @@
     {
       "name": "1件のオブジェクトの場所には件の番号を付けない",
       "data": { "values": { "a": 1 } },
-      "issues": ["data.type_mismatch /values/a"]
+      "issues": ["data.type_mismatch /values/a 項目「a」には文字列を指定してください（値：1）"]
     },
     {
       "name": "明細の値の型",
       "data": [{ "values": {}, "lists": { "lines": [{ "x": 2 }] } }],
-      "issues": ["data.type_mismatch /0/lists/lines/0/x"]
+      "issues": [
+        "data.type_mismatch /0/lists/lines/0/x 項目「x」には文字列を指定してください（値：2）"
+      ]
     },
     {
       "name": "安全に扱える整数の上限",
@@ -80,9 +82,9 @@
         }
       ],
       "issues": [
-        "data.unknown_field /0/values/part~1no~0",
-        "data.unknown_list /0/lists/a~1b",
-        "data.unknown_field /0/lists/lines/0/y~1z~0"
+        "data.unknown_field /0/values/part~1no~0 項目「part/no~」は帳票の inputs にありません",
+        "data.unknown_list /0/lists/a~1b 一覧「a/b」は帳票の inputs にありません",
+        "data.unknown_field /0/lists/lines/0/y~1z~0 項目「y/z~」は帳票の inputs にありません"
       ]
     },
     {
@@ -97,7 +99,10 @@
     {
       "name": "0100年より前の存在しない日付（1年・100年はうるう年でない）",
       "data": [{ "values": { "d": "0001-02-29" } }, { "values": { "d": "0100-02-29" } }],
-      "issues": ["data.type_mismatch /0/values/d", "data.type_mismatch /1/values/d"]
+      "issues": [
+        "data.type_mismatch /0/values/d 項目「d」にはYYYY-MM-DD 形式の日付の文字列を指定してください（値：\"0001-02-29\"）",
+        "data.type_mismatch /1/values/d 項目「d」にはYYYY-MM-DD 形式の日付の文字列を指定してください（値：\"0100-02-29\"）"
+      ]
     },
     {
       "name": "日時（秒なし・秒あり）",
@@ -115,20 +120,24 @@
         { "values": { "t": "2026-12-04 09:05" } }
       ],
       "issues": [
-        "data.type_mismatch /0/values/t",
-        "data.type_mismatch /1/values/t",
-        "data.type_mismatch /2/values/t"
+        "data.type_mismatch /0/values/t 項目「t」にはYYYY-MM-DDTHH:mm か YYYY-MM-DDTHH:mm:ss 形式の日時の文字列（時差を付けない）を指定してください（値：\"2026-12-04T09:05Z\"）",
+        "data.type_mismatch /1/values/t 項目「t」にはYYYY-MM-DDTHH:mm か YYYY-MM-DDTHH:mm:ss 形式の日時の文字列（時差を付けない）を指定してください（値：\"2026-12-04\"）",
+        "data.type_mismatch /2/values/t 項目「t」にはYYYY-MM-DDTHH:mm か YYYY-MM-DDTHH:mm:ss 形式の日時の文字列（時差を付けない）を指定してください（値：\"2026-12-04 09:05\"）"
       ]
     },
     {
       "name": "存在しない時刻",
       "data": [{ "values": { "t": "2026-12-04T24:00" } }],
-      "issues": ["data.type_mismatch /0/values/t"]
+      "issues": [
+        "data.type_mismatch /0/values/t 項目「t」にはYYYY-MM-DDTHH:mm か YYYY-MM-DDTHH:mm:ss 形式の日時の文字列（時差を付けない）を指定してください（値：\"2026-12-04T24:00\"）"
+      ]
     },
     {
       "name": "日付の項目に日時",
       "data": [{ "values": { "d": "2026-12-04T09:05" } }],
-      "issues": ["data.type_mismatch /0/values/d"]
+      "issues": [
+        "data.type_mismatch /0/values/d 項目「d」にはYYYY-MM-DD 形式の日付の文字列を指定してください（値：\"2026-12-04T09:05\"）"
+      ]
     },
     {
       "name": "時刻（秒なし・秒あり・0時・23時59分59秒）",
@@ -151,18 +160,20 @@
         { "values": { "tm": "2026-12-04T09:05" } }
       ],
       "issues": [
-        "data.type_mismatch /0/values/tm",
-        "data.type_mismatch /1/values/tm",
-        "data.type_mismatch /2/values/tm",
-        "data.type_mismatch /3/values/tm",
-        "data.type_mismatch /4/values/tm",
-        "data.type_mismatch /5/values/tm"
+        "data.type_mismatch /0/values/tm 項目「tm」にはHH:mm か HH:mm:ss 形式の時刻の文字列を指定してください（値：\"24:00\"）",
+        "data.type_mismatch /1/values/tm 項目「tm」にはHH:mm か HH:mm:ss 形式の時刻の文字列を指定してください（値：\"12:60\"）",
+        "data.type_mismatch /2/values/tm 項目「tm」にはHH:mm か HH:mm:ss 形式の時刻の文字列を指定してください（値：\"9:05\"）",
+        "data.type_mismatch /3/values/tm 項目「tm」にはHH:mm か HH:mm:ss 形式の時刻の文字列を指定してください（値：\"09:05Z\"）",
+        "data.type_mismatch /4/values/tm 項目「tm」にはHH:mm か HH:mm:ss 形式の時刻の文字列を指定してください（値：\"09:05:07.5\"）",
+        "data.type_mismatch /5/values/tm 項目「tm」にはHH:mm か HH:mm:ss 形式の時刻の文字列を指定してください（値：\"2026-12-04T09:05\"）"
       ]
     },
     {
       "name": "日時の項目に時刻",
       "data": [{ "values": { "t": "09:05" } }],
-      "issues": ["data.type_mismatch /0/values/t"]
+      "issues": [
+        "data.type_mismatch /0/values/t 項目「t」にはYYYY-MM-DDTHH:mm か YYYY-MM-DDTHH:mm:ss 形式の日時の文字列（時差を付けない）を指定してください（値：\"09:05\"）"
+      ]
     },
     {
       "name": "日時のうるう日（2024年はある・2025年はない）",
@@ -170,7 +181,9 @@
         { "values": { "t": "2024-02-29T13:07" } },
         { "values": { "t": "2025-02-29T13:07" } }
       ],
-      "issues": ["data.type_mismatch /1/values/t"]
+      "issues": [
+        "data.type_mismatch /1/values/t 項目「t」にはYYYY-MM-DDTHH:mm か YYYY-MM-DDTHH:mm:ss 形式の日時の文字列（時差を付けない）を指定してください（値：\"2025-02-29T13:07\"）"
+      ]
     }
   ]
 }

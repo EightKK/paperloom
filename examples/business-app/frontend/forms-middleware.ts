@@ -4,7 +4,7 @@ import { extname, relative, resolve } from 'node:path';
 import { pipeline } from 'node:stream';
 
 /**
- * 作例の開発サーバ（vite.config.ts）が、帳票の置き場（examples/business-app/forms）を /forms/ で返す処理。
+ * 作例の開発サーバ（vite.config.ts）が、帳票の置き場（samples）を /forms/ で返す処理。
  *
  * 帳票プレビュー（tools/form-preview/server/preview-files.ts）と確認用のスクリプト（scripts/lib/static-server.mjs）にも、
  * ファイルの種類の表とファイルを返す処理がある。まとめないのは、依存の向き（開発標準 2章）のため。表で examples より
@@ -69,10 +69,11 @@ export function createFormsMiddleware(formsDirectory: string): Middleware {
   };
 }
 
-/** URL のパスを読む。% の書き方が誤っているときは undefined。 */
+/** URL のパスを読む。% の書き方が誤っているときと、ファイルの場所として使えない NUL を含むときは undefined。 */
 function decodedPathOf(requestUrl: string): string | undefined {
   try {
-    return decodeURIComponent(new URL(requestUrl, 'http://localhost').pathname);
+    const path = decodeURIComponent(new URL(requestUrl, 'http://localhost').pathname);
+    return path.includes('\0') ? undefined : path;
   } catch (error) {
     if (error instanceof URIError) return undefined;
     throw error;

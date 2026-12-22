@@ -10,7 +10,7 @@ import { parseRoute } from './shopfloor/route.js';
 import ShopfloorScreen from './shopfloor/ShopfloorScreen.vue';
 
 /**
- * 業務アプリの作例。すべての画面が、同じ帳票の置き場（forms）の帳票定義を使う。
+ * 業務アプリの作例。すべての画面が、同じ帳票の置き場（samples）の帳票定義を使う。
  * 画面の表示とブラウザの印刷は @paperloom/vue、サーバの PDF は Java（packages/pdfbox）が描く。
  * 帳票の見本は、サーバが動いていなくても画面とブラウザの印刷だけで使える。
  * 公開用の見本（IS_STATIC_SITE）ではサーバがないと決まっているので、サーバに問い合わせず、帳票の見本だけを出す。

@@ -20,7 +20,7 @@ class PrintersBindingTest {
 
   private static Printers bind(Map<String, String> printers) {
     Map<String, String> source = new LinkedHashMap<>();
-    source.put("business-app.forms-dir", "../forms");
+    source.put("business-app.forms-dir", "../../../samples");
     source.put("business-app.data-dir", "data");
     source.put("business-app.fonts-dir", "fonts");
     source.put("business-app.work-dir", "work");

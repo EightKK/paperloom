@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
  *
  * @param {string} directory たどり始めるフォルダ（絶対パス）
  * @returns {string | undefined} catalog.json のあるフォルダ。ドライブの最上位まで見つからなければ undefined
- * @example findCatalogDirectory('C:/repo/examples/business-app/forms/definitions') // 'C:/repo/examples/business-app/forms'
+ * @example findCatalogDirectory('C:/repo/samples/definitions') // 'C:/repo/samples'
  */
 export function findCatalogDirectory(directory) {
   for (let current = directory; ; current = dirname(current)) {

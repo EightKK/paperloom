@@ -26,14 +26,31 @@
 
 ## できないこと
 
-| 項目                                             | 扱い                                                                                                                                                                                                                                                                                 |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| アニメーションの WebP・CMYK の JPEG を含む PDF/A | アニメーションの WebP は「画像なし」の印を描きます。CMYK の JPEG は描けますが、PDF/A（sRGB）の規則に合わないので、PDF/A では RGB の画像を使ってください                                                                                                                              |
-| SVG の一部の機能                                 | 図形・パス・線・塗り・グラデーション・切り抜き・文字・`use`・`transform`・`viewBox`・`style` 要素の簡単な規則・埋め込みの画像（data:）を描きます。フィルター・マスク・パターン・マーカー・外部ファイルの画像は描きません                                                             |
-| 書体にない文字                                   | 代わりのフォント（後述）にもないときは、その文字の幅だけ空けて描きません                                                                                                                                                                                                             |
-| JPEG の EXIF の向き                              | 向き（Orientation 1〜8）を直して描きます（ブラウザの img と同じ）。画素は作り直さず、描くときに回す・反転するので画質は変わりません。向き 5〜8 は縦と横が入れ替わるので、`contain`・`cover` の縦横の比も直した後の形で決めます。PNG・WebP の向きの情報は、ブラウザと同じく扱いません |
-| 大きすぎる画像・壊れた画像                       | 1辺が 16384 画素を超える、または 4000 万画素を超える画像と、読めない画像・SVG（上限を超える入れ子・`use` の展開を含む）は「画像なし」の印を描きます。帳票全体は止めません                                                                                                            |
-| フォント                                         | TrueType のアウトラインを持つ `.ttf` だけを使えます（`.otf`（CFF）と `.ttc` は使えません）                                                                                                                                                                                           |
+| 項目                                             | 扱い                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| アニメーションの WebP・CMYK の JPEG を含む PDF/A | アニメーションの WebP は「画像なし」の印を描きます。CMYK の JPEG は描けますが、PDF/A（sRGB）の規則に合わないので、PDF/A では RGB の画像を使ってください                                                                                                                                            |
+| SVG の一部の機能                                 | 図形・パス・線・塗り・グラデーション・切り抜き・文字・`use`・`transform`・`viewBox`・`style` 要素の簡単な規則・埋め込みの画像（data:）を描きます。フィルター・マスク・パターン・マーカー・外部ファイルの画像は描きません。SVG を用意するときに避ける書き方は、下の「SVG で使えない指定」にあります |
+| 書体にない文字                                   | 代わりのフォント（後述）にもないときは、その文字の幅だけ空けて描きません                                                                                                                                                                                                                           |
+| JPEG の EXIF の向き                              | 向き（Orientation 1〜8）を直して描きます（ブラウザの img と同じ）。画素は作り直さず、描くときに回す・反転するので画質は変わりません。向き 5〜8 は縦と横が入れ替わるので、`contain`・`cover` の縦横の比も直した後の形で決めます。PNG・WebP の向きの情報は、ブラウザと同じく扱いません               |
+| 大きすぎる画像・壊れた画像                       | 1辺が 16384 画素を超える、または 4000 万画素を超える画像と、読めない画像・SVG（上限を超える入れ子・`use` の展開を含む）は「画像なし」の印を描きます。帳票全体は止めません                                                                                                                          |
+| フォント                                         | TrueType のアウトラインを持つ `.ttf` だけを使えます（`.otf`（CFF）と `.ttc` は使えません）                                                                                                                                                                                                         |
+
+### SVG で使えない指定
+
+次の指定は、エラーにせず「描き方」の列のとおりに描きます。結果がブラウザと違うので、作図ソフトで図形や文字をパスに変換するか、使わない形で書き出してください。
+
+| 指定                                                                        | 描き方                                                                       |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| CSS（`style` 要素・`style` 属性）の `transform`                             | 無視します。`transform` 属性は使えます                                       |
+| CSS の子孫・子の選択子（`g rect`・`g > rect`）、`!important`                | 選択子の規則は当てません。`!important` は優先の順を変えません                |
+| `font` の一括指定                                                           | 無視します。`font-family`・`font-size`・`font-weight` を分けて書いてください |
+| `letter-spacing`・`dominant-baseline`、文字ごとの `x` の並び                | 無視します。`x` が並んでいれば、最初の値だけを使います                       |
+| 文字の線のグラデーション                                                    | 最初の色の区切りの色で引きます                                               |
+| `vector-effect`                                                             | 無視します。線の太さも、図形と一緒に拡大・縮小します                         |
+| グラデーションの `spreadMethod`・`stop-opacity`                             | 無視します。端の色を外側へ延ばし、色の区切りは不透明として描きます           |
+| まとまり（`g`）の `opacity`                                                 | 中の図形1つずつに掛けます。重なったところは濃くなります                      |
+| `clipPath` の中の文字、図形でない要素の `clipPathUnits="objectBoundingBox"` | 切り抜かずに描きます                                                         |
+| `switch` の `systemLanguage`                                                | サーバの言語によらず、日本語（`ja`）の候補を選びます                         |
 
 ## 必要なもの
 
@@ -321,7 +338,7 @@ FontLibrary fonts = FontLibrary.fromDirectory(Path.of("fonts"))
 依存の jar の場所は `mvn dependency:build-classpath -Dmdep.outputFile=classpath.txt` で書き出せます。
 
 ```sh
-F=../../examples/business-app/forms
+F=../../samples
 java -cp "target/classes:$(cat classpath.txt)" \
   dev.paperloom.pdf.RenderCommand $F/definitions/waybill-v1.json $F/data/waybill.json waybill.pdf \
   --fonts fonts --assets $F
@@ -364,7 +381,7 @@ java -cp "target/classes:$(cat classpath.txt)" \
 
 ## 作例
 
-作例の帳票定義・印字データ・画像は、このリポジトリの [`examples/business-app/forms`](../../examples/business-app/forms) にあります（このライブラリの中には写しを置きません）。一覧は同じフォルダの `catalog.json`（帳票・版・試し刷りのデータ）です。
+作例の帳票定義・印字データ・画像は、このリポジトリの [`samples`](../../samples) にあります（このライブラリの中には写しを置きません）。一覧は同じフォルダの `catalog.json`（帳票・版・試し刷りのデータ）です。
 
 | 作例                                                    | 内容                                                                        |
 | ------------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -416,7 +433,7 @@ java -cp "target/classes:$(cat classpath.txt)" \
 ```sh
 mvn test-compile dependency:build-classpath -Dmdep.outputFile=classpath.txt
 java -cp "target/classes:target/test-classes:$(cat classpath.txt)" \
-  dev.paperloom.pdf.SampleRenderer fonts ../../examples/business-app/forms out
+  dev.paperloom.pdf.SampleRenderer fonts ../../samples out
 ```
 
 ## 文字の置き方
@@ -442,26 +459,29 @@ java -cp "target/classes:target/test-classes:$(cat classpath.txt)" \
 
 - QR コードは、値を UTF-8 にし、数字・英数字・8ビットバイトのモードを混ぜて短くします。収まる最も小さい型番を選び、同じ型番に収まるなら誤り訂正レベルを指定より高くします。
 - DataMatrix は、ASCII・C40・Text・X12・EDIFACT・Base256 の符号化を、先の文字を見積もって切り替えます。大きさは 10×10〜144×144 の正方形です。
-- BWIPP の不具合で正しく読めない図柄になる2つの場合だけは、BWIPP に合わせず、規格どおりに作ります。
+- BWIPP の不具合で正しく読めない図柄になる2つの場合だけは、BWIPP に合わせず、規格どおりに作ります。画面（`@paperloom/core`）も、この2つは bwip-js に符号化させず、同じ手順で作ります。
   - 郵便のカスタマバーコードのチェックデジット（BWIPP は、合計が19の倍数になるときに誤った値を出す）
   - DataMatrix の空の Base256（BWIPP は長さ 0 の Base256 を作ることがあり、読み取ると埋め草までが値になる。少なくとも1バイトを入れる）
 
 ## 構成
 
-| パッケージ                     | 役割                                                                                                                     |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `dev.paperloom.pdf`            | 入口（`PaperloomPdf`）、描くときの指定（`RenderOptions`・`PdfProtection`・`FormJob`）、コマンドライン（`RenderCommand`） |
-| `dev.paperloom.pdf.definition` | 帳票定義・印字データの読み込み、派生定義の重ね合わせ、既定値                                                             |
-| `dev.paperloom.pdf.validation` | 帳票定義と印字データの検証（JSON Schema と配置・参照の規則）。描けなかった部品の問題も同じ `Issue` で表す                |
-| `dev.paperloom.pdf.values`     | 書式、参照の解決、表示の条件                                                                                             |
-| `dev.paperloom.pdf.pagination` | ページ分け、ラベル用紙の面の並び、複写式の部                                                                             |
-| `dev.paperloom.pdf.text`       | フォント、文字の幅の計測、折り返し、行の高さ、縮小、縦書き                                                               |
-| `dev.paperloom.pdf.draw`       | 部品ごとの描画、row・stack の配置、flow の改ページ、下地・透かし、PDF への出力                                           |
-| `dev.paperloom.pdf.barcode`    | バーコードの符号化（リード・ソロモン符号を含む）                                                                         |
-| `dev.paperloom.pdf.image`      | WebP の復号（可逆・非可逆・透明）                                                                                        |
-| `dev.paperloom.pdf.svg`        | SVG を PDF の図形にする                                                                                                  |
-| `dev.paperloom.pdf.geometry`   | 描画（draw）と SVG（svg）で同じ値を使う図形の計算（円弧のベジェ曲線での近似）                                            |
-| `dev.paperloom.pdf.json`       | JSON の読み込み（Jackson を使うのはここだけ）                                                                            |
+| パッケージ                                                  | 役割                                                                                                                     |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `dev.paperloom.pdf`                                         | 入口（`PaperloomPdf`）、描くときの指定（`RenderOptions`・`PdfProtection`・`FormJob`）、コマンドライン（`RenderCommand`） |
+| `dev.paperloom.pdf.definition`                              | 帳票定義・印字データの読み込み、派生定義の重ね合わせ、既定値                                                             |
+| `dev.paperloom.pdf.validation`                              | 帳票定義と印字データの検証（JSON Schema と配置・参照の規則）。描けなかった部品の問題も同じ `Issue` で表す                |
+| `dev.paperloom.pdf.validation.schema`・`rules`・`record`    | 検証の中身：JSON Schema での確かめ、配置・参照などの規則（観点ごとに1クラス）、印字データの確かめ                        |
+| `dev.paperloom.pdf.values`                                  | 書式、参照の解決、表示の条件                                                                                             |
+| `dev.paperloom.pdf.pagination`                              | ページ分け、ラベル用紙の面の並び、複写式の部                                                                             |
+| `dev.paperloom.pdf.text`                                    | フォント、文字の幅の計測、折り返し、行の高さ、縮小、縦書き                                                               |
+| `dev.paperloom.pdf.draw`                                    | 描画の入口（部品の振り分け）、描くときの状態、下地・透かし、描けなかった部品の代わりの表示                               |
+| `dev.paperloom.pdf.draw.canvas`・`text`・`image`・`barcode` | PDF への出力と、文字・画像・バーコードの部品の描画                                                                       |
+| `dev.paperloom.pdf.draw.table`・`layout`                    | 固定行数と流し込みの表、row・stack の配置と flow の改ページ                                                              |
+| `dev.paperloom.pdf.barcode`                                 | バーコードの符号化（リード・ソロモン符号を含む）                                                                         |
+| `dev.paperloom.pdf.image`                                   | WebP の復号（可逆・非可逆・透明）                                                                                        |
+| `dev.paperloom.pdf.svg`                                     | SVG を PDF の図形にする                                                                                                  |
+| `dev.paperloom.pdf.geometry`                                | 描画（draw）と SVG（svg）で同じ値を使う図形の計算（円弧のベジェ曲線での近似）                                            |
+| `dev.paperloom.pdf.json`                                    | JSON の読み込み（Jackson を使うのはここだけ）                                                                            |
 
 ## 確認
 
@@ -479,7 +499,7 @@ PAPERLOOM_FONTS=../../fonts mvn test
 ```sh
 mvn test-compile dependency:build-classpath -Dmdep.outputFile=classpath.txt
 java -cp "target/classes:target/test-classes:$(cat classpath.txt)" \
-  dev.paperloom.pdf.LibraryCheck fonts ../../examples/business-app/forms
+  dev.paperloom.pdf.LibraryCheck fonts ../../samples
 ```
 
 画面の描画（ブラウザ）と同じ結果になることは、リポジトリの最上位の `npm run compare-renderers` で確かめます。一覧の、試し刷りのデータがある帳票のすべての版を両方で PDF にし、ページ数と見た目を突き合わせます。

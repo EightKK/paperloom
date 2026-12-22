@@ -16,9 +16,12 @@ public final class ScalarValues {
   /** 小数点の位置（n）がこれより大きければ、指数の形にしない（1e-6 以上。ECMAScript の Number::toString と同じ）。 */
   private static final int MIN_PLAIN_EXPONENT = -6;
 
-  /** 数として読む文字列（\d は ASCII の数字だけに合う）。 */
+  /**
+   * 数として読む文字列（\d は ASCII の数字だけに合う）。整数部と小数部の桁は、間に必ず小数点を挟む形で書く
+   * （続けて書くと、長い数字の列が合わないときに桁の数の2乗の時間がかかる）。
+   */
   private static final Pattern DECIMAL_TEXT =
-      Pattern.compile("[ \\t\\r\\n]*[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?[ \\t\\r\\n]*");
+      Pattern.compile("[ \\t\\r\\n]*[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?[ \\t\\r\\n]*");
 
   private ScalarValues() {}
 

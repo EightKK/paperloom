@@ -58,14 +58,12 @@ record RenderArguments(
    *     --replace を --split なしで使う、--printer-language と --dpi の片方だけ、ラベルプリンタの言語を
    *     --split・--pdfa・パスワードと制限と一緒に使う、解像度か部数が範囲の外）なら null
    * @throws IllegalStateException 一緒に使えない描き方の指定（PDF/A と暗号化など。{@link RenderOptions.Builder#build()}）、
-   *     知らないラベルプリンタの言語
+   *     知らないラベルプリンタの言語、値のない指定、数でない値や範囲の外の値
    */
   static RenderArguments parse(String[] arguments, Consumer<RenderIssue> renderIssues) {
-    Reader reader = new Reader();
+    Reader reader = new Reader(arguments);
     reader.options.onRenderIssue(renderIssues);
-    for (int index = 0; index < arguments.length; index++) {
-      index = reader.read(arguments, index);
-    }
+    reader.readAll();
     List<String> positional = reader.positional;
     if (positional.size() != 3
         || reader.fonts == null
@@ -134,43 +132,101 @@ record RenderArguments(
     private int dpi;
     private int copies = 1;
 
-    /** @return 読み終えた最後の引数の位置（値を取る指定は、値の位置） */
-    int read(String[] arguments, int index) {
-      switch (arguments[index]) {
-        case "--fonts" -> fonts = Path.of(arguments[++index]);
-        case "--assets" -> assets = Path.of(arguments[++index]);
-        case "--fallback-font" -> fallbacks.add(Path.of(arguments[++index]));
-        case "--label-skip" -> options.labelSkip(Integer.parseInt(arguments[++index]));
+    private final String[] arguments;
+    /** 次に読む引数の位置。 */
+    private int position;
+    /** いま読んでいる指定の名前（誤りの文に書く）。 */
+    private String option;
+
+    Reader(String[] arguments) {
+      this.arguments = arguments;
+    }
+
+    void readAll() {
+      while (position < arguments.length) {
+        option = arguments[position++];
+        if (!readOption() && !readProtection()) {
+          positional.add(option);
+        }
+      }
+    }
+
+    /** @return 読んだか。パスワードと制限の指定か、ファイルの名前なら false */
+    private boolean readOption() {
+      switch (option) {
+        case "--fonts" -> fonts = Path.of(value());
+        case "--assets" -> assets = Path.of(value());
+        case "--fallback-font" -> fallbacks.add(Path.of(value()));
+        case "--label-skip" -> options.labelSkip(integer());
         case "--preview-background" -> options.previewBackground(true);
         case "--check" -> checkOnly = true;
         case "--strict" -> options.strict(true);
-        case "--offset" -> {
-          String[] offset = arguments[++index].split(",", -1);
-          options.printOffsetMm(Double.parseDouble(offset[0]), Double.parseDouble(offset[1]));
-        }
-        case "--also" -> also.add(new Path[] {Path.of(arguments[++index]), Path.of(arguments[++index])});
-        case "--split" -> split = Integer.parseInt(arguments[++index]);
+        case "--offset" -> readOffset();
+        case "--also" -> also.add(new Path[] {Path.of(value()), Path.of(value())});
+        case "--split" -> readSplit();
         case "--replace" -> replace = true;
         case "--pdfa" -> {
           options.pdfA(true);
           pdfA = true;
         }
-        case "--printer-language" -> printerLanguage = language(arguments[++index]);
-        case "--dpi" -> dpi = Integer.parseInt(arguments[++index]);
-        case "--copies" -> copies = Integer.parseInt(arguments[++index]);
-        case "--title" -> options.title(arguments[++index]);
-        case "--author" -> options.author(arguments[++index]);
+        case "--printer-language" -> printerLanguage = language(value());
+        case "--dpi" -> dpi = integer();
+        case "--copies" -> copies = integer();
+        case "--title" -> options.title(value());
+        case "--author" -> options.author(value());
         case "--low-memory" -> options.lowMemory(true);
         default -> {
-          int next = readProtection(arguments, index);
-          if (next < 0) {
-            positional.add(arguments[index]);
-          } else {
-            index = next;
-          }
+          return false;
         }
       }
-      return index;
+      return true;
+    }
+
+    /** 指定の後ろの値。 */
+    private String value() {
+      if (position >= arguments.length) {
+        throw new IllegalStateException(option + " の値がありません");
+      }
+      return arguments[position++];
+    }
+
+    private int integer() {
+      String text = value();
+      try {
+        return Integer.parseInt(text);
+      } catch (NumberFormatException error) {
+        throw new IllegalStateException(option + " は整数にしてください：" + text, error);
+      }
+    }
+
+    private void readSplit() {
+      split = integer();
+      if (split < 1) {
+        throw new IllegalStateException(option + " は 1 以上にしてください：" + split);
+      }
+    }
+
+    private void readOffset() {
+      String text = value();
+      String[] parts = text.split(",", -1);
+      if (parts.length != 2) {
+        throw offsetError(text);
+      }
+      try {
+        double x = Double.parseDouble(parts[0]);
+        double y = Double.parseDouble(parts[1]);
+        // parseDouble は NaN と Infinity も読む。位置には使えない。
+        if (!Double.isFinite(x) || !Double.isFinite(y)) {
+          throw offsetError(text);
+        }
+        options.printOffsetMm(x, y);
+      } catch (NumberFormatException error) {
+        throw offsetError(text);
+      }
+    }
+
+    private IllegalStateException offsetError(String text) {
+      return new IllegalStateException(option + " は「右mm,下mm」の2つの数にしてください：" + text);
     }
 
     /** ラベルプリンタの言語の名前（sbpl・zpl。大文字でもよい）。 */
@@ -182,20 +238,20 @@ record RenderArguments(
       };
     }
 
-    /** パスワードと制限の指定。@return 読み終えた最後の引数の位置。パスワードと制限の指定でなければ -1 */
-    private int readProtection(String[] arguments, int index) {
-      switch (arguments[index]) {
-        case "--user-password" -> protection.userPassword(arguments[++index]);
-        case "--owner-password" -> protection.ownerPassword(arguments[++index]);
+    /** @return 読んだか。パスワードと制限の指定でなければ false */
+    private boolean readProtection() {
+      switch (option) {
+        case "--user-password" -> protection.userPassword(value());
+        case "--owner-password" -> protection.ownerPassword(value());
         case "--no-print" -> protection.allowPrinting(false);
         case "--no-copy" -> protection.allowCopying(false);
         case "--no-edit" -> protection.allowEditing(false);
         default -> {
-          return -1;
+          return false;
         }
       }
       protects = true;
-      return index;
+      return true;
     }
   }
 }

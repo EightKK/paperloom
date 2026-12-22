@@ -1,5 +1,5 @@
 // 静的検査の設定。開発標準のうち、機械で確かめられるものをここで強制する。
-// 決まりが実際に検査されることは test/eslint-rules.test.ts で確かめる。
+// 決まりが実際に検査されることは test/consistency/eslint-rules.test.ts で確かめる。
 import { builtinModules } from 'node:module';
 import eslintConfigPrettier from 'eslint-config-prettier';
 import pluginVue from 'eslint-plugin-vue';
@@ -31,7 +31,7 @@ export default tseslint.config(
       'coverage/**',
       'schema/**',
       '**/node_modules/**',
-      // 生成物（scripts/build-skill-validator.mjs が作る）
+      // 生成物（scripts/generate/skill-validator.mjs が作る）
       '.claude/skills/paperloom-form-authoring/scripts/validate.mjs',
     ],
   },

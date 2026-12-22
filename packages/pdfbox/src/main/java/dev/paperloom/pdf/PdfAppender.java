@@ -35,9 +35,23 @@ final class PdfAppender {
         page.setResources(page.getResources());
         document.importPage(page);
       }
-      marks.add(new DocumentOutline.AppendedMark(pdf.title(), first));
+      // ページのない PDF には、しおりの行き先がない。
+      if (document.getNumberOfPages() > first) {
+        marks.add(new DocumentOutline.AppendedMark(pdf.title(), first));
+      }
     }
     return marks;
+  }
+
+  /**
+   * どの PDF もつなげるかを確かめる。何件ものファイルに書き出す前に使う。
+   *
+   * @throws IllegalArgumentException PDF として読めない・パスワードが付いているとき
+   */
+  static void check(List<RenderOptions.AppendedPdf> pdfs) throws IOException {
+    for (RenderOptions.AppendedPdf pdf : pdfs) {
+      load(pdf).close();
+    }
   }
 
   private static PDDocument load(RenderOptions.AppendedPdf pdf) throws IOException {

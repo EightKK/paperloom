@@ -1,6 +1,7 @@
 package dev.paperloom.pdf.svg;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,7 +9,7 @@ import org.w3c.dom.Element;
 
 /**
  * SVG の style 要素に書いた CSS の規則。.class・要素名・#id の簡単な選択子だけを扱う（子孫・子の選択子は当てない）。
- * 規則を要素に当てはめる回数に上限を設け、描くたびに数え直す（{@link #resetMatches}）。
+ * 規則を要素に当てはめる回数に上限を設け、描くたびに数え直す（{@link #prepare}）。
  */
 final class SvgStyleSheet {
 
@@ -18,14 +19,32 @@ final class SvgStyleSheet {
    */
   static final long MAX_CSS_MATCHES = 20_000_000;
 
-  private record CssRule(String selector, Map<String, String> declarations) {}
+  /** CSS の詳細度の、id とクラス1つの重み（要素名は 1）。 */
+  private static final int ID_WEIGHT = 1_000_000;
+  private static final int CLASS_WEIGHT = 1_000;
+
+  private record CssRule(String selector, Map<String, String> declarations) {
+
+    /** 詳細度。大きいほど優先する。扱う選択子（#id・要素名・.class）だけを数える。 */
+    int specificity() {
+      if (selector.startsWith("#")) {
+        return ID_WEIGHT;
+      }
+      int classes = (int) selector.chars().filter(letter -> letter == '.').count();
+      boolean named = !selector.startsWith(".") && !selector.startsWith("*");
+      return classes * CLASS_WEIGHT + (named ? 1 : 0);
+    }
+  }
 
   private final List<CssRule> rules = new ArrayList<>();
   private long matches;
 
-  /** 規則を当てはめた回数を数え直す（SvgRenderer の描くときの状態と一緒に、描くたびに初めに戻す）。 */
-  void resetMatches() {
+  /**
+   * 描き始める前の準備。当てはめた回数を数え直し、規則を優先の低い順（詳細度の低い順、同じなら書いた順）に並べる。
+   */
+  void prepare() {
     matches = 0;
+    rules.sort(Comparator.comparingInt(CssRule::specificity));
   }
 
   /** CSS の注釈（／＊ … ＊／）を除く。閉じない注釈は最後までを注釈とする。正規表現では、閉じない注釈が多いと時間がかかる。 */
@@ -65,7 +84,7 @@ final class SvgStyleSheet {
     }
   }
 
-  /** 要素に当てはまる CSS の宣言（後の規則ほど優先）。 */
+  /** 要素に当てはまる CSS の宣言（詳細度の高い規則、同じなら後の規則ほど優先）。 */
   Map<String, String> declarationsOf(Element element) {
     Map<String, String> result = new LinkedHashMap<>();
     if (rules.isEmpty()) {

@@ -1,8 +1,8 @@
 import type { CatalogForm } from '@paperloom/core';
 import { describe, expect, it } from 'vitest';
-import { previewZoomOf, samplesPdfPath, samplesPrintPath } from '../src/samples/samples-view.js';
+import { samplesPdfPath, samplesPrintPath } from '../src/samples/samples-view.js';
 
-/** 帳票の見本の画面で使う値（サーバの PDF の場所と、画面での拡大率）。 */
+/** 帳票の見本の画面で使う値（サーバの PDF と、プリンタへ送る API の場所）。 */
 const FORM = {
   id: 'itemLabel',
   title: '現品票',
@@ -42,14 +42,5 @@ describe('プリンタへ送る API の場所', () => {
     expect(
       samplesPrintPath({ form: FORM, version: 2, datasetId: undefined }, 0, 'label'),
     ).toBeUndefined();
-  });
-});
-
-describe('画面での拡大率', () => {
-  it('幅 120mm より狭い用紙は2倍、それ以外と読み込み中は等倍', () => {
-    expect(previewZoomOf(100)).toBe(2);
-    expect(previewZoomOf(120)).toBe(1);
-    expect(previewZoomOf(210)).toBe(1);
-    expect(previewZoomOf(undefined)).toBe(1);
   });
 });

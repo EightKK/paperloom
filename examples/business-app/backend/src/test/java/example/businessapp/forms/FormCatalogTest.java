@@ -35,7 +35,7 @@ class FormCatalogTest {
 
   @BeforeEach
   void 一覧は第2版を公開版にし_ファイルの中身は別の帳票の第1版にする() throws IOException {
-    Path source = Path.of("..", "forms", "definitions", "item-label-v1.json").toAbsolutePath().normalize();
+    Path source = Path.of("..", "..", "..", "samples", "definitions", "item-label-v1.json").toAbsolutePath().normalize();
     Files.writeString(forms.resolve("wrong.json"),
         Files.readString(source).replace("\"id\": \"itemLabel\"", "\"id\": \"wrongForm\""));
     Files.writeString(forms.resolve("catalog.json"), """

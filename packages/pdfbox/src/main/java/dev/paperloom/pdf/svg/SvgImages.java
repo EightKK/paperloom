@@ -28,7 +28,7 @@ final class SvgImages {
     this.pdf = pdf;
   }
 
-  /** image 要素を、x・y・width・height の枠に描く。preserveAspectRatio が none でなければ縦横の比を保って中央に置く。 */
+  /** image 要素を、x・y・width・height の枠に描く。枠への収め方は preserveAspectRatio に従う。 */
   void draw(Element element, SvgStyle style, PDPageContentStream out) throws IOException {
     String href = SvgElements.href(element);
     if (href == null || !href.startsWith("data:")) {
@@ -52,19 +52,18 @@ final class SvgImages {
     if (w <= 0 || h <= 0) {
       return;
     }
-    if (!"none".equals(element.getAttribute("preserveAspectRatio").trim())) {
-      double scale = Math.min(w / image.getWidth(), h / image.getHeight());
-      double fitW = image.getWidth() * scale;
-      double fitH = image.getHeight() * scale;
-      x += (w - fitW) / 2;
-      y += (h - fitH) / 2;
-      w = fitW;
-      h = fitH;
+    SvgPlacement placement = SvgPlacement.of(element.getAttribute("preserveAspectRatio"), image.getWidth(), image.getHeight(), w, h);
+    Matrix matrix =
+        SvgGeometry.matrix(placement.width(), 0, 0, -placement.height(), x + placement.x(), y + placement.y() + placement.height());
+    if (!SvgGeometry.isUsable(matrix)) {
+      return;
     }
-    Matrix matrix = SvgGeometry.matrix(w, 0, 0, -h, x, y + h);
-    if (SvgGeometry.isUsable(matrix)) {
-      out.drawImage(image, matrix);
+    if (placement.width() > w || placement.height() > h) {
+      // slice は枠を覆う大きさにするので、はみ出した分を切る。
+      out.addRect((float) x, (float) y, (float) w, (float) h);
+      out.clip();
     }
+    out.drawImage(image, matrix);
   }
 
   /** base64 の画像を読む。読めないときは null。 */

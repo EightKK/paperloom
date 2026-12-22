@@ -22,7 +22,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * ブラウザの print-check と同じ帳票定義と印字データ（リポジトリ最上位の test/print-pages）を Java で描き、ページ数と、
+ * ブラウザの print-check と同じ帳票定義と印字データ（リポジトリ最上位の test/rendering/print-pages）を Java で描き、ページ数と、
  * ページごとの印（ROW001〜ROW120）の数が Chrome で印刷したときと同じになることを確かめる。
  * 印はすべて1回だけ、ページの描ける領域の中に描く（描ける領域の外に描いて切れた印は、数えずに失敗にする）。
  */
@@ -71,6 +71,6 @@ class PrintPagesTest {
   }
 
   private static Path directory() {
-    return TestPaths.root().resolve("test/print-pages");
+    return TestPaths.root().resolve("test/rendering/print-pages");
   }
 }

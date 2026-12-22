@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { canonicalJson, createPrintRecord } from '../src/index.js';
 
 describe('createPrintRecord', () => {
@@ -26,5 +26,14 @@ describe('createPrintRecord', () => {
 
   it('canonicalJson はキーを並べ替え、配列の順序は保つ', () => {
     expect(canonicalJson({ b: [2, 1], a: { d: 1, c: 2 } })).toBe('{"a":{"c":2,"d":1},"b":[2,1]}');
+  });
+
+  it('ハッシュを計算できない環境（https でも localhost でもない画面）では、理由の分かる例外にする', async () => {
+    vi.stubGlobal('crypto', {});
+    try {
+      await expect(createPrintRecord({ id: 'itemLabel', version: 1 }, [])).rejects.toThrow('https');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

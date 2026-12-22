@@ -1,5 +1,6 @@
 package dev.paperloom.pdf.svg;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -18,8 +19,12 @@ import java.util.List;
 import javax.imageio.ImageIO;
 import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.PDResources;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject;
+import org.apache.pdfbox.rendering.PDFRenderer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -152,6 +157,158 @@ class SvgRendererTest {
         List.of(0x80 / 255f * 0.5f),
         fillAlphas(form(svg("<rect width=\"5\" height=\"5\" fill=\"#ff000080\" fill-opacity=\"0.5\"/>"))));
     assertEquals(List.of(0.25f), fillAlphas(form(svg("<rect width=\"5\" height=\"5\" fill=\"rgb(0 0 0 / 25%)\"/>"))));
+  }
+
+  // ---- 切り抜き ----
+
+  /** 80×80 の赤い四角を clipPath で切り抜いた絵の、切り抜いた内側か（10 刻みの升目の中央の色で確かめる）。 */
+  private static boolean[] clipped(String clipPath, int... points) throws IOException {
+    BufferedImage image = image(clipPath + "<rect width=\"80\" height=\"80\" fill=\"red\" clip-path=\"url(#c)\"/>");
+    boolean[] inside = new boolean[points.length / 2];
+    for (int index = 0; index < inside.length; index++) {
+      inside[index] = (image.getRGB(points[2 * index], points[2 * index + 1]) & 0xFFFFFF) == 0xFF0000;
+    }
+    return inside;
+  }
+
+  @Test
+  void clipPath_の中の_use_をたどる() throws IOException {
+    String clip = "<defs><rect id=\"r\" width=\"20\" height=\"20\"/><clipPath id=\"c\"><use href=\"#r\" x=\"10\"/></clipPath></defs>";
+    assertArrayEquals(new boolean[] {false, true, false}, clipped(clip, 5, 5, 15, 15, 50, 50));
+  }
+
+  @Test
+  void clipPath_の規則と変換を使う() throws IOException {
+    String ring = "<path d=\"M0 0H80V80H0ZM20 20H60V60H20Z\"";
+    assertArrayEquals(new boolean[] {true, false}, clipped("<clipPath id=\"c\">" + ring + " clip-rule=\"evenodd\"/></clipPath>", 10, 10, 40, 40));
+    // ほかの図形とまとめても、穴は残る。
+    String two = "<clipPath id=\"c\">" + ring + " clip-rule=\"evenodd\"/><circle cx=\"40\" cy=\"40\" r=\"8\"/></clipPath>";
+    assertArrayEquals(new boolean[] {true, false, true}, clipped(two, 10, 10, 25, 25, 40, 40));
+    String moved = "<clipPath id=\"c\" transform=\"translate(30 30)\"><rect width=\"20\" height=\"20\"/></clipPath>";
+    assertArrayEquals(new boolean[] {false, true}, clipped(moved, 10, 10, 40, 40));
+    String box = "<clipPath id=\"c\" clipPathUnits=\"objectBoundingBox\"><rect width=\".5\" height=\"50%\"/></clipPath>";
+    assertArrayEquals(new boolean[] {true, true, false}, clipped(box, 10, 10, 35, 35, 45, 45));
+  }
+
+  @Test
+  void clipPath_の中の向きの違う図形の重なりに穴を空けない() throws IOException {
+    String clip = "<clipPath id=\"c\"><rect width=\"40\" height=\"40\"/><path d=\"M20 20V60H60V20Z\"/></clipPath>";
+    assertArrayEquals(new boolean[] {true, true, true, false}, clipped(clip, 10, 10, 30, 30, 50, 50, 70, 70));
+  }
+
+  @Test
+  void 図形のない_clipPath_は何も描かず参照先のない指定は切り抜かない() throws IOException {
+    assertArrayEquals(new boolean[] {false}, clipped("<clipPath id=\"c\"/>", 40, 40));
+    assertArrayEquals(new boolean[] {false}, clipped("<clipPath id=\"c\"><rect display=\"none\" width=\"80\" height=\"80\"/></clipPath>", 40, 40));
+    assertArrayEquals(new boolean[] {true}, clipped("", 40, 40));
+  }
+
+  // ---- 入れ子の svg・symbol・画像の枠 ----
+
+  /** 絵の点の色（赤・緑・青の 16 進）。 */
+  private static String color(BufferedImage image, int x, int y) {
+    return String.format("%06x", image.getRGB(x, y) & 0xFFFFFF);
+  }
+
+  @Test
+  void 入れ子の_svg_と_symbol_は縦横の比を保つ() throws IOException {
+    String circle = " viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\" fill=\"red\"/>";
+    BufferedImage nested = image("<svg x=\"10\" y=\"10\" width=\"60\" height=\"20\"" + circle + "</svg>");
+    assertEquals("ffffff ff0000 ffffff", color(nested, 15, 20) + " " + color(nested, 40, 20) + " " + color(nested, 65, 20));
+    BufferedImage symbol =
+        image("<symbol id=\"s\" preserveAspectRatio=\"xMaxYMid\"" + circle + "</symbol><use href=\"#s\" width=\"60\" height=\"20\"/>");
+    assertEquals("ffffff ff0000", color(symbol, 30, 10) + " " + color(symbol, 50, 10));
+    BufferedImage stretched = image("<svg width=\"60\" height=\"20\" preserveAspectRatio=\"none\"" + circle + "</svg>");
+    assertEquals("ff0000 ff0000", color(stretched, 5, 10) + " " + color(stretched, 55, 10));
+  }
+
+  @Test
+  void 入れ子の_svg_の枠からはみ出した中身を切る() throws IOException {
+    String body = "><rect width=\"90\" height=\"90\" fill=\"red\"/></svg>";
+    BufferedImage hidden = image("<svg x=\"10\" y=\"10\" width=\"30\" height=\"30\"" + body);
+    assertEquals("ff0000 ffffff", color(hidden, 20, 20) + " " + color(hidden, 50, 50));
+    BufferedImage visible = image("<svg x=\"10\" y=\"10\" width=\"30\" height=\"30\" overflow=\"visible\"" + body);
+    assertEquals("ff0000", color(visible, 50, 50));
+  }
+
+  @Test
+  void 埋め込みの画像を_preserveAspectRatio_に従って置く() throws IOException {
+    String image = "<image href=\"data:image/png;base64," + png(10, 10) + "\" x=\"10\" y=\"10\" width=\"60\" height=\"20\"";
+    BufferedImage left = image(image + " preserveAspectRatio=\"xMinYMid\"/>");
+    assertEquals("000000 ffffff", color(left, 15, 20) + " " + color(left, 40, 20));
+    BufferedImage slice = image(image + " preserveAspectRatio=\"xMidYMid slice\"/>");
+    assertEquals("000000 000000 ffffff", color(slice, 15, 20) + " " + color(slice, 65, 20) + " " + color(slice, 40, 40));
+  }
+
+  // ---- グラデーションの基準の囲み ----
+
+  @Test
+  void 曲線の図形の囲みに制御点を含めない() {
+    // 頂点は t = 0.5 で y = 0。制御点（y = -20）まで含めると、囲みに対する割合で決まる色の境がずれる。
+    assertArrayEquals(new double[] {0, 0, 80, 60}, SvgPath.bounds(SvgPath.parse("M0 60 C0 -20 80 -20 80 60Z")), 1e-9);
+    assertArrayEquals(new double[] {0, 0, 40, 10}, SvgPath.bounds(SvgPath.parse("M0 0 Q20 20 40 0")), 1e-9);
+    assertArrayEquals(new double[] {10, 30, 60, 30}, SvgPath.bounds(SvgPath.parse("M10 60 A30 30 0 0 1 70 60Z")), 0.01);
+  }
+
+  // ---- グラデーションの線 ----
+
+  @Test
+  void グラデーションの線は輪郭で切り抜いて塗る() throws IOException {
+    String gradient = "<defs><linearGradient id=\"g\"><stop stop-color=\"red\"/><stop offset=\"1\" stop-color=\"blue\"/></linearGradient></defs>";
+    String content = content(svg(gradient + "<path d=\"M10 10H50V50\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"4\"/>"));
+    assertTrue(content.contains("W\nn"), content);
+    assertTrue(content.contains(" sh"), content);
+    // 線の外側の角（太さの半分だけ外）を通る。
+    assertTrue(content.contains("52 8 "), content);
+  }
+
+  @Test
+  void 細かい破線のグラデーションの線は上限で止める() {
+    String gradient = "<defs><linearGradient id=\"g\"><stop stop-color=\"red\"/></linearGradient></defs>";
+    String line = "<path d=\"M0 0H1000000V9\" fill=\"none\" stroke=\"url(#g)\" stroke-dasharray=\"0.001\"/>";
+    assertTimeoutPreemptively(LIMIT, () -> assertThrows(IllegalArgumentException.class, () -> form(svg(gradient + line))));
+  }
+
+  // ---- CSS・switch・代わりの色 ----
+
+  @Test
+  void CSS_の規則は書いた順より詳細度を優先する() throws IOException {
+    String css = "<style>#a{fill:#010000} .b{fill:#ff0000} rect{fill:#0000ff}</style>";
+    assertTrue(content(svg(css + "<rect class=\"b\" width=\"5\" height=\"5\"/>")).contains("1 0 0 rg"));
+    assertTrue(content(svg(css + "<rect width=\"5\" height=\"5\"/>")).contains("0 0 1 rg"));
+    assertTrue(content(svg(css + "<rect id=\"a\" class=\"b\" width=\"5\" height=\"5\"/>")).contains("0.0039 0 0 rg"));
+    // 詳細度が同じなら、後に書いた規則を使う。
+    String same = "<style>.a{fill:red}</style><style>.b{fill:lime}</style><rect class=\"b a\" width=\"5\" height=\"5\"/>";
+    assertTrue(content(svg(same)).contains("0 1 0 rg"));
+  }
+
+  @Test
+  void グラデーションの色の区切りに_CSS_の規則を使う() throws IOException {
+    String svg =
+        "<style>.s{stop-color:red}</style><linearGradient id=\"g\"><stop class=\"s\"/></linearGradient>"
+            + "<rect width=\"80\" height=\"80\" fill=\"url(#g)\"/>";
+    assertEquals("ff0000", color(image(svg), 40, 40));
+  }
+
+  @Test
+  void switch_は条件に合う最初の候補だけを描く() throws IOException {
+    String choices =
+        "<switch><foreignObject width=\"9\" height=\"9\"/><rect systemLanguage=\"fr\" width=\"6\" height=\"6\"/>"
+            + "<rect systemLanguage=\"en, ja-JP\" width=\"5\" height=\"5\"/><rect width=\"7\" height=\"7\"/></switch>";
+    String content = content(svg(choices));
+    assertTrue(content.contains("5 5 l"), content);
+    assertFalse(content.contains("6 6 l") || content.contains("7 7 l"), content);
+    String extension = "<switch><g requiredExtensions=\"http://example.com/x\"><rect width=\"6\" height=\"6\"/></g><rect width=\"7\" height=\"7\"/></switch>";
+    assertFalse(content(svg(extension)).contains("6 6 l"));
+    assertTrue(content(svg(extension)).contains("7 7 l"));
+  }
+
+  @Test
+  void 参照先のない_url_は代わりの色で描く() throws IOException {
+    assertTrue(content(svg("<rect width=\"5\" height=\"5\" fill=\"url(#x) lime\"/>")).contains("0 1 0 rg"));
+    assertTrue(content(svg("<rect width=\"5\" height=\"5\" stroke=\"url(#x) lime\"/>")).contains("0 1 0 RG"));
+    assertFalse(content(svg("<rect width=\"5\" height=\"5\" fill=\"url(#x)\"/>")).contains("5 5 l"));
+    assertFalse(content(svg("<rect width=\"5\" height=\"5\" fill=\"url(#x) none\"/>")).contains("5 5 l"));
   }
 
   // ---- 書き方の誤りで止めない ----
@@ -326,6 +483,17 @@ class SvgRendererTest {
     assertTimeoutPreemptively(LIMIT, () -> assertTrue(content(svg).contains("5 5 l")));
   }
 
+  @Test
+  void 数字やかっこの多い指定も時間をかけずに読む() {
+    // 正規表現の後戻りで、長さの2乗の時間（1万6千字で 3〜13 秒）がかかっていた。
+    String weight = svg("<g font-weight=\"" + "1".repeat(200_000) + "x\"/><rect width=\"5\" height=\"5\"/>");
+    assertTimeoutPreemptively(LIMIT, () -> assertTrue(content(weight).contains("5 5 l")));
+    String transform = svg("<g transform=\"" + "scale(".repeat(100_000) + "\"/><rect width=\"5\" height=\"5\"/>");
+    assertTimeoutPreemptively(LIMIT, () -> assertTrue(content(transform).contains("5 5 l")));
+    String color = svg("<rect width=\"5\" height=\"5\" fill=\"rgb(" + "1".repeat(200_000) + "x,0,0)\"/>");
+    assertTimeoutPreemptively(LIMIT, () -> assertTrue(content(color).contains("5 5 l")));
+  }
+
   // ---- 道具 ----
 
   private static String svg(String body) {
@@ -337,6 +505,18 @@ class SvgRendererTest {
   private static PDFormXObject form(String svg) throws IOException {
     PDDocument document = new PDDocument();
     return SvgRenderer.parse(svg.getBytes(StandardCharsets.UTF_8), document, null).toForm();
+  }
+
+  /** SVG（viewBox は 100×100）を、1単位を1画素にして描いた絵。 */
+  private static BufferedImage image(String body) throws IOException {
+    try (PDDocument document = new PDDocument()) {
+      PDPage page = new PDPage(new PDRectangle(100, 100));
+      document.addPage(page);
+      try (PDPageContentStream content = new PDPageContentStream(document, page)) {
+        content.drawForm(SvgRenderer.parse(svg(body).getBytes(StandardCharsets.UTF_8), document, null).toForm());
+      }
+      return new PDFRenderer(document).renderImage(0);
+    }
   }
 
   private static String content(String svg) throws IOException {

@@ -14,7 +14,10 @@ import { selectionOf } from '../src/form-selection.js';
 vi.stubGlobal('document', { baseURI: 'http://localhost/' });
 
 const itemLabelV1 = JSON.parse(
-  readFileSync(new URL('../../forms/definitions/item-label-v1.json', import.meta.url), 'utf8'),
+  readFileSync(
+    new URL('../../../../samples/definitions/item-label-v1.json', import.meta.url),
+    'utf8',
+  ),
 ) as Record<string, unknown>;
 
 const catalog: Catalog = {

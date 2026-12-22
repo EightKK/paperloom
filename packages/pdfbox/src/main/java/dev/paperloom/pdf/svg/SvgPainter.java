@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.util.List;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState;
-import org.w3c.dom.Element;
+import org.apache.pdfbox.pdmodel.graphics.state.RenderingMode;
 
 /**
  * パスの命令の並び（{@link SvgPath.Segment}）を、PDF の塗り・線・切り抜きとして書く。
@@ -20,36 +20,34 @@ final class SvgPainter {
     this.budget = budget;
   }
 
-  /** 以降の塗りと線の不透明度（1 なら何もしない）。グラデーション（SvgGradients）と文字（SvgText）でも使う。 */
+  /** 以降の塗りと線の不透明度（1 なら何もしない）。グラデーション（SvgGradients）でも使う。 */
   static void alpha(double alpha, PDPageContentStream out) throws IOException {
-    if (alpha >= 1) {
+    alpha(alpha, alpha, out);
+  }
+
+  private static void alpha(double fill, double stroke, PDPageContentStream out) throws IOException {
+    if (fill >= 1 && stroke >= 1) {
       return;
     }
     PDExtendedGraphicsState state = new PDExtendedGraphicsState();
-    state.setNonStrokingAlphaConstant((float) alpha);
-    state.setStrokingAlphaConstant((float) alpha);
+    state.setNonStrokingAlphaConstant((float) fill);
+    state.setStrokingAlphaConstant((float) stroke);
     out.setGraphicsStateParameters(state);
   }
 
-  /** clipPath の中の図形で、以降の描画を切り抜く。描ける図形がなければ切り抜かない。 */
-  void clip(Element clipPath, SvgStyle style, PDPageContentStream out) throws IOException {
-    boolean any = false;
-    for (Element child : SvgElements.elements(clipPath)) {
-      List<SvgPath.Segment> segments =
-          switch (SvgElements.tag(child)) {
-            case "path" -> SvgPath.parse(child.getAttribute("d"));
-            case "rect" -> SvgShapes.rect(child, style);
-            case "circle" -> SvgShapes.ellipse(child, true, style);
-            case "ellipse" -> SvgShapes.ellipse(child, false, style);
-            case "polygon" -> SvgShapes.poly(child, true);
-            default -> List.of();
-          };
-      if (child.hasAttribute("transform")) {
-        segments = SvgPath.transformed(segments, SvgGeometry.transform(child.getAttribute("transform")));
-      }
-      any |= addPath(segments, out);
+  /** 以降の描画を領域で切り抜く。領域に図形がなければ false（何も見えないので、呼ぶ側は要素を描かない）。 */
+  boolean clip(SvgClip.Region region, PDPageContentStream out) throws IOException {
+    if (!addPath(region.segments(), out)) {
+      return false;
     }
-    if (any) {
+    clip(region.evenOdd(), out);
+    return true;
+  }
+
+  private static void clip(boolean evenOdd, PDPageContentStream out) throws IOException {
+    if (evenOdd) {
+      out.clipEvenOdd();
+    } else {
       out.clip();
     }
   }
@@ -62,24 +60,73 @@ final class SvgPainter {
     if (fillable && !style.fill.isNone()) {
       fill(segments, style, out);
     }
-    if (!style.stroke.isNone() && style.strokeWidth > 0 && style.stroke.color() != null) {
+    if (style.hasStroke()) {
       stroke(segments, style, out);
     }
   }
 
+  /**
+   * 文字を塗り、線を引く。グラデーションの塗りは、字形で切り抜いてからグラデーションを描く。グラデーションの線は、字形の
+   * 輪郭を持たないので最初の色で引く。
+   *
+   * @param box text 要素の文字全体の囲み [x, y, 幅, 高さ]（objectBoundingBox のグラデーションの基準）
+   * @param glyphs 文字を書く処理（beginText と endText の間で呼ぶ）
+   */
+  void text(SvgStyle style, double[] box, SvgText.GlyphWriter glyphs, PDPageContentStream out) throws IOException {
+    SvgColor stroke = style.hasStroke() ? solidColor(style.stroke) : null;
+    String gradient = gradientOf(style.fill);
+    if (gradient != null) {
+      out.saveGraphicsState();
+      showText(RenderingMode.NEITHER_CLIP, glyphs, out);
+      gradients.fill(gradient, box, style.opacity * style.fillOpacity, out);
+      out.restoreGraphicsState();
+    }
+    SvgColor fill = gradient == null ? solidColor(style.fill) : null;
+    if (fill == null && stroke == null) {
+      return;
+    }
+    out.saveGraphicsState();
+    alpha(
+        fill == null ? 1 : style.opacity * style.fillOpacity * fill.alpha(),
+        stroke == null ? 1 : style.opacity * style.strokeOpacity * stroke.alpha(),
+        out);
+    if (fill != null) {
+      out.setNonStrokingColor(fill.red(), fill.green(), fill.blue());
+    }
+    if (stroke != null) {
+      strokeState(style, stroke, out);
+    }
+    showText(stroke == null ? RenderingMode.FILL : fill == null ? RenderingMode.STROKE : RenderingMode.FILL_STROKE, glyphs, out);
+    out.restoreGraphicsState();
+  }
+
+  private static void showText(RenderingMode mode, SvgText.GlyphWriter glyphs, PDPageContentStream out) throws IOException {
+    out.beginText();
+    if (mode != RenderingMode.FILL) {
+      out.setRenderingMode(mode);
+    }
+    glyphs.write(out);
+    out.endText();
+  }
+
+  /** グラデーションの id。色の指定や、参照先のグラデーションがないときは null。 */
+  private String gradientOf(SvgStyle.Paint paint) {
+    return paint.gradientId() != null && gradients.contains(paint.gradientId()) ? paint.gradientId() : null;
+  }
+
+  /** 1色で描くときの色。グラデーションなら最初の色。描かない指定なら null。 */
+  private SvgColor solidColor(SvgStyle.Paint paint) {
+    String gradient = gradientOf(paint);
+    return gradient == null ? paint.color() : gradients.firstColor(gradient);
+  }
+
   private void fill(List<SvgPath.Segment> segments, SvgStyle style, PDPageContentStream out) throws IOException {
     out.saveGraphicsState();
-    if (style.fill.gradientId() != null) {
-      if (addPath(segments, out)) {
-        if (style.evenOdd) {
-          out.clipEvenOdd();
-        } else {
-          out.clip();
-        }
-        gradients.fill(style.fill.gradientId(), SvgPath.bounds(segments), style.opacity * style.fillOpacity, out);
-      }
-    } else {
-      SvgColor color = style.fill.color();
+    String gradient = gradientOf(style.fill);
+    SvgColor color = style.fill.color();
+    if (gradient != null) {
+      gradient(gradient, segments, style.evenOdd, SvgPath.bounds(segments), style.opacity * style.fillOpacity, out);
+    } else if (color != null) {
       alpha(style.opacity * style.fillOpacity * color.alpha(), out);
       out.setNonStrokingColor(color.red(), color.green(), color.blue());
       if (addPath(segments, out)) {
@@ -95,24 +142,43 @@ final class SvgPainter {
 
   private void stroke(List<SvgPath.Segment> segments, SvgStyle style, PDPageContentStream out) throws IOException {
     out.saveGraphicsState();
+    String gradient = gradientOf(style.stroke);
     SvgColor color = style.stroke.color();
-    alpha(style.opacity * style.strokeOpacity * color.alpha(), out);
+    if (gradient != null) {
+      List<SvgPath.Segment> outline = SvgOutline.ofStroke(segments, style, budget);
+      gradient(gradient, outline, false, SvgPath.bounds(segments), style.opacity * style.strokeOpacity, out);
+    } else if (color != null) {
+      alpha(style.opacity * style.strokeOpacity * color.alpha(), out);
+      strokeState(style, color, out);
+      if (addPath(segments, out)) {
+        out.stroke();
+      }
+    }
+    out.restoreGraphicsState();
+  }
+
+  /** 図形で切り抜いて、グラデーションで塗る。box はグラデーションの基準の囲み。 */
+  private void gradient(
+      String id, List<SvgPath.Segment> segments, boolean evenOdd, double[] box, double alpha, PDPageContentStream out)
+      throws IOException {
+    if (!addPath(segments, out)) {
+      return;
+    }
+    clip(evenOdd, out);
+    gradients.fill(id, box, alpha, out);
+  }
+
+  /** 線の色・太さ・端・角・破線。 */
+  private static void strokeState(SvgStyle style, SvgColor color, PDPageContentStream out) throws IOException {
     out.setStrokingColor(color.red(), color.green(), color.blue());
     out.setLineWidth((float) style.strokeWidth);
     out.setLineCapStyle(style.lineCap);
     out.setLineJoinStyle(style.lineJoin);
     out.setMiterLimit((float) style.miterLimit);
-    if (style.dashArray.length > 0) {
-      float[] dash = new float[style.dashArray.length % 2 == 0 ? style.dashArray.length : style.dashArray.length * 2];
-      for (int index = 0; index < dash.length; index++) {
-        dash[index] = (float) style.dashArray[index % style.dashArray.length];
-      }
+    float[] dash = style.dashPattern();
+    if (dash.length > 0) {
       out.setLineDashPattern(dash, (float) style.dashOffset);
     }
-    if (addPath(segments, out)) {
-      out.stroke();
-    }
-    out.restoreGraphicsState();
   }
 
   /**

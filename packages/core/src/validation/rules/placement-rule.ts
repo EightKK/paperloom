@@ -2,7 +2,13 @@ import type { Component, ComponentType } from '../../definition/components.js';
 import { createError, type Issue } from '../issue.js';
 import type { ComponentVisit, Placement } from '../../definition/walk-components.js';
 import type { DefinitionRule } from './definition-rule.js';
-import { checkPosition, checkSize, checkWeight, isVertical } from './placement-size-checks.js';
+import {
+  checkBodyPlacement,
+  checkPosition,
+  checkSize,
+  checkWeight,
+  isVertical,
+} from './placement-size-checks.js';
 
 /**
  * 部品を置ける場所と、置き場所ごとに必須の項目を確かめる。
@@ -38,7 +44,7 @@ export const placementRule: DefinitionRule = (_definition, visits) =>
 function checkPlacement(visit: ComponentVisit): Issue[] {
   const { component, placement, path } = visit;
   if (placement === 'page') {
-    return [];
+    return checkBodyPlacement(component, path);
   }
   if (!ALLOWED_PLACEMENTS[component.type].includes(placement)) {
     const allowed = ALLOWED_PLACEMENTS[component.type]

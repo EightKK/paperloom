@@ -1,5 +1,6 @@
 package dev.paperloom.print;
 
+import dev.paperloom.print.ipp.PrinterText;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Locale;
@@ -132,11 +133,7 @@ public record PrinterAddress(PrintProtocol protocol, String host, int port, Stri
     if (at >= authorityStart) {
       text = text.substring(0, authorityStart) + HIDDEN_USER_INFO + text.substring(at);
     }
-    String cleaned = text.codePoints()
-        .limit(MAX_SHOWN_URI_LENGTH)
-        .map(codePoint -> Character.isISOControl(codePoint) ? ' ' : codePoint)
-        .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
-        .toString();
+    String cleaned = PrinterText.replaceControls(text, MAX_SHOWN_URI_LENGTH);
     return text.codePointCount(0, text.length()) > MAX_SHOWN_URI_LENGTH ? cleaned + "…" : cleaned;
   }
 

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { findFittingSize } from '../src/index.js';
 
@@ -38,5 +39,28 @@ describe('findFittingSize', () => {
       sizePt: 5,
       fits: false,
     });
+  });
+});
+
+/** 入力と期待値は test/parity/fitting-size.json で、Java のテスト（TextFitterTest）も同じファイルを読む。 */
+interface FittingSizeParity {
+  readonly cases: readonly {
+    name: string;
+    maxPt: number;
+    minPt: number;
+    limitPt: number;
+    sizePt: number;
+    fits: boolean;
+  }[];
+}
+
+const parity = JSON.parse(
+  readFileSync(new URL('../../../test/parity/fitting-size.json', import.meta.url), 'utf8'),
+) as FittingSizeParity;
+
+describe('縮小の探索（Java と同じ結果）', () => {
+  it.each(parity.cases)('$name', ({ maxPt, minPt, limitPt, sizePt, fits }) => {
+    const result = findFittingSize({ maxPt, minPt, stepPt: 0.25, fits: (pt) => pt <= limitPt });
+    expect(result).toEqual({ sizePt, fits });
   });
 });

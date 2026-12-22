@@ -22,7 +22,7 @@
 
 帳票定義の形式（formatVersion 1）を Java で描くライブラリ（`packages/pdfbox`、Apache PDFBox を使う）を、同じリポジトリに置く。
 
-- 帳票定義と印字データは、画面と同じファイルを使う。作例では、帳票の置き場（`examples/business-app/forms`）を画面とサーバが共有する。
+- 帳票定義と印字データは、画面と同じファイルを使う。作例では、帳票の置き場（`samples`）を画面とサーバが共有する。
 - 部品の並べ方・文字の折り返し・表の改ページは、ブラウザ（CSS）と同じ規則で実装する（長さの丸め方、表の罫線の扱いまで合わせる）。
 - 検証は、core から生成した JSON Schema の写しと、配置・参照の規則の Java の実装で行い、検証結果のコードは core と同じにする。
 
@@ -35,7 +35,7 @@
 
 - 描画が2つになるので、結果がずれるおそれがある。次の3つで防ぐ。
   - `npm run compare-renderers`：作例の一覧のすべての帳票を、ブラウザと Java の両方で PDF にし、ページ数と見た目（画素の違いの割合）を突き合わせる
-  - `test/pdfbox-schema.test.ts`：Java の JSON Schema の写しが、core から生成したものと同じであることを確かめる
+  - `test/consistency/pdfbox-schema.test.ts`：Java の JSON Schema の写しが、core から生成したものと同じであることを確かめる
   - 作例の帳票定義と印字データは1か所だけに置き、Java の確認（`LibraryCheck`・`SampleRenderer`）も同じファイルを使う
 - 帳票定義の形式を変えるときは、core・vue・pdfbox の3つを同じ変更の中で直す（[開発標準](../development-standards.md) 2章）。
 - 画面の診断（文字のはみ出しなど）はブラウザで行う。Java は形式の検証と、描けなかった部品の診断（[ADR 0006](0006-java-render-diagnostics.md)）を行う。

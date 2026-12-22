@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { readFormDataFile } from '../src/cli/read-json.js';
+import { validateCatalogFiles } from '../src/cli/validate-catalog-files.js';
 import { writeOutputFile } from '../src/cli/write-output.js';
 
 /**
@@ -52,8 +53,41 @@ describe('readFormDataFile（sample-data の基の印字データ）', () => {
     ['空の配列', '[]'],
     ['null', 'null'],
     ['JSON でない', '{ values'],
+    ['項目名の書き誤り', '{ "valeus": { "code": "X" } }'],
+    ['values が文字列', '{ "values": "abc" }'],
+    ['一覧の行が null', '{ "lists": { "lines": [null] } }'],
   ])('印字データの形でない（%s）ときは、理由を返す', async (_, text) => {
     const result = await readFormDataFile(write('bad.json', text));
     expect(result.ok).toBe(false);
+  });
+
+  it('形の誤りは、場所と一緒に知らせる', async () => {
+    const result = await readFormDataFile(write('bad.json', '[{ "lists": { "lines": [null] } }]'));
+    expect(result.ok ? '' : result.message).toContain('/0/lists/lines/0');
+  });
+});
+
+describe('validateCatalogFiles', () => {
+  it('どの版の定義にもエラーがあるときは、印字データを検証していないことを知らせる', async () => {
+    const catalog = {
+      forms: [
+        {
+          id: 'label',
+          title: 'ラベル',
+          publishedVersion: 1,
+          versions: [{ version: 1, file: 'broken.json' }],
+          datasets: [{ id: 'basic', name: '基本', file: 'basic.json' }],
+        },
+      ],
+    };
+    const file = join(directory, 'catalog.json');
+    writeFileSync(file, JSON.stringify(catalog));
+    writeFileSync(join(directory, 'broken.json'), '{}');
+    writeFileSync(join(directory, 'basic.json'), '{ "values": {} }');
+    const report = (await validateCatalogFiles(file)).find((item) =>
+      item.file.endsWith('basic.json'),
+    );
+    expect(report?.issues).toEqual([]);
+    expect(report?.skipped).toContain('検証していません');
   });
 });

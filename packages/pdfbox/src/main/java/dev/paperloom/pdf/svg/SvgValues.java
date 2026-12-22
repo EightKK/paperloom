@@ -3,7 +3,6 @@ package dev.paperloom.pdf.svg;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 /**
  * 塗りと線・文字の指定の値を読む（CSS の宣言、url(#id)、太さ・文字の大きさ・破線・不透明度）。読めない値は、CSS と
@@ -11,11 +10,11 @@ import java.util.regex.Pattern;
  */
 final class SvgValues {
 
+  /** 小文字の x の高さ。書体の値は使わず、CSS で書体の値がないときに使う 0.5em にする。 */
+  private static final double EX_PER_EM = 0.5;
   private static final double BOLD_WEIGHT = 600;
   private static final double MIN_WEIGHT = 1;
   private static final double MAX_WEIGHT = 1000;
-  private static final Pattern PLAIN_NUMBER =
-      Pattern.compile("[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?");
 
   private SvgValues() {}
 
@@ -47,6 +46,12 @@ final class SvgValues {
     return inner.startsWith("#") ? inner.substring(1) : null;
   }
 
+  /** url(#id) の後に書いた、参照先がないときの代わりの指定。なければ空。 */
+  static String urlFallback(String text) {
+    int close = text.indexOf(')');
+    return close < 0 ? "" : text.substring(close + 1);
+  }
+
   /** 角のとがりの上限。1 より小さい値は SVG では誤りなので無視する。 */
   static double miterLimit(String text, double parent) {
     double value = SvgGeometry.length(text, parent);
@@ -56,6 +61,17 @@ final class SvgValues {
   /** 0 以上の値。負の値は読めない値として fallback。 */
   static double nonNegative(double value, double fallback) {
     return value >= 0 ? value : fallback;
+  }
+
+  /** 長さ。em と ex は文字の大きさ（fontSize）に対する割合にする。読めない値は fallback。 */
+  static double fontRelativeLength(String text, double fontSize, double fallback, double percentBase) {
+    String lower = text.trim().toLowerCase(Locale.ROOT);
+    double ratio = lower.endsWith("em") ? 1 : lower.endsWith("ex") ? EX_PER_EM : 0;
+    if (ratio == 0) {
+      return SvgGeometry.length(lower, fallback, percentBase);
+    }
+    double value = SvgGeometry.length(lower.substring(0, lower.length() - 2), Double.NaN) * ratio * fontSize;
+    return SvgGeometry.isUsable(value) ? value : fallback;
   }
 
   /** 文字の大きさ。百分率と em は親の大きさに対する割合。0 以下や読めない値は無視する。 */
@@ -80,7 +96,7 @@ final class SvgValues {
         return false;
       }
       default -> {
-        if (!PLAIN_NUMBER.matcher(text).matches()) {
+        if (!SvgGeometry.NUMBER.matcher(text).matches()) {
           return parent;
         }
         double weight = Double.parseDouble(text);

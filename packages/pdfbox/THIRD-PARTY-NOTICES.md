@@ -2,11 +2,11 @@
 
 このライブラリの一部は、次のソフトウェアの手順や表を Java に移植したものです。それぞれのライセンスの条件に従い、著作権の表示と許諾の文をここに残します。
 
-| 移植した部分                                                                                        | もとのソフトウェア                          | ライセンス   |
-| --------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------ |
-| `dev.paperloom.pdf.image` の WebP の復号（`WebpDecoder`・`Vp8Decoder`・`Vp8lDecoder`・`Vp8Tables`） | Go の golang.org/x/image（webp・vp8・vp8l） | BSD 3-Clause |
-| `dev.paperloom.pdf.image.YuvConverter` の色差の拡大と色の変換の式                                   | libwebp                                     | BSD 3-Clause |
-| `dev.paperloom.pdf.barcode` の PDF417 の符号化と表（`Pdf417`・`Pdf417Clusters`）                    | Barcode Writer in Pure PostScript（BWIPP）  | MIT          |
+| 移植した部分                                                                                                                                                              | もとのソフトウェア                          | ライセンス   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------ |
+| `dev.paperloom.pdf.image` の WebP の復号（`WebpDecoder`・`Vp8Decoder`・`Vp8lDecoder`・`Vp8Tables`）                                                                       | Go の golang.org/x/image（webp・vp8・vp8l） | BSD 3-Clause |
+| `dev.paperloom.pdf.image.YuvConverter` の色差の拡大と色の変換の式                                                                                                         | libwebp                                     | BSD 3-Clause |
+| `dev.paperloom.pdf.barcode` の PDF417 の符号化と表（`Pdf417`・`Pdf417Clusters`）と、DataMatrix の符号化と表（`DataMatrixEncoder`）、QR コードのモードの分け方（`QrCode`） | Barcode Writer in Pure PostScript（BWIPP）  | MIT          |
 
 ## golang.org/x/image
 

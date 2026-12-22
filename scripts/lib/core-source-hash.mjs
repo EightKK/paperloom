@@ -25,7 +25,7 @@ export async function coreSourceHash(root = ROOT) {
     hash.update(`packages/core/src/${file}`);
     hash.update((await readFile(join(coreSource, file), 'utf8')).replaceAll('\r\n', '\n'));
   }
-  // 検証スクリプト（scripts/build-skill-validator.mjs）は、core が使うライブラリ（zod・bwip-js）も1つのファイルに
+  // 検証スクリプト（scripts/generate/skill-validator.mjs）は、core が使うライブラリ（zod・bwip-js）も1つのファイルに
   // まとめる。版が変わると検証の結果も変わりうるので、core の依存ライブラリの版をすべて含める。
   // 依存を足したときもここを直さずに済むよう、core の package.json から名前を読む。
   const corePackage = JSON.parse(await readFile(join(root, 'packages/core/package.json'), 'utf8'));

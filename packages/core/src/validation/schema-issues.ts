@@ -30,7 +30,36 @@ export function parseWithSchema<T>(
   if (result.success) {
     return { ok: true, value: result.data };
   }
-  return { ok: false, issues: result.error.issues.flatMap((issue) => toIssues(issue, code, [])) };
+  return {
+    ok: false,
+    issues: onePerValue(result.error.issues).flatMap((issue) => toIssues(issue, code, [])),
+  };
+}
+
+/** 1つの値の型・範囲・長さ・書き方についての問題の種類。 */
+const VALUE_ISSUES: readonly ZodIssue['code'][] = [
+  'invalid_type',
+  'too_small',
+  'too_big',
+  'invalid_format',
+  'not_multiple_of',
+];
+
+/**
+ * 1つの値が2つの制約に合わない（0 より大きい・10 以上の両方など）とき、問題を1件にする。Java の検証と件数をそろえ、
+ * 1か所の書き誤りを何度も知らせないため。型の誤りがあればそれを残し、なければ後の（値の種類ごとに加えた、
+ * より狭い）制約のものを残す。
+ */
+function onePerValue(issues: readonly ZodIssue[]): ZodIssue[] {
+  const kept = new Map<string, ZodIssue>();
+  for (const issue of issues) {
+    if (!VALUE_ISSUES.includes(issue.code)) continue;
+    const pointer = toJsonPointer(issue.path);
+    if (kept.get(pointer)?.code !== 'invalid_type') kept.set(pointer, issue);
+  }
+  return issues.filter(
+    (issue) => !VALUE_ISSUES.includes(issue.code) || kept.get(toJsonPointer(issue.path)) === issue,
+  );
 }
 
 function toIssues(issue: ZodIssue, code: IssueCode, basePath: readonly PropertyKey[]): Issue[] {
@@ -48,11 +77,12 @@ function toIssues(issue: ZodIssue, code: IssueCode, basePath: readonly PropertyK
  * 残る形がなければ使える型を、決まった値（literal）だけなら使える値を、1件で知らせる。
  */
 function unionIssues(
-  branches: readonly (readonly ZodIssue[])[],
+  errorsOfBranches: readonly (readonly ZodIssue[])[],
   input: unknown,
   code: IssueCode,
   path: readonly PropertyKey[],
 ): Issue[] {
+  const branches = errorsOfBranches.map(onePerValue);
   const candidates = branches.filter((errors) => !isRootIssue(errors, 'invalid_type'));
   if (candidates.length === 0) {
     return [createError(code, toJsonPointer(path), describeTypeMismatch(branches, input))];

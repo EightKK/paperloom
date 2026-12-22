@@ -15,7 +15,7 @@ export interface Selection {
 
 /**
  * カタログを通さずに、ファイルを直接指定して開くときの指定（?definition=&data=&assets=）。
- * 描画確認のコマンド（scripts/render-check.mjs）が使う。同じオリジンのファイルだけを開く。
+ * 描画確認のコマンド（scripts/check/render-check.mjs）が使う。同じオリジンのファイルだけを開く。
  */
 export interface DirectFiles {
   readonly definition: URL;

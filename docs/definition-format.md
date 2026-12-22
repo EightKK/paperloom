@@ -4,7 +4,7 @@
 
 - 項目の一覧と説明：[definition-reference.md](definition-reference.md)（スキーマから生成）
 - エディタの補完用：[../schema/form-definition.schema.json](../schema/form-definition.schema.json)
-- 実例：[../examples/business-app/forms/definitions](../examples/business-app/forms/definitions)
+- 実例：[../samples/definitions](../samples/definitions)
 
 ## 1. 全体の形
 
@@ -132,6 +132,8 @@
 | `box` の中   | `xMm`・`yMm`（box の左上から）と `widthMm`・`heightMm` で決める         |
 | `stack` の中 | 上から順に並ぶ。`flow` の帳票の body もこれと同じ                       |
 | `row` の中   | 左から順に並ぶ。幅は `widthMm`（固定）か `weight`（残りを比率で分ける） |
+
+`flow` 以外の帳票の `body` は、描ける領域（用紙の余白の内側。`labelSheet` ではラベル1枚）いっぱいに描きます。`body` に `xMm`・`yMm`・`weight` を書いても使われないので、検証が警告（`layout.position_not_allowed`・`layout.weight_outside_row`）で知らせます。`widthMm`・`heightMm` は、中の部品がはみ出さないかの検証にだけ使います。
 
 | 部品         | 役割                                                    | box | stack                | row                  |
 | ------------ | ------------------------------------------------------- | --- | -------------------- | -------------------- |
@@ -324,6 +326,7 @@
 | `rounded`          | 0.353 | 0.165 | 0.221    | 0.171    |
 
 - プロポーショナル書体は、数字と英字が等幅の書体より広くなります。ゴシックから変えるときは、枠に余裕があるかを描画で確かめます。
+- `fi`・`ffi` などの英字の並びは、合字（1字につないだ字形）にせず、1文字ずつ描きます。PDF の文字を検索・コピーできるようにし、ブラウザと Java で文字の幅を同じにするためです。
 
 書体にない文字は、ブラウザでは端末にある別の書体で描かれ、Java の PDF では、アプリが `FontLibrary.withFallback` で足した代わりのフォントと、読み込んだ他の書体（同じ系統の書体が先）から字形を探して描かれます。どの書体にもなければ、ブラウザでは □ などになり、Java では描かずに幅だけ空けます。どちらも見た目が変わるので、印字データの検証が `data.unsupported_character` で知らせます。書体ごとの字形のある文字の表は、同梱の TTF から `npm run font-coverage` で作ります。
 
@@ -502,6 +505,7 @@
 
 - `showText` は1次元のバーコードの下に値を添えます。2次元・`pdf417`・`japanpost` には付きません。
 - `code128` は ASCII の文字だけを受け付けます（ブラウザも Java も、ほかの文字は `render.barcode_invalid`・`data.barcode_invalid`）。
+- `code128`・`code39`・`codabar`・`gs1-128` の値は 500 文字までです（`gs1-128` は AI 1つごとに3文字を加えて数えます）。
 - 2次元のバーコードは縦横の比を保つので、`widthMm` と `heightMm` を同じにします。1次元は枠いっぱいに引き伸ばします。
 - `moduleMm`（1モジュールの幅、mm）を書くと、引き伸ばさずにモジュールの幅をその長さにして、枠の中央に描きます。ラベルプリンタでは、ドットの整数倍（203dpi は 0.125mm、305dpi は 0.0833mm の倍数）にすると読み取りやすくなります（[プリンタの確認](printer-check.md)）。
   - 1次元バーコードと `pdf417` は幅だけを決め、高さは枠に合わせます。2次元バーコードは縦横ともモジュールの数×`moduleMm` です。
@@ -626,7 +630,7 @@
 
 ## 5. 書くときの手順（AI向け）
 
-1. 似た帳票の定義を [実例](../examples/business-app/forms/definitions) から探し、複製して始める。
+1. 似た帳票の定義を [実例](../samples/definitions) から探し、複製して始める。
 2. `inputs` に使う項目をすべて書く。
 3. `pagination` を2章の選び方で決める。
 4. 部品を置く。`box` の中では、すべての部品が box の大きさの中に収まるようにする。
@@ -634,7 +638,7 @@
 6. `npm run render-check -- <定義.json> <データ.json>` で描画し、出力されたページの画像で見た目を確かめる。`render.*` の診断が出ないようにする。
 7. `npm run sample-data -- <定義.json> <データ.json> --out <試験.json>` で、いちばん長い・大きい・多い印字データを作り、`render-check` で描いて、はみ出しや改ページを確かめる。
 8. 印刷するプリンタが決まっていれば、`npm run validate -- <定義.json> --lint --dpi <解像度>`（白黒なら `--monochrome`）で点検する。
-9. 作例の一覧（`examples/business-app/forms/catalog.json`）に加えた帳票は、`npm run compare-renderers -- --only <帳票の id>` で Java の結果とも突き合わせる。
+9. 作例の一覧（`samples/catalog.json`）に加えた帳票は、`npm run compare-renderers -- --only <帳票の id>` で Java の結果とも突き合わせる。
 
 AI に作業させるときは、[帳票定義を書くための SKILL](../.claude/skills/paperloom-form-authoring/SKILL.md) を使います。この文書の内容を英語で短くまとめ、手順・寸法の目安・テンプレートを加えたものです。
 

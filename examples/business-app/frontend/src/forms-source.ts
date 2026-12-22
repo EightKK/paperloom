@@ -15,7 +15,7 @@ import type { Selection } from './form-selection.js';
 
 /**
  * 帳票の置き場（/forms/）から、帳票の一覧・帳票定義・見本の印字データを読み込む。
- * 帳票の置き場は examples/business-app/forms の1か所で、サーバ（Spring Boot）も同じファイルで PDF を作る。
+ * 帳票の置き場は samples の1か所で、サーバ（Spring Boot）も同じファイルで PDF を作る。
  * 実際の業務では、置き場を S3 などにして、デプロイなしで帳票定義を差し替える。
  * どの帳票・版・データを読むか（URL の指定の読み取り）は form-selection.ts で決める。
  */

@@ -21,7 +21,7 @@ import { join } from 'node:path';
  * @param {readonly string[]} only 比べる帳票の id（--only）。空ならすべて
  * @returns {CompareCase[]} 比べる組
  * @throws {Error} only に比べられない帳票（ない id・データのない帳票）があるとき、または比べる組が1つもないとき
- * @example listCompareCases(catalog, 'examples/business-app/forms', ['itemLabel'])
+ * @example listCompareCases(catalog, 'samples', ['itemLabel'])
  */
 export function listCompareCases(catalog, formsDirectory, only) {
   const comparable = catalog.forms.filter((form) => (form.datasets ?? []).length > 0);

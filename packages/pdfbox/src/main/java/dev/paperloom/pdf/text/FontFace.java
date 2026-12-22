@@ -41,6 +41,9 @@ public final class FontFace {
     try {
       // 表は必要になったときに読まれるので、大きな日本語フォントでも解析は軽い。
       this.font = new TTFParser().parse(new RandomAccessReadBuffer(data));
+      // PDFBox は書くときに fi・ffi などを合字の1字に置き換える。合字は PDF から文字を抽出（検索・コピー）できず、
+      // 1文字ずつ測った幅とも合わない（右揃えの位置がずれる）ので使わない。縦書きの字形（vert）はこの指定と別に働く。
+      font.setEnableGsub(false);
       if (vertical) {
         // vrt2 は英字を回した字形にも置き換えるので使わない（英字は描くときに回す）。
         font.enableGsubFeature("vert");

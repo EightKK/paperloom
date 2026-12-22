@@ -166,8 +166,30 @@ class PrintingApiTest {
   }
 
   @Test
+  void Sec_Fetch_Site_がなくても_Origin_がほかのサイトなら_403_で断り_何も送らない() throws InterruptedException {
+    // 平文の HTTP で社内のアドレス（localhost 以外）を開くと、ブラウザは Sec-Fetch-Site を付けず、Origin だけを付ける。
+    // null は、file: で開いたページや、出どころを隠したページ（sandbox の iframe など）から送られたとき。
+    for (String origin : new String[] {
+      "http://other.example", "http://192.168.1.10:9000", "http://192.168.1.11:8080", "https://192.168.1.10:8080", "null",
+    }) {
+      assertThat(mvc.post().uri("http://192.168.1.10:8080" + SAMPLE + "&printer=label").header("Origin", origin))
+          .as("Origin: " + origin).hasStatus(403);
+    }
+    assertNothingReceived();
+  }
+
+  @Test
+  void Sec_Fetch_Site_がなくても_Origin_が要求の宛先と同じなら受け付ける() {
+    // 2つ目は、開発用のサーバ（Vite）を LAN のアドレスで開いたとき。中継しても Host は 5173 番のまま届く。
+    for (String origin : new String[] {"http://192.168.1.10:8080", "http://192.168.1.10:5173", "http://intranet"}) {
+      assertThat(mvc.post().uri(origin + "/api/mes/reset").header("Origin", origin)).as("Origin: " + origin).hasStatusOk();
+    }
+  }
+
+  @Test
   void 読むだけの要求はほかのサイトからでも断らない() {
     assertThat(mvc.get().uri("/api/printers").header("Sec-Fetch-Site", "cross-site")).hasStatusOk();
+    assertThat(mvc.get().uri("/api/printers").header("Origin", "http://other.example")).hasStatusOk();
   }
 
   @Test
@@ -230,7 +252,6 @@ class PrintingApiTest {
 
   @Test
   void Raw_のプリンタに2部を求めると黙って1部にせず断る() throws InterruptedException {
-    assumeFonts();
     MvcTestResult result = mvc.post().uri(SAMPLE + "&printer=label&copies=2").exchange();
     // プリンタの都合（502）ではなく、この送り方では叶えられない要求なので 400。
     assertThat(result).hasStatus(400).bodyJson().extractingPath("$.reason").isEqualTo("UNSUPPORTED_OPTION");

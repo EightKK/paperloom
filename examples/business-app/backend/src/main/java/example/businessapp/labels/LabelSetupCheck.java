@@ -3,8 +3,8 @@ package example.businessapp.labels;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.validation.PaperloomValidator;
-import java.text.DecimalFormat;
-import java.time.format.DateTimeFormatter;
+import java.time.DateTimeException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -31,6 +31,10 @@ public final class LabelSetupCheck {
       return (error ? "エラー " : "警告 ") + where + ": " + message;
     }
   }
+
+  /** 書式を試すための見本の値。 */
+  private static final LocalDate SAMPLE_DATE = LocalDate.of(2026, 1, 2);
+  private static final Integer SAMPLE_NUMBER = 1;
 
   private LabelSetupCheck() {}
 
@@ -95,6 +99,7 @@ public final class LabelSetupCheck {
 
   private static void checkDerivedItems(DataItems items, List<Problem> problems) {
     String where = "derived-items.json";
+    items.derived().loadProblems().forEach(message -> problems.add(new Problem(true, where, message)));
     for (DerivedItems.DerivedItem item : items.derived().items().values()) {
       if (items.catalog().values().containsKey(item.key())) {
         problems.add(new Problem(true, where, item.key() + "：カタログの項目と同じ名前です"));
@@ -122,13 +127,14 @@ public final class LabelSetupCheck {
   private static void checkPattern(
       String where, String key, DerivedItems.Part part, DataType type, List<Problem> problems) {
     try {
+      // 書式の文字として正しくても、値に当てると失敗するもの（日付に時刻の HH など）があるので、見本の値で試す。
       switch (type) {
-        case DATE -> DateTimeFormatter.ofPattern(part.pattern());
-        case NUMBER -> new DecimalFormat(part.pattern());
+        case DATE -> DataItems.format(SAMPLE_DATE, part.pattern());
+        case NUMBER -> DataItems.format(SAMPLE_NUMBER, part.pattern());
         default -> problems.add(new Problem(true, where,
             key + "：{" + part.key() + ":" + part.pattern() + "} 文字列の項目には書式を付けられません"));
       }
-    } catch (IllegalArgumentException error) {
+    } catch (IllegalArgumentException | DateTimeException error) {
       problems.add(new Problem(true, where,
           key + "：{" + part.key() + ":" + part.pattern() + "} の書式が正しくありません（" + error.getMessage() + "）"));
     }
@@ -153,6 +159,7 @@ public final class LabelSetupCheck {
 
   private static void checkAssignments(LabelSetup setup, List<Problem> problems) {
     String where = "label-assignments.json";
+    setup.assignments().loadProblems().forEach(message -> problems.add(new Problem(true, where, message)));
     List<LabelAssignments.Assignment> rows = setup.assignments().rows();
     Set<String> used = new HashSet<>();
     for (LabelAssignments.Assignment row : rows) {

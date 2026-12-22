@@ -2,7 +2,7 @@
 //
 // 組は帳票の一覧（catalog.json）から作り（listCompareCases）、print-check は期待するページ数だけを持つ。
 // 組を手で書き写すと、帳票や試し刷りのデータを足したときに書き漏れ、確かめないまま成功と出るため。
-// 帳票の一覧のほかに、Java のテストと同じ帳票定義と印字データで確かめる組（test/print-pages）も描く。
+// 帳票の一覧のほかに、Java のテストと同じ帳票定義と印字データで確かめる組（test/rendering/print-pages）も描く。
 import { mountedFileUrl } from './static-server.mjs';
 
 /**
@@ -29,11 +29,11 @@ export function printCheckCases(catalogCases, expectedPages) {
 }
 
 /**
- * ブラウザと Java の両方で確かめる組（test/print-pages/cases.json）を、print-check が描く組にする。
+ * ブラウザと Java の両方で確かめる組（test/rendering/print-pages/cases.json）を、print-check が描く組にする。
  * 帳票定義と印字データは、サンプルアプリの配信でフォルダを割り当てた URL（prefix）から、直接開かせる。
  *
  * @param {{ cases: readonly { name: string, definition: string, data: string, pages: number }[] }} printPages 読み込んだ cases.json
- * @param {string} prefix test/print-pages を割り当てた URL の先頭部分（例：/print-pages/）
+ * @param {string} prefix test/rendering/print-pages を割り当てた URL の先頭部分（例：/print-pages/）
  * @returns {{ name: string, query: string, pages: number }[]} 描く組と、期待するページ数
  * @example printPagesCases({ cases: [{ name: 'a', definition: 'a.json', data: 'a-data.json', pages: 3 }] }, '/print-pages/')
  */

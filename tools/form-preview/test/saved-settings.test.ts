@@ -1,11 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick, type EffectScope } from 'vue';
-import {
-  parseSavedSelection,
-  restoreSelection,
-  selectedEntriesOf,
-  toggleSelection,
-} from '../src/form-selection.js';
+import { parseSavedSelection, selectedEntriesOf, toggleSelection } from '../src/form-selection.js';
 import type { DefinitionEntry } from '../src/forms/file-index.js';
 import { usePersistedRef } from '../src/use-persisted-ref.js';
 import { DEFAULT_ZOOM, parseSavedZoom, ZOOM_RANGE } from '../src/zoom.js';
@@ -46,23 +41,6 @@ describe('parseSavedSelection', () => {
     expect(parseSavedSelection(null)).toEqual([]);
     expect(parseSavedSelection('{')).toEqual([]);
     expect(parseSavedSelection('{"a":1}')).toEqual([]);
-  });
-});
-
-describe('restoreSelection', () => {
-  const known = ['a.json', 'b.json', 'c.json'];
-
-  it('何も選んでいなければ、保存しておいた帳票を選ぶ', () => {
-    expect(restoreSelection([], ['c.json', 'a.json'], known)).toEqual(['c.json', 'a.json']);
-  });
-
-  it('選んでいる帳票があれば、保存しておいた帳票より優先する', () => {
-    expect(restoreSelection(['b.json'], ['a.json'], known)).toEqual(['b.json']);
-  });
-
-  it('置き場にない帳票は外す', () => {
-    expect(restoreSelection(['b.json', 'gone.json'], [], known)).toEqual(['b.json']);
-    expect(restoreSelection([], ['gone.json'], known)).toEqual([]);
   });
 });
 

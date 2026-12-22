@@ -1,5 +1,9 @@
 package dev.paperloom.pdf.draw;
 
+import dev.paperloom.pdf.draw.canvas.Canvas;
+import dev.paperloom.pdf.draw.canvas.Rect;
+import dev.paperloom.pdf.draw.text.TextDrawer;
+import dev.paperloom.pdf.draw.text.TextPainter;
 import dev.paperloom.pdf.text.TextBlock;
 import dev.paperloom.pdf.text.TextStyle;
 import dev.paperloom.pdf.text.Units;
@@ -12,7 +16,7 @@ import dev.paperloom.pdf.validation.Issue;
  * <p>印を描くときは、必ず問題も知らせる（{@link DrawContext#report}）。vue の ErrorPlaceholder.vue が診断の属性を
  * 付けるのと同じく、知らせるのをここだけにして、部品ごとに知らせ忘れないようにする。
  */
-final class Placeholder {
+public final class Placeholder {
 
   private static final String COLOR = "#b00020";
   private static final String FILL = "#fde8e8";
@@ -27,7 +31,7 @@ final class Placeholder {
   private Placeholder() {}
 
   /** 問題を知らせ、問題の message を印に描く。 */
-  static void draw(Rect rect, Issue issue, DrawContext context) {
+  public static void draw(Rect rect, Issue issue, DrawContext context) {
     draw(rect, issue, issue.message(), context);
   }
 
@@ -36,7 +40,7 @@ final class Placeholder {
    *
    * @param label 印に描く文（ブラウザの代わりの表示と同じく、message より短いことがある）
    */
-  static void draw(Rect rect, Issue issue, String label, DrawContext context) {
+  public static void draw(Rect rect, Issue issue, String label, DrawContext context) {
     context.report(issue);
     Canvas canvas = context.canvas();
     canvas.fillRect(rect, FILL);

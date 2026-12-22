@@ -65,8 +65,10 @@ function applyFormat(value: string | number | boolean, format: ValueFormat | und
  * 数として読む文字列。前後の半角の空白・タブ・改行と、10進の表記（符号・小数点・指数）だけを認める。
  * Number() の 0x・0b や、Java の 12f・16進の浮動小数のように、実装ごとに読み方が違う表記を数にしないため
  * （Java の ScalarValues と同じ規則）。
+ * 整数部と小数部の桁は、間に必ず小数点を挟む形で書く。\d+\.?\d* のように続けて書くと、長い数字の列が合わないときに
+ * 分け方をすべて試し、桁の数の2乗の時間がかかる。
  */
-const DECIMAL_TEXT = /^[ \t\r\n]*[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?[ \t\r\n]*$/;
+const DECIMAL_TEXT = /^[ \t\r\n]*[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?[ \t\r\n]*$/;
 
 function toNumber(value: string | number | boolean): number {
   if (typeof value === 'number') return value;

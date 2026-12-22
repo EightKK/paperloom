@@ -358,7 +358,7 @@ class IppPrinterFailureTest {
   }
 
   @Test
-  void 応答の本文が届かなければ_接続と応答の待ち時間を足した時間で_TIMEOUT() {
+  void 応答の本文が届かなければ_応答の待ち時間で_TIMEOUT() {
     fake.respond(request -> FakeIppPrinter.Reply.stallAfterHeaders());
     IppPrinter slow = new IppPrinter(fake.address(), PrintSettings.builder()
         .connectTimeout(Duration.ofSeconds(1))

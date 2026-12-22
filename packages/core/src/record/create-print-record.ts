@@ -17,10 +17,13 @@ export interface PrintRecord {
 
 /**
  * 発行の記録を作る。保存先（データベースなど）への書き込みは利用側のアプリが行う。
+ * ハッシュの計算（Web Crypto）は、ブラウザでは https か localhost で開いた画面でしか使えない。それ以外で
+ * 開かれることがあるアプリでは、例外を受けて、記録なしで印刷を続けるかを決める。
  *
  * @example
  * const record = await createPrintRecord(definition, records);
  * await api.savePrintRecord(record);
+ * @throws Error ハッシュを計算できない環境で呼んだとき
  */
 export async function createPrintRecord(
   definition: Pick<FormDefinition, 'id' | 'version'>,
@@ -54,7 +57,14 @@ function compareCodePoints(a: string, b: string): number {
 }
 
 async function sha256Hex(text: string): Promise<string> {
+  // 使えない環境では subtle がない（型の上では必ずある）。そのまま呼ぶと、理由の分からない TypeError になる。
+  const subtle = (globalThis.crypto as Partial<typeof globalThis.crypto> | undefined)?.subtle;
+  if (subtle === undefined) {
+    throw new Error(
+      '発行の記録を作れません：印字データのハッシュは、https か localhost で開いた画面でだけ計算できます',
+    );
+  }
   const bytes = new TextEncoder().encode(text);
-  const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  const digest = await subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }

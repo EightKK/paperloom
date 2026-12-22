@@ -2,6 +2,7 @@
 import { PaperloomDocument } from '@paperloom/vue';
 import { computed, toRef, type PropType } from 'vue';
 import type { ServerStatus, ShipmentLabels } from '../api/types.js';
+import { previewZoomOf } from '../components/fit-mode.js';
 import IssueSummary from '../components/IssueSummary.vue';
 import { resolveFormAsset } from '../forms-source.js';
 import { useLabelSheet } from './use-label-sheet.js';
@@ -18,19 +19,13 @@ const props = defineProps({
   isLoading: { type: Boolean, default: false },
 });
 
-/** 小さいラベルは、画面で見やすいように拡大して表示する（印刷には影響しない）。 */
-const SMALL_PAPER_WIDTH_MM = 120;
-
 // 印刷できるのは、今の出荷のラベルが届き、表示している帳票の描画が終わり、エラーがないとき（use-label-sheet.ts）。
 const sheet = useLabelSheet(
   toRef(props, 'labels'),
   computed(() => !props.isLoading),
 );
 const { groupIndex, group, prepared, issues, onRendered, canPrint, printError } = sheet;
-const zoom = computed(() => {
-  const width = prepared.value?.definition?.paper.widthMm ?? Infinity;
-  return width < SMALL_PAPER_WIDTH_MM ? 2 : 1;
-});
+const zoom = computed(() => previewZoomOf(prepared.value?.definition?.paper.widthMm));
 const reads = computed(() =>
   Object.entries(props.labels.reads)
     .map(([kind, count]) => `${kind} ${count}`)

@@ -8,16 +8,25 @@ import example.businessapp.web.CrossSiteRequestGuard.CrossSiteRequestException;
 import java.util.NoSuchElementException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /** API の誤りを、画面に出せる文（detail）を持つ RFC 9457 の形で返す。 */
 @RestControllerAdvice
-public class ApiErrors {
+public class ApiErrors extends ResponseEntityExceptionHandler {
 
   private static final Logger LOG = LoggerFactory.getLogger(ApiErrors.class);
 
@@ -35,12 +44,36 @@ public class ApiErrors {
    * 必要な指定（printer など）がない。Spring の既定のままでは本文のない 400 になり、画面はどの指定が足りないかを
    * 出せないため、ほかの誤りと同じ形で、指定の名前を入れて返す。
    */
-  @ExceptionHandler(MissingServletRequestParameterException.class)
-  ProblemDetail missingParameter(MissingServletRequestParameterException error) {
-    return problem(HttpStatus.BAD_REQUEST, "指定に誤りがあります", "指定 " + error.getParameterName() + " がありません。");
+  @Override
+  protected ResponseEntity<Object> handleMissingServletRequestParameter(
+      MissingServletRequestParameterException error, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+    return ResponseEntity.badRequest().headers(headers).body(
+        problem(HttpStatus.BAD_REQUEST, "指定に誤りがあります", "指定 " + error.getParameterName() + " がありません。"));
   }
 
-  /** 指定の形が誤っている（copies=abc など）。どの指定の、どの値かを入れて返す（理由は missingParameter と同じ）。 */
+  /**
+   * API の処理に届く前に Spring が断った誤り（本文を読めない・知らない URL・使えないメソッドなど）。Spring の用意する
+   * 文は英語なので、画面に出せる日本語の文に替える。
+   */
+  @Override
+  protected ResponseEntity<Object> handleExceptionInternal(
+      Exception error, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+    ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, frameworkDetail(error));
+    problem.setTitle("要求を受け付けられません");
+    return super.handleExceptionInternal(error, problem, headers, status, request);
+  }
+
+  private static String frameworkDetail(Exception error) {
+    return switch (error) {
+      case HttpMessageNotReadableException unreadable -> "要求の本文を読めません。JSON の書き方と項目の型を確かめてください。";
+      case HttpMediaTypeNotSupportedException type -> "要求の本文の形式（Content-Type）" + type.getContentType() + " は受け付けません。";
+      case HttpRequestMethodNotSupportedException method -> "この URL では " + method.getMethod() + " を使えません。";
+      case NoResourceFoundException missing -> "/" + missing.getResourcePath() + " はありません。";
+      default -> "要求の形が誤っています。";
+    };
+  }
+
+  /** 指定の形が誤っている（copies=abc など）。どの指定の、どの値かを入れて返す（理由は、必要な指定がないときと同じ）。 */
   @ExceptionHandler(MethodArgumentTypeMismatchException.class)
   ProblemDetail mistypedParameter(MethodArgumentTypeMismatchException error) {
     return problem(HttpStatus.BAD_REQUEST, "指定に誤りがあります",

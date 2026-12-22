@@ -69,9 +69,12 @@ export const colorSchema = z
  * 拡張子の大文字・小文字は区別しない。正規表現のフラグ（i）は JSON Schema の pattern に写らず、
  * Java の検証だけが大文字を拒むことになるため、文字の組で書く。
  * 印字データの値（image の field）も、同じ形だけを受け付ける（isAssetPath）。
+ *
+ * 階層ごとの組の繰り返し（(?:名前\/)*）では書かない。Java の正規表現は組の繰り返しを再帰で調べるので、階層の深い
+ * パスで StackOverflowError になる。代わりに、. か / で始まる名前がないことを先読みで確かめる。
  */
 const ASSET_PATH_PATTERN =
-  /^(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:[Pp][Nn][Gg]|[Jj][Pp][Ee]?[Gg]|[Ww][Ee][Bb][Pp]|[Ss][Vv][Gg])$/;
+  /^(?![.\/])(?!.*\/[.\/])[A-Za-z0-9_.\/-]*[A-Za-z0-9_.-]\.(?:[Pp][Nn][Gg]|[Jj][Pp][Ee]?[Gg]|[Ww][Ee][Bb][Pp]|[Ss][Vv][Gg])$/;
 
 export const ASSET_PATH_MESSAGE =
   'png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）';

@@ -1,13 +1,15 @@
 package dev.paperloom.pdf.draw;
 
 import dev.paperloom.pdf.definition.Defaults;
+import dev.paperloom.pdf.draw.canvas.Canvas;
+import dev.paperloom.pdf.draw.canvas.Rect;
 import dev.paperloom.pdf.json.JsonObject;
 
 /**
  * 線と四角形（line・rect・rule と box の塗り・枠線）を描く。
  * 枠線は図形の内側に収める（線の中心が、太さの半分だけ内側を通る）。破線・点線は線の太さに合わせた間隔にする。
  */
-final class ShapeDrawer {
+public final class ShapeDrawer {
 
   /** 破線・点線の間隔（mm）の最小値。 */
   private static final double MIN_DASH_MM = 1;
@@ -73,7 +75,7 @@ final class ShapeDrawer {
   }
 
   /** 固定行数の表の罫線。端は線の太さの半分だけ伸ばす（SVG の stroke-linecap: square）。 */
-  static void gridLine(
+  public static void gridLine(
       double x1, double y1, double x2, double y2, double thickness, String color, Canvas canvas) {
     canvas.line(x1, y1, x2, y2, thickness, color, new double[0], Canvas.CAP_SQUARE);
   }

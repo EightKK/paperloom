@@ -2,10 +2,10 @@
 
 SATO などのラベルプリンタで、ブラウザから印刷したラベルが業務に使えるかを確かめる手順です。確認用の帳票定義を2つ用意しています。
 
-| 帳票                         | 定義                                                                    | 確かめること                                                   |
-| ---------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------- |
-| プリンタ確認：寸法・線・文字 | `examples/business-app/forms/definitions/printer-check-scale-v1.json`   | 倍率、印刷位置のずれ、余計な白紙、線の太さ、文字の大きさ、塗り |
-| プリンタ確認：バーコード     | `examples/business-app/forms/definitions/printer-check-barcode-v2.json` | Code128（モジュールの幅3種類）と QR コード（2種類）の読み取り  |
+| 帳票                         | 定義                                                | 確かめること                                                   |
+| ---------------------------- | --------------------------------------------------- | -------------------------------------------------------------- |
+| プリンタ確認：寸法・線・文字 | `samples/definitions/printer-check-scale-v1.json`   | 倍率、印刷位置のずれ、余計な白紙、線の太さ、文字の大きさ、塗り |
+| プリンタ確認：バーコード     | `samples/definitions/printer-check-barcode-v2.json` | Code128（モジュールの幅3種類）と QR コード（2種類）の読み取り  |
 
 どちらも 70×40mm のラベル用です。ほかの大きさは最後の章を参照してください。
 
@@ -19,7 +19,7 @@ SATO などのラベルプリンタで、ブラウザから印刷したラベル
 ## 2. 手順
 
 1. プリンタのドライバに、70×40mm の用紙（ラベルの大きさ）を登録する。
-2. `examples/business-app/forms/data/printer-check.json` の `printerName` に、機種と解像度を書く（例：`SATO CL4NX Plus 203dpi`）。ラベルに印字され、記録になる。
+2. `samples/data/printer-check.json` の `printerName` に、機種と解像度を書く（例：`SATO CL4NX Plus 203dpi`）。ラベルに印字され、記録になる。
 3. `npm run dev -w paperloom-example-business-app` で作例の画面を開き、「帳票の見本」で「プリンタ確認：寸法・線・文字」を選ぶ。
 4. 「印刷・PDF保存」を押し、印刷画面で次のように設定する。
 
@@ -88,7 +88,7 @@ PDF を印刷できないラベルプリンタには、Java のライブラリ�
 2. `packages/pdfbox` で、確認用の帳票をプリンタの言語のデータにする。`--printer-language` は `sbpl` か `zpl`、`--dpi` はプリンタの解像度（SATO は 203・305・609、Zebra は 203・300・600）にする。
 
    ```sh
-   F=../../examples/business-app/forms
+   F=../../samples
    mvn -q dependency:build-classpath -Dmdep.outputFile=classpath.txt
    java -cp "target/classes:$(cat classpath.txt)" dev.paperloom.pdf.RenderCommand \
      $F/definitions/printer-check-scale-v1.json $F/data/printer-check.json scale.sbpl \

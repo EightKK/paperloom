@@ -9,7 +9,10 @@ import org.w3c.dom.Element;
  */
 final class SvgStyle {
 
-  /** 塗りか線の指定。色（color）か、グラデーションの参照（gradientId）。どちらも null なら塗らない。 */
+  /**
+   * 塗りか線の指定。色（color）か、グラデーションの参照（gradientId）。どちらも null なら塗らない。参照と色の両方が
+   * あれば、色は参照先のグラデーションがないときの代わり（url(#id) red の red）。
+   */
   record Paint(SvgColor color, String gradientId) {
 
     static final Paint NONE = new Paint(null, null);
@@ -24,6 +27,8 @@ final class SvgStyle {
   double fillOpacity = 1;
   double strokeOpacity = 1;
   boolean evenOdd;
+  /** 切り抜き（clipPath の中の図形）の規則。 */
+  boolean clipEvenOdd;
   double strokeWidth = 1;
   int lineCap;
   int lineJoin;
@@ -46,6 +51,8 @@ final class SvgStyle {
   /** この要素だけの値（引き継がない）。 */
   boolean displayNone;
   String clipPath;
+  /** 入れ子の svg・symbol の枠からはみ出した中身も描くか。 */
+  boolean overflowVisible;
 
   /** 大きさの指定がない SVG の大きさ（ブラウザの既定の 300×150）。 */
   static final double DEFAULT_VIEWPORT_WIDTH = 300;
@@ -58,6 +65,7 @@ final class SvgStyle {
     child.fillOpacity = fillOpacity;
     child.strokeOpacity = strokeOpacity;
     child.evenOdd = evenOdd;
+    child.clipEvenOdd = clipEvenOdd;
     child.strokeWidth = strokeWidth;
     child.lineCap = lineCap;
     child.lineJoin = lineJoin;
@@ -96,10 +104,24 @@ final class SvgStyle {
   }
 
   private static final String[] PROPERTIES = {
-    "fill", "stroke", "fill-opacity", "stroke-opacity", "fill-rule", "stroke-width", "stroke-linecap", "stroke-linejoin",
+    "fill", "stroke", "fill-opacity", "stroke-opacity", "fill-rule", "clip-rule", "stroke-width", "stroke-linecap", "stroke-linejoin",
     "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset", "font-size", "font-family", "font-weight", "text-anchor",
-    "color", "visibility", "display", "opacity", "clip-path"
+    "color", "visibility", "display", "opacity", "clip-path", "overflow"
   };
+
+  /** 線を引く指定があるか。 */
+  boolean hasStroke() {
+    return !stroke.isNone() && strokeWidth > 0;
+  }
+
+  /** PDF と java.awt に渡す破線の並び。奇数個なら2回繰り返す（SVG の規則）。実線なら空。 */
+  float[] dashPattern() {
+    float[] dash = new float[dashArray.length % 2 == 0 ? dashArray.length : dashArray.length * 2];
+    for (int index = 0; index < dash.length; index++) {
+      dash[index] = (float) dashArray[index % dashArray.length];
+    }
+    return dash;
+  }
 
   /** ビューポートの幅・高さ・対角線の長さ（長さの百分率の基準。対角線は √((幅² + 高さ²) / 2)）。 */
   double viewportWidth() {
@@ -129,6 +151,7 @@ final class SvgStyle {
       case "fill-opacity" -> fillOpacity = SvgValues.unit(text);
       case "stroke-opacity" -> strokeOpacity = SvgValues.unit(text);
       case "fill-rule" -> evenOdd = text.equals("evenodd");
+      case "clip-rule" -> clipEvenOdd = text.equals("evenodd");
       case "stroke-width" -> strokeWidth = SvgValues.nonNegative(SvgGeometry.length(text, -1, viewportDiagonal()), strokeWidth);
       case "stroke-linecap" -> lineCap = text.equals("round") ? 1 : text.equals("square") ? 2 : 0;
       case "stroke-linejoin" -> lineJoin = text.equals("round") ? 1 : text.equals("bevel") ? 2 : 0;
@@ -142,6 +165,7 @@ final class SvgStyle {
       case "visibility" -> visible = !text.equals("hidden") && !text.equals("collapse");
       case "display" -> displayNone = text.equals("none");
       case "opacity" -> opacity *= SvgValues.unit(text);
+      case "overflow" -> overflowVisible = text.equals("visible") || text.equals("auto");
       case "clip-path" -> clipPath = SvgValues.urlId(text);
       default -> {
         // 扱わない属性。
@@ -153,7 +177,7 @@ final class SvgStyle {
   private Paint paintOr(String text, Paint current) {
     String id = SvgValues.urlId(text);
     if (id != null) {
-      return new Paint(null, id);
+      return new Paint(SvgColor.parse(SvgValues.urlFallback(text), color), id);
     }
     if (SvgColor.isNone(text)) {
       return Paint.NONE;

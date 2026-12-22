@@ -1,5 +1,6 @@
 package dev.paperloom.print;
 
+import dev.paperloom.print.ipp.PrinterText;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -344,11 +345,7 @@ public final class PrintOptions {
       if (value == null) {
         return fallback;
       }
-      String cleaned = value.codePoints()
-          .map(codePoint -> Character.isISOControl(codePoint) ? ' ' : codePoint)
-          .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
-          .toString()
-          .strip();
+      String cleaned = PrinterText.replaceControls(value, Integer.MAX_VALUE).strip();
       return cleaned.isEmpty() ? fallback : cleaned;
     }
   }

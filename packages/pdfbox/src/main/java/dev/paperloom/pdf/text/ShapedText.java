@@ -25,6 +25,15 @@ public final class ShapedText {
     public boolean isInvisible() {
       return InvisibleCharacters.contains(codePoint);
     }
+
+    /**
+     * 描く文字か。どの書体にもない文字は描かない（幅だけ空ける）。書式の文字（ソフトハイフン・ゼロ幅スペース・
+     * 異体字セレクタなど）は、書体に字形があっても描かない。ブラウザは描かないので、書体のソフトハイフンの字形や
+     * .notdef の四角を描くと見た目が違ってしまう。
+     */
+    public boolean isDrawable() {
+      return !isInvisible() && face.hasGlyph(codePoint);
+    }
   }
 
   private final List<Glyph> glyphs;

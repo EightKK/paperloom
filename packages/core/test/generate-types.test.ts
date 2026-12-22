@@ -63,7 +63,7 @@ const JAVA_NAMES_DEFINITION = {
 };
 
 function loadDeliveryNote(): FormDefinition {
-  const url = new URL('examples/business-app/forms/definitions/delivery-note-v1.json', root);
+  const url = new URL('samples/definitions/delivery-note-v1.json', root);
   return validDefinitionOf(JSON.parse(readFileSync(url, 'utf8')));
 }
 

@@ -1,6 +1,11 @@
 package dev.paperloom.pdf.image;
 
 import java.awt.image.BufferedImage;
+import java.awt.image.ColorModel;
+import java.awt.image.DataBufferInt;
+import java.awt.image.DirectColorModel;
+import java.awt.image.Raster;
+import java.awt.image.WritableRaster;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
@@ -12,6 +17,11 @@ import java.nio.charset.StandardCharsets;
  * 「なめらかな拡大」と整数の式を使うので、libwebp で読んだときと同じ画素になる。
  */
 public final class WebpDecoder {
+
+  private static final int ALPHA_MASK = 0xFF000000;
+  private static final int RED_MASK = 0xFF0000;
+  private static final int GREEN_MASK = 0xFF00;
+  private static final int BLUE_MASK = 0xFF;
 
   private WebpDecoder() {}
 
@@ -73,7 +83,7 @@ public final class WebpDecoder {
           Vp8Decoder.Frame frame = Vp8Decoder.decode(data, body, (int) length);
           checkCanvas(extended, canvasWidth, canvasHeight, frame.width(), frame.height());
           byte[] alpha = alphaBody < 0 ? null : alpha(data, alphaBody, alphaLength, frame.width(), frame.height());
-          return toImage(frame.width(), frame.height(), YuvConverter.toRgba(frame, alpha));
+          return toImage(frame.width(), frame.height(), YuvConverter.toArgb(frame, alpha));
         }
         default -> {
           // ICCP・EXIF・XMP などは読み飛ばす。
@@ -117,7 +127,7 @@ public final class WebpDecoder {
     } else if (compression == 1) {
       int[] pixels = Vp8lDecoder.decodeHeaderless(data, body + 1, width, height).pixels();
       for (int i = 0; i < alpha.length; i++) {
-        alpha[i] = (byte) pixels[4 * i + 1];
+        alpha[i] = (byte) (pixels[i] >>> 8);
       }
     } else {
       throw new IOException("WebP の透明度の圧縮方式が正しくありません");
@@ -151,22 +161,21 @@ public final class WebpDecoder {
     }
   }
 
-  private static BufferedImage toImage(int width, int height, int[] rgba) {
-    boolean opaque = true;
-    for (int i = 3; i < rgba.length; i += 4) {
-      if (rgba[i] != 255) {
-        opaque = false;
-        break;
+  /** 画素の配列を写さずに画像にする（大きな画像で、同じ画素を2つ持ってメモリを倍使わないように）。 */
+  private static BufferedImage toImage(int width, int height, int[] argb) {
+    ColorModel model = isOpaque(argb) ? new DirectColorModel(24, RED_MASK, GREEN_MASK, BLUE_MASK) : ColorModel.getRGBdefault();
+    int[] masks = model.hasAlpha() ? new int[] {RED_MASK, GREEN_MASK, BLUE_MASK, ALPHA_MASK} : new int[] {RED_MASK, GREEN_MASK, BLUE_MASK};
+    WritableRaster raster =
+        Raster.createPackedRaster(new DataBufferInt(argb, argb.length), width, height, width, masks, null);
+    return new BufferedImage(model, raster, false, null);
+  }
+
+  private static boolean isOpaque(int[] argb) {
+    for (int pixel : argb) {
+      if ((pixel & ALPHA_MASK) != ALPHA_MASK) {
+        return false;
       }
     }
-    BufferedImage image =
-        new BufferedImage(width, height, opaque ? BufferedImage.TYPE_INT_RGB : BufferedImage.TYPE_INT_ARGB);
-    int[] argb = new int[width * height];
-    for (int i = 0; i < argb.length; i++) {
-      int p = 4 * i;
-      argb[i] = (rgba[p + 3] << 24) | (rgba[p] << 16) | (rgba[p + 1] << 8) | rgba[p + 2];
-    }
-    image.setRGB(0, 0, width, height, argb, 0, width);
-    return image;
+    return true;
   }
 }

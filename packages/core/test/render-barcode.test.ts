@@ -133,3 +133,14 @@ describe('バーコードにできる値（Java と同じ決まり）', () => {
     expect(findBarcodeProblem({ symbology: 'qrcode', value: 'AB\ud800' })).toBeUndefined();
   });
 });
+
+describe('1次元バーコードの長さの上限', () => {
+  it.each([
+    ['code128', 'A'.repeat(500)],
+    ['code39', 'A'.repeat(500)],
+    ['codabar', `A${'1'.repeat(498)}A`],
+  ] as const)('%s は 500 文字まで描ける', (symbology, value) => {
+    expect(renderBarcode({ symbology, value }).ok).toBe(true);
+    expect(renderBarcode({ symbology, value: `${value}A` }).ok).toBe(false);
+  });
+});

@@ -1,5 +1,5 @@
 {
-  "description": "印字データの中身の検証（data.invalid_asset_path・data.barcode_invalid・data.unsupported_character）を、core（validateRecords）と Java（PaperloomValidator.validateRecordsJson）で突き合わせる。issues は「コード 場所」の並び",
+  "description": "印字データの中身の検証（data.invalid_asset_path・data.barcode_invalid・data.unsupported_character）を、core（validateRecords）と Java（PaperloomValidator.validateRecordsJson）で突き合わせる。issues は「コード 場所 文」の並び。形の誤り（data.invalid）は、core（zod）と Java（同梱の JSON Schema）が文を別々に作るので「コード 場所」だけを書き、文を比べない",
   "definition": {
     "formatVersion": 1,
     "id": "parityContent",
@@ -210,7 +210,9 @@
     {
       "name": "明細ごとには安全でも合計が範囲を超える",
       "data": { "lists": { "lines": [{ "amount": 9007199254740991 }, { "amount": 2 }] } },
-      "issues": ["data.out_of_range /lists"]
+      "issues": [
+        "data.out_of_range /lists 「$list.lines.sum.amount」の集計結果が安全な数値の範囲を超えます"
+      ]
     },
     {
       "name": "途中の累計だけが範囲を超えても最終合計が安全なら通る",
@@ -249,7 +251,9 @@
           "name": "𠮷田 槗本"
         }
       },
-      "issues": ["data.unsupported_character /values/name"]
+      "issues": [
+        "data.unsupported_character /values/name 「𠮷」（U+20BB7）「槗」（U+69D7）は書体 gothic（BIZ UDGothic）にありません。ブラウザでは端末にある別の書体で描き、Java の PDF では読み込んだ他の書体にあればその字形で描き、なければ描きません（幅だけ空けます）。見た目が変わるか文字が欠けるので、字形の近い文字に置き換えるか、その文字のある書体を選んでください。書式（map など）・prefix・suffix・emptyText から出た文字なら、帳票定義を直してください"
+      ]
     },
     {
       "name": "書体にはあり Web フォントにない文字（Ω・μ・φ・Ⅱ・≒）は知らせない",
@@ -268,7 +272,9 @@
           "roundedName": "剝離"
         }
       },
-      "issues": ["data.unsupported_character /values/roundedName"]
+      "issues": [
+        "data.unsupported_character /values/roundedName 「剝」（U+525D）は書体 rounded（Zen Maru Gothic）にありません。ブラウザでは端末にある別の書体で描き、Java の PDF では読み込んだ他の書体にあればその字形で描き、なければ描きません（幅だけ空けます）。見た目が変わるか文字が欠けるので、字形の近い文字に置き換えるか、その文字のある書体を選んでください。書式（map など）・prefix・suffix・emptyText から出た文字なら、帳票定義を直してください"
+      ]
     },
     {
       "name": "異体字セレクタ（IVS）は、どちらの描画も幅のない文字として描かないので知らせない（元の字形で描く）",
@@ -304,7 +310,9 @@
           "jan": "4901234567895"
         }
       },
-      "issues": ["data.barcode_invalid /values/jan"]
+      "issues": [
+        "data.barcode_invalid /values/jan バーコードにできない値です（EAN-13 のチェックディジットが合いません（正しくは 4））。バーコードの種類：ean13"
+      ]
     },
     {
       "name": "UPC-A と EAN-8（JAN 短縮）の正しい値",
@@ -314,24 +322,34 @@
     {
       "name": "JAN・UPC-A のアドオン（空白の後の2桁・5桁）は描かない（bwip-js は受け付ける）",
       "data": { "values": { "jan": "4901234567894 12", "upc": "012345678905 12345" } },
-      "issues": ["data.barcode_invalid /values/jan", "data.barcode_invalid /values/upc"]
+      "issues": [
+        "data.barcode_invalid /values/jan バーコードにできない値です（EAN-13 の値は、数字12桁か13桁にしてください）。バーコードの種類：ean13",
+        "data.barcode_invalid /values/upc バーコードにできない値です（UPC-A の値は、数字11桁か12桁にしてください）。バーコードの種類：upca"
+      ]
     },
     {
       "name": "EAN-8 に数字以外",
       "data": { "values": { "jan8": "4901234A" } },
-      "issues": ["data.barcode_invalid /values/jan8"]
+      "issues": [
+        "data.barcode_invalid /values/jan8 バーコードにできない値です（EAN-8 の値は、数字7桁か8桁にしてください）。バーコードの種類：ean8"
+      ]
     },
     {
       "name": "GS1 の値が ( で始まらない1文字（bwip-js はデータを捨てて描いてしまう）",
       "data": { "values": { "gtin": "A" } },
-      "issues": ["data.barcode_invalid /values/gtin"]
+      "issues": [
+        "data.barcode_invalid /values/gtin バーコードにできない値です（GS1 の値は (01)04912345678904(17)261231 のように、AI を括弧で囲んで書いてください）。バーコードの種類：gs1-128"
+      ]
     },
     {
       "name": "対になっていないサロゲート（文字の片割れ）を含む値",
       "data": {
         "values": { "gtin": "(01)04912345678904(10)\ud800", "partNo": "AB\udc00" }
       },
-      "issues": ["data.barcode_invalid /values/gtin", "data.barcode_invalid /values/partNo"]
+      "issues": [
+        "data.barcode_invalid /values/gtin バーコードにできない値です（対になっていないサロゲート（文字の片割れ）を含んでいます。文字化けや、文字の途中での切り詰めがないか確かめてください）。バーコードの種類：gs1-128",
+        "data.barcode_invalid /values/partNo バーコードにできない値です（対になっていないサロゲート（文字の片割れ）を含んでいます。文字化けや、文字の途中での切り詰めがないか確かめてください）。バーコードの種類：code39"
+      ]
     },
     {
       "name": "Code 128 に ASCII 以外の文字",
@@ -340,7 +358,9 @@
           "tag": "ラベル"
         }
       },
-      "issues": ["data.barcode_invalid /values/tag"]
+      "issues": [
+        "data.barcode_invalid /values/tag バーコードにできない値です（Code 128 に使えない文字です（ラ）。ASCII の文字だけを使えます）。バーコードの種類：code128"
+      ]
     },
     {
       "name": "Code 128 に Latin-1 の文字",
@@ -349,7 +369,9 @@
           "tag": "café"
         }
       },
-      "issues": ["data.barcode_invalid /values/tag"]
+      "issues": [
+        "data.barcode_invalid /values/tag バーコードにできない値です（Code 128 に使えない文字です（é）。ASCII の文字だけを使えます）。バーコードの種類：code128"
+      ]
     },
     {
       "name": "Code 39 に小文字",
@@ -358,7 +380,9 @@
           "partNo": "ab-12"
         }
       },
-      "issues": ["data.barcode_invalid /values/partNo"]
+      "issues": [
+        "data.barcode_invalid /values/partNo バーコードにできない値です（Code 39 に使えない文字です（a）。数字・英大文字・- . 空白 $ / + % を使えます）。バーコードの種類：code39"
+      ]
     },
     {
       "name": "表の行（バーコードの列と文字の列）",
@@ -378,8 +402,8 @@
         }
       },
       "issues": [
-        "data.barcode_invalid /lists/lines/1/lot",
-        "data.unsupported_character /lists/lines/1/item"
+        "data.barcode_invalid /lists/lines/1/lot バーコードにできない値です（Code 39 に使えない文字です（l）。数字・英大文字・- . 空白 $ / + % を使えます）。バーコードの種類：code39",
+        "data.unsupported_character /lists/lines/1/item 「𠮷」（U+20BB7）は書体 gothic（BIZ UDGothic）にありません。ブラウザでは端末にある別の書体で描き、Java の PDF では読み込んだ他の書体にあればその字形で描き、なければ描きません（幅だけ空けます）。見た目が変わるか文字が欠けるので、字形の近い文字に置き換えるか、その文字のある書体を選んでください。書式（map など）・prefix・suffix・emptyText から出た文字なら、帳票定義を直してください"
       ]
     },
     {
@@ -401,7 +425,9 @@
           ]
         }
       },
-      "issues": ["data.unsupported_character /lists/lines/1/maker"]
+      "issues": [
+        "data.unsupported_character /lists/lines/1/maker 「𠮷」（U+20BB7）は書体 gothic（BIZ UDGothic）にありません。ブラウザでは端末にある別の書体で描き、Java の PDF では読み込んだ他の書体にあればその字形で描き、なければ描きません（幅だけ空けます）。見た目が変わるか文字が欠けるので、字形の近い文字に置き換えるか、その文字のある書体を選んでください。書式（map など）・prefix・suffix・emptyText から出た文字なら、帳票定義を直してください"
+      ]
     },
     {
       "name": "QR コードは入りきらないときだけ描けないので、描画のときに確かめる",
@@ -432,8 +458,8 @@
       },
       "issues": [
         "data.barcode_invalid /values/gtin",
-        "data.barcode_invalid /values/tag",
-        "data.unsupported_character /values/name"
+        "data.barcode_invalid /values/tag バーコードにできない値です（Code 128 に使えない文字です（タ）。ASCII の文字だけを使えます）。バーコードの種類：code128",
+        "data.unsupported_character /values/name 「𠮷」（U+20BB7）は書体 gothic（BIZ UDGothic）にありません。ブラウザでは端末にある別の書体で描き、Java の PDF では読み込んだ他の書体にあればその字形で描き、なければ描きません（幅だけ空けます）。見た目が変わるか文字が欠けるので、字形の近い文字に置き換えるか、その文字のある書体を選んでください。書式（map など）・prefix・suffix・emptyText から出た文字なら、帳票定義を直してください"
       ]
     },
     {
@@ -452,7 +478,9 @@
           "photo": "https://example.com/a.png"
         }
       },
-      "issues": ["data.invalid_asset_path /values/photo"]
+      "issues": [
+        "data.invalid_asset_path /values/photo 画像「https://example.com/a.png」：png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）"
+      ]
     },
     {
       "name": "写真に上の階層は使えない",
@@ -461,7 +489,9 @@
           "photo": "../secret.png"
         }
       },
-      "issues": ["data.invalid_asset_path /values/photo"]
+      "issues": [
+        "data.invalid_asset_path /values/photo 画像「../secret.png」：png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）"
+      ]
     },
     {
       "name": "写真に使えない形式",
@@ -470,7 +500,9 @@
           "photo": "photos/a.gif"
         }
       },
-      "issues": ["data.invalid_asset_path /values/photo"]
+      "issues": [
+        "data.invalid_asset_path /values/photo 画像「photos/a.gif」：png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）"
+      ]
     },
     {
       "name": "画像・バーコード・文字の順に並べる",
@@ -482,9 +514,9 @@
         }
       },
       "issues": [
-        "data.invalid_asset_path /values/photo",
-        "data.barcode_invalid /values/jan",
-        "data.unsupported_character /values/name"
+        "data.invalid_asset_path /values/photo 画像「/a.png」：png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）",
+        "data.barcode_invalid /values/jan バーコードにできない値です（EAN-13 のチェックディジットが合いません（正しくは 4））。バーコードの種類：ean13",
+        "data.unsupported_character /values/name 「𠮷」（U+20BB7）は書体 gothic（BIZ UDGothic）にありません。ブラウザでは端末にある別の書体で描き、Java の PDF では読み込んだ他の書体にあればその字形で描き、なければ描きません（幅だけ空けます）。見た目が変わるか文字が欠けるので、字形の近い文字に置き換えるか、その文字のある書体を選んでください。書式（map など）・prefix・suffix・emptyText から出た文字なら、帳票定義を直してください"
       ]
     },
     {
@@ -504,7 +536,9 @@
     {
       "name": "書式（map）で書体にない文字に変わる値は知らせる（印字する文字で確かめる）",
       "data": { "values": { "status": "A" } },
-      "issues": ["data.unsupported_character /values/status"]
+      "issues": [
+        "data.unsupported_character /values/status 「🦄」（U+1F984）は書体 gothic（BIZ UDGothic）にありません。ブラウザでは端末にある別の書体で描き、Java の PDF では読み込んだ他の書体にあればその字形で描き、なければ描きません（幅だけ空けます）。見た目が変わるか文字が欠けるので、字形の近い文字に置き換えるか、その文字のある書体を選んでください。書式（map など）・prefix・suffix・emptyText から出た文字なら、帳票定義を直してください"
+      ]
     },
     {
       "name": "書式（map）で書体にある文字に変わる値は知らせない（元の値の文字は印字しない）",
@@ -514,17 +548,23 @@
     {
       "name": "同じ値を書体の違う部品でも描くときは、それぞれの書体で確かめる（剝は丸ゴシックにない）",
       "data": { "values": { "status": "剝" } },
-      "issues": ["data.unsupported_character /values/status"]
+      "issues": [
+        "data.unsupported_character /values/status 「剝」（U+525D）は書体 rounded（Zen Maru Gothic）にありません。ブラウザでは端末にある別の書体で描き、Java の PDF では読み込んだ他の書体にあればその字形で描き、なければ描きません（幅だけ空けます）。見た目が変わるか文字が欠けるので、字形の近い文字に置き換えるか、その文字のある書体を選んでください。書式（map など）・prefix・suffix・emptyText から出た文字なら、帳票定義を直してください"
+      ]
     },
     {
       "name": "どの部品の描き方でも書体にない文字は、値ごとに1件だけ知らせる",
       "data": { "values": { "status": "𠮷" } },
-      "issues": ["data.unsupported_character /values/status"]
+      "issues": [
+        "data.unsupported_character /values/status 「𠮷」（U+20BB7）は書体 gothic（BIZ UDGothic）にありません。「𠮷」（U+20BB7）は書体 rounded（Zen Maru Gothic）にありません。ブラウザでは端末にある別の書体で描き、Java の PDF では読み込んだ他の書体にあればその字形で描き、なければ描きません（幅だけ空けます）。見た目が変わるか文字が欠けるので、字形の近い文字に置き換えるか、その文字のある書体を選んでください。書式（map など）・prefix・suffix・emptyText から出た文字なら、帳票定義を直してください"
+      ]
     },
     {
       "name": "数値も書式を当て、前後の文言（prefix・suffix）を付けた文字で確かめる",
       "data": { "values": { "boxes": 3 } },
-      "issues": ["data.unsupported_character /values/boxes"]
+      "issues": [
+        "data.unsupported_character /values/boxes 「📦」（U+1F4E6）は書体 gothic（BIZ UDGothic）にありません。ブラウザでは端末にある別の書体で描き、Java の PDF では読み込んだ他の書体にあればその字形で描き、なければ描きません（幅だけ空けます）。見た目が変わるか文字が欠けるので、字形の近い文字に置き換えるか、その文字のある書体を選んでください。書式（map など）・prefix・suffix・emptyText から出た文字なら、帳票定義を直してください"
+      ]
     },
     {
       "name": "値が空なら前後の文言は描かないので、知らせない",
@@ -540,8 +580,65 @@
         }
       },
       "issues": [
-        "data.unsupported_character /lists/slips/1/kind",
-        "data.unsupported_character /lists/slips/2/note"
+        "data.unsupported_character /lists/slips/1/kind 「🦄」（U+1F984）は書体 gothic（BIZ UDGothic）にありません。ブラウザでは端末にある別の書体で描き、Java の PDF では読み込んだ他の書体にあればその字形で描き、なければ描きません（幅だけ空けます）。見た目が変わるか文字が欠けるので、字形の近い文字に置き換えるか、その文字のある書体を選んでください。書式（map など）・prefix・suffix・emptyText から出た文字なら、帳票定義を直してください",
+        "data.unsupported_character /lists/slips/2/note 「🈳」（U+1F233）は書体 gothic（BIZ UDGothic）にありません。ブラウザでは端末にある別の書体で描き、Java の PDF では読み込んだ他の書体にあればその字形で描き、なければ描きません（幅だけ空けます）。見た目が変わるか文字が欠けるので、字形の近い文字に置き換えるか、その文字のある書体を選んでください。書式（map など）・prefix・suffix・emptyText から出た文字なら、帳票定義を直してください"
+      ]
+    },
+    {
+      "name": "階層のとても深い画像のパス（3,000 階層）",
+      "data": {
+        "values": {
+          "photo": "a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a.png"
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "途中に .. のある画像のパス",
+      "data": {
+        "values": {
+          "photo": "photos/../secret.png"
+        }
+      },
+      "issues": [
+        "data.invalid_asset_path /values/photo 画像「photos/../secret.png」：png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）"
+      ]
+    },
+    {
+      "name": "空の階層・ドットで始まる名前・改行のある画像のパス",
+      "data": [
+        {
+          "values": {
+            "photo": "photos//a.png"
+          }
+        },
+        {
+          "values": {
+            "photo": "photos/.a.png"
+          }
+        },
+        {
+          "values": {
+            "photo": ".png"
+          }
+        },
+        {
+          "values": {
+            "photo": "a.png\n"
+          }
+        },
+        {
+          "values": {
+            "photo": "a\n/../a.png"
+          }
+        }
+      ],
+      "issues": [
+        "data.invalid_asset_path /0/values/photo 画像「photos//a.png」：png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）",
+        "data.invalid_asset_path /1/values/photo 画像「photos/.a.png」：png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）",
+        "data.invalid_asset_path /2/values/photo 画像「.png」：png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）",
+        "data.invalid_asset_path /3/values/photo 画像「a.png\n」：png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）",
+        "data.invalid_asset_path /4/values/photo 画像「a\n/../a.png」：png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）"
       ]
     }
   ]

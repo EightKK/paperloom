@@ -27,7 +27,7 @@ Paperloom は、帳票定義（JSON）と印字データから帳票を描画す
 | `validation/` | 検証結果（Issue）、スキーマの検証、意味の検証（`rules/` に観点ごとに1ファイル）、印字データの検証（中身の検証：バーコードにできない値・書体にない文字）                                       |
 | `values/`     | 参照（`$page.sum.amount` など）の解釈と値の取り出し、参照が指す値の型、書式                                                                                                                   |
 | `pagination/` | 印字データを描画するページに分ける                                                                                                                                                            |
-| `barcode/`    | bwip-js でバーコードの SVG を作る                                                                                                                                                             |
+| `barcode/`    | bwip-js でバーコードの SVG を作る。DataMatrix（`data-matrix/`）とカスタマバーコードの符号化は、bwip-js が読み取れない図柄を作ることがあるため自前で行う                                       |
 | `fit/`        | 枠に収まる文字の大きさを探す（計測は呼び出し側が渡す）                                                                                                                                        |
 | `record/`     | 発行の記録（帳票の版とデータのハッシュ）                                                                                                                                                      |
 | `catalog/`    | 帳票の一覧（公開版の切り替え）の検証                                                                                                                                                          |
@@ -63,7 +63,7 @@ Paperloom は、帳票定義（JSON）と印字データから帳票を描画す
 4. `packages/vue/src/components/nodes/` に描画コンポーネントを作り、`ComponentNode.vue` の表に加える。
 5. `npm run schema` で JSON Schema と項目一覧を再生成し、[帳票定義の書き方](definition-format.md) の部品の表を更新する。Java のライブラリが使う JSON Schema の写しも、このとき書き出される。
 6. `packages/pdfbox` に Java の描画（`draw/`）と検証の規則（`validation/`）を足す。
-7. 作例の帳票の置き場（`examples/business-app/forms`）に使用例を加え、`npm run check`・`npm run print-check`・`npm run compare-renderers`（ブラウザと Java の突き合わせ）を通す。
+7. 作例の帳票の置き場（`samples`）に使用例を加え、`npm run check`・`npm run print-check`・`npm run compare-renderers`（ブラウザと Java の突き合わせ）を通す。
 
 ## 6. サーバーでPDFを作る場合
 
@@ -76,7 +76,7 @@ Paperloom は、帳票定義（JSON）と印字データから帳票を描画す
 
 Java の描画は、同じ形式の規則を Java で実装したものです（[ADR 0004](adr/0004-java-renderer.md)）。ブラウザと結果が一致することは `npm run compare-renderers` で確かめます。組み込み方は、作例の業務アプリ（[`examples/business-app`](../examples/business-app/README.md)）のサーバにあります。
 
-ヘッドレス Chromium で作るときは、次のようにします。`scripts/render-check.mjs`（任意の定義を描画）と `scripts/print-check.mjs`（作例の一括確認）がこの方式です。
+ヘッドレス Chromium で作るときは、次のようにします。`scripts/check/render-check.mjs`（任意の定義を描画）と `scripts/check/print-check.mjs`（作例の一括確認）がこの方式です。
 
 1. `@paperloom/vue` を使った描画専用のページ（静的なHTMLとJS）を用意する。
 2. サーバーのヘッドレス Chromium（Playwright など）でそのページを開き、帳票定義と印字データを渡す。

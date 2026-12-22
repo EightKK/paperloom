@@ -28,7 +28,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
  * <p>画面で開く PDF（strict でない）は、描けない部品を空けたまま作れてしまう。プリンタへ送る経路で strict が
  * 抜けると、バーコードの欠けた帳票が黙って紙になる。それを API の応答と模擬のプリンタが受け取ったもので確かめる。
  *
- * <p>帳票の置き場は、本物（../forms）を一時フォルダに写して、描けない部品を作るものを足して使う（公開済みの帳票定義は
+ * <p>帳票の置き場は、本物（リポジトリの最上位の samples）を一時フォルダに写して、描けない部品を作るものを足して使う（公開済みの帳票定義は
  * 書き換えない）。
  *
  * <ul>
@@ -60,7 +60,7 @@ class StrictPrintingApiTest {
       return target;
     }
     try {
-      Path source = Path.of("..", "forms").toAbsolutePath().normalize();
+      Path source = Path.of("..", "..", "..", "samples").toAbsolutePath().normalize();
       try (Stream<Path> files = Files.walk(source)) {
         for (Path file : files.toList()) {
           Path copy = target.resolve(source.relativize(file).toString());

@@ -14,14 +14,17 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
-/** core の書体のキーと、TTF のファイル名（Java の FontLibrary と同じ。test/font-files.test.ts で一致を確かめる）。 */
+/**
+ * core の書体のキーと、TTF のファイル名（Java の FontLibrary と同じ。test/consistency/font-files.test.ts で一致を確かめる）、
+ * 書体の名前（core の FONTS と同じ。test/consistency/font-coverage.test.ts で一致を確かめる）。
+ */
 export const FONT_SOURCES = {
-  gothic: { stem: 'BIZUDGothic' },
-  mincho: { stem: 'BIZUDMincho' },
-  pgothic: { stem: 'BIZUDPGothic' },
-  pmincho: { stem: 'BIZUDPMincho' },
-  oldmincho: { stem: 'ZenOldMincho' },
-  rounded: { stem: 'ZenMaruGothic' },
+  gothic: { stem: 'BIZUDGothic', family: 'BIZ UDGothic' },
+  mincho: { stem: 'BIZUDMincho', family: 'BIZ UDMincho' },
+  pgothic: { stem: 'BIZUDPGothic', family: 'BIZ UDPGothic' },
+  pmincho: { stem: 'BIZUDPMincho', family: 'BIZ UDPMincho' },
+  oldmincho: { stem: 'ZenOldMincho', family: 'Zen Old Mincho' },
+  rounded: { stem: 'ZenMaruGothic', family: 'Zen Maru Gothic' },
 };
 
 export const TS_OUTPUT = join(ROOT, 'packages/core/src/validation/font-coverage-data.ts');
@@ -224,7 +227,7 @@ export async function buildFontCoverage(fontsDirectory) {
  */
 export function formatTypeScriptModule(coverage) {
   return [
-    '// npm run font-coverage（scripts/generate-font-coverage.mjs）が作るファイル。手で直さない。',
+    '// npm run font-coverage（scripts/generate/font-coverage.mjs）が作るファイル。手で直さない。',
     '// 書体ごとに、同梱の書体ファイル（TTF）に字形のある文字の範囲。',
     '// 範囲は「前の範囲からの空き.範囲の長さ−1」を 36 進で書き、カンマで区切る。',
     `export const FONT_COVERAGE = ${JSON.stringify(coverage, null, 2)} as const;`,
@@ -233,11 +236,15 @@ export function formatTypeScriptModule(coverage) {
 }
 
 /**
- * Java のライブラリに置く JSON の中身。
+ * Java のライブラリに置く JSON の中身。Java には core の FONTS に当たる表がないので、問題の文に書く書体の名前
+ * （families）も入れる。
  *
  * @param {FontCoverage} coverage 書体ごとの描ける文字の表
  * @returns {string} font-coverage.json の中身
  */
 export function formatJson(coverage) {
-  return `${JSON.stringify(coverage, null, 2)}\n`;
+  const families = Object.fromEntries(
+    Object.entries(FONT_SOURCES).map(([key, { family }]) => [key, family]),
+  );
+  return `${JSON.stringify({ ...coverage, families }, null, 2)}\n`;
 }

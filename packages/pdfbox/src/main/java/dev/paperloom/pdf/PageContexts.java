@@ -1,9 +1,9 @@
 package dev.paperloom.pdf;
 
 import dev.paperloom.pdf.definition.FormDefinition;
-import dev.paperloom.pdf.draw.Canvas;
 import dev.paperloom.pdf.draw.DrawContext;
-import dev.paperloom.pdf.draw.ImageStore;
+import dev.paperloom.pdf.draw.canvas.Canvas;
+import dev.paperloom.pdf.draw.image.ImageStore;
 import dev.paperloom.pdf.pagination.Paginator;
 import dev.paperloom.pdf.text.FontSession;
 import dev.paperloom.pdf.text.Units;

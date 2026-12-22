@@ -23,15 +23,33 @@ final class SvgGradients {
 
   /** SVG の id と要素（グラデーションと、その継承元を探す）。 */
   private final Map<String, Element> ids;
+  private final SvgStyleSheet styleSheet;
   /** ルートの viewBox。userSpaceOnUse の百分率の基準。 */
   private final double[] viewBox;
   /** 描く量を数える処理（SvgDrawBudget の上限で止める）。 */
   private final LongConsumer work;
 
-  SvgGradients(Map<String, Element> ids, double[] viewBox, LongConsumer work) {
+  SvgGradients(Map<String, Element> ids, SvgStyleSheet styleSheet, double[] viewBox, LongConsumer work) {
     this.ids = ids;
+    this.styleSheet = styleSheet;
     this.viewBox = viewBox;
     this.work = work;
+  }
+
+  /** id の要素がグラデーションか。 */
+  boolean contains(String id) {
+    Element element = ids.get(id);
+    return element != null && SvgElements.tag(element).endsWith("Gradient");
+  }
+
+  /** グラデーションの代わりに使う1色（最初の色の区切り）。色の区切りがなければ null。 */
+  SvgColor firstColor(String id) {
+    List<double[]> stops = stops(ids.get(id));
+    if (stops.isEmpty()) {
+      return null;
+    }
+    double[] first = stops.get(0);
+    return new SvgColor((float) first[1], (float) first[2], (float) first[3], 1);
   }
 
   /**
@@ -129,6 +147,14 @@ final class SvgGradients {
     return SvgGeometry.length(text, fallback);
   }
 
+  /** 色の区切りの色。属性、CSS の規則、style 属性の順に上書きする。読めなければ黒。 */
+  private SvgColor stopColor(Element stop) {
+    Map<String, String> style = styleSheet.declarationsOf(stop);
+    style.putAll(SvgValues.declarations(stop.getAttribute("style")));
+    SvgColor color = SvgColor.parse(style.getOrDefault("stop-color", stop.getAttribute("stop-color")), SvgColor.BLACK);
+    return color == null ? SvgColor.BLACK : color;
+  }
+
   /** 色の区切り（offset, r, g, b）。stop がなければ href の先から。 */
   private List<double[]> stops(Element element) {
     Element current = element;
@@ -139,15 +165,12 @@ final class SvgGradients {
         if (!SvgElements.tag(child).equals("stop")) {
           continue;
         }
-        Map<String, String> style = SvgValues.declarations(child.getAttribute("style"));
         String offsetText = child.getAttribute("offset").trim();
         double offset =
             offsetText.endsWith("%") ? SvgGeometry.length(offsetText.substring(0, offsetText.length() - 1), 0) / 100 : SvgGeometry.length(offsetText, 0);
         offset = Math.max(previous, Math.min(1, offset));
         previous = offset;
-        String colorText = style.getOrDefault("stop-color", child.hasAttribute("stop-color") ? child.getAttribute("stop-color") : "black");
-        SvgColor color = SvgColor.parse(colorText, SvgColor.BLACK);
-        color = color == null ? SvgColor.BLACK : color;
+        SvgColor color = stopColor(child);
         stops.add(new double[] {offset, color.red(), color.green(), color.blue()});
       }
       if (!stops.isEmpty()) {

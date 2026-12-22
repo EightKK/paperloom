@@ -4,6 +4,7 @@ import dev.paperloom.pdf.text.FontSession;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -22,6 +23,7 @@ final class SvgDrawing {
   private final Map<String, Element> ids;
   private final SvgStyleSheet styleSheet;
   private final SvgPainter painter;
+  private final SvgClip clip;
   private final SvgText text;
   private final SvgImages images;
   private final SvgDrawBudget budget = new SvgDrawBudget();
@@ -45,8 +47,9 @@ final class SvgDrawing {
       PDPageContentStream out) {
     this.ids = ids;
     this.styleSheet = styleSheet;
-    this.painter = new SvgPainter(new SvgGradients(ids, viewBox, budget::count), budget);
-    this.text = new SvgText(fonts, styleSheet, budget);
+    this.painter = new SvgPainter(new SvgGradients(ids, styleSheet, viewBox, budget::count), budget);
+    this.clip = new SvgClip(ids, styleSheet, budget);
+    this.text = new SvgText(fonts, styleSheet, painter, budget);
     this.images = images;
     this.out = out;
   }
@@ -87,44 +90,56 @@ final class SvgDrawing {
     if (transform != null) {
       out.transform(transform);
     }
-    Element clipPath = style.clipPath == null ? null : ids.get(style.clipPath);
-    if (clipPath != null) {
-      painter.clip(clipPath, style, out);
+    List<SvgPath.Segment> shape = SvgShapes.of(element, style);
+    SvgClip.Region region = style.clipPath == null ? null : clip.regionFor(style, boundsOf(shape));
+    if (region == null || painter.clip(region, out)) {
+      draw(element, shape, style);
+    }
+    out.restoreGraphicsState();
+    depth--;
+  }
+
+  private static double[] boundsOf(List<SvgPath.Segment> shape) {
+    return shape == null || shape.isEmpty() ? null : SvgPath.bounds(shape);
+  }
+
+  /** @param shape 図形の要素の命令の並び。図形の要素でなければ null */
+  private void draw(Element element, List<SvgPath.Segment> shape, SvgStyle style) throws IOException {
+    String tag = SvgElements.tag(element);
+    if (shape != null) {
+      painter.shape(shape, style, out, !tag.equals("line"));
+      return;
     }
     switch (tag) {
-      case "g", "a", "switch" -> children(element, style);
+      case "g", "a" -> children(element, style);
+      case "switch" -> firstChoice(element, style);
       case "svg" -> nestedSvg(element, style);
       case "use" -> use(element, style);
-      case "path" -> painter.shape(SvgPath.parse(element.getAttribute("d")), style, out, true);
-      case "rect" -> painter.shape(SvgShapes.rect(element, style), style, out, true);
-      case "circle", "ellipse" -> painter.shape(SvgShapes.ellipse(element, tag.equals("circle"), style), style, out, true);
-      case "line" -> painter.shape(SvgShapes.line(element, style), style, out, false);
-      case "polyline", "polygon" -> painter.shape(SvgShapes.poly(element, tag.equals("polygon")), style, out, true);
       case "text" -> text.draw(element, style, out);
       case "image" -> images.draw(element, style, out);
       default -> {
         // 扱わない要素は描かない。
       }
     }
-    out.restoreGraphicsState();
-    depth--;
+  }
+
+  /** switch の子のうち、条件に合う最初の1つだけを描く。描けない要素（foreignObject）は飛ばし、代わりの候補を描く。 */
+  private void firstChoice(Element element, SvgStyle style) throws IOException {
+    for (Element child : SvgElements.elements(element)) {
+      if (!SvgElements.tag(child).equals("foreignObject") && SvgElements.meetsConditions(child)) {
+        element(child, style);
+        return;
+      }
+    }
   }
 
   private void nestedSvg(Element element, SvgStyle style) throws IOException {
     double x = SvgGeometry.length(element.getAttribute("x"), 0, style.viewportWidth());
     double y = SvgGeometry.length(element.getAttribute("y"), 0, style.viewportHeight());
-    double width = SvgGeometry.length(element.getAttribute("width"), -1, style.viewportWidth());
-    double height = SvgGeometry.length(element.getAttribute("height"), -1, style.viewportHeight());
-    double[] box = SvgViewport.viewBoxOf(element);
-    if (SvgViewport.isZero(element, "width", width)
-        || SvgViewport.isZero(element, "height", height)
-        || SvgViewport.isEmpty(box)) {
-      // 幅・高さ・viewBox の大きさが 0 の入れ子の svg は、SVG の仕様で描かない。
-      return;
-    }
     out.transform(SvgGeometry.matrix(1, 0, 0, 1, x, y));
-    SvgViewport.apply(box, width, height, style, out);
-    children(element, style);
+    if (SvgViewport.enter(element, element, style, out)) {
+      children(element, style);
+    }
   }
 
   private void use(Element element, SvgStyle style) throws IOException {
@@ -139,16 +154,9 @@ final class SvgDrawing {
       out.transform(SvgGeometry.matrix(1, 0, 0, 1, x, y));
       if (SvgElements.tag(target).equals("symbol")) {
         SvgStyle symbolStyle = SvgStyle.of(target, style, styleSheet.declarationsOf(target));
-        double[] box = SvgViewport.viewBoxOf(target);
-        double width = SvgGeometry.length(element.getAttribute("width"), -1, style.viewportWidth());
-        double height = SvgGeometry.length(element.getAttribute("height"), -1, style.viewportHeight());
-        if (SvgViewport.isZero(element, "width", width)
-            || SvgViewport.isZero(element, "height", height)
-            || SvgViewport.isEmpty(box)) {
-          return;
+        if (SvgViewport.enter(target, element, symbolStyle, out)) {
+          children(target, symbolStyle);
         }
-        SvgViewport.apply(box, width, height, symbolStyle, out);
-        children(target, symbolStyle);
       } else {
         element(target, style);
       }

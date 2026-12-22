@@ -7,6 +7,9 @@ export interface FileIssues {
   readonly skipped?: string;
 }
 
+/** 帳票定義の誤りで、印字データを検証しなかった理由（skipped）。 */
+export const SKIPPED_BY_DEFINITION_ERROR = '帳票定義にエラーがあるため検証していません';
+
 /** 問題のあるファイル（検証を飛ばしたものを含む）だけを残す。--quiet で使う。 */
 export function reportsWithProblems(reports: readonly FileIssues[]): FileIssues[] {
   return reports.filter((report) => report.issues.length > 0 || report.skipped !== undefined);
