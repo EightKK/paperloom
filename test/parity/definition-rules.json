@@ -2834,6 +2834,75 @@
           "message": "日付（yyyy・yy・M・d・EEE）を書く書式を time の値に使っています。日付は書式の文字のまま表示されます。日付も印字するなら、項目の型を datetime にしてください"
         }
       ]
+    },
+    {
+      "name": "single の body に書いた位置と weight は使われない（警告）",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "xMm": 20,
+          "yMm": 10,
+          "widthMm": 50,
+          "heightMm": 20,
+          "weight": 1,
+          "fill": "#ff0000",
+          "children": []
+        }
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "layout.position_not_allowed",
+          "path": "/body",
+          "message": "body の xMm・yMm は使われません。本体は、描ける領域（用紙の余白の内側。labelSheet ではラベル1枚）いっぱいに描きます。位置を決めたい部品は、body の中の box に置いてください"
+        },
+        {
+          "severity": "warning",
+          "code": "layout.weight_outside_row",
+          "path": "/body",
+          "message": "body の weight は使われません。weight は row の子でだけ使えます"
+        }
+      ]
+    },
+    {
+      "name": "labelSheet の body に書いた位置は使われない（警告）",
+      "base": "single",
+      "with": {
+        "pagination": {
+          "mode": "labelSheet",
+          "columns": 2,
+          "rows": 2,
+          "labelWidthMm": 40,
+          "labelHeightMm": 15
+        },
+        "body": {
+          "type": "box",
+          "yMm": 1,
+          "children": []
+        }
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "layout.position_not_allowed",
+          "path": "/body",
+          "message": "body の xMm・yMm は使われません。本体は、描ける領域（用紙の余白の内側。labelSheet ではラベル1枚）いっぱいに描きます。位置を決めたい部品は、body の中の box に置いてください"
+        }
+      ]
+    },
+    {
+      "name": "single の body に大きさだけを書いても知らせない",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "widthMm": 90,
+          "heightMm": 40,
+          "children": []
+        }
+      },
+      "issues": []
     }
   ]
 }

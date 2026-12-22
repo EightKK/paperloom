@@ -1,6 +1,6 @@
 import type { Component, ComponentType } from '../../definition/components.js';
 import type { Placement } from '../../definition/walk-components.js';
-import { createError, type Issue } from '../issue.js';
+import { createError, createWarning, type Issue } from '../issue.js';
 
 /**
  * 置き場所ごとに必須の、位置（xMm・yMm）と大きさ（widthMm・heightMm・weight）を確かめる。
@@ -114,6 +114,40 @@ export function checkWeight(component: Component, placement: Placement, path: st
     return [];
   }
   return [createError('layout.weight_outside_row', path, 'weight は row の子でだけ使えます')];
+}
+
+/**
+ * 用紙いっぱいに描く body に書いた、使われない位置（xMm・yMm）と weight。誤りにすると、今まで使えていた帳票定義が
+ * 使えなくなるので、警告で知らせる。大きさ（widthMm・heightMm）は、部品がはみ出さないかの検証に使うので知らせない。
+ *
+ * @example checkBodyPlacement(definition.body, '/body') // xMm があれば layout.position_not_allowed の警告
+ */
+export function checkBodyPlacement(body: Component, path: string): Issue[] {
+  // box でない body は、pagination-rule.ts が layout.body_must_be_box で知らせる。
+  if (body.type !== 'box') {
+    return [];
+  }
+  const hasPosition = body.xMm !== undefined || body.yMm !== undefined;
+  return [
+    ...(hasPosition
+      ? [
+          createWarning(
+            'layout.position_not_allowed',
+            path,
+            'body の xMm・yMm は使われません。本体は、描ける領域（用紙の余白の内側。labelSheet ではラベル1枚）いっぱいに描きます。位置を決めたい部品は、body の中の box に置いてください',
+          ),
+        ]
+      : []),
+    ...(body.weight !== undefined
+      ? [
+          createWarning(
+            'layout.weight_outside_row',
+            path,
+            'body の weight は使われません。weight は row の子でだけ使えます',
+          ),
+        ]
+      : []),
+  ];
 }
 
 /** 縦書きや回転のために大きさが要るとき、その理由を添える。 */

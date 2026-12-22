@@ -133,6 +133,8 @@
 | `stack` の中 | 上から順に並ぶ。`flow` の帳票の body もこれと同じ                       |
 | `row` の中   | 左から順に並ぶ。幅は `widthMm`（固定）か `weight`（残りを比率で分ける） |
 
+`flow` 以外の帳票の `body` は、描ける領域（用紙の余白の内側。`labelSheet` ではラベル1枚）いっぱいに描きます。`body` に `xMm`・`yMm`・`weight` を書いても使われないので、検証が警告（`layout.position_not_allowed`・`layout.weight_outside_row`）で知らせます。`widthMm`・`heightMm` は、中の部品がはみ出さないかの検証にだけ使います。
+
 | 部品         | 役割                                                    | box | stack                | row                  |
 | ------------ | ------------------------------------------------------- | --- | -------------------- | -------------------- |
 | `box`        | 座標で部品を配置する領域。`single`・`fixedRows` の body | ○   | ○（`heightMm` 必須） | ○（`heightMm` 必須） |

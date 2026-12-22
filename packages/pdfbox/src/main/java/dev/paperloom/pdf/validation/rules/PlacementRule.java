@@ -55,7 +55,7 @@ public final class PlacementRule {
   private static List<Issue> placement(ComponentVisit visit) {
     String placement = visit.placement();
     if ("page".equals(placement)) {
-      return List.of();
+      return body(visit);
     }
     JsonObject component = visit.component();
     String type = visit.type();
@@ -93,6 +93,32 @@ public final class PlacementRule {
               "layout.module_not_supported",
               visit.path() + "/moduleMm",
               "moduleMm は japanpost（カスタマバーコード）には使えません。バーと間隔の比が規格で決まっているため、枠の大きさで決めます"));
+    }
+    return issues;
+  }
+
+  /**
+   * 用紙いっぱいに描く body に書いた、使われない位置（xMm・yMm）と weight。誤りにすると、今まで使えていた帳票定義が
+   * 使えなくなるので、警告で知らせる。大きさ（widthMm・heightMm）は、部品がはみ出さないかの検証に使うので知らせない。
+   */
+  private static List<Issue> body(ComponentVisit visit) {
+    // box でない body は、PaginationRule が layout.body_must_be_box で知らせる。
+    if (!"box".equals(visit.type())) {
+      return List.of();
+    }
+    JsonObject body = visit.component();
+    List<Issue> issues = new ArrayList<>();
+    if (body.has("xMm") || body.has("yMm")) {
+      issues.add(
+          Issue.warning(
+              "layout.position_not_allowed",
+              visit.path(),
+              "body の xMm・yMm は使われません。本体は、描ける領域（用紙の余白の内側。labelSheet ではラベル1枚）いっぱいに描きます。位置を決めたい部品は、body の中の box に置いてください"));
+    }
+    if (body.has("weight")) {
+      issues.add(
+          Issue.warning(
+              "layout.weight_outside_row", visit.path(), "body の weight は使われません。weight は row の子でだけ使えます"));
     }
     return issues;
   }
