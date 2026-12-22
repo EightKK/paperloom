@@ -1,3 +1,5 @@
+import { isDisplayed } from './display.js';
+
 /**
  * 描画の完了を待つための関数。フォントと画像の読み込み、文字の縮小の計算が終わってから印刷する。
  * 完了した帳票の要素には data-pl-ready="true" が付く。サーバー側のヘッドレスブラウザも、
@@ -42,7 +44,11 @@ export async function waitUntilReady(
   while (root.getAttribute(READY_ATTRIBUTE) !== 'true') {
     checkTarget?.();
     if (Date.now() - startedAt > timeoutMs) {
-      throw new Error('帳票の描画が終わりませんでした');
+      throw new Error(
+        isDisplayed(root)
+          ? '帳票の描画が終わりませんでした'
+          : '帳票が表示されていないため、描画を終えられません',
+      );
     }
     await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
   }

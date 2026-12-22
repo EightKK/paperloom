@@ -15,6 +15,7 @@ import { useDrawInputs } from '../composables/use-draw-inputs.js';
 import { collectDiagnostics } from '../diagnostics/collect-diagnostics.js';
 import { findMissingFonts } from '../diagnostics/missing-fonts.js';
 import { inputsVersionKey, type AssetResolver, type PrintOffset } from '../injection.js';
+import { isDisplayed, whenDisplayed } from '../print/display.js';
 import { buildPageCss, DEFAULT_FONT_FAMILY } from '../print/page-css.js';
 import { claimPageStyle } from '../print/page-style-element.js';
 import { nextFrame, waitForAssets } from '../print/readiness.js';
@@ -28,6 +29,7 @@ import FormSheet from './FormSheet.vue';
  * （records[0].values.x = ... や行の追加・削除）描き直す。どちらも data-pl-ready をいったん "false" にし、
  * ページ分け・合計と繰越・文字の縮小・診断をやり直して、変更ごとに1回 rendered を通知する。
  * rendered を受けた親の描き直しで参照だけが変わったときは、描き直さない（useDrawInputs）。
+ * 隠れているあいだ（display: none の中など）は大きさを計れないので、表示されるまで完了にしない。
  * 印刷用の @page の CSS もこのコンポーネントが文書に設定する（同時に印刷できる帳票は1種類。
  * 複数表示しているときは最後に表示した帳票の @page を使い、外すと残った帳票の @page に戻す）。
  */
@@ -75,12 +77,32 @@ const pageCss = computed(() => buildPageCss(props.definition, { fontFamily: prop
 watchEffect(() => pageStyle.update(pageCss.value));
 
 let renderCount = 0;
+/** 隠れている帳票が表示されるのを待つのをやめる関数。待っていなければ何もしない。 */
+let stopWaiting = (): void => undefined;
 
 onBeforeUnmount(() => {
   pageStyle.release();
   // 待っている描き直しを古いものにする。外した後は要素の参照が null になり、続けると例外になる。
   renderCount++;
+  stopWaiting();
 });
+
+/** 入力が変わったものとして、ページ分け・文字の縮小からやり直す。 */
+function redraw(): void {
+  inputsVersion.value++;
+  void settle();
+}
+
+/**
+ * 隠れている（display: none のタブの中など）あいだは大きさを計れないので、描画の完了とせず、表示されたら
+ * 文字の縮小からやり直す。隠れているなら true を返す。
+ */
+function waitIfHidden(element: HTMLElement): boolean {
+  if (isDisplayed(element)) return false;
+  stopWaiting();
+  stopWaiting = whenDisplayed(element, redraw);
+  return true;
+}
 
 /** フォント・画像・縮小の計算を待ってから、完了の印を付けて診断結果を通知する。 */
 async function settle(): Promise<void> {
@@ -90,10 +112,11 @@ async function settle(): Promise<void> {
   // 外した後の要素の参照は null（undefined ではない）になる。
   const element = root.value;
   if (current !== renderCount || element == null) return;
+  if (waitIfHidden(element)) return;
   await waitForAssets(element);
   await nextFrame();
   // 待っているあいだに描き直しが始まっていたか、外されていたら、古い結果は捨てる。
-  if (current !== renderCount) return;
+  if (current !== renderCount || waitIfHidden(element)) return;
   isReady.value = true;
   const fontFaces = element.ownerDocument.fonts ?? [];
   const issues = [...collectDiagnostics(element), ...findMissingFonts(props.definition, fontFaces)];
@@ -114,8 +137,7 @@ watch(
   () => [props.definition, props.records, props.fontFamily, props.labelSkip, props.resolveAsset],
   () => {
     if (isEchoOfNotification()) return;
-    inputsVersion.value++;
-    void settle();
+    redraw();
   },
   { deep: true },
 );
