@@ -52,8 +52,16 @@ describe('readFormDataFile（sample-data の基の印字データ）', () => {
     ['空の配列', '[]'],
     ['null', 'null'],
     ['JSON でない', '{ values'],
+    ['項目名の書き誤り', '{ "valeus": { "code": "X" } }'],
+    ['values が文字列', '{ "values": "abc" }'],
+    ['一覧の行が null', '{ "lists": { "lines": [null] } }'],
   ])('印字データの形でない（%s）ときは、理由を返す', async (_, text) => {
     const result = await readFormDataFile(write('bad.json', text));
     expect(result.ok).toBe(false);
+  });
+
+  it('形の誤りは、場所と一緒に知らせる', async () => {
+    const result = await readFormDataFile(write('bad.json', '[{ "lists": { "lines": [null] } }]'));
+    expect(result.ok ? '' : result.message).toContain('/0/lists/lines/0');
   });
 });
