@@ -76,7 +76,7 @@ Paperloom は、帳票定義（JSON）と印字データから帳票を描画す
 
 Java の描画は、同じ形式の規則を Java で実装したものです（[ADR 0004](adr/0004-java-renderer.md)）。ブラウザと結果が一致することは `npm run compare-renderers` で確かめます。組み込み方は、作例の業務アプリ（[`examples/business-app`](../examples/business-app/README.md)）のサーバにあります。
 
-ヘッドレス Chromium で作るときは、次のようにします。`scripts/render-check.mjs`（任意の定義を描画）と `scripts/print-check.mjs`（作例の一括確認）がこの方式です。
+ヘッドレス Chromium で作るときは、次のようにします。`scripts/check/render-check.mjs`（任意の定義を描画）と `scripts/check/print-check.mjs`（作例の一括確認）がこの方式です。
 
 1. `@paperloom/vue` を使った描画専用のページ（静的なHTMLとJS）を用意する。
 2. サーバーのヘッドレス Chromium（Playwright など）でそのページを開き、帳票定義と印字データを渡す。
