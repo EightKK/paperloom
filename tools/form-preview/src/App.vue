@@ -61,9 +61,11 @@ function onFilesOpened(files: readonly File[]): void {
 }
 
 async function openLocal(files: readonly File[]): Promise<void> {
-  selectedPaths.value = [];
-  selected.value = undefined;
+  const previous = index.value;
   await openFiles(files);
+  // 続けて別のファイルを開いた・読めなかったときは、索引は前のまま。前の置き場の帳票をすべて選ばないようにする。
+  if (index.value === previous) return;
+  selected.value = undefined;
   // ファイルを開いたときは、見つかった帳票定義をすべて並べる（ファイルを選んだ意図に合わせる）。
   selectedPaths.value = index.value?.definitions.map((entry) => entry.path) ?? [];
 }
