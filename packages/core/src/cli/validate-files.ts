@@ -1,6 +1,6 @@
 import { lintDefinition, type LintOptions } from '../tools/lint-definition.js';
 import { validateRecords } from '../validation/validate-data.js';
-import type { FileIssues } from './format-issue-report.js';
+import { SKIPPED_BY_DEFINITION_ERROR, type FileIssues } from './format-issue-report.js';
 import { loadDefinitionFile, readJson } from './read-json.js';
 
 /**
@@ -26,10 +26,7 @@ export async function validateFiles(
     return reports;
   }
   if (!definition.ok) {
-    return [
-      ...reports,
-      { file: dataFile, issues: [], skipped: '帳票定義にエラーがあるため検証していません' },
-    ];
+    return [...reports, { file: dataFile, issues: [], skipped: SKIPPED_BY_DEFINITION_ERROR }];
   }
   const dataInput = await readJson(dataFile);
   const dataIssues = dataInput.ok

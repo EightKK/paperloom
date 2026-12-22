@@ -6,14 +6,14 @@ import type { FormDefinition } from '../definition/form-definition.js';
 import type { Issue } from '../validation/issue.js';
 import { lintDefinition, type LintOptions } from '../tools/lint-definition.js';
 import { validateRecords } from '../validation/validate-data.js';
-import type { FileIssues } from './format-issue-report.js';
+import { SKIPPED_BY_DEFINITION_ERROR, type FileIssues } from './format-issue-report.js';
 import { loadDefinitionFile, readJson } from './read-json.js';
 
 /**
  * カタログと、そこに書かれたすべてのファイルを検証する。
  * 1. カタログ自体の形と、公開版・重複
  * 2. 各版の帳票定義と、定義の id・版がカタログと一致するか
- * 3. 各印字データ（datasets）を、その帳票のすべての版で検証
+ * 3. 各印字データ（datasets）を、その帳票のすべての版で検証（どの版の定義にもエラーがあれば、検証していないことを知らせる）
  */
 export async function validateCatalogFiles(
   catalogFile: string,
@@ -78,6 +78,10 @@ async function validateDataset(
   const input = await readJson(file);
   if (!input.ok) {
     return [{ file, issues: [input.issue] }];
+  }
+  if (definitions.length === 0) {
+    // 結果に出さないと、印字データも検証したものと見誤る。
+    return [{ file, issues: [], skipped: SKIPPED_BY_DEFINITION_ERROR }];
   }
   return definitions.map(({ version, definition }) => ({
     file: `${file}（${formId} 第${version}版で検証）`,
