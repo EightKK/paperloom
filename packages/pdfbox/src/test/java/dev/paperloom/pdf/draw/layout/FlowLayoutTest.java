@@ -1,7 +1,8 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.layout;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import dev.paperloom.pdf.draw.DrawContext;
 import dev.paperloom.pdf.json.Json;
 import dev.paperloom.pdf.text.LineMetrics;
 import dev.paperloom.pdf.values.RenderScope;

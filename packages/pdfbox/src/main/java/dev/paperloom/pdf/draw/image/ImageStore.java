@@ -1,4 +1,4 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.image;
 
 import dev.paperloom.pdf.image.ExifOrientation;
 import dev.paperloom.pdf.image.ImageLimits;
@@ -41,7 +41,7 @@ public final class ImageStore {
    * 画像。読めないとき・大きさが上限（{@link ImageLimits}）を超えるときは null（描画側は「画像なし」を描く）。
    * 画像は外から差し替えられるデータなので、どんな画像でも例外で帳票を止めない。
    */
-  Picture picture(String src) {
+  public Picture picture(String src) {
     if (loaded.containsKey(src)) {
       return loaded.get(src);
     }

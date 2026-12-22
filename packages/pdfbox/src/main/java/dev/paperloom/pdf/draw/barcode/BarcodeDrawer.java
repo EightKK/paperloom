@@ -1,9 +1,13 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.barcode;
 
 import dev.paperloom.pdf.barcode.Barcode;
 import dev.paperloom.pdf.barcode.BarcodeException;
 import dev.paperloom.pdf.barcode.Barcodes;
 import dev.paperloom.pdf.definition.Defaults;
+import dev.paperloom.pdf.draw.DrawContext;
+import dev.paperloom.pdf.draw.Placeholder;
+import dev.paperloom.pdf.draw.canvas.Rect;
+import dev.paperloom.pdf.draw.text.TextPainter;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.TextBlock;
 import dev.paperloom.pdf.text.TextStyle;
@@ -19,7 +23,7 @@ import dev.paperloom.pdf.values.ScalarValues;
  *
  * <p>ここでは図柄を置く枠と値の文字を決め、図柄（モジュール）は {@link BarcodeSymbols} が描く。
  */
-final class BarcodeDrawer {
+public final class BarcodeDrawer {
 
   /** 値の文字（showText）の行の高さと、文字の間に足す間隔（文字の大きさに対する倍率）。 */
   private static final double TEXT_LINE_HEIGHT = 1.1;
@@ -31,7 +35,7 @@ final class BarcodeDrawer {
   private BarcodeDrawer() {}
 
   /** barcode 部品。値はバーコードにそのまま使う（表示用の書式は当てない）。 */
-  static void drawComponent(JsonObject component, String path, Rect rect, DrawContext context) {
+  public static void drawComponent(JsonObject component, String path, Rect rect, DrawContext context) {
     draw(component, ComponentText.unformattedTextOf(component, context.scope()), path, rect, context);
   }
 
@@ -39,7 +43,7 @@ final class BarcodeDrawer {
    * @param spec symbology・showText・textFontPt・errorCorrection・color を持つ指定
    * @param path 描けないときに知らせる場所（barcode 部品、表の列）
    */
-  static void draw(JsonObject spec, String value, String path, Rect rect, DrawContext context) {
+  public static void draw(JsonObject spec, String value, String path, Rect rect, DrawContext context) {
     String symbology = spec.string("symbology");
     Barcode barcode;
     try {

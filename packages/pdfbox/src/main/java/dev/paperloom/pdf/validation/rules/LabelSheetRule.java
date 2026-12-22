@@ -1,7 +1,8 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.rules;
 
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.pagination.LabelGrid;
+import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.values.ScalarValues;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,13 +16,13 @@ import java.util.List;
  *   <li>すべての面が用紙の描ける領域に収まること
  * </ul>
  */
-final class LabelSheetRule {
+public final class LabelSheetRule {
 
   private static final String PAGINATION_PATH = "/pagination";
 
   private LabelSheetRule() {}
 
-  static List<Issue> check(JsonObject definition) {
+  public static List<Issue> check(JsonObject definition) {
     JsonObject pagination = definition.object("pagination");
     if (!"labelSheet".equals(pagination.string("mode"))) {
       return List.of();

@@ -1,8 +1,9 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.record;
 
 import dev.paperloom.pdf.json.Json;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.InvisibleCharacters;
+import dev.paperloom.pdf.validation.PaperloomValidator;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -29,7 +30,7 @@ final class FontCoverage {
 
   /** 表は npm run font-coverage で作り、jar に同梱する。 */
   private static JsonObject load() {
-    return JsonObject.of(Json.readResource(FontCoverage.class, RESOURCE));
+    return JsonObject.of(Json.readResource(PaperloomValidator.class, RESOURCE));
   }
 
   private static synchronized int[] rangesOf(String font) {

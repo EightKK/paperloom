@@ -1,5 +1,7 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.rules;
 
+import dev.paperloom.pdf.validation.Issue;
+import dev.paperloom.pdf.validation.JsonPointer;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -12,7 +14,7 @@ import java.util.Map;
  * 最初に見つかった場所で schema.invalid にする。形の検証（SchemaValidator）・部品の巡回（ComponentVisit）は
  * 入れ子を再帰でたどるので、その前に確かめて、深すぎる入力で StackOverflowError を起こさないようにする。
  */
-final class NestingDepth {
+public final class NestingDepth {
 
   /** 入れ子の深さの上限（core の MAX_NESTING_DEPTH と同じ）。帳票定義で使う深さ（box の入れ子1段で2段）より十分大きい。 */
   static final int MAX_DEPTH = 100;
@@ -26,7 +28,7 @@ final class NestingDepth {
   private NestingDepth() {}
 
   /** 入れ子が深すぎる最初の場所の問題。深すぎなければ null。再帰を使わないので、どれほど深くても例外にならない。 */
-  static Issue findTooDeep(Object input) {
+  public static Issue findTooDeep(Object input) {
     if (!isContainer(input)) {
       return null;
     }

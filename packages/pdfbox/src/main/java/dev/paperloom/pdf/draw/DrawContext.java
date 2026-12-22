@@ -1,5 +1,8 @@
 package dev.paperloom.pdf.draw;
 
+import dev.paperloom.pdf.draw.canvas.Canvas;
+import dev.paperloom.pdf.draw.canvas.Rect;
+import dev.paperloom.pdf.draw.image.ImageStore;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.FontSession;
 import dev.paperloom.pdf.validation.Issue;
@@ -91,7 +94,7 @@ public record DrawContext(
    * @param path 部品の場所（{@link ComponentPaths}）
    * @param rect 部品の枠（回す部品は、回した後の用紙の上の枠）
    */
-  void checkPageBounds(String path, Rect rect) {
+  public void checkPageBounds(String path, Rect rect) {
     if (pageBounds != null) {
       pageBounds.check(path, rect);
     }

@@ -1,4 +1,4 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.canvas;
 
 import dev.paperloom.pdf.geometry.BezierArc;
 import dev.paperloom.pdf.text.Units;
@@ -11,9 +11,9 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.font.PDFont;
-import org.apache.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState;
 import org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
+import org.apache.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState;
 import org.apache.pdfbox.pdmodel.graphics.state.RenderingMode;
 import org.apache.pdfbox.util.Matrix;
 

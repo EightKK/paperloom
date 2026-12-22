@@ -1,4 +1,4 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.rules;
 
 import dev.paperloom.pdf.json.JsonObject;
 import java.util.ArrayList;
@@ -10,16 +10,16 @@ import java.util.List;
  *
  * @param parent 親の部品。body のときは null
  */
-record ComponentVisit(JsonObject component, String path, String placement, JsonObject parent) {
+public record ComponentVisit(JsonObject component, String path, String placement, JsonObject parent) {
 
   static final String BODY_PATH = "/body";
 
-  String type() {
+  public String type() {
     return component.string("type");
   }
 
   /** body から順に、すべての部品を親から子の順でたどる。 */
-  static List<ComponentVisit> walk(JsonObject definition) {
+  public static List<ComponentVisit> walk(JsonObject definition) {
     List<ComponentVisit> visits = new ArrayList<>();
     String placement = "flow".equals(definition.object("pagination").string("mode")) ? "stack" : "page";
     collect(definition.object("body"), BODY_PATH, placement, null, visits);

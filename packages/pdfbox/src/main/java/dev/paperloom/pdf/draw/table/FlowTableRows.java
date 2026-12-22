@@ -1,7 +1,7 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.table;
 
-import dev.paperloom.pdf.draw.FlowTableCells.Cell;
-import dev.paperloom.pdf.draw.FlowTableCells.Tier;
+import dev.paperloom.pdf.draw.table.FlowTableCells.Cell;
+import dev.paperloom.pdf.draw.table.FlowTableCells.Tier;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.TextStyle;
 import dev.paperloom.pdf.values.RowStyles;

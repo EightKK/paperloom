@@ -1,9 +1,10 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.rules;
 
 import dev.paperloom.pdf.definition.FormDefinition;
 import dev.paperloom.pdf.json.JsonObject;
-import dev.paperloom.pdf.values.FieldReference;
+import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.values.DateFormatter;
+import dev.paperloom.pdf.values.FieldReference;
 import dev.paperloom.pdf.values.ValueFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,11 +18,11 @@ import java.util.Map;
  *   <li>書式の種類が、値の型に合っているか（日付の書式を数値に使っていないか、など）
  * </ul>
  */
-final class FormatRule {
+public final class FormatRule {
 
   private FormatRule() {}
 
-  static List<Issue> check(JsonObject definition, List<ComponentVisit> visits) {
+  public static List<Issue> check(JsonObject definition, List<ComponentVisit> visits) {
     // 名前の書式は、描くとき（ValueFormatter）と同じ探し方で探す。
     Map<String, JsonObject> formats = new FormDefinition(definition).formats();
     List<Issue> issues = new ArrayList<>();

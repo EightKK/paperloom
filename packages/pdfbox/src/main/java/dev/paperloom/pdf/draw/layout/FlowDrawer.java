@@ -1,6 +1,11 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.layout;
 
 import dev.paperloom.pdf.definition.Defaults;
+import dev.paperloom.pdf.draw.ComponentDrawer;
+import dev.paperloom.pdf.draw.DrawContext;
+import dev.paperloom.pdf.draw.canvas.Canvas;
+import dev.paperloom.pdf.draw.canvas.Rect;
+import dev.paperloom.pdf.draw.text.TextPainter;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.LineMetrics;
 import dev.paperloom.pdf.text.TextBlock;

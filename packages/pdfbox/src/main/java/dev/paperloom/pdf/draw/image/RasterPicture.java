@@ -1,5 +1,7 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.image;
 
+import dev.paperloom.pdf.draw.canvas.Canvas;
+import dev.paperloom.pdf.draw.canvas.Rect;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 
 /**

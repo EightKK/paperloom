@@ -1,6 +1,7 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.rules;
 
 import dev.paperloom.pdf.json.JsonObject;
+import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.values.ScalarValues;
 import java.util.List;
 
@@ -10,11 +11,11 @@ import java.util.List;
  * ページを作り続け、メモリを使い果たしていた。描ける領域がないときの部品・body・ラベルの並びのはみ出しは、
  * 同じ誤りの言い換えなので、BoundsRule・PaginationRule・LabelSheetRule は領域の大きさと比べない。
  */
-final class PaperRule {
+public final class PaperRule {
 
   private PaperRule() {}
 
-  static List<Issue> check(JsonObject definition) {
+  public static List<Issue> check(JsonObject definition) {
     if (Geometry.hasDrawableArea(definition)) {
       return List.of();
     }

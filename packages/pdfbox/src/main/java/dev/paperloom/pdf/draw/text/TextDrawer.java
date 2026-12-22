@@ -1,6 +1,9 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.text;
 
 import dev.paperloom.pdf.definition.Defaults;
+import dev.paperloom.pdf.draw.DrawContext;
+import dev.paperloom.pdf.draw.canvas.Canvas;
+import dev.paperloom.pdf.draw.canvas.Rect;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.LineMetrics;
 import dev.paperloom.pdf.text.TextBlock;
@@ -12,11 +15,11 @@ import dev.paperloom.pdf.values.ComponentText;
 /**
  * text 部品を描く。fit（wrap・clip・shrink）・揃え・桁枠（cells）を扱う。
  */
-final class TextDrawer {
+public final class TextDrawer {
 
   private TextDrawer() {}
 
-  static void draw(JsonObject text, Rect rect, DrawContext context) {
+  public static void draw(JsonObject text, Rect rect, DrawContext context) {
     Canvas canvas = context.canvas();
     if (text.has("backgroundColor")) {
       canvas.fillRect(rect, text.string("backgroundColor"));
@@ -55,7 +58,7 @@ final class TextDrawer {
   }
 
   /** 幅を決めたときの、文字の高さ（mm）。stack・row の中で高さを決めない文字に使う。 */
-  static double contentHeightMm(JsonObject text, double widthMm, DrawContext context) {
+  public static double contentHeightMm(JsonObject text, double widthMm, DrawContext context) {
     TextStyle style = styleOf(text, context);
     String content = contentOf(text, context);
     String fit = text.string("fit", Defaults.TEXT_FIT);
@@ -67,7 +70,7 @@ final class TextDrawer {
   }
 
   /** 折り返さないときの幅（mm）。row の中で幅を決めない文字に使う。 */
-  static double maxContentWidthMm(JsonObject text, DrawContext context) {
+  public static double maxContentWidthMm(JsonObject text, DrawContext context) {
     if (text.has("widthMm")) {
       return text.number("widthMm");
     }
@@ -95,7 +98,7 @@ final class TextDrawer {
    *
    * @param boxExtentMm 行が並ぶ向きの枠の長さ（横書きは高さ、縦書きは幅）
    */
-  static double verticalOffsetPx(String verticalAlign, double boxExtentMm, TextBlock block) {
+  public static double verticalOffsetPx(String verticalAlign, double boxExtentMm, TextBlock block) {
     double free = LineMetrics.mmToLayoutUnit(boxExtentMm) - block.heightPx();
     return switch (verticalAlign) {
       case "middle" -> Math.floor(free * LineMetrics.LAYOUT_UNITS_PER_PX / 2) / LineMetrics.LAYOUT_UNITS_PER_PX;

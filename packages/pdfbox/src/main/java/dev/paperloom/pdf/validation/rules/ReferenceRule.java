@@ -1,6 +1,7 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.rules;
 
 import dev.paperloom.pdf.json.JsonObject;
+import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.values.FieldReference;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,11 +10,11 @@ import java.util.List;
  * 部品が参照する項目・一覧・文言が inputs と texts にあるか、参照がその帳票で使えるかを確かめる
  * （core の validation/rules/reference-rule.ts と同じ規則・同じ順）。
  */
-final class ReferenceRule {
+public final class ReferenceRule {
 
   private ReferenceRule() {}
 
-  static List<Issue> check(JsonObject definition, List<ComponentVisit> visits) {
+  public static List<Issue> check(JsonObject definition, List<ComponentVisit> visits) {
     List<Issue> issues = new ArrayList<>();
     for (ComponentVisit visit : visits) {
       issues.addAll(component(definition, visit));

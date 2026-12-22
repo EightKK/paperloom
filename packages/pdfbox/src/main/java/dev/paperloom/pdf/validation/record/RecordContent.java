@@ -1,20 +1,22 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.record;
 
 import dev.paperloom.pdf.barcode.BarcodeException;
 import dev.paperloom.pdf.barcode.Barcodes;
 import dev.paperloom.pdf.definition.AssetPaths;
 import dev.paperloom.pdf.definition.FormData;
 import dev.paperloom.pdf.definition.FormDefinition;
-import dev.paperloom.pdf.validation.ContentTargets.BarcodeTarget;
-import dev.paperloom.pdf.validation.ContentTargets.Source;
 import dev.paperloom.pdf.json.JsonObject;
-import dev.paperloom.pdf.validation.ContentTargets.TextTarget;
-import dev.paperloom.pdf.validation.ContentTargets.TextUse;
 import dev.paperloom.pdf.pagination.Paginator;
 import dev.paperloom.pdf.pagination.RenderPage;
-import dev.paperloom.pdf.values.ValueResolver;
+import dev.paperloom.pdf.validation.Issue;
+import dev.paperloom.pdf.validation.record.ContentTargets.BarcodeTarget;
+import dev.paperloom.pdf.validation.record.ContentTargets.Source;
+import dev.paperloom.pdf.validation.record.ContentTargets.TextTarget;
+import dev.paperloom.pdf.validation.record.ContentTargets.TextUse;
+import dev.paperloom.pdf.validation.rules.InputsRule;
 import dev.paperloom.pdf.values.ScalarValues;
 import dev.paperloom.pdf.values.ValueFormatter;
+import dev.paperloom.pdf.values.ValueResolver;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -33,7 +35,7 @@ import java.util.Set;
  * どちらも警告。あわせて、画像（image の field）の値が画像の相対パスの形でなければ data.invalid_asset_path（エラー）。
  * 帳票定義から確かめる値の一覧（{@link ContentTargets}）を1回だけ作り、印字データの件数だけ使う。
  */
-final class RecordContent {
+public final class RecordContent {
 
   /**
    * どんな文字でも受け付け、入りきらないときだけ描けないバーコード。値の検査は描画のとき（render.barcode_invalid）に
@@ -46,7 +48,7 @@ final class RecordContent {
   /** 帳票定義の formats。FormDefinition.formats() は呼ぶたびに作るので、印字データの値ごとに作らないよう1回だけ読む。 */
   private final Map<String, JsonObject> formats;
 
-  RecordContent(FormDefinition definition) {
+  public RecordContent(FormDefinition definition) {
     this.definition = definition;
     this.targets = new ContentTargets(definition.json());
     this.formats = definition.formats();

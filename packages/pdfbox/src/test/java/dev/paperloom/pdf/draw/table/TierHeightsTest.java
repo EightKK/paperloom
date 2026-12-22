@@ -1,4 +1,4 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.table;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

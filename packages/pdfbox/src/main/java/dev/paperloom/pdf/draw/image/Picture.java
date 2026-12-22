@@ -1,4 +1,7 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.image;
+
+import dev.paperloom.pdf.draw.canvas.Canvas;
+import dev.paperloom.pdf.draw.canvas.Rect;
 
 /**
  * 描ける画像。ラスタ画像（PNG・JPEG・WebP）とベクター画像（SVG）を同じ形で扱う。

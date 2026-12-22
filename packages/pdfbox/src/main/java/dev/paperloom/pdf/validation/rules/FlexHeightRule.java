@@ -1,7 +1,8 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.rules;
 
 import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.json.JsonObject;
+import dev.paperloom.pdf.validation.Issue;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,11 +16,11 @@ import java.util.List;
  *   <li>row：子を1つずつ row の高さと比べる。when のある子も比べる
  * </ul>
  */
-final class FlexHeightRule {
+public final class FlexHeightRule {
 
   private FlexHeightRule() {}
 
-  static List<Issue> check(List<ComponentVisit> visits) {
+  public static List<Issue> check(List<ComponentVisit> visits) {
     List<Issue> issues = new ArrayList<>();
     for (ComponentVisit visit : visits) {
       JsonObject component = visit.component();

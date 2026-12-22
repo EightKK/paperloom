@@ -8,6 +8,7 @@ import dev.paperloom.pdf.definition.DefinitionLoader;
 import dev.paperloom.pdf.definition.FormDefinition;
 import dev.paperloom.pdf.json.Json;
 import dev.paperloom.pdf.json.JsonObject;
+import dev.paperloom.pdf.validation.schema.EcmaPatterns;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;

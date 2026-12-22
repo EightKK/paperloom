@@ -1,6 +1,8 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.barcode;
 
 import dev.paperloom.pdf.barcode.Barcode;
+import dev.paperloom.pdf.draw.canvas.Canvas;
+import dev.paperloom.pdf.draw.canvas.Rect;
 
 /**
  * バーコードの図柄（モジュール）を枠に描く。1次元バーコード・段を重ねたバーコード・4状態のバーコードは枠いっぱいに

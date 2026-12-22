@@ -1,6 +1,8 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.rules;
 
 import dev.paperloom.pdf.json.JsonObject;
+import dev.paperloom.pdf.validation.Issue;
+import dev.paperloom.pdf.validation.JsonPointer;
 import dev.paperloom.pdf.values.ScalarValues;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,14 +14,14 @@ import java.util.Map;
  * data.out_of_range にしてしまうので、形の誤りとして schema.invalid で知らせる。
  * 範囲が印字データの数の範囲（±SAFE_NUMBER_LIMIT）と重ならない仕様も、入れられる値がないので同じく知らせる。
  */
-final class InputsRule {
+public final class InputsRule {
 
   /** 印字データの数の範囲（JavaScript の Number.MAX_SAFE_INTEGER。core の SAFE_NUMBER_LIMIT と同じ）。 */
-  static final double SAFE_NUMBER_LIMIT = 9007199254740991.0;
+  public static final double SAFE_NUMBER_LIMIT = 9007199254740991.0;
 
   private InputsRule() {}
 
-  static List<Issue> check(JsonObject definition) {
+  public static List<Issue> check(JsonObject definition) {
     List<Issue> issues = new ArrayList<>();
     issues.addAll(fieldSpecs(InputSpecs.valuesOf(definition), "/inputs/values"));
     JsonObject lists = InputSpecs.listsOf(definition);

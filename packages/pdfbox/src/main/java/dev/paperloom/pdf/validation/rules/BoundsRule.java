@@ -1,7 +1,8 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.rules;
 
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.pagination.Paginator;
+import dev.paperloom.pdf.validation.Issue;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,11 +11,11 @@ import java.util.List;
  * （core の validation/rules/bounds-rule.ts と同じ規則・同じ順）。box の幅や高さが決まっていない場合
  * （stack の中で大きさを省略した box）は、その方向を比べない。
  */
-final class BoundsRule {
+public final class BoundsRule {
 
   private BoundsRule() {}
 
-  static List<Issue> check(JsonObject definition, List<ComponentVisit> visits) {
+  public static List<Issue> check(JsonObject definition, List<ComponentVisit> visits) {
     List<Issue> issues = new ArrayList<>();
     for (ComponentVisit visit : visits) {
       if ("box".equals(visit.placement()) && visit.parent() != null) {

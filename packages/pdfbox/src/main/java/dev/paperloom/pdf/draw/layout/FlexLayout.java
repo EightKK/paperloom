@@ -1,6 +1,10 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.layout;
 
 import dev.paperloom.pdf.definition.Defaults;
+import dev.paperloom.pdf.draw.DrawContext;
+import dev.paperloom.pdf.draw.canvas.Rect;
+import dev.paperloom.pdf.draw.table.FlowTable;
+import dev.paperloom.pdf.draw.text.TextDrawer;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.LineMetrics;
 import dev.paperloom.pdf.text.Units;
@@ -19,18 +23,18 @@ import java.util.List;
  *   <li>表示の条件（when）を満たさない子は、場所も詰める
  * </ul>
  */
-final class FlexLayout {
+public final class FlexLayout {
 
   /**
    * 位置を決めた子。
    *
    * @param index 親の children の中の位置（表示の条件で描かない子も数える。部品の場所 /children/index に使う）
    */
-  record Placed(JsonObject component, int index, Rect rect) {}
+  public record Placed(JsonObject component, int index, Rect rect) {}
 
   private FlexLayout() {}
 
-  static List<Placed> row(JsonObject row, Rect rect, DrawContext context) {
+  public static List<Placed> row(JsonObject row, Rect rect, DrawContext context) {
     List<JsonObject> all = row.objects("children");
     List<Integer> indexes = visibleIndexes(all, context);
     List<JsonObject> children = indexes.stream().map(all::get).toList();
@@ -62,7 +66,7 @@ final class FlexLayout {
     return placed;
   }
 
-  static List<Placed> stack(JsonObject stack, Rect rect, DrawContext context) {
+  public static List<Placed> stack(JsonObject stack, Rect rect, DrawContext context) {
     double gap = stack.number("gapMm", Defaults.GAP_MM);
     List<Placed> placed = new ArrayList<>();
     double y = rect.y();
@@ -105,7 +109,7 @@ final class FlexLayout {
    * row の中の stack に置いた表。本体の stack に置いた表と同じ規則で並べ、途中で改ページせずに描く
    * （row は途中で分けない部品なので、Web の印刷でも行の途中で分かれない）。
    */
-  static FlowTable tableOf(JsonObject table, double widthMm, DrawContext context) {
+  public static FlowTable tableOf(JsonObject table, double widthMm, DrawContext context) {
     return new FlowTable(table, LineMetrics.mmToLayoutUnit(widthMm), context);
   }
 

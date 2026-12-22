@@ -1,4 +1,4 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.table;
 
 import java.util.List;
 

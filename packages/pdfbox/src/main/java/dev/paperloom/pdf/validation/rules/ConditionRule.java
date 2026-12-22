@@ -1,6 +1,7 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.rules;
 
 import dev.paperloom.pdf.json.JsonObject;
+import dev.paperloom.pdf.validation.Issue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +16,7 @@ import java.util.Map;
  *   <li>行の書式と明細の行の条件の field が、その一覧の行の項目であること
  * </ul>
  */
-final class ConditionRule {
+public final class ConditionRule {
 
   private static final List<String> OPERATORS =
       List.of("equals", "notEquals", "in", "notIn", "isEmpty", "greaterThan", "greaterOrEqual", "lessThan", "lessOrEqual");
@@ -29,7 +30,7 @@ final class ConditionRule {
 
   private ConditionRule() {}
 
-  static List<Issue> check(JsonObject definition, List<ComponentVisit> visits) {
+  public static List<Issue> check(JsonObject definition, List<ComponentVisit> visits) {
     FieldCheck scopeField = (field, path) -> ReferenceChecks.scopeReference(definition, field, path);
     List<Issue> issues = new ArrayList<>();
     for (ComponentVisit visit : visits) {

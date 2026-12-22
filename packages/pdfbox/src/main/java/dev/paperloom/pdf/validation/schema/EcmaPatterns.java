@@ -1,4 +1,4 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.schema;
 
 import java.util.regex.Pattern;
 
@@ -10,16 +10,16 @@ import java.util.regex.Pattern;
  * "bg.png\n" のような値が形の検証を通り、描くときに失敗する。そこで、文字クラスの外でエスケープされていない $ を、
  * 入力の終わりにだけ合う \z に置き換える。^ は Java でも（MULTILINE でなければ）入力の始まりにだけ合うのでそのまま使う。
  */
-final class EcmaPatterns {
+public final class EcmaPatterns {
 
   private EcmaPatterns() {}
 
-  static Pattern compile(String ecmaPattern) {
+  public static Pattern compile(String ecmaPattern) {
     return Pattern.compile(toJava(ecmaPattern));
   }
 
   /** 文字クラス（[...]）の外の、エスケープされていない $ を \z にする。 */
-  static String toJava(String ecmaPattern) {
+  public static String toJava(String ecmaPattern) {
     StringBuilder java = new StringBuilder(ecmaPattern.length() + 4);
     boolean inClass = false;
     for (int index = 0; index < ecmaPattern.length(); index++) {

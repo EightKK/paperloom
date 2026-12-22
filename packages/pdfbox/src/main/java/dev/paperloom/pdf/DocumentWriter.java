@@ -1,6 +1,6 @@
 package dev.paperloom.pdf;
 
-import dev.paperloom.pdf.draw.ImageStore;
+import dev.paperloom.pdf.draw.image.ImageStore;
 import dev.paperloom.pdf.text.FontLibrary;
 import dev.paperloom.pdf.text.FontSession;
 import java.io.IOException;

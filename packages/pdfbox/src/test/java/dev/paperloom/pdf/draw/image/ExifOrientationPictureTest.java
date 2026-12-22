@@ -1,9 +1,11 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.image;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.paperloom.pdf.draw.canvas.Canvas;
+import dev.paperloom.pdf.draw.canvas.Rect;
 import dev.paperloom.pdf.image.ExifOrientation;
 import java.awt.Color;
 import java.awt.Graphics2D;

@@ -1,9 +1,16 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.table;
 
 import dev.paperloom.pdf.barcode.Barcodes;
 import dev.paperloom.pdf.definition.Defaults;
-import dev.paperloom.pdf.draw.FlowTableCells.Cell;
-import dev.paperloom.pdf.draw.RowPiece.PlacedCell;
+import dev.paperloom.pdf.draw.ComponentPaths;
+import dev.paperloom.pdf.draw.DrawContext;
+import dev.paperloom.pdf.draw.barcode.BarcodeDrawer;
+import dev.paperloom.pdf.draw.canvas.Canvas;
+import dev.paperloom.pdf.draw.canvas.Rect;
+import dev.paperloom.pdf.draw.layout.FlowLayout;
+import dev.paperloom.pdf.draw.table.FlowTableCells.Cell;
+import dev.paperloom.pdf.draw.table.RowPiece.PlacedCell;
+import dev.paperloom.pdf.draw.text.TextPainter;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.LineMetrics;
 import dev.paperloom.pdf.text.Units;
@@ -26,7 +33,7 @@ import java.util.Map;
  *
  * 長さはすべて px（LayoutUnit の 1/64 px に切り捨てた値）。
  */
-final class FlowTable {
+public final class FlowTable {
 
   private final JsonObject table;
   private final List<JsonObject> columns;
@@ -34,7 +41,7 @@ final class FlowTable {
   private final FlowTableRow header;
   private final List<FlowTableRow> rows = new ArrayList<>();
 
-  FlowTable(JsonObject table, double widthPx, DrawContext context) {
+  public FlowTable(JsonObject table, double widthPx, DrawContext context) {
     this.table = table;
     this.columns = table.objects("columns");
     this.grid = new FlowTableGrid(table, columns, widthPx);
@@ -49,15 +56,15 @@ final class FlowTable {
     }
   }
 
-  double headerHeightPx() {
+  public double headerHeightPx() {
     return header.heightPx();
   }
 
-  int rowCount() {
+  public int rowCount() {
     return rows.size();
   }
 
-  double rowHeightPx(int index) {
+  public double rowHeightPx(int index) {
     return rows.get(index).heightPx();
   }
 
@@ -67,7 +74,7 @@ final class FlowTable {
   }
 
   /** すべての行を、分けずに描く部分。 */
-  List<RowPiece> wholeRows() {
+  public List<RowPiece> wholeRows() {
     List<RowPiece> pieces = new ArrayList<>();
     for (int index = 0; index < rows.size(); index++) {
       pieces.add(piece(index));
@@ -93,7 +100,7 @@ final class FlowTable {
   }
 
   /** 見出しと全部の行の高さ（px）。 */
-  double totalHeightPx() {
+  public double totalHeightPx() {
     double total = header.heightPx();
     for (FlowTableRow row : rows) {
       total += row.heightPx();
@@ -109,7 +116,7 @@ final class FlowTable {
    * @param leftMm 表の左端（mm）
    * @param topMm 見出しの上端（mm）
    */
-  void draw(DrawContext page, String path, List<RowPiece> pieces, double leftMm, double topMm) {
+  public void draw(DrawContext page, String path, List<RowPiece> pieces, double leftMm, double topMm) {
     Canvas canvas = page.canvas();
     double y = topMm;
     double headerHeightMm = Units.pxToMm(header.heightPx());

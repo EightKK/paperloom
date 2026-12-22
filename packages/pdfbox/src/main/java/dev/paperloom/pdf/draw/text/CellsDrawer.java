@@ -1,6 +1,9 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.text;
 
 import dev.paperloom.pdf.definition.Defaults;
+import dev.paperloom.pdf.draw.DrawContext;
+import dev.paperloom.pdf.draw.canvas.Canvas;
+import dev.paperloom.pdf.draw.canvas.Rect;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.TextBlock;
 import dev.paperloom.pdf.text.TextStyle;

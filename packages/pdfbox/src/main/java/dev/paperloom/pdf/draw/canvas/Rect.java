@@ -1,4 +1,4 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.canvas;
 
 /**
  * 用紙の左上を原点にした四角形（mm）。

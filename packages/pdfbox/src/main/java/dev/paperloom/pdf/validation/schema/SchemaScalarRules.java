@@ -1,5 +1,6 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.schema;
 
+import dev.paperloom.pdf.validation.Issue;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;

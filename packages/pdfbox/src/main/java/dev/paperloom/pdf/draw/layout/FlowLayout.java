@@ -1,6 +1,11 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.layout;
 
 import dev.paperloom.pdf.definition.Defaults;
+import dev.paperloom.pdf.draw.ComponentPaths;
+import dev.paperloom.pdf.draw.DrawContext;
+import dev.paperloom.pdf.draw.table.FlowTable;
+import dev.paperloom.pdf.draw.table.FlowTablePages;
+import dev.paperloom.pdf.draw.table.RowPiece;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.LineMetrics;
 import dev.paperloom.pdf.text.Units;
@@ -26,7 +31,7 @@ import java.util.List;
  *
  * 長さは px（1/64 px に切り捨てた値）で計算する。
  */
-final class FlowLayout {
+public final class FlowLayout {
 
   private static final double EPSILON_PX = 1e-6;
   /**
@@ -34,7 +39,7 @@ final class FlowLayout {
    * 検証を止めて描いても、部品をページに送る処理が終わるようにする。0 以下のページには何も入らず、
    * 送り先のページを作り続けてメモリを使い果たしていた。
    */
-  static final double MIN_PAGE_HEIGHT_PX = 1;
+  public static final double MIN_PAGE_HEIGHT_PX = 1;
 
   /** 1ページに描くもの。位置は描ける領域の左上からの px。 */
   sealed interface Item permits Block, TableSlice {}

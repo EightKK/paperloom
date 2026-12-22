@@ -448,20 +448,23 @@ java -cp "target/classes:target/test-classes:$(cat classpath.txt)" \
 
 ## 構成
 
-| パッケージ                     | 役割                                                                                                                     |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `dev.paperloom.pdf`            | 入口（`PaperloomPdf`）、描くときの指定（`RenderOptions`・`PdfProtection`・`FormJob`）、コマンドライン（`RenderCommand`） |
-| `dev.paperloom.pdf.definition` | 帳票定義・印字データの読み込み、派生定義の重ね合わせ、既定値                                                             |
-| `dev.paperloom.pdf.validation` | 帳票定義と印字データの検証（JSON Schema と配置・参照の規則）。描けなかった部品の問題も同じ `Issue` で表す                |
-| `dev.paperloom.pdf.values`     | 書式、参照の解決、表示の条件                                                                                             |
-| `dev.paperloom.pdf.pagination` | ページ分け、ラベル用紙の面の並び、複写式の部                                                                             |
-| `dev.paperloom.pdf.text`       | フォント、文字の幅の計測、折り返し、行の高さ、縮小、縦書き                                                               |
-| `dev.paperloom.pdf.draw`       | 部品ごとの描画、row・stack の配置、flow の改ページ、下地・透かし、PDF への出力                                           |
-| `dev.paperloom.pdf.barcode`    | バーコードの符号化（リード・ソロモン符号を含む）                                                                         |
-| `dev.paperloom.pdf.image`      | WebP の復号（可逆・非可逆・透明）                                                                                        |
-| `dev.paperloom.pdf.svg`        | SVG を PDF の図形にする                                                                                                  |
-| `dev.paperloom.pdf.geometry`   | 描画（draw）と SVG（svg）で同じ値を使う図形の計算（円弧のベジェ曲線での近似）                                            |
-| `dev.paperloom.pdf.json`       | JSON の読み込み（Jackson を使うのはここだけ）                                                                            |
+| パッケージ                                                  | 役割                                                                                                                     |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `dev.paperloom.pdf`                                         | 入口（`PaperloomPdf`）、描くときの指定（`RenderOptions`・`PdfProtection`・`FormJob`）、コマンドライン（`RenderCommand`） |
+| `dev.paperloom.pdf.definition`                              | 帳票定義・印字データの読み込み、派生定義の重ね合わせ、既定値                                                             |
+| `dev.paperloom.pdf.validation`                              | 帳票定義と印字データの検証（JSON Schema と配置・参照の規則）。描けなかった部品の問題も同じ `Issue` で表す                |
+| `dev.paperloom.pdf.validation.schema`・`rules`・`record`    | 検証の中身：JSON Schema での確かめ、配置・参照などの規則（観点ごとに1クラス）、印字データの確かめ                        |
+| `dev.paperloom.pdf.values`                                  | 書式、参照の解決、表示の条件                                                                                             |
+| `dev.paperloom.pdf.pagination`                              | ページ分け、ラベル用紙の面の並び、複写式の部                                                                             |
+| `dev.paperloom.pdf.text`                                    | フォント、文字の幅の計測、折り返し、行の高さ、縮小、縦書き                                                               |
+| `dev.paperloom.pdf.draw`                                    | 描画の入口（部品の振り分け）、描くときの状態、下地・透かし、描けなかった部品の代わりの表示                               |
+| `dev.paperloom.pdf.draw.canvas`・`text`・`image`・`barcode` | PDF への出力と、文字・画像・バーコードの部品の描画                                                                       |
+| `dev.paperloom.pdf.draw.table`・`layout`                    | 固定行数と流し込みの表、row・stack の配置と flow の改ページ                                                              |
+| `dev.paperloom.pdf.barcode`                                 | バーコードの符号化（リード・ソロモン符号を含む）                                                                         |
+| `dev.paperloom.pdf.image`                                   | WebP の復号（可逆・非可逆・透明）                                                                                        |
+| `dev.paperloom.pdf.svg`                                     | SVG を PDF の図形にする                                                                                                  |
+| `dev.paperloom.pdf.geometry`                                | 描画（draw）と SVG（svg）で同じ値を使う図形の計算（円弧のベジェ曲線での近似）                                            |
+| `dev.paperloom.pdf.json`                                    | JSON の読み込み（Jackson を使うのはここだけ）                                                                            |
 
 ## 確認
 

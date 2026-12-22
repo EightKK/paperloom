@@ -1,6 +1,6 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.table;
 
-import dev.paperloom.pdf.draw.FlowTableCells.Cell;
+import dev.paperloom.pdf.draw.table.FlowTableCells.Cell;
 import dev.paperloom.pdf.json.JsonObject;
 import java.util.List;
 

@@ -1,6 +1,9 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.schema;
 
 import dev.paperloom.pdf.json.Json;
+import dev.paperloom.pdf.validation.Issue;
+import dev.paperloom.pdf.validation.JsonPointer;
+import dev.paperloom.pdf.validation.PaperloomValidator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +20,7 @@ import java.util.stream.Collectors;
  * <p>部品のように type などの値で形が決まる組み合わせ（oneOf）は、その値に合う形だけで確かめ、
  * 分かりやすい問題を返す。数と文字列の制約は {@link SchemaScalarRules}、型と値の書き表し方は {@link SchemaTypes}。
  */
-final class SchemaValidator {
+public final class SchemaValidator {
 
   private static final Map<String, SchemaValidator> CACHE = new ConcurrentHashMap<>();
 
@@ -35,16 +38,16 @@ final class SchemaValidator {
    * @param resource スキーマのファイル名（form-definition.schema.json など）
    * @param code 問題のコード（schema.invalid・data.invalid）
    */
-  static SchemaValidator of(String resource, String code) {
+  public static SchemaValidator of(String resource, String code) {
     return CACHE.computeIfAbsent(resource + "|" + code, key -> new SchemaValidator(load(resource), code));
   }
 
   @SuppressWarnings("unchecked")
   private static Map<String, Object> load(String resource) {
-    return (Map<String, Object>) Json.readResource(SchemaValidator.class, resource);
+    return (Map<String, Object>) Json.readResource(PaperloomValidator.class, resource);
   }
 
-  List<Issue> validate(Object instance) {
+  public List<Issue> validate(Object instance) {
     List<Issue> issues = new ArrayList<>();
     check(root, instance, "", issues);
     return issues;

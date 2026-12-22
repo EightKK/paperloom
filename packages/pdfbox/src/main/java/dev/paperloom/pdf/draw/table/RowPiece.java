@@ -1,7 +1,7 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.table;
 
-import dev.paperloom.pdf.draw.FlowTableCells.Cell;
-import dev.paperloom.pdf.draw.FlowTableCells.Tier;
+import dev.paperloom.pdf.draw.table.FlowTableCells.Cell;
+import dev.paperloom.pdf.draw.table.FlowTableCells.Tier;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,7 +17,7 @@ import java.util.List;
  * @param tierLineTopPx 部分の上端から、上段と下段の間の罫線の上端まで（この部分に線がなければ負）
  * @param complete 行がこの部分で終わるか（表の外枠だけを引く outer で、下の線を引くかを決める）
  */
-record RowPiece(
+public record RowPiece(
     int index,
     FlowTableRow row,
     List<PlacedCell> cells,

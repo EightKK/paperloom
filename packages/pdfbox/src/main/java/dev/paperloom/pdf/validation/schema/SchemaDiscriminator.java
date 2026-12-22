@@ -1,4 +1,4 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.schema;
 
 import java.util.List;
 import java.util.Map;

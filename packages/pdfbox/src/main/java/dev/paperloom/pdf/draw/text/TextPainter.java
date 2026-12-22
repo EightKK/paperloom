@@ -1,5 +1,7 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.text;
 
+import dev.paperloom.pdf.draw.DrawContext;
+import dev.paperloom.pdf.draw.canvas.Canvas;
 import dev.paperloom.pdf.text.FontFace;
 import dev.paperloom.pdf.text.FontSession;
 import dev.paperloom.pdf.text.LineMetrics;
@@ -13,7 +15,7 @@ import java.util.List;
  * 並べた文字（TextBlock）をページに描く。
  * 書体が変わるところ（代わりのフォント）と、均等割付で間隔を足すところで描く単位を分ける。
  */
-final class TextPainter {
+public final class TextPainter {
 
   private TextPainter() {}
 
@@ -25,7 +27,7 @@ final class TextPainter {
    * @param boxTop 文字の枠の上端（mm）
    * @param offsetPx 枠の上端から、行を並べ始める位置までの距離（px。縦の揃えで決まる）
    */
-  static void paint(
+  public static void paint(
       DrawContext context, TextBlock block, double originX, double boxTop, double offsetPx, String color) {
     Canvas canvas = context.canvas();
     FontSession fonts = context.fonts();

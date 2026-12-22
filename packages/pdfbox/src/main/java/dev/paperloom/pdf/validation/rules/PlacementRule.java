@@ -1,7 +1,8 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.rules;
 
 import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.json.JsonObject;
+import dev.paperloom.pdf.validation.Issue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -12,7 +13,7 @@ import java.util.Set;
  * placement-size-checks.ts と同じ規則・同じ順）。
  * body（page）に置けるのは box だけで、これは {@link PaginationRule} で確かめる。
  */
-final class PlacementRule {
+public final class PlacementRule {
 
   private static final Map<String, Set<String>> ALLOWED_PLACEMENTS =
       Map.ofEntries(
@@ -43,7 +44,7 @@ final class PlacementRule {
 
   private PlacementRule() {}
 
-  static List<Issue> check(List<ComponentVisit> visits) {
+  public static List<Issue> check(List<ComponentVisit> visits) {
     List<Issue> issues = new ArrayList<>();
     for (ComponentVisit visit : visits) {
       issues.addAll(placement(visit));

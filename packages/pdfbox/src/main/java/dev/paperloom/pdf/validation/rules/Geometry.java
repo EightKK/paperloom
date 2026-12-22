@@ -1,4 +1,4 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.rules;
 
 import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.json.JsonObject;

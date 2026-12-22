@@ -1,22 +1,23 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.rules;
 
 import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.Units;
+import dev.paperloom.pdf.validation.Issue;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * ページの分け方（pagination）と body の組み合わせを確かめる（core の validation/rules/pagination-rule.ts と同じ規則・同じ順）。
  */
-final class PaginationRule {
+public final class PaginationRule {
 
   /** ページ番号と本文の間に最低限あける距離（mm）。 */
   private static final double PAGE_NUMBER_CLEARANCE_MM = 2;
 
   private PaginationRule() {}
 
-  static List<Issue> check(JsonObject definition, List<ComponentVisit> visits) {
+  public static List<Issue> check(JsonObject definition, List<ComponentVisit> visits) {
     List<Issue> issues = new ArrayList<>();
     issues.addAll(bodyIsBox(definition));
     issues.addAll(bodySize(definition));

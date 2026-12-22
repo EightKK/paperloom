@@ -1,4 +1,4 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.table;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,7 +13,7 @@ import java.util.List;
  *       続きを次のページの見出しの下に描く（{@link FlowTableRowSplit}）。分けた行の後の行は、その続きの下から並べる
  * </ul>
  */
-final class FlowTablePages {
+public final class FlowTablePages {
 
   private static final double EPSILON_PX = 1e-6;
 
@@ -26,7 +26,7 @@ final class FlowTablePages {
    * @param pageHeightPx ページの描ける領域の高さ
    * @return ページごとに、見出しの下に描く行（の部分）。2ページ目からは、表をページの先頭に置く
    */
-  static List<List<RowPiece>> paginate(FlowTable table, double topPx, double pageHeightPx) {
+  public static List<List<RowPiece>> paginate(FlowTable table, double topPx, double pageHeightPx) {
     List<List<RowPiece>> pages = new ArrayList<>();
     List<RowPiece> page = new ArrayList<>();
     pages.add(page);

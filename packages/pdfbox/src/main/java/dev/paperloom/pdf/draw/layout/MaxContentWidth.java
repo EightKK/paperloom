@@ -1,6 +1,8 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.layout;
 
 import dev.paperloom.pdf.definition.Defaults;
+import dev.paperloom.pdf.draw.DrawContext;
+import dev.paperloom.pdf.draw.text.TextDrawer;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.Units;
 import java.util.List;

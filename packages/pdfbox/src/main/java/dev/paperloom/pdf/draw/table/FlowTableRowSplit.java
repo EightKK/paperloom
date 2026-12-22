@@ -1,8 +1,8 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.table;
 
-import dev.paperloom.pdf.draw.FlowTableCells.Cell;
-import dev.paperloom.pdf.draw.FlowTableCells.Tier;
-import dev.paperloom.pdf.draw.RowPiece.PlacedCell;
+import dev.paperloom.pdf.draw.table.FlowTableCells.Cell;
+import dev.paperloom.pdf.draw.table.FlowTableCells.Tier;
+import dev.paperloom.pdf.draw.table.RowPiece.PlacedCell;
 import dev.paperloom.pdf.text.TextBlock;
 import java.util.ArrayList;
 import java.util.List;

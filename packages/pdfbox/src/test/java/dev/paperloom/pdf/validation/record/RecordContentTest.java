@@ -1,10 +1,12 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.record;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import dev.paperloom.pdf.ParityCases;
 import dev.paperloom.pdf.definition.FormDefinition;
 import dev.paperloom.pdf.json.JsonObject;
+import dev.paperloom.pdf.validation.Issue;
+import dev.paperloom.pdf.validation.PaperloomValidator;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Named;

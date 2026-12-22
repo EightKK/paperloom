@@ -1,7 +1,14 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.table;
 
 import dev.paperloom.pdf.barcode.Barcodes;
 import dev.paperloom.pdf.definition.Defaults;
+import dev.paperloom.pdf.draw.ComponentPaths;
+import dev.paperloom.pdf.draw.DrawContext;
+import dev.paperloom.pdf.draw.barcode.BarcodeDrawer;
+import dev.paperloom.pdf.draw.canvas.Canvas;
+import dev.paperloom.pdf.draw.canvas.Rect;
+import dev.paperloom.pdf.draw.text.TextDrawer;
+import dev.paperloom.pdf.draw.text.TextPainter;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.TextBlock;
 import dev.paperloom.pdf.text.TextFitter;
@@ -20,7 +27,7 @@ import java.util.Map;
  * <p>2段の明細（下段 lower のある列）では、見出しと行をそれぞれ半分の高さの上段・下段に分け、段の間の横線を
  * 下段のある列にだけ引く（vue の layout/fixed-table-layout.ts と同じ）。下段のない列は上下2段をつないだ1つのセルになる。
  */
-final class FixedTableDrawer {
+public final class FixedTableDrawer {
 
   /** セルの文字の行の高さ（文字の大きさに対する倍率）。 */
   private static final double CELL_LINE_HEIGHT = 1.15;
@@ -35,7 +42,7 @@ final class FixedTableDrawer {
   private FixedTableDrawer() {}
 
   /** @param path 表の場所（列のバーコードが描けないときに、その列の場所を知らせる） */
-  static void draw(JsonObject table, String path, Rect parent, DrawContext context) {
+  public static void draw(JsonObject table, String path, Rect parent, DrawContext context) {
     List<JsonObject> columns = table.objects("columns");
     double headerHeight = table.number("headerHeightMm", Defaults.FIXED_TABLE_HEADER_HEIGHT_MM);
     double rowHeight = table.number("rowHeightMm");

@@ -1,8 +1,12 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.record;
 
 import dev.paperloom.pdf.definition.FormData;
 import dev.paperloom.pdf.definition.FormDefinition;
 import dev.paperloom.pdf.json.JsonObject;
+import dev.paperloom.pdf.validation.Issue;
+import dev.paperloom.pdf.validation.JsonPointer;
+import dev.paperloom.pdf.validation.rules.InputSpecs;
+import dev.paperloom.pdf.validation.schema.SchemaValidator;
 import dev.paperloom.pdf.values.DateFormatter;
 import dev.paperloom.pdf.values.ScalarValues;
 import java.util.ArrayList;
@@ -14,7 +18,7 @@ import java.util.Map;
  * 同じ順）。
  * 形（スキーマ）、values の項目、一覧の行の数と項目、描き方に照らした中身（{@link RecordContent}）の順に確かめる。
  */
-final class RecordRules {
+public final class RecordRules {
 
   private static final Map<String, String> TYPE_NAMES =
       Map.of(
@@ -31,7 +35,7 @@ final class RecordRules {
    *
    * @param basePath 問題の場所の前に付ける、その件の場所（配列なら /件の番号、1件のオブジェクトなら空）
    */
-  static List<Issue> shape(Object raw, String basePath) {
+  public static List<Issue> shape(Object raw, String basePath) {
     return SchemaValidator.of("form-data.schema.json", "data.invalid").validate(raw).stream()
         .map(issue -> new Issue(issue.severity(), issue.code(), basePath + issue.path(), issue.message()))
         .toList();
@@ -44,7 +48,7 @@ final class RecordRules {
    * @param raw JSON を読み込んだままの1件
    * @param basePath 問題の場所の前に付ける、その件の場所
    */
-  static List<Issue> check(FormDefinition definition, RecordContent content, Object raw, String basePath) {
+  public static List<Issue> check(FormDefinition definition, RecordContent content, Object raw, String basePath) {
     List<Issue> schema = shape(raw, basePath);
     if (!schema.isEmpty()) {
       return schema;

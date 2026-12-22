@@ -1,6 +1,9 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.table;
 
 import dev.paperloom.pdf.definition.Defaults;
+import dev.paperloom.pdf.draw.DrawContext;
+import dev.paperloom.pdf.draw.ShapeDrawer;
+import dev.paperloom.pdf.draw.canvas.Rect;
 import dev.paperloom.pdf.json.JsonObject;
 import java.util.ArrayList;
 import java.util.List;

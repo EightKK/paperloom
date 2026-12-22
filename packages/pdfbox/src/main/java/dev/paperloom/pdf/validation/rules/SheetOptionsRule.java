@@ -1,6 +1,7 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.rules;
 
 import dev.paperloom.pdf.json.JsonObject;
+import dev.paperloom.pdf.validation.Issue;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -17,11 +18,11 @@ import java.util.Set;
  *   <li>部（copies）の id が重ならないこと
  * </ul>
  */
-final class SheetOptionsRule {
+public final class SheetOptionsRule {
 
   private SheetOptionsRule() {}
 
-  static List<Issue> check(JsonObject definition) {
+  public static List<Issue> check(JsonObject definition) {
     List<Issue> issues = new ArrayList<>();
     issues.addAll(flowSupport(definition));
     issues.addAll(backgroundMargin(definition));

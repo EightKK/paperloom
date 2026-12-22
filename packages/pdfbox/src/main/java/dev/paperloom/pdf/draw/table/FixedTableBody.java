@@ -1,5 +1,6 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.table;
 
+import dev.paperloom.pdf.draw.DrawContext;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.values.ComponentText;
 import java.util.ArrayList;

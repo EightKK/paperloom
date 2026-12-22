@@ -1,15 +1,16 @@
-package dev.paperloom.pdf.validation;
+package dev.paperloom.pdf.validation.record;
 
 import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.json.JsonObject;
+import dev.paperloom.pdf.validation.rules.ComponentVisit;
 import dev.paperloom.pdf.values.FieldReference;
 import dev.paperloom.pdf.values.ValueFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.LinkedHashSet;
-import java.util.Set;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 印字データの中身を確かめる対象（{@link RecordContent}）を、帳票定義から集める（core の validation/content-targets.ts

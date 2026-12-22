@@ -1,7 +1,11 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.image;
 
 import dev.paperloom.pdf.definition.AssetPaths;
 import dev.paperloom.pdf.definition.Defaults;
+import dev.paperloom.pdf.draw.DrawContext;
+import dev.paperloom.pdf.draw.Placeholder;
+import dev.paperloom.pdf.draw.canvas.Canvas;
+import dev.paperloom.pdf.draw.canvas.Rect;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.values.ValueResolver;
@@ -9,12 +13,12 @@ import dev.paperloom.pdf.values.ValueResolver;
 /**
  * image 部品を描く。fit が contain なら全体を収め、cover なら枠を埋めて、はみ出しを切る。
  */
-final class ImageDrawer {
+public final class ImageDrawer {
 
   private ImageDrawer() {}
 
   /** @param path 画像の部品の場所（読めないときに知らせる） */
-  static void draw(JsonObject image, String path, Rect rect, DrawContext context) {
+  public static void draw(JsonObject image, String path, Rect rect, DrawContext context) {
     String src = sourceOf(image, context);
     if (src.isEmpty()) {
       return;

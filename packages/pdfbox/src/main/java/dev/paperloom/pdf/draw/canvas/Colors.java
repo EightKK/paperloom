@@ -1,4 +1,4 @@
-package dev.paperloom.pdf.draw;
+package dev.paperloom.pdf.draw.canvas;
 
 /**
  * 帳票定義の色（#RRGGBB）を、PDF の RGB（0〜1）にする。
