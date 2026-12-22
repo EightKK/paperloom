@@ -1,10 +1,13 @@
 import type { FormDefinition, Issue } from '@paperloom/core';
-import { computed, watch, type Ref } from 'vue';
+import { computed, onScopeDispose, watch, type Ref } from 'vue';
 import { getJson } from '../api/http.js';
 import type { DocumentData, OperationRef } from '../api/types.js';
 import { checkRecords, loadDefinitionFile, type CheckedRecords } from '../forms-source.js';
-import { useLatestLoad, type LoadOptions } from '../use-latest-load.js';
+import { useLatestLoad, type LatestLoad, type LoadOptions } from '../use-latest-load.js';
 import type { DocumentKind, OperationChoice } from './route.js';
+
+/** 帳票を読み込めなかったとき、読み直すまでの時間（ms）。 */
+const RETRY_MS = 10_000;
 
 /** サーバから受け取った帳票と、その帳票定義・確かめた印字データ。 */
 interface LoadedDocument {
@@ -44,6 +47,22 @@ async function fetchDocument(
 }
 
 /**
+ * 読み込みに失敗したら、間を置いて読み直す。モニタは誰も操作しないので、一時的な失敗のあとに実績が進むのを
+ * 待つと、それまで帳票が消えたままになる。
+ */
+function retryAfterFailure(
+  sheet: Pick<LatestLoad<LoadedDocument>, 'isLoading' | 'error'>,
+  retry: () => Promise<void>,
+): void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  watch(sheet.isLoading, (isLoading) => {
+    clearTimeout(timer);
+    if (!isLoading && sheet.error.value !== '') timer = setTimeout(() => void retry(), RETRY_MS);
+  });
+  onScopeDispose(() => clearTimeout(timer));
+}
+
+/**
  * 表示する帳票。印字データはサーバが作り（工程管理票・作業指示書）、帳票定義はサーバが指定したファイルを
  * 帳票の置き場から読む。サーバの PDF も同じファイルと同じ印字データで作るので、画面と PDF の中身は同じになる。
  *
@@ -73,6 +92,8 @@ export function useDocument(
   // 実績が進んだだけなら同じ帳票の描き直し。モニタがちらつかないよう表示は残し、印刷だけ新しい描画まで止める。
   watch(revision, () => load({ keepsShown: true }));
 
+  retryAfterFailure(sheet, () => load({ keepsShown: true }));
+
   const data = computed(() => sheet.value.value?.data);
   const definition = computed(() => sheet.value.value?.definition);
   const checked = computed(() => sheet.value.value?.checked);
@@ -87,10 +108,8 @@ export function useDocument(
     title,
     issues,
     error: sheet.error,
-    isLoading: sheet.isLoading,
     renderIssues: sheet.renderIssues,
     onRendered: sheet.onRendered,
     canPrint: sheet.canPrint,
-    reload: () => load({ keepsShown: true }),
   };
 }
