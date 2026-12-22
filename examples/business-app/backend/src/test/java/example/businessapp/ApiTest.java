@@ -77,6 +77,12 @@ class ApiTest {
   }
 
   @Test
+  void 工程の_QR_の工程番号が大きすぎるときも_QR_ではないと知らせる() {
+    assertThat(mvc.get().uri("/api/mes/scan.pdf?code=OP:MO-2612-0418:99999999999")).hasStatus(400)
+        .bodyJson().extractingPath("$.detail").isEqualTo("工程の QR ではありません: OP:MO-2612-0418:99999999999");
+  }
+
+  @Test
   void ラベルは得意先ごとの帳票定義と印字データを返す() {
     assertThat(mvc.get().uri("/api/labels/shipments/S-26120503")).hasStatusOk()
         .bodyJson().extractingPath("$.groups[*].formId").asArray()

@@ -29,8 +29,8 @@ public class ShopfloorDocuments {
   /** 作業指示書の帳票の id。 */
   public static final String INSTRUCTION = "workInstruction";
 
-  /** 工程の QR の中身（OP:製造指図番号:工程番号）。 */
-  private static final Pattern SCAN_CODE = Pattern.compile("^OP:([^:]+):(\\d+)$");
+  /** 工程の QR の中身（OP:製造指図番号:工程番号）。工程番号は、int に収まる 9 桁まで。 */
+  private static final Pattern SCAN_CODE = Pattern.compile("^OP:([^:]+):(\\d{1,9})$");
 
   private final FormCatalog catalog;
   private final PdfRenderer renderer;
