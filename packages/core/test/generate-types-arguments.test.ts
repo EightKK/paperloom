@@ -110,6 +110,12 @@ describe('parseGenerateTypesArguments', () => {
     expect(parsed.ok ? '' : parsed.message).toContain(name);
   });
 
+  it('--java のない --package は、Java の型を書き出したと見誤らないよう使い方の誤りにする', () => {
+    const parsed = parseGenerateTypesArguments(['form.json', '--package', 'com.example']);
+    expect(parsed.ok).toBe(false);
+    expect(parsed.ok ? '' : parsed.message).toContain('--java');
+  });
+
   it('帳票定義より多いファイルは、捨てずに使い方の誤りにする', () => {
     const parsed = parseGenerateTypesArguments(['form.json', 'other.json']);
     expect(parsed.ok).toBe(false);

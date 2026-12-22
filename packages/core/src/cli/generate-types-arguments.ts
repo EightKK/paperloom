@@ -24,7 +24,7 @@ const SPEC: CommandSpec = {
  * ファイルとして扱う。
  *
  * @returns 帳票定義がない、オプションの値がない、知らないオプションがある、ファイルが多すぎる、--java に
- *   --package がない、--package が Java のパッケージの名前でないときは ok: false と理由（使い方の誤り）
+ *   --package がない、--package に --java がない、--package が Java のパッケージの名前でないときは ok: false と理由（使い方の誤り）
  * @example parseGenerateTypesArguments(['form.json', '--ts', 'form-data.ts']) // { ok: true, value: { definitionFile: 'form.json', tsFile: 'form-data.ts', … } }
  */
 export function parseGenerateTypesArguments(
@@ -45,6 +45,14 @@ export function parseGenerateTypesArguments(
     return {
       ok: false,
       message: '--java には、record のパッケージ（--package）も指定してください',
+    };
+  }
+  if (javaFile === undefined && packageName !== undefined) {
+    // 黙って無視すると TypeScript の型だけを出力し、Java の record を書き出したと見誤る。
+    return {
+      ok: false,
+      message:
+        '--package は Java の record のパッケージです。書き出すファイル（--java）も指定してください',
     };
   }
   if (packageName !== undefined && !isJavaPackageName(packageName)) {
