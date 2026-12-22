@@ -150,6 +150,7 @@ Every component accepts `when?` (see "Conditional display" below).
 
 - `showText?`: prints the value under linear codes, at `textFontPt? = 7`. 2D codes, `pdf417` and `japanpost` never show text.
 - `rotateDeg?: 0 | 90 | 180 | 270` turns the code clockwise inside the given (post-rotation) box, e.g. a vertical code128 along a carton edge.
+- `code128`, `code39`, `codabar` and `gs1-128` values are limited to 500 characters (for `gs1-128`, count 3 extra characters per AI).
 - `errorCorrection?: L | M | Q | H = M` (QR only). `color?`.
 - Linear codes stretch to fill the box. 2D codes keep their aspect ratio, so make width equal to height.
 - `moduleMm?` (0.05–5) draws the code at that module width instead of stretching, centred in the box (linear codes and pdf417 keep the box height; 2D codes are `modules × moduleMm` square). If it does not fit the box, the code is not drawn and `render.barcode_invalid` reports the width needed. Not allowed for `japanpost` (`layout.module_not_supported`). Only on `barcode` components, not on table column barcodes.

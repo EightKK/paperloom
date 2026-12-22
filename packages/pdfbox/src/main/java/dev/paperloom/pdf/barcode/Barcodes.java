@@ -34,6 +34,7 @@ public final class Barcodes {
     }
     // どの種類でも、文字の片割れのある値は断る（core と同じく、種類ごとの決まりより先に確かめる）。
     BarcodeText.requireWellFormed(value);
+    BarcodeLength.requireWithinLimit(symbology, value);
     return switch (symbology) {
       case "code128" -> Code128.encode(value);
       case "gs1-128" -> Code128.encodeGs1(value);

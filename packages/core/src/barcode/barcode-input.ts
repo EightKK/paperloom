@@ -59,6 +59,23 @@ const LONE_SURROGATE = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[
  */
 const NON_ASCII = /[^\x00-\x7f]/u;
 
+/** 1次元バーコードの値の長さの上限。bwip-js の上限と同じで、これより長いものは印刷しても読み取れる幅にならない。 */
+const MAX_LINEAR_LENGTH = 500;
+
+/** 長さの上限のある種類と、理由に書く名前。ほかの1次元の種類は桁数が決まっている。 */
+const LENGTH_LIMITED: ReadonlyMap<BarcodeSymbology, string> = new Map([
+  ['code128', 'Code 128'],
+  ['code39', 'Code 39'],
+  ['codabar', 'NW-7'],
+  ['gs1-128', 'GS1-128'],
+]);
+
+/**
+ * GS1-128 の長さを数えるときに、AI 1つごとに足す文字数。bwip-js は AI の括弧（2文字）を除き、区切りの FNC1 を
+ * 5文字に数えて上限と比べる。FNC1 の数は AI の数を超えないので、差の3文字を足して数えれば bwip-js の上限を超えない。
+ */
+const GS1_EXTRA_LENGTH_PER_AI = 3;
+
 /**
  * Code 39 に使える文字（スタート・ストップ文字の * を除く）。bwip-js はほかの文字を英語の例外で断るので、
  * Java の描画（Code39.java）と同じ文言で先に断る。
@@ -73,6 +90,21 @@ const CODABAR_CHARACTERS = '0123456789-$:/.+';
 /** 値の中で、allowed にない最初の文字（𠮷 のような文字は片割れでなく全体）。すべて使えれば undefined。 */
 function firstCharacterNotIn(value: string, allowed: string): string | undefined {
   return Array.from(value).find((character) => !allowed.includes(character));
+}
+
+/** 長すぎる値。bwip-js の理由は英語なので、Java の描画（BarcodeLength.java）と同じ文言で先に断る。 */
+function lengthProblem(symbology: BarcodeSymbology, value: string): string | undefined {
+  const name = LENGTH_LIMITED.get(symbology);
+  if (name === undefined) {
+    return undefined;
+  }
+  const isGs1 = symbology === 'gs1-128';
+  const length =
+    value.length + (isGs1 ? (value.split('(').length - 1) * GS1_EXTRA_LENGTH_PER_AI : 0);
+  const counting = isGs1 ? `AI 1つごとに ${GS1_EXTRA_LENGTH_PER_AI} 文字を加えて数えて ` : '';
+  return length > MAX_LINEAR_LENGTH
+    ? `${name} の値が長すぎます（${counting}${length} 文字。上限は ${MAX_LINEAR_LENGTH} 文字）`
+    : undefined;
 }
 
 function code39Problem(value: string): string | undefined {
@@ -104,6 +136,7 @@ const VALUE_RULES: readonly ValueRule[] = [
     LONE_SURROGATE.test(value)
       ? '対になっていないサロゲート（文字の片割れ）を含んでいます。文字化けや、文字の途中での切り詰めがないか確かめてください'
       : undefined,
+  lengthProblem,
   (symbology, value) => {
     const nonAscii = symbology === 'code128' ? NON_ASCII.exec(value) : null;
     return nonAscii === null
