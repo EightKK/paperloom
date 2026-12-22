@@ -26,6 +26,7 @@ import {
   runCommand,
 } from '../lib/arguments.mjs';
 import { withAppInChrome } from '../lib/chrome.mjs';
+import { commandFailureOf } from '../lib/command-failure.mjs';
 import { listCompareCases } from '../lib/compare-cases.mjs';
 import { comparePdfPages, hasPdftoppm, pdfPageCount } from '../lib/page-diff.mjs';
 import {
@@ -172,7 +173,11 @@ function renderInJava(classpath, fonts, testCase, file) {
     ],
     { encoding: 'utf8' },
   );
-  if (result.status !== 0) throw new Error(`Java で描けません：${result.stderr.trim()}`);
+  const failure = commandFailureOf(result);
+  if (failure?.isMissing) {
+    throw new Error('java を起動できません。Java をインストールし、PATH を確かめてください');
+  }
+  if (failure !== undefined) throw new Error(`Java で描けません：${failure.reason}`);
   return pdfPageCount(file);
 }
 

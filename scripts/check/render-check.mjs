@@ -22,6 +22,7 @@ import {
 } from '../lib/arguments.mjs';
 import { findCatalogDirectory } from '../lib/catalog-directory.mjs';
 import { countPdfPages, withAppInChrome } from '../lib/chrome.mjs';
+import { commandFailureOf } from '../lib/command-failure.mjs';
 import { outputDirectoryOf } from '../lib/output-directory.mjs';
 import {
   APP_DIRECTORY,
@@ -116,7 +117,7 @@ async function renderInChrome(definitionFile, dataFile, assetDirectory) {
 }
 
 /**
- * PDF のページを画像（page-1.png など）にする。pdftoppm（poppler）がなければ作らない。
+ * PDF のページを画像（page-1.png など）にする。pdftoppm（poppler）がないか、失敗したら作らない。
  *
  * @param {string} pdfFile PDF のファイル
  * @param {string} directory 画像を書き出すフォルダ
@@ -132,10 +133,12 @@ async function writePageImages(pdfFile, directory) {
     pdfFile,
     join(directory, 'page'),
   ]);
-  if (result.error !== undefined || result.status !== 0) {
+  const failure = commandFailureOf(result);
+  if (failure !== undefined) {
+    const cause = failure.isMissing ? 'がないため' : `が失敗したため（${failure.reason}）`;
     return {
       images: [],
-      note: 'pdftoppm がないため、ページの画像は作っていません（PDF を開いて確認してください）',
+      note: `pdftoppm ${cause}、ページの画像は作っていません（PDF を開いて確認してください）`,
     };
   }
   const files = (await readdir(directory)).filter((file) => file.endsWith('.png')).sort();
