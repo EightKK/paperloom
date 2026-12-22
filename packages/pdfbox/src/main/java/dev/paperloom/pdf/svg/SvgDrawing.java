@@ -4,6 +4,7 @@ import dev.paperloom.pdf.text.FontSession;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -22,6 +23,7 @@ final class SvgDrawing {
   private final Map<String, Element> ids;
   private final SvgStyleSheet styleSheet;
   private final SvgPainter painter;
+  private final SvgClip clip;
   private final SvgText text;
   private final SvgImages images;
   private final SvgDrawBudget budget = new SvgDrawBudget();
@@ -46,6 +48,7 @@ final class SvgDrawing {
     this.ids = ids;
     this.styleSheet = styleSheet;
     this.painter = new SvgPainter(new SvgGradients(ids, viewBox, budget::count), budget);
+    this.clip = new SvgClip(ids, styleSheet, budget);
     this.text = new SvgText(fonts, styleSheet, painter, budget);
     this.images = images;
     this.out = out;
@@ -87,27 +90,32 @@ final class SvgDrawing {
     if (transform != null) {
       out.transform(transform);
     }
-    Element clipPath = style.clipPath == null ? null : ids.get(style.clipPath);
-    if (clipPath != null) {
-      painter.clip(clipPath, style, out);
+    List<SvgPath.Segment> shape = SvgShapes.of(element, style);
+    SvgClip.Region region = clip.regionFor(style, shape == null || shape.isEmpty() ? null : SvgPath.bounds(shape));
+    if (region == null || painter.clip(region, out)) {
+      draw(element, shape, style);
+    }
+    out.restoreGraphicsState();
+    depth--;
+  }
+
+  /** @param shape 図形の要素の命令の並び。図形の要素でなければ null */
+  private void draw(Element element, List<SvgPath.Segment> shape, SvgStyle style) throws IOException {
+    String tag = SvgElements.tag(element);
+    if (shape != null) {
+      painter.shape(shape, style, out, !tag.equals("line"));
+      return;
     }
     switch (tag) {
       case "g", "a", "switch" -> children(element, style);
       case "svg" -> nestedSvg(element, style);
       case "use" -> use(element, style);
-      case "path" -> painter.shape(SvgPath.parse(element.getAttribute("d")), style, out, true);
-      case "rect" -> painter.shape(SvgShapes.rect(element, style), style, out, true);
-      case "circle", "ellipse" -> painter.shape(SvgShapes.ellipse(element, tag.equals("circle"), style), style, out, true);
-      case "line" -> painter.shape(SvgShapes.line(element, style), style, out, false);
-      case "polyline", "polygon" -> painter.shape(SvgShapes.poly(element, tag.equals("polygon")), style, out, true);
       case "text" -> text.draw(element, style, out);
       case "image" -> images.draw(element, style, out);
       default -> {
         // 扱わない要素は描かない。
       }
     }
-    out.restoreGraphicsState();
-    depth--;
   }
 
   private void nestedSvg(Element element, SvgStyle style) throws IOException {

@@ -1,5 +1,6 @@
 package dev.paperloom.pdf.svg;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -18,8 +19,12 @@ import java.util.List;
 import javax.imageio.ImageIO;
 import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.PDResources;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject;
+import org.apache.pdfbox.rendering.PDFRenderer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -152,6 +157,50 @@ class SvgRendererTest {
         List.of(0x80 / 255f * 0.5f),
         fillAlphas(form(svg("<rect width=\"5\" height=\"5\" fill=\"#ff000080\" fill-opacity=\"0.5\"/>"))));
     assertEquals(List.of(0.25f), fillAlphas(form(svg("<rect width=\"5\" height=\"5\" fill=\"rgb(0 0 0 / 25%)\"/>"))));
+  }
+
+  // ---- 切り抜き ----
+
+  /** 80×80 の赤い四角を clipPath で切り抜いた絵の、切り抜いた内側か（10 刻みの升目の中央の色で確かめる）。 */
+  private static boolean[] clipped(String clipPath, int... points) throws IOException {
+    BufferedImage image = image(clipPath + "<rect width=\"80\" height=\"80\" fill=\"red\" clip-path=\"url(#c)\"/>");
+    boolean[] inside = new boolean[points.length / 2];
+    for (int index = 0; index < inside.length; index++) {
+      inside[index] = (image.getRGB(points[2 * index], points[2 * index + 1]) & 0xFFFFFF) == 0xFF0000;
+    }
+    return inside;
+  }
+
+  @Test
+  void clipPath_の中の_use_をたどる() throws IOException {
+    String clip = "<defs><rect id=\"r\" width=\"20\" height=\"20\"/><clipPath id=\"c\"><use href=\"#r\" x=\"10\"/></clipPath></defs>";
+    assertArrayEquals(new boolean[] {false, true, false}, clipped(clip, 5, 5, 15, 15, 50, 50));
+  }
+
+  @Test
+  void clipPath_の規則と変換を使う() throws IOException {
+    String ring = "<path d=\"M0 0H80V80H0ZM20 20H60V60H20Z\"";
+    assertArrayEquals(new boolean[] {true, false}, clipped("<clipPath id=\"c\">" + ring + " clip-rule=\"evenodd\"/></clipPath>", 10, 10, 40, 40));
+    // ほかの図形とまとめても、穴は残る。
+    String two = "<clipPath id=\"c\">" + ring + " clip-rule=\"evenodd\"/><circle cx=\"40\" cy=\"40\" r=\"8\"/></clipPath>";
+    assertArrayEquals(new boolean[] {true, false, true}, clipped(two, 10, 10, 25, 25, 40, 40));
+    String moved = "<clipPath id=\"c\" transform=\"translate(30 30)\"><rect width=\"20\" height=\"20\"/></clipPath>";
+    assertArrayEquals(new boolean[] {false, true}, clipped(moved, 10, 10, 40, 40));
+    String box = "<clipPath id=\"c\" clipPathUnits=\"objectBoundingBox\"><rect width=\".5\" height=\"50%\"/></clipPath>";
+    assertArrayEquals(new boolean[] {true, true, false}, clipped(box, 10, 10, 35, 35, 45, 45));
+  }
+
+  @Test
+  void clipPath_の中の向きの違う図形の重なりに穴を空けない() throws IOException {
+    String clip = "<clipPath id=\"c\"><rect width=\"40\" height=\"40\"/><path d=\"M20 20V60H60V20Z\"/></clipPath>";
+    assertArrayEquals(new boolean[] {true, true, true, false}, clipped(clip, 10, 10, 30, 30, 50, 50, 70, 70));
+  }
+
+  @Test
+  void 図形のない_clipPath_は何も描かず参照先のない指定は切り抜かない() throws IOException {
+    assertArrayEquals(new boolean[] {false}, clipped("<clipPath id=\"c\"/>", 40, 40));
+    assertArrayEquals(new boolean[] {false}, clipped("<clipPath id=\"c\"><rect display=\"none\" width=\"80\" height=\"80\"/></clipPath>", 40, 40));
+    assertArrayEquals(new boolean[] {true}, clipped("", 40, 40));
   }
 
   // ---- グラデーションの線 ----
@@ -367,6 +416,18 @@ class SvgRendererTest {
   private static PDFormXObject form(String svg) throws IOException {
     PDDocument document = new PDDocument();
     return SvgRenderer.parse(svg.getBytes(StandardCharsets.UTF_8), document, null).toForm();
+  }
+
+  /** SVG（viewBox は 100×100）を、1単位を1画素にして描いた絵。 */
+  private static BufferedImage image(String body) throws IOException {
+    try (PDDocument document = new PDDocument()) {
+      PDPage page = new PDPage(new PDRectangle(100, 100));
+      document.addPage(page);
+      try (PDPageContentStream content = new PDPageContentStream(document, page)) {
+        content.drawForm(SvgRenderer.parse(svg(body).getBytes(StandardCharsets.UTF_8), document, null).toForm());
+      }
+      return new PDFRenderer(document).renderImage(0);
+    }
   }
 
   private static String content(String svg) throws IOException {

@@ -13,8 +13,22 @@ final class SvgShapes {
 
   private SvgShapes() {}
 
+  /** 図形の要素の命令の並び。描けない大きさなら空、図形の要素でなければ null。 */
+  static List<SvgPath.Segment> of(Element element, SvgStyle style) {
+    return switch (SvgElements.tag(element)) {
+      case "path" -> SvgPath.parse(element.getAttribute("d"));
+      case "rect" -> rect(element, style);
+      case "circle" -> ellipse(element, true, style);
+      case "ellipse" -> ellipse(element, false, style);
+      case "line" -> line(element, style);
+      case "polyline" -> poly(element, false);
+      case "polygon" -> poly(element, true);
+      default -> null;
+    };
+  }
+
   /** rect（角の丸みを含む）。幅か高さが 0 以下なら空（SVG の仕様で描かない）。 */
-  static List<SvgPath.Segment> rect(Element element, SvgStyle style) {
+  private static List<SvgPath.Segment> rect(Element element, SvgStyle style) {
     double x = SvgGeometry.length(element.getAttribute("x"), 0, style.viewportWidth());
     double y = SvgGeometry.length(element.getAttribute("y"), 0, style.viewportHeight());
     double w = SvgGeometry.length(element.getAttribute("width"), 0, style.viewportWidth());
@@ -57,7 +71,7 @@ final class SvgShapes {
   }
 
   /** circle と ellipse。半径が 0 以下なら空。 */
-  static List<SvgPath.Segment> ellipse(Element element, boolean circle, SvgStyle style) {
+  private static List<SvgPath.Segment> ellipse(Element element, boolean circle, SvgStyle style) {
     double cx = SvgGeometry.length(element.getAttribute("cx"), 0, style.viewportWidth());
     double cy = SvgGeometry.length(element.getAttribute("cy"), 0, style.viewportHeight());
     double rx =
@@ -80,7 +94,7 @@ final class SvgShapes {
     return segments;
   }
 
-  static List<SvgPath.Segment> line(Element element, SvgStyle style) {
+  private static List<SvgPath.Segment> line(Element element, SvgStyle style) {
     double width = style.viewportWidth();
     double height = style.viewportHeight();
     return List.of(
@@ -97,7 +111,7 @@ final class SvgShapes {
   }
 
   /** polyline と polygon（closed なら閉じる）。 */
-  static List<SvgPath.Segment> poly(Element element, boolean closed) {
+  private static List<SvgPath.Segment> poly(Element element, boolean closed) {
     double[] points = SvgGeometry.numbers(element.getAttribute("points"));
     List<SvgPath.Segment> segments = new ArrayList<>();
     for (int index = 0; index + 1 < points.length; index += 2) {

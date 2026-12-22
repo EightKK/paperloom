@@ -24,6 +24,8 @@ final class SvgStyle {
   double fillOpacity = 1;
   double strokeOpacity = 1;
   boolean evenOdd;
+  /** 切り抜き（clipPath の中の図形）の規則。 */
+  boolean clipEvenOdd;
   double strokeWidth = 1;
   int lineCap;
   int lineJoin;
@@ -58,6 +60,7 @@ final class SvgStyle {
     child.fillOpacity = fillOpacity;
     child.strokeOpacity = strokeOpacity;
     child.evenOdd = evenOdd;
+    child.clipEvenOdd = clipEvenOdd;
     child.strokeWidth = strokeWidth;
     child.lineCap = lineCap;
     child.lineJoin = lineJoin;
@@ -96,7 +99,7 @@ final class SvgStyle {
   }
 
   private static final String[] PROPERTIES = {
-    "fill", "stroke", "fill-opacity", "stroke-opacity", "fill-rule", "stroke-width", "stroke-linecap", "stroke-linejoin",
+    "fill", "stroke", "fill-opacity", "stroke-opacity", "fill-rule", "clip-rule", "stroke-width", "stroke-linecap", "stroke-linejoin",
     "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset", "font-size", "font-family", "font-weight", "text-anchor",
     "color", "visibility", "display", "opacity", "clip-path"
   };
@@ -143,6 +146,7 @@ final class SvgStyle {
       case "fill-opacity" -> fillOpacity = SvgValues.unit(text);
       case "stroke-opacity" -> strokeOpacity = SvgValues.unit(text);
       case "fill-rule" -> evenOdd = text.equals("evenodd");
+      case "clip-rule" -> clipEvenOdd = text.equals("evenodd");
       case "stroke-width" -> strokeWidth = SvgValues.nonNegative(SvgGeometry.length(text, -1, viewportDiagonal()), strokeWidth);
       case "stroke-linecap" -> lineCap = text.equals("round") ? 1 : text.equals("square") ? 2 : 0;
       case "stroke-linejoin" -> lineJoin = text.equals("round") ? 1 : text.equals("bevel") ? 2 : 0;

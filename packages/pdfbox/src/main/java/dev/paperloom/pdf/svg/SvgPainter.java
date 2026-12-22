@@ -5,7 +5,6 @@ import java.util.List;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState;
 import org.apache.pdfbox.pdmodel.graphics.state.RenderingMode;
-import org.w3c.dom.Element;
 
 /**
  * パスの命令の並び（{@link SvgPath.Segment}）を、PDF の塗り・線・切り抜きとして書く。
@@ -36,25 +35,19 @@ final class SvgPainter {
     out.setGraphicsStateParameters(state);
   }
 
-  /** clipPath の中の図形で、以降の描画を切り抜く。描ける図形がなければ切り抜かない。 */
-  void clip(Element clipPath, SvgStyle style, PDPageContentStream out) throws IOException {
-    boolean any = false;
-    for (Element child : SvgElements.elements(clipPath)) {
-      List<SvgPath.Segment> segments =
-          switch (SvgElements.tag(child)) {
-            case "path" -> SvgPath.parse(child.getAttribute("d"));
-            case "rect" -> SvgShapes.rect(child, style);
-            case "circle" -> SvgShapes.ellipse(child, true, style);
-            case "ellipse" -> SvgShapes.ellipse(child, false, style);
-            case "polygon" -> SvgShapes.poly(child, true);
-            default -> List.of();
-          };
-      if (child.hasAttribute("transform")) {
-        segments = SvgPath.transformed(segments, SvgGeometry.transform(child.getAttribute("transform")));
-      }
-      any |= addPath(segments, out);
+  /** 以降の描画を領域で切り抜く。領域に図形がなければ false（何も見えないので、呼ぶ側は要素を描かない）。 */
+  boolean clip(SvgClip.Region region, PDPageContentStream out) throws IOException {
+    if (!addPath(region.segments(), out)) {
+      return false;
     }
-    if (any) {
+    clip(region.evenOdd(), out);
+    return true;
+  }
+
+  private static void clip(boolean evenOdd, PDPageContentStream out) throws IOException {
+    if (evenOdd) {
+      out.clipEvenOdd();
+    } else {
       out.clip();
     }
   }
@@ -171,11 +164,7 @@ final class SvgPainter {
     if (!addPath(segments, out)) {
       return;
     }
-    if (evenOdd) {
-      out.clipEvenOdd();
-    } else {
-      out.clip();
-    }
+    clip(evenOdd, out);
     gradients.fill(id, box, alpha, out);
   }
 
