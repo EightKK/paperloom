@@ -628,7 +628,7 @@
       "properties": {
         "src": {
           "type": "string",
-          "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*\\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.(?:[Pp][Nn][Gg]|[Jj][Pp][Ee]?[Gg]|[Ww][Ee][Bb][Pp]|[Ss][Vv][Gg])$",
+          "pattern": "^(?![.\\/])(?!.*\\/[.\\/])[A-Za-z0-9_.\\/-]*[A-Za-z0-9_.-]\\.(?:[Pp][Nn][Gg]|[Jj][Pp][Ee]?[Gg]|[Ww][Ee][Bb][Pp]|[Ss][Vv][Gg])$",
           "description": "下地の画像の相対パス。用紙全体（余白を含む）に引き伸ばして描く。様式の PDF は SVG に変換して使う"
         },
         "print": {
@@ -1635,7 +1635,7 @@
             "src": {
               "description": "画像の相対パス（png・jpg・webp・svg）。帳票定義に決めた画像を描く。field と同時には指定できない",
               "type": "string",
-              "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*\\/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\\.(?:[Pp][Nn][Gg]|[Jj][Pp][Ee]?[Gg]|[Ww][Ee][Bb][Pp]|[Ss][Vv][Gg])$"
+              "pattern": "^(?![.\\/])(?!.*\\/[.\\/])[A-Za-z0-9_.\\/-]*[A-Za-z0-9_.-]\\.(?:[Pp][Nn][Gg]|[Jj][Pp][Ee]?[Gg]|[Ww][Ee][Bb][Pp]|[Ss][Vv][Gg])$"
             },
             "field": {
               "description": "画像の相対パスを持つ値の参照（inputs.values の項目名）。印字データの値で画像を選ぶ（写真・署名・図面など）。値は src と同じ形でなければならず、空なら描かない。src と同時には指定できない",
