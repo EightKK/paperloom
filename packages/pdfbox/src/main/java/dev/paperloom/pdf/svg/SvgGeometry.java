@@ -10,9 +10,12 @@ import org.apache.pdfbox.util.Matrix;
 /** SVG の長さ・数の並び・変換（transform）を読む。パス（d）は {@link SvgPath}。 */
 final class SvgGeometry {
 
-  /** 数の書き方（CSS と SVG の数。パスの読み込み {@link SvgPathReader} でも使う）。 */
-  static final Pattern NUMBER = Pattern.compile("[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?");
-  private static final Pattern TRANSFORM = Pattern.compile("(matrix|translate|scale|rotate|skewX|skewY)\\s*\\(([^)]*)\\)");
+  /**
+   * 数の書き方（CSS と SVG の数）。数字の並びは後戻りしない書き方（++）にする。後戻りすると、数の後に余分な字の
+   * 付いた長い並びで、長さの2乗の時間がかかる。
+   */
+  static final Pattern NUMBER = Pattern.compile("[+-]?(?:\\d++(?:\\.\\d*+)?|\\.\\d++)(?:[eE][+-]?\\d++)?");
+  private static final Pattern TRANSFORM = Pattern.compile("(matrix|translate|scale|rotate|skewX|skewY)\\s*\\(([^()]*)\\)");
 
   private SvgGeometry() {}
 

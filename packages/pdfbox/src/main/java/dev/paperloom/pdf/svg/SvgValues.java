@@ -3,7 +3,6 @@ package dev.paperloom.pdf.svg;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 /**
  * 塗りと線・文字の指定の値を読む（CSS の宣言、url(#id)、太さ・文字の大きさ・破線・不透明度）。読めない値は、CSS と
@@ -14,8 +13,6 @@ final class SvgValues {
   private static final double BOLD_WEIGHT = 600;
   private static final double MIN_WEIGHT = 1;
   private static final double MAX_WEIGHT = 1000;
-  private static final Pattern PLAIN_NUMBER =
-      Pattern.compile("[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?");
 
   private SvgValues() {}
 
@@ -80,7 +77,7 @@ final class SvgValues {
         return false;
       }
       default -> {
-        if (!PLAIN_NUMBER.matcher(text).matches()) {
+        if (!SvgGeometry.NUMBER.matcher(text).matches()) {
           return parent;
         }
         double weight = Double.parseDouble(text);

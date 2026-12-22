@@ -326,6 +326,17 @@ class SvgRendererTest {
     assertTimeoutPreemptively(LIMIT, () -> assertTrue(content(svg).contains("5 5 l")));
   }
 
+  @Test
+  void 数字やかっこの多い指定も時間をかけずに読む() {
+    // 正規表現の後戻りで、長さの2乗の時間（1万6千字で 3〜13 秒）がかかっていた。
+    String weight = svg("<g font-weight=\"" + "1".repeat(200_000) + "x\"/><rect width=\"5\" height=\"5\"/>");
+    assertTimeoutPreemptively(LIMIT, () -> assertTrue(content(weight).contains("5 5 l")));
+    String transform = svg("<g transform=\"" + "scale(".repeat(100_000) + "\"/><rect width=\"5\" height=\"5\"/>");
+    assertTimeoutPreemptively(LIMIT, () -> assertTrue(content(transform).contains("5 5 l")));
+    String color = svg("<rect width=\"5\" height=\"5\" fill=\"rgb(" + "1".repeat(200_000) + "x,0,0)\"/>");
+    assertTimeoutPreemptively(LIMIT, () -> assertTrue(content(color).contains("5 5 l")));
+  }
+
   // ---- 道具 ----
 
   private static String svg(String body) {

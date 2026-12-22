@@ -2,12 +2,10 @@ package dev.paperloom.pdf.svg;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Pattern;
 
 /** 色の関数（rgb()・rgba()・hsl()・hsla()）を読む。CSS Color Module Level 4 の書き方と、古いカンマ区切りの書き方。 */
 final class SvgColorFunctions {
 
-  private static final Pattern NUMBER = Pattern.compile("[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?");
   private static final double FULL_TURN_DEG = 360;
   private static final double CHANNEL_MAX = 255;
 
@@ -131,7 +129,7 @@ final class SvgColorFunctions {
   /** 数。読めない・有限でない値は NaN。 */
   private static double number(String text) {
     String trimmed = text.trim();
-    if (!NUMBER.matcher(trimmed).matches()) {
+    if (!SvgGeometry.NUMBER.matcher(trimmed).matches()) {
       return Double.NaN;
     }
     double value = Double.parseDouble(trimmed);
