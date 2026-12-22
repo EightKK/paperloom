@@ -11,7 +11,7 @@ import { parseWithSchema } from './schema-issues.js';
  * 同じ結果になるよう、values・lists・一覧の行の __proto__ の値の形をここで確かめる。
  * 名前の検証（仕様にない項目・一覧）は、validate-data.ts が読み込んだままの値のキーで行う。
  */
-const PROTO_KEY = '__proto__';
+export const PROTO_KEY = '__proto__';
 
 /**
  * 1件の印字データの __proto__ の値のうち、形に合わないもの（data.invalid）。

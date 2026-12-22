@@ -3249,6 +3249,209 @@
           "javaMessage": "数値を指定してください（文字列「あああああああああああああああああああああああああああああ🦄…」 が書かれています）"
         }
       ]
+    },
+    {
+      "name": "名前が __proto__ の文言",
+      "base": "single",
+      "with": {
+        "texts": {
+          "__proto__": "x"
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/texts/__proto__"
+        }
+      ]
+    },
+    {
+      "name": "名前が __proto__ の書式",
+      "base": "single",
+      "with": {
+        "formats": {
+          "__proto__": {
+            "type": "zz"
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/formats/__proto__"
+        }
+      ]
+    },
+    {
+      "name": "名前が __proto__ の項目",
+      "base": "single",
+      "with": {
+        "inputs": {
+          "values": {
+            "__proto__": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/inputs/values/__proto__"
+        }
+      ]
+    },
+    {
+      "name": "名前が __proto__ の一覧",
+      "base": "single",
+      "with": {
+        "inputs": {
+          "values": {},
+          "lists": {
+            "__proto__": {
+              "fields": {
+                "a": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/inputs/lists/__proto__"
+        }
+      ]
+    },
+    {
+      "name": "一覧の行の、名前が __proto__ の項目",
+      "base": "single",
+      "with": {
+        "inputs": {
+          "values": {},
+          "lists": {
+            "lines": {
+              "fields": {
+                "__proto__": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/inputs/lists/lines/fields/__proto__"
+        }
+      ]
+    },
+    {
+      "name": "対応表（map）の __proto__ の値が文字列でない",
+      "base": "single",
+      "with": {
+        "formats": {
+          "m": {
+            "type": "map",
+            "entries": {
+              "__proto__": 1,
+              "A": "x"
+            }
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/formats/m/entries/__proto__"
+        }
+      ]
+    },
+    {
+      "name": "部品に書いた対応表（map）の __proto__ の値が文字列でない",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "text",
+              "field": "code",
+              "format": {
+                "type": "map",
+                "entries": {
+                  "__proto__": 1,
+                  "A": "x"
+                }
+              },
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 10,
+              "heightMm": 5
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/body/children/0/format/entries/__proto__"
+        }
+      ]
+    },
+    {
+      "name": "仕様にない項目 __proto__",
+      "base": "single",
+      "with": {
+        "paper": {
+          "widthMm": 100,
+          "heightMm": 50,
+          "marginMm": 5,
+          "__proto__": 1
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/paper"
+        }
+      ]
+    },
+    {
+      "name": "派生定義の、名前が __proto__ の文言",
+      "definition": {
+        "formatVersion": 1,
+        "id": "variant",
+        "version": 1,
+        "title": "派生",
+        "extends": "./base.json",
+        "texts": {
+          "__proto__": "x"
+        }
+      },
+      "files": {
+        "./base.json": {
+          "base": "single"
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/texts/__proto__"
+        }
+      ]
     }
   ]
 }

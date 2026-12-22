@@ -15,7 +15,7 @@ import { paperRule } from './rules/paper-rule.js';
 import { placementRule } from './rules/placement-rule.js';
 import { referenceRule } from './rules/reference-rule.js';
 import { sheetOptionsRule } from './rules/sheet-options-rule.js';
-import { parseWithSchema } from './schema-issues.js';
+import { parseDefinition } from './definition-proto-keys.js';
 import { walkComponents } from '../definition/walk-components.js';
 
 /** 意味の検証の一覧。新しい観点を加えるときは、ルールを1つ作ってここに足す。 */
@@ -61,7 +61,7 @@ export function validateDefinition(input: unknown): ValidationResult<FormDefinit
       issues: [createError('reference.extends_unresolved', '/extends', message)],
     };
   }
-  const parsed = parseWithSchema(formDefinitionSchema, input, 'schema.invalid');
+  const parsed = parseDefinition(formDefinitionSchema, input);
   if (!parsed.ok) {
     return parsed;
   }
