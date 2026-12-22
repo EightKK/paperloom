@@ -12,7 +12,7 @@ import java.util.NoSuchElementException;
 import org.springframework.stereotype.Component;
 
 /**
- * 帳票の一覧（forms/catalog.json）。どの帳票の、どの版を業務で使うか（publishedVersion）はここで決まる。
+ * 帳票の一覧（samples/catalog.json）。どの帳票の、どの版を業務で使うか（publishedVersion）はここで決まる。
  * ファイルは使うたびに読み直す。一覧と帳票定義を置き換えれば、サーバを起動し直さずに版を切り替えられる。
  */
 @Component

@@ -34,7 +34,7 @@ public final class LibraryCheck {
    * すべての確認をして、失敗の一覧を返す。
    *
    * @param fonts フォントのフォルダ。null なら、PDF にする確認をしない
-   * @param samples 作例のフォルダ（examples/business-app/forms）
+   * @param samples 作例のフォルダ（samples）
    */
   static List<String> run(Path fonts, Path samples) throws Exception {
     return check(fonts, samples).failures();

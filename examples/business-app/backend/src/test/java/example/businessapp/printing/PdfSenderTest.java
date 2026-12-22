@@ -47,7 +47,7 @@ class PdfSenderTest {
   void プリンタの名前と部数の誤りは_PDF_を作る前に断る() {
     // 192.0.2.0/24 は文書用のアドレス（RFC 5737）。ここへは接続しない（断るのは接続より前）。
     AppProperties properties =
-        new AppProperties("../forms", "data", "../../../fonts", "work", List.of(new PrinterSetting("label", "socket://192.0.2.30")));
+        new AppProperties("../../../samples", "data", "../../../fonts", "work", List.of(new PrinterSetting("label", "socket://192.0.2.30")));
     PdfSender sender = new PdfSender(new Printers(properties));
     Supplier<byte[]> pdf = () -> {
       throw new AssertionError("PDF を作った");

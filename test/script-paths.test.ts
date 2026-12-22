@@ -13,7 +13,7 @@ import { isAppBuilt } from '../scripts/lib/sample-app.mjs';
  * 下のフォルダで打った相対パスを、リポジトリ直下からのパスとして読んでいた（form-preview だけが INIT_CWD を見ていた）。
  */
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const DEFINITION = join(ROOT, 'examples/business-app/forms/definitions/bin-labels-v1.json');
+const DEFINITION = join(ROOT, 'samples/definitions/bin-labels-v1.json');
 /** 誤って描画まで進んだときに待つ時間。Chrome の起動の失敗は数秒で分かる。 */
 const TIMEOUT_MS = 30_000;
 

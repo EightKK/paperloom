@@ -4,7 +4,7 @@
 
 - 項目の一覧と説明：[definition-reference.md](definition-reference.md)（スキーマから生成）
 - エディタの補完用：[../schema/form-definition.schema.json](../schema/form-definition.schema.json)
-- 実例：[../examples/business-app/forms/definitions](../examples/business-app/forms/definitions)
+- 実例：[../samples/definitions](../samples/definitions)
 
 ## 1. 全体の形
 
@@ -626,7 +626,7 @@
 
 ## 5. 書くときの手順（AI向け）
 
-1. 似た帳票の定義を [実例](../examples/business-app/forms/definitions) から探し、複製して始める。
+1. 似た帳票の定義を [実例](../samples/definitions) から探し、複製して始める。
 2. `inputs` に使う項目をすべて書く。
 3. `pagination` を2章の選び方で決める。
 4. 部品を置く。`box` の中では、すべての部品が box の大きさの中に収まるようにする。
@@ -634,7 +634,7 @@
 6. `npm run render-check -- <定義.json> <データ.json>` で描画し、出力されたページの画像で見た目を確かめる。`render.*` の診断が出ないようにする。
 7. `npm run sample-data -- <定義.json> <データ.json> --out <試験.json>` で、いちばん長い・大きい・多い印字データを作り、`render-check` で描いて、はみ出しや改ページを確かめる。
 8. 印刷するプリンタが決まっていれば、`npm run validate -- <定義.json> --lint --dpi <解像度>`（白黒なら `--monochrome`）で点検する。
-9. 作例の一覧（`examples/business-app/forms/catalog.json`）に加えた帳票は、`npm run compare-renderers -- --only <帳票の id>` で Java の結果とも突き合わせる。
+9. 作例の一覧（`samples/catalog.json`）に加えた帳票は、`npm run compare-renderers -- --only <帳票の id>` で Java の結果とも突き合わせる。
 
 AI に作業させるときは、[帳票定義を書くための SKILL](../.claude/skills/paperloom-form-authoring/SKILL.md) を使います。この文書の内容を英語で短くまとめ、手順・寸法の目安・テンプレートを加えたものです。
 

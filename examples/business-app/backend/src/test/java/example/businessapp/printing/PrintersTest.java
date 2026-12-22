@@ -17,7 +17,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class PrintersTest {
 
   private static AppProperties withPrinters(List<PrinterSetting> printers) {
-    return new AppProperties("../forms", "data", "../../../fonts", "work", printers);
+    return new AppProperties("../../../samples", "data", "../../../fonts", "work", printers);
   }
 
   private static AppProperties withPrinter(String name, String uri) {

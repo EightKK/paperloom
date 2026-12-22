@@ -2,7 +2,7 @@
 // 指定したフォルダの帳票定義を一覧にし、複数を並べて表示する。ファイルを保存すると描き直す。
 //
 // 使い方：npm run form-preview -- [フォルダ] [--port <番号>] [--no-open]
-//   フォルダ    帳票定義・印字データ・画像の置き場（既定：examples/business-app/forms）。
+//   フォルダ    帳票定義・印字データ・画像の置き場（既定：samples）。
 //               相対パスは、コマンドを打った場所から読む（npm run が作業フォルダを変えても同じ）
 //   --port      開発サーバのポート（既定：5180。使用中なら次の空きを使う）
 //   --no-open   ブラウザを開かない
@@ -21,7 +21,7 @@ import {
 import { findCatalogDirectory } from './lib/catalog-directory.mjs';
 
 const TOOL_DIRECTORY = fileURLToPath(new URL('../tools/form-preview/', import.meta.url));
-const DEFAULT_FOLDER = fileURLToPath(new URL('../examples/business-app/forms/', import.meta.url));
+const DEFAULT_FOLDER = fileURLToPath(new URL('../samples/', import.meta.url));
 /** 作例アプリ（Vite の既定 5173）と同時に起動できるよう、別の番号にする。 */
 const DEFAULT_PORT = 5180;
 /** TCP のポート番号の上限。 */

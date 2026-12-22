@@ -22,7 +22,8 @@ Paperloom の開発で守る決まりごとをまとめます。人もAIも、�
 | `packages/vue`          | 帳票定義をVueの画面部品に描画する。印刷用CSSの生成、印刷の呼び出し、画面上の診断                                                       | `@paperloom/core`、vue                                           |
 | `packages/pdfbox`       | 帳票定義から Java（PDFBox）で PDF を作る。同じ形式の規則を Java で実装したもの。画面には依存しない                                     | PDFBox、Jackson（JSON Schema は `schema` の写し）                |
 | `packages/print`        | 印刷する文書（PDF など）を、ネットワークのプリンタ・複合機へ直接送る（IPP・LPR・Raw）。帳票定義も PDF の中身も知らない                 | なし（JDK だけ）                                                 |
-| `examples/business-app` | 業務アプリの作例（Vue の画面と Spring Boot のサーバ）と、作例の帳票定義・印字データ（`forms`）                                         | 上の4つ                                                          |
+| `examples/business-app` | 業務アプリの作例（Vue の画面と Spring Boot のサーバ）。帳票は `samples` のものを使う                                                   | 上の4つ                                                          |
+| `samples`               | 帳票のサンプル（帳票定義・試し刷りの印字データ・画像・見本の画像）。作例・確認のコマンド・テストが使う唯一の置き場                     | なし                                                             |
 | `tools/form-preview`    | 帳票定義を業務アプリなしでブラウザに描画して確かめる開発用のツール（`npm run form-preview`）                                           | `@paperloom/core`、`@paperloom/vue`、vue                         |
 | `scripts`               | 確認と生成のコマンド（`render-check`・`print-check`・`compare-renderers`・`npm run schema` など）。共通の処理は `scripts/lib` に置く   | ビルドした `@paperloom/core` と作例の画面、playwright-core、vite |
 | `test`                  | リポジトリ全体のテスト（スクリプト、生成物と写しの一致、ESLint の規則）と、core と Java のテストが同じ入力と期待値を読む `test/parity` | 上のすべて                                                       |
@@ -174,6 +175,6 @@ Paperloom の開発で守る決まりごとをまとめます。人もAIも、�
 
 1. 作業を始める前に、この文書と `docs/definition-format.md` を読みます。
 2. 帳票定義を書いたら、`npm run validate -- <定義ファイル> <データファイル>`（SKILL では同梱の `scripts/validate.mjs`）で検証し、検証結果が0件になるまで直します。
-3. 帳票定義を書いたら、`npm run render-check -- <定義ファイル> <データファイル>` で描画し、出力されたページの画像を見て確かめます。作例の一覧（`examples/business-app/forms/catalog.json`）に加えた帳票は、`npm run compare-renderers -- --only <帳票の id>` で Java の結果とも突き合わせます。
+3. 帳票定義を書いたら、`npm run render-check -- <定義ファイル> <データファイル>` で描画し、出力されたページの画像を見て確かめます。作例の一覧（`samples/catalog.json`）に加えた帳票は、`npm run compare-renderers -- --only <帳票の id>` で Java の結果とも突き合わせます。
 4. 検証やテストを無効にしたり、例外として除外したりする変更をしません。
 5. 帳票定義の作成・更新では、SKILL（`.claude/skills/paperloom-form-authoring`）の手順に従います。部品・項目・既定値・検証結果のコードを変えたときは、同じ変更の中で SKILL の参照資料とテンプレートも直し、`npm run build:skill` で同梱の検証スクリプトを作り直します（どちらもテストで確かめています）。

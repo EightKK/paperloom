@@ -2,7 +2,7 @@
 // サーバー側でPDFを作る方式（ADR 0001）の試作も兼ねる。
 //
 // 使い方：npm run build && npm run print-check
-// - 確かめる組は、帳票の一覧（examples/business-app/forms/catalog.json）の、試し刷りのデータがある帳票の
+// - 確かめる組は、帳票の一覧（samples/catalog.json）の、試し刷りのデータがある帳票の
 //   すべての版とデータの組（compare-renderers と同じ）。期待するページ数は下の EXPECTED_PAGES に書く
 // - Java のテストと同じ帳票定義と印字データで改ページを確かめる組（test/print-pages/cases.json）も描く。
 //   期待するページ数は cases.json に書く

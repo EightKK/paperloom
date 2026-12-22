@@ -11,9 +11,7 @@ export const APP_DIRECTORY = fileURLToPath(
 );
 
 /** 作例の帳票の置き場（catalog.json・帳票定義・試し刷りのデータ・画像）。 */
-export const FORMS_DIRECTORY = fileURLToPath(
-  new URL('../../examples/business-app/forms/', import.meta.url),
-);
+export const FORMS_DIRECTORY = fileURLToPath(new URL('../../samples/', import.meta.url));
 
 /**
  * 作例の帳票を描くときに配信へ割り当てるフォルダ（startStaticServer の mounts）。

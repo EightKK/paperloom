@@ -4,7 +4,7 @@ import { extname, relative, resolve } from 'node:path';
 import { pipeline } from 'node:stream';
 
 /**
- * 作例の開発サーバ（vite.config.ts）が、帳票の置き場（examples/business-app/forms）を /forms/ で返す処理。
+ * 作例の開発サーバ（vite.config.ts）が、帳票の置き場（samples）を /forms/ で返す処理。
  *
  * 帳票プレビュー（tools/form-preview/server/preview-files.ts）と確認用のスクリプト（scripts/lib/static-server.mjs）にも、
  * ファイルの種類の表とファイルを返す処理がある。まとめないのは、依存の向き（開発標準 2章）のため。表で examples より

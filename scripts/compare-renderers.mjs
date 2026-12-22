@@ -11,7 +11,7 @@
 // フォルダの相対パス（--fonts・--out）は、コマンドを打った場所から読む（npm run が作業フォルダを変えても同じ）。
 // 環境変数 PAPERLOOM_FONTS の相対パスは、ほかのコマンド（npm run font-coverage）と同じく作業フォルダから読む。
 // 前もって必要なもの：Java 21 と Maven（ライブラリを作る）、Chrome、poppler の pdftoppm と pdfinfo
-// 対象：帳票の一覧（examples/business-app/forms/catalog.json）の、試し刷りのデータがある帳票の、すべての版と
+// 対象：帳票の一覧（samples/catalog.json）の、試し刷りのデータがある帳票の、すべての版と
 //       データの組（業務で使う版だけでなく、SKILL の手順で作った新しい版も比べるため）
 // 終了コード：ページ数の違い・見た目の違いが上限を超えた・描けなかったもの・比べる組がないときは 1。
 //             引数の誤り（知らないオプションなど）は 2

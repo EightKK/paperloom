@@ -1,5 +1,5 @@
 import { cpSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig, type Plugin } from 'vite';
@@ -14,13 +14,16 @@ const librarySource = (path: string): string =>
   fileURLToPath(new URL(`../../../packages/${path}`, import.meta.url));
 
 /** 帳票の置き場。サーバ（backend）も同じフォルダの帳票定義で PDF を作る。 */
-const FORMS_DIRECTORY = fileURLToPath(new URL('../forms/', import.meta.url));
+const FORMS_DIRECTORY = fileURLToPath(new URL('../../../samples/', import.meta.url));
+
+/** 帳票の置き場のうち、画面が読まないもの。公開する画面を大きくしないよう、ビルドでは写さない。 */
+const NOT_SERVED = new Set(['previews', 'README.md']);
 
 /** サーバ（backend）の場所。開発中は /api をここへ中継する。 */
 const BACKEND = process.env['BUSINESS_APP_BACKEND'] ?? 'http://localhost:8080';
 
 /**
- * 帳票の置き場（examples/business-app/forms）を、画面から /forms/ で読めるようにする。
+ * 帳票の置き場（samples）を、画面から /forms/ で読めるようにする。
  * 開発中はそのまま返し、ビルドでは dist/forms に写す（サーバがなくても帳票の見本を開けるように）。
  */
 function sharedForms(): Plugin {
@@ -34,7 +37,10 @@ function sharedForms(): Plugin {
       server.middlewares.use('/forms', createFormsMiddleware(FORMS_DIRECTORY));
     },
     closeBundle() {
-      cpSync(FORMS_DIRECTORY, join(outDirectory, 'forms'), { recursive: true });
+      cpSync(FORMS_DIRECTORY, join(outDirectory, 'forms'), {
+        recursive: true,
+        filter: (source) => !NOT_SERVED.has(relative(FORMS_DIRECTORY, source)),
+      });
     },
   };
 }

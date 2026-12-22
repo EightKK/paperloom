@@ -30,7 +30,7 @@ vi.mock('node:fs', async (importOriginal) => {
 });
 
 /**
- * 開発サーバが帳票の置き場（forms）を /forms/ で返すミドルウェア。
+ * 開発サーバが帳票の置き場（samples）を /forms/ で返すミドルウェア。
  * 以前は、% の書き方が誤った URL（/forms/100%-x.json）で decodeURIComponent の例外が外に出て 500 になり、
  * 拡張子が大文字の画像（logo.PNG）を種類の分からないファイル（application/octet-stream）として返していた。
  */

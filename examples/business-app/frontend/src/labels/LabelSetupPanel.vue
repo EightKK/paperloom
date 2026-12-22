@@ -102,7 +102,7 @@ const warnings = computed(() => props.setup.problems.filter((problem) => !proble
       </tbody>
     </table>
 
-    <h3>帳票定義（forms/labels。ファイルを足すだけで使える）</h3>
+    <h3>帳票定義（samples/labels。ファイルを足すだけで使える）</h3>
     <ul class="chips">
       <li v-for="form in setup.forms" :key="`${form.id}-${form.version}`" class="chip">
         {{ form.title }}（{{ form.id }} 第{{ form.version }}版）

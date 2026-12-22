@@ -11,8 +11,8 @@ import { afterAll, describe, expect, it } from 'vitest';
  * 黙って飛ばしていた）、多すぎる引数を捨てていた。どれも Chrome・Maven・サーバーを起動する前に終わる。
  */
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const DEFINITION = join(ROOT, 'examples/business-app/forms/definitions/bin-labels-v1.json');
-const DATA = join(ROOT, 'examples/business-app/forms/data/bin-labels.json');
+const DEFINITION = join(ROOT, 'samples/definitions/bin-labels-v1.json');
+const DATA = join(ROOT, 'samples/data/bin-labels.json');
 /**
  * スクリプトを動かす作業フォルダ。引数の読み方が壊れて描画まで進むと、render-check は出力先（--out の値がなければ
  * 作業フォルダ）の下のフォルダを消して作り直す。リポジトリの中に binLabels-v1 のようなフォルダを作らないよう、

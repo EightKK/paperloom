@@ -13,12 +13,12 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * 印字データへの変換。帳票の見本（forms/data）の工程管理票と作業指示書のデータは、この変換の結果と同じにしておく
+ * 印字データへの変換。帳票の見本（samples/data）の工程管理票と作業指示書のデータは、この変換の結果と同じにしておく
  * （見本は、画面とサーバの PDF を見比べる確認にも使う）。
  */
 class ShopfloorFormDataTest {
 
-  private static final Path FORMS = Path.of("../forms");
+  private static final Path FORMS = Path.of("../../../samples");
   private static final ObjectMapper JSON = new ObjectMapper();
 
   @Test

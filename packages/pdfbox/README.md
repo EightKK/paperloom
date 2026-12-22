@@ -321,7 +321,7 @@ FontLibrary fonts = FontLibrary.fromDirectory(Path.of("fonts"))
 依存の jar の場所は `mvn dependency:build-classpath -Dmdep.outputFile=classpath.txt` で書き出せます。
 
 ```sh
-F=../../examples/business-app/forms
+F=../../samples
 java -cp "target/classes:$(cat classpath.txt)" \
   dev.paperloom.pdf.RenderCommand $F/definitions/waybill-v1.json $F/data/waybill.json waybill.pdf \
   --fonts fonts --assets $F
@@ -364,7 +364,7 @@ java -cp "target/classes:$(cat classpath.txt)" \
 
 ## 作例
 
-作例の帳票定義・印字データ・画像は、このリポジトリの [`examples/business-app/forms`](../../examples/business-app/forms) にあります（このライブラリの中には写しを置きません）。一覧は同じフォルダの `catalog.json`（帳票・版・試し刷りのデータ）です。
+作例の帳票定義・印字データ・画像は、このリポジトリの [`samples`](../../samples) にあります（このライブラリの中には写しを置きません）。一覧は同じフォルダの `catalog.json`（帳票・版・試し刷りのデータ）です。
 
 | 作例                                                    | 内容                                                                        |
 | ------------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -416,7 +416,7 @@ java -cp "target/classes:$(cat classpath.txt)" \
 ```sh
 mvn test-compile dependency:build-classpath -Dmdep.outputFile=classpath.txt
 java -cp "target/classes:target/test-classes:$(cat classpath.txt)" \
-  dev.paperloom.pdf.SampleRenderer fonts ../../examples/business-app/forms out
+  dev.paperloom.pdf.SampleRenderer fonts ../../samples out
 ```
 
 ## 文字の置き方
@@ -479,7 +479,7 @@ PAPERLOOM_FONTS=../../fonts mvn test
 ```sh
 mvn test-compile dependency:build-classpath -Dmdep.outputFile=classpath.txt
 java -cp "target/classes:target/test-classes:$(cat classpath.txt)" \
-  dev.paperloom.pdf.LibraryCheck fonts ../../examples/business-app/forms
+  dev.paperloom.pdf.LibraryCheck fonts ../../samples
 ```
 
 画面の描画（ブラウザ）と同じ結果になることは、リポジトリの最上位の `npm run compare-renderers` で確かめます。一覧の、試し刷りのデータがある帳票のすべての版を両方で PDF にし、ページ数と見た目を突き合わせます。

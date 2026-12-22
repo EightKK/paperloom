@@ -218,7 +218,7 @@ Every component accepts `when?` (see "Conditional display" below).
 
 Sums require `F` to be a `number` field. For format type checks, `$text.name`, `$copy.label` and `$copy.id` are strings, `$page.isLast` is a boolean, and the other `$` references are numbers. Table and fixedTable columns take plain row keys only. `$copy.*` without `copies` gives `reference.copy_value_not_available`.
 
-Grouped reports (subtotals per customer and so on): the data producer computes the groups and inserts subtotal rows with a kind field; the library never groups or sums by key. In the form, use `detailWhen` on the list so totals skip those rows, `rowStyles` to make them bold or shaded, `hideRepeated` on the grouping columns, and `{ "field": "$page.isLast", "equals": true }` to show the grand total only on the last page (with `not` for a 「次頁へ続く」 note on the other pages). Example: `examples/business-app/forms/definitions/sales-ledger-v1.json`.
+Grouped reports (subtotals per customer and so on): the data producer computes the groups and inserts subtotal rows with a kind field; the library never groups or sums by key. In the form, use `detailWhen` on the list so totals skip those rows, `rowStyles` to make them bold or shaded, `hideRepeated` on the grouping columns, and `{ "field": "$page.isLast", "equals": true }` to show the grand total only on the last page (with `not` for a 「次頁へ続く」 note on the other pages). Example: `samples/definitions/sales-ledger-v1.json`.
 
 ## Conditional display (`when`)
 

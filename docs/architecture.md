@@ -63,7 +63,7 @@ Paperloom は、帳票定義（JSON）と印字データから帳票を描画す
 4. `packages/vue/src/components/nodes/` に描画コンポーネントを作り、`ComponentNode.vue` の表に加える。
 5. `npm run schema` で JSON Schema と項目一覧を再生成し、[帳票定義の書き方](definition-format.md) の部品の表を更新する。Java のライブラリが使う JSON Schema の写しも、このとき書き出される。
 6. `packages/pdfbox` に Java の描画（`draw/`）と検証の規則（`validation/`）を足す。
-7. 作例の帳票の置き場（`examples/business-app/forms`）に使用例を加え、`npm run check`・`npm run print-check`・`npm run compare-renderers`（ブラウザと Java の突き合わせ）を通す。
+7. 作例の帳票の置き場（`samples`）に使用例を加え、`npm run check`・`npm run print-check`・`npm run compare-renderers`（ブラウザと Java の突き合わせ）を通す。
 
 ## 6. サーバーでPDFを作る場合
 

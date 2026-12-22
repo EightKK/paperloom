@@ -1,114 +1,90 @@
 import { readdir, readFile } from 'node:fs/promises';
-import { basename, join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { resolveDefinition, validateCatalog, validateRecords } from '@paperloom/core';
+import {
+  checkDefinitionMatchesCatalog,
+  resolveDefinition,
+  validateCatalog,
+  validateRecords,
+  type FormDefinition,
+  type ValidationResult,
+} from '@paperloom/core';
 
 /**
- * samples/ は、作例（examples/business-app/forms）にあるすべての帳票の写しを、利用者が取り出しやすいようにまとめたもの。
- * 写しが元とずれると、見本の画像や作例の画面と違う帳票を配ることになるため、元と同じ中身であることを確かめる。
- * 帳票を直すときは作例の側を直し、samples/ へ写し直す。
+ * 帳票のサンプル（samples）の帳票定義と印字データが、すべて問題なく検証を通ることを確かめる（開発標準 8章）。
+ * カタログの版ごとに、validate --catalog と同じこと（定義の検証、定義の id・版とカタログの一致、
+ * その帳票のすべての印字データの検証）を、core の同じ関数で確かめる。
  */
-const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const SAMPLES = join(ROOT, 'samples');
-const FORMS = join(ROOT, 'examples/business-app/forms');
-/** 作例から写したフォルダ。 */
-const COPIED_FOLDERS = ['definitions', 'data', 'images', 'labels'];
-/**
- * 得意先別ラベルの試し刷りのデータ。作例ではサーバが出荷のデータから組み立てるため元のファイルがなく、
- * サーバの見本のデータ（SampleBusinessData）から samples/ だけに作った。
- */
-const LABEL_DATA = 'data/labels';
 
-/** フォルダの中のファイルを、起点（root）からの相対パスで返す。区切りは / にそろえる。 */
-async function listFiles(root: string, folder: string): Promise<string[]> {
-  const entries = await readdir(join(root, folder), { withFileTypes: true, recursive: true });
-  return entries
-    .filter((entry) => entry.isFile())
-    .map((entry) => relative(root, join(entry.parentPath, entry.name)).replaceAll('\\', '/'));
-}
+const SAMPLES = new URL('../samples/', import.meta.url);
 
 async function readJson(path: string): Promise<unknown> {
-  return JSON.parse(await readFile(path, 'utf8'));
+  return JSON.parse(await readFile(new URL(path, SAMPLES), 'utf8'));
 }
 
-/** $schema の相対パスは置き場所で変わるので、比べる前にそろえる。 */
-function withoutSchemaPath(text: string): string {
-  return text.replace(/"\$schema": "(?:\.\.\/)+schema\//, '"$schema": "schema/');
+/** 帳票定義を読み込む。派生定義の extends は、派生定義のファイルからの相対パス。 */
+async function loadDefinition(file: string): Promise<ValidationResult<FormDefinition>> {
+  return resolveDefinition(await readJson(file), (reference) =>
+    readJson(new URL(reference, new URL(file, SAMPLES)).href),
+  );
 }
 
-describe('samples', async () => {
-  const listAll = async (root: string) =>
-    (await Promise.all(COPIED_FOLDERS.map((folder) => listFiles(root, folder)))).flat().sort();
-  const copied = (await listAll(SAMPLES)).filter((file) => !file.startsWith(`${LABEL_DATA}/`));
-  const originals = await listAll(FORMS);
-  const catalog = validateCatalog(await readJson(join(SAMPLES, 'catalog.json')));
+const catalogResult = validateCatalog(await readJson('catalog.json'));
+if (!catalogResult.ok) throw new Error(JSON.stringify(catalogResult.issues));
+const catalog = catalogResult.value;
+const previews = await readdir(new URL('previews/', SAMPLES));
 
-  it('作例のファイルをすべて写している', () => {
-    expect(copied).toEqual(originals);
-  });
+/** カタログに書いたすべての版。path は、validate --catalog が誤りを指す場所（カタログの中のファイル名）。 */
+const versions = catalog.forms.flatMap((form, formIndex) =>
+  form.versions.map((entry, versionIndex) => ({
+    name: `${form.id} 第${entry.version}版`,
+    form,
+    entry,
+    path: `/forms/${formIndex}/versions/${versionIndex}/file`,
+  })),
+);
 
-  it.each(copied)('%s は作例の同じファイルと同じ中身', async (file) => {
-    const [sample, original] = await Promise.all([
-      readFile(join(SAMPLES, file)),
-      readFile(join(FORMS, file)),
-    ]);
-    if (file.endsWith('.json')) {
-      expect(withoutSchemaPath(sample.toString('utf8'))).toBe(
-        withoutSchemaPath(original.toString('utf8')),
-      );
-    } else {
-      expect(sample.equals(original)).toBe(true);
-    }
-  });
-
-  it('カタログが作例のカタログと同じ', async () => {
-    const original = validateCatalog(await readJson(join(FORMS, 'catalog.json')));
-    expect(catalog.ok && original.ok).toBe(true);
-    if (catalog.ok && original.ok) expect(catalog.value.forms).toEqual(original.value.forms);
-  });
-
-  it('カタログの帳票は、印字データに問題がなく、見本の画像がある', async () => {
-    if (!catalog.ok) throw new Error('カタログが正しくない');
-    const previews = await listFiles(SAMPLES, 'previews');
-    for (const form of catalog.value.forms) {
-      for (const version of form.versions) {
-        const definition = await resolveDefinition(
-          await readJson(join(SAMPLES, version.file)),
-          async (path) => readJson(join(SAMPLES, 'definitions', path)),
-        );
-        expect(definition.ok ? [] : definition.issues).toEqual([]);
-        if (!definition.ok) continue;
-        for (const dataset of form.datasets ?? []) {
-          const records = validateRecords(
-            definition.value,
-            await readJson(join(SAMPLES, dataset.file)),
-          );
-          expect(records.ok ? [] : records.issues).toEqual([]);
-        }
+describe('カタログの帳票', () => {
+  it.each(versions)(
+    '$name は問題がなく、カタログの記載と一致し、印字データを検証できる',
+    async ({ form, entry, path }) => {
+      const definition = await loadDefinition(entry.file);
+      expect(definition.issues).toEqual([]);
+      // 検証で止まった定義は、上の期待で失敗している。
+      if (!definition.ok) return;
+      expect(checkDefinitionMatchesCatalog(form, entry, definition.value, path)).toEqual([]);
+      for (const dataset of form.datasets ?? []) {
+        const records = validateRecords(definition.value, await readJson(dataset.file));
+        expect(records.issues, dataset.file).toEqual([]);
       }
-      expect(previews).toContain(`previews/${form.id}.png`);
-    }
+    },
+  );
+
+  it.each(catalog.forms.map((form) => form.id))('%s の見本の画像がある', (id) => {
+    expect(previews).toContain(`${id}.png`);
+  });
+});
+
+/**
+ * 得意先別ラベル（samples/labels）。どのラベルを使うかは作例のサーバの割り当てのマスタで決まるので、
+ * 一覧（catalog.json）には載せていない。印字データも作例ではサーバが組み立てるので、試し刷りのデータ
+ * （data/labels）は、サーバの見本のデータ（SampleBusinessData）から作ってある。
+ */
+const labelFiles = (await readdir(new URL('labels/', SAMPLES))).filter((name) =>
+  name.endsWith('.json'),
+);
+
+describe('得意先別ラベル', () => {
+  it('帳票定義がある', () => {
+    expect(labelFiles.length).toBeGreaterThan(0);
   });
 
-  it('得意先別ラベルは、試し刷りのデータに問題がなく、見本の画像がある', async () => {
-    const previews = await listFiles(SAMPLES, 'previews');
-    const labels = await listFiles(SAMPLES, 'labels');
-    expect(labels.length).toBeGreaterThan(0);
-    for (const file of labels) {
-      const name = basename(file).replace(/-v\d+\.json$/, '');
-      const definition = await resolveDefinition(
-        await readJson(join(SAMPLES, file)),
-        async (path) => readJson(join(SAMPLES, 'labels', path)),
-      );
-      expect(definition.ok ? [] : definition.issues).toEqual([]);
-      if (!definition.ok) continue;
-      const records = validateRecords(
-        definition.value,
-        await readJson(join(SAMPLES, LABEL_DATA, `${name}.json`)),
-      );
-      expect(records.ok ? [] : records.issues).toEqual([]);
-      expect(previews).toContain(`previews/${name}.png`);
-    }
+  it.each(labelFiles)('%s は問題がなく、試し刷りのデータと見本の画像がある', async (file) => {
+    const name = file.replace(/-v\d+\.json$/, '');
+    const definition = await loadDefinition(`labels/${file}`);
+    expect(definition.issues).toEqual([]);
+    if (!definition.ok) return;
+    const records = validateRecords(definition.value, await readJson(`data/labels/${name}.json`));
+    expect(records.issues).toEqual([]);
+    expect(previews).toContain(`${name}.png`);
   });
 });

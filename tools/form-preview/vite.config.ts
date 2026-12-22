@@ -12,9 +12,7 @@ const librarySource = (path: string): string =>
   fileURLToPath(new URL(`../../packages/${path}`, import.meta.url));
 
 /** 起動スクリプトがフォルダを指定しなかったときは、作例の帳票の置き場を見る。 */
-const DEFAULT_FOLDER = fileURLToPath(
-  new URL('../../examples/business-app/forms/', import.meta.url),
-);
+const DEFAULT_FOLDER = fileURLToPath(new URL('../../samples/', import.meta.url));
 
 export default defineConfig({
   plugins: [vue(), previewFiles(process.env['PAPERLOOM_PREVIEW_ROOT'] ?? DEFAULT_FOLDER)],

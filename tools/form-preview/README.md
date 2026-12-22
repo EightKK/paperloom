@@ -5,7 +5,7 @@
 ## 起動
 
 ```sh
-npm run form-preview                          # 作例の帳票の置き場（examples/business-app/forms）を開く
+npm run form-preview                          # 作例の帳票の置き場（samples）を開く
 npm run form-preview -- path/to/forms         # 指定したフォルダを開く
 npm run form-preview -- path/to/forms --port 5181 --no-open
 ```
@@ -44,6 +44,6 @@ npm run form-preview -- path/to/forms --port 5181 --no-open
 ## 注意
 
 - 見本のデータは文字の項目に項目名などを入れるので、値の形が決まったバーコード（JAN・GS1 など）は描けず、`render.barcode_invalid` が出ることがあります。バーコードを確かめるときは、印字データのファイルを選びます。
-- 画像の相対パスは、帳票定義から上にたどって最初に `catalog.json` があるフォルダ（なければ帳票定義のフォルダ）を起点に解決します（作例アプリと `render-check` と同じ）。ただし、たどるのは開いたフォルダの中だけです。`catalog.json` のあるフォルダの下（作例なら `examples/business-app/forms/definitions`）を開くと、カタログに書いた印字データと、カタログのフォルダを起点にした画像は使えません（起動時に注意を出します）。`catalog.json` のあるフォルダを開いてください。
+- 画像の相対パスは、帳票定義から上にたどって最初に `catalog.json` があるフォルダ（なければ帳票定義のフォルダ）を起点に解決します（作例アプリと `render-check` と同じ）。ただし、たどるのは開いたフォルダの中だけです。`catalog.json` のあるフォルダの下（作例なら `samples/definitions`）を開くと、カタログに書いた印字データと、カタログのフォルダを起点にした画像は使えません（起動時に注意を出します）。`catalog.json` のあるフォルダを開いてください。
 - 開発用のツールです。開いたフォルダの外のファイルは返しませんが、認証はないので、開発サーバを外に公開しないでください（既定では自分の端末からだけ開けます）。
 - 印刷やページ数の確認は、引き続き `npm run render-check`・`npm run print-check` を使います。

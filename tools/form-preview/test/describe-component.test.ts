@@ -11,7 +11,7 @@ import {
 import { referenceLabelOf } from '../src/inspect/reference-label.js';
 
 function loadExample(file: string): FormDefinition {
-  const url = new URL(`../../../examples/business-app/forms/definitions/${file}`, import.meta.url);
+  const url = new URL(`../../../samples/definitions/${file}`, import.meta.url);
   const result = validateDefinition(JSON.parse(readFileSync(url, 'utf8')));
   if (!result.ok) throw new Error(JSON.stringify(result.issues));
   return result.value;

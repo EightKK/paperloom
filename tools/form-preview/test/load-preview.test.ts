@@ -7,7 +7,7 @@ import type { FileSource } from '../src/sources/file-source.js';
 
 /** 作例の帳票の置き場を、置き場からの相対パスで読む読み先。 */
 function exampleSource(overrides: Readonly<Record<string, unknown>> = {}): FileSource {
-  const base = new URL('../../../examples/business-app/forms/', import.meta.url);
+  const base = new URL('../../../samples/', import.meta.url);
   return {
     name: 'examples',
     isLive: false,

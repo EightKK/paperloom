@@ -14,9 +14,7 @@ import { coreSourceHash } from '../scripts/lib/core-source-hash.mjs';
 
 const skillDirectory = new URL('../.claude/skills/paperloom-form-authoring/', import.meta.url);
 const validatorPath = fileURLToPath(new URL('scripts/validate.mjs', skillDirectory));
-const examplesCatalog = fileURLToPath(
-  new URL('../examples/business-app/forms/catalog.json', import.meta.url),
-);
+const examplesCatalog = fileURLToPath(new URL('../samples/catalog.json', import.meta.url));
 
 async function readJson(name: string): Promise<unknown> {
   return JSON.parse(await readFile(new URL(name, skillDirectory), 'utf8'));

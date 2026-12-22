@@ -60,7 +60,7 @@ The full rules are in [docs/development-standards.md](docs/development-standards
 
 ## Authoring form definitions
 
-Follow the `paperloom-form-authoring` SKILL. The work is not done until the validator reports 0 issues and you have checked the `render-check` images. For forms added to the example catalog (`examples/business-app/forms/catalog.json`), also run `compare-renderers -- --only <id>`.
+Follow the `paperloom-form-authoring` SKILL. The work is not done until the validator reports 0 issues and you have checked the `render-check` images. For forms added to the example catalog (`samples/catalog.json`), also run `compare-renderers -- --only <id>`.
 
 ## Writing conventions
 

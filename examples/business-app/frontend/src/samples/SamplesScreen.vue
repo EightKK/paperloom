@@ -28,7 +28,7 @@ import { samplesPdfPath, samplesPrintPath } from './samples-view.js';
 import { useDirectPrint } from './use-direct-print.js';
 
 /**
- * 帳票の見本。帳票の一覧（forms/catalog.json）の帳票を、版と試し刷りのデータを選んで画面に描き、
+ * 帳票の見本。帳票の一覧（samples/catalog.json）の帳票を、版と試し刷りのデータを選んで画面に描き、
  * ブラウザで印刷するか、同じ帳票定義と印字データでサーバ（Java）が作った PDF と並べて見比べる。
  * サーバにプリンタを設定していれば、サーバの PDF をそのプリンタへ直接送れる（use-direct-print.ts）。
  *
