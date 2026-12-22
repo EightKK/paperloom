@@ -4,11 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import dev.paperloom.print.FullBacklogPort;
 import dev.paperloom.print.IppPrinter;
 import dev.paperloom.print.PrintDocument;
 import dev.paperloom.print.PrintException;
 import dev.paperloom.print.PrintException.Reason;
+import dev.paperloom.print.PrintSettings;
 import dev.paperloom.print.PrinterAddress;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -19,6 +22,7 @@ import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -79,6 +83,24 @@ class IppPrinterConnectionTest {
     assertTrue(print.documentSent());
     assertEquals(Reason.CONNECTION_LOST, status.reason(), String.valueOf(status.getCause()));
     assertFalse(status.documentSent());
+  }
+
+  @Test
+  void 応答の待ち時間のほうが短くても_接続の待ち時間まで接続を待つ() throws IOException {
+    try (FullBacklogPort full = new FullBacklogPort()) {
+      assumeTrue(full.isStuck(), "受け入れ待ちの列が埋まっても接続が待たされない環境");
+      IppPrinter printer = new IppPrinter(
+          PrinterAddress.parse("ipp://127.0.0.1:" + full.port() + "/ipp/print"),
+          PrintSettings.builder().connectTimeout(Duration.ofMillis(1500)).responseTimeout(Duration.ofMillis(200)).build());
+
+      long start = System.nanoTime();
+      PrintException error = assertThrows(PrintException.class, () -> printer.print(IppPrinterPrintTest.PDF));
+      Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
+
+      assertEquals(Reason.UNREACHABLE, error.reason());
+      assertFalse(error.documentSent());
+      assertTrue(elapsed.compareTo(Duration.ofMillis(1400)) > 0, "接続を " + elapsed + " であきらめた");
+    }
   }
 
   /** 127.0.0.1 の空きポートで受け、接続ごとに決めた振る舞いをする、HTTP を手で話す偽のプリンタ。 */

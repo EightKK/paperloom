@@ -17,8 +17,6 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
@@ -201,28 +199,13 @@ class PrinterSocketTest {
 
   @Test
   void 接続は接続の待ち時間であきらめ_応答の待ち時間までは待たない() throws Exception {
-    // 受け入れ待ちの列（backlog）が埋まった相手には、Linux では SYN が捨てられて接続が終わらない。これで
-    // 「つながらない相手」をループバックだけで作る。作れない環境（拒否がすぐ返る OS）では確かめられないので飛ばす。
-    List<Socket> fillers = new ArrayList<>();
-    try (ServerSocket full = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
-      boolean pending = false;
-      for (int i = 0; i < 16 && !pending; i++) {
-        Socket filler = new Socket();
-        fillers.add(filler);
-        try {
-          filler.connect(full.getLocalSocketAddress(), 200);
-        } catch (SocketTimeoutException stuck) {
-          pending = true;
-        } catch (IOException refused) {
-          break;
-        }
-      }
-      assumeTrue(pending, "受け入れ待ちの列が埋まっても接続が待たされない環境");
+    try (FullBacklogPort full = new FullBacklogPort()) {
+      assumeTrue(full.isStuck(), "受け入れ待ちの列が埋まっても接続が待たされない環境");
       PrintSettings settings = PrintSettings.builder()
           .connectTimeout(Duration.ofMillis(300))
           .responseTimeout(Duration.ofSeconds(30))
           .build();
-      PrinterAddress address = PrinterAddress.parse("socket://127.0.0.1:" + full.getLocalPort());
+      PrinterAddress address = PrinterAddress.parse("socket://127.0.0.1:" + full.port());
 
       long start = System.nanoTime();
       PrintException error = assertThrows(PrintException.class, () -> PrinterSocket.open(address, settings));
@@ -232,10 +215,6 @@ class PrinterSocketTest {
       assertFalse(error.documentSent());
       // 応答の待ち時間（30 秒）で待てばここを超える。遅い CI でも余裕のある上限にする。
       assertTrue(elapsed.compareTo(Duration.ofSeconds(10)) < 0, "接続を " + elapsed + " 待った");
-    } finally {
-      for (Socket filler : fillers) {
-        filler.close();
-      }
     }
   }
 
