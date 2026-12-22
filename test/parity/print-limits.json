@@ -1,5 +1,5 @@
 {
-  "description": "印字データの上限・下限（inputs の maxLength・min・max・maxRows）の検証を、core（validateRecords）と Java（PaperloomValidator.validateRecordsJson）で突き合わせる。issues は「コード 場所」の並び",
+  "description": "印字データの上限・下限（inputs の maxLength・min・max・maxRows）の検証を、core（validateRecords）と Java（PaperloomValidator.validateRecordsJson）で突き合わせる。issues は「コード 場所 文」の並び。形の誤り（data.invalid）は、core（zod）と Java（同梱の JSON Schema）が文を別々に作るので「コード 場所」だけを書き、文を比べない",
   "definition": {
     "formatVersion": 1,
     "id": "parityLimits",
@@ -12,6 +12,7 @@
         "name": { "type": "string", "maxLength": 5 },
         "qty": { "type": "number", "min": 0, "max": 999 },
         "rate": { "type": "number", "min": -0.5 },
+        "total": { "type": "number", "max": 10000000 },
         "issuedOn": { "type": "date" }
       },
       "lists": {
@@ -37,17 +38,20 @@
     {
       "name": "長すぎる文字",
       "data": { "values": { "name": "ABCDEF" } },
-      "issues": ["data.too_long /values/name"]
+      "issues": ["data.too_long /values/name 項目「name」が長すぎます（6 文字。上限は 5 文字）"]
     },
     {
       "name": "上限を超える数",
       "data": { "values": { "qty": 1000 } },
-      "issues": ["data.out_of_range /values/qty"]
+      "issues": ["data.out_of_range /values/qty 項目「qty」の値 1000 が範囲（0〜999）の外です"]
     },
     {
       "name": "下限を下回る数",
       "data": { "values": { "qty": -1, "rate": -0.6 } },
-      "issues": ["data.out_of_range /values/qty", "data.out_of_range /values/rate"]
+      "issues": [
+        "data.out_of_range /values/qty 項目「qty」の値 -1 が範囲（0〜999）の外です",
+        "data.out_of_range /values/rate 項目「rate」の値 -0.6 が範囲（-0.5〜）の外です"
+      ]
     },
     {
       "name": "一覧の行が多すぎる（行の中も確かめる）",
@@ -55,12 +59,68 @@
         "values": {},
         "lists": { "lines": [{ "item": "a" }, { "item": "abcd" }, { "item": "b" }] }
       },
-      "issues": ["data.too_many_rows /lists/lines", "data.too_long /lists/lines/1/item"]
+      "issues": [
+        "data.too_many_rows /lists/lines 行が多すぎます（3 行。上限は 2 行）",
+        "data.too_long /lists/lines/1/item 項目「item」が長すぎます（4 文字。上限は 3 文字）"
+      ]
     },
     {
       "name": "型の違う値は、上限・下限を確かめない",
       "data": { "values": { "name": 123456, "qty": "1000" } },
-      "issues": ["data.type_mismatch /values/name", "data.type_mismatch /values/qty"]
+      "issues": [
+        "data.type_mismatch /values/name 項目「name」には文字列を指定してください（値：123456）",
+        "data.type_mismatch /values/qty 項目「qty」には数値を指定してください（値：\"1000\"）"
+      ]
+    },
+    {
+      "name": "大きい数・指数で書く数・小数点のない小数は、JavaScript の String(number) と同じ書き方で知らせる",
+      "data": [
+        {
+          "values": {
+            "total": 12345678.5
+          }
+        },
+        {
+          "values": {
+            "total": 9007199254740991.0
+          }
+        },
+        {
+          "values": {
+            "rate": -12.0
+          }
+        }
+      ],
+      "issues": [
+        "data.out_of_range /0/values/total 項目「total」の値 12345678.5 が範囲（〜10000000）の外です",
+        "data.out_of_range /1/values/total 項目「total」の値 9007199254740991 が範囲（〜10000000）の外です",
+        "data.out_of_range /2/values/rate 項目「rate」の値 -12 が範囲（-0.5〜）の外です"
+      ]
+    },
+    {
+      "name": "型の違う値は、JSON の書き方（\" と \\ と制御文字はエスケープする）で知らせる",
+      "data": [
+        {
+          "values": {
+            "issuedOn": "a\"\\\n\t\r\b\f\u0001\u001f/é𠮷\ud842x"
+          }
+        },
+        {
+          "values": {
+            "name": 1e-7
+          }
+        },
+        {
+          "values": {
+            "name": true
+          }
+        }
+      ],
+      "issues": [
+        "data.type_mismatch /0/values/issuedOn 項目「issuedOn」にはYYYY-MM-DD 形式の日付の文字列を指定してください（値：\"a\\\"\\\\\\n\\t\\r\\b\\f\\u0001\\u001f/é𠮷\\ud842x\"）",
+        "data.type_mismatch /1/values/name 項目「name」には文字列を指定してください（値：1e-7）",
+        "data.type_mismatch /2/values/name 項目「name」には文字列を指定してください（値：true）"
+      ]
     }
   ]
 }

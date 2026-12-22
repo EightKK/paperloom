@@ -3,6 +3,7 @@ package dev.paperloom.pdf.validation.record;
 import dev.paperloom.pdf.definition.FormData;
 import dev.paperloom.pdf.definition.FormDefinition;
 import dev.paperloom.pdf.json.JsonObject;
+import dev.paperloom.pdf.json.JsonText;
 import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.validation.JsonPointer;
 import dev.paperloom.pdf.validation.rules.InputSpecs;
@@ -164,7 +165,8 @@ public final class RecordRules {
     };
   }
 
+  /** 問題の文に書く値（core の JSON.stringify と同じ文字）。 */
   private static String describe(Object value) {
-    return value instanceof String text ? "\"" + text + "\"" : String.valueOf(value);
+    return value instanceof String text ? JsonText.quote(text) : ScalarValues.toJsString(value);
   }
 }

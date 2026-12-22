@@ -6,6 +6,7 @@ import dev.paperloom.pdf.ParityCases;
 import dev.paperloom.pdf.definition.FormDefinition;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.validation.Issue;
+import dev.paperloom.pdf.validation.IssueSummaries;
 import dev.paperloom.pdf.validation.PaperloomValidator;
 import java.util.List;
 import java.util.stream.Stream;
@@ -37,11 +38,7 @@ class RecordContentTest {
   @ParameterizedTest
   @MethodSource("cases")
   void coreと同じ問題を返す(Object data, List<Object> expected) {
-    List<Object> actual =
-        PaperloomValidator.validateRecordsJson(DEFINITION, data).stream()
-            .map(issue -> (Object) (issue.code() + " " + issue.path()))
-            .toList();
-    assertEquals(expected, actual);
+    assertEquals(expected, IssueSummaries.forExpected(PaperloomValidator.validateRecordsJson(DEFINITION, data), expected));
   }
 
   @Test
@@ -68,11 +65,7 @@ class RecordContentTest {
   @ParameterizedTest
   @MethodSource("limitCases")
   void coreと同じ上限下限の問題を返す(Object data, List<Object> expected) {
-    List<Object> actual =
-        PaperloomValidator.validateRecordsJson(LIMITS_DEFINITION, data).stream()
-            .map(issue -> (Object) (issue.code() + " " + issue.path()))
-            .toList();
-    assertEquals(expected, actual);
+    assertEquals(expected, IssueSummaries.forExpected(PaperloomValidator.validateRecordsJson(LIMITS_DEFINITION, data), expected));
   }
 
   @Test
