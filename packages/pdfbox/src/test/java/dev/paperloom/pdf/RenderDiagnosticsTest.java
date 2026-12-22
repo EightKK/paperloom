@@ -211,6 +211,27 @@ class RenderDiagnosticsTest {
   }
 
   @Test
+  void renderEach_はつなぐ_PDF_が読めなければどの出力先も開かない() {
+    List<Integer> opened = new ArrayList<>();
+    RenderOptions options = RenderOptions.builder().appendPdf("約款", new byte[] {1, 2, 3}).build();
+    IllegalArgumentException error =
+        assertThrows(
+            IllegalArgumentException.class,
+            () ->
+                renderer.renderEach(
+                    definition(CODE128_LABEL),
+                    records("code", "A-1", "B-2"),
+                    1,
+                    options,
+                    (index, chunk) -> {
+                      opened.add(index);
+                      return new ByteArrayOutputStream();
+                    }));
+    assertTrue(error.getMessage().contains("約款"), error.getMessage());
+    assertEquals(List.of(), opened);
+  }
+
+  @Test
   void strict_の_renderEach_はどれかの件が描けなければどの出力先も開かない() {
     List<Integer> opened = new ArrayList<>();
     RenderOptions strict = RenderOptions.builder().strict(true).build();

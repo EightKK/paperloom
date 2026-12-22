@@ -37,8 +37,12 @@ final class SplitWriter {
     this.assets = assets;
   }
 
-  /** @throws RenderException strict で、どれかの件に描けない部品があったとき（どの出力先も開かない） */
+  /**
+   * @throws RenderException strict で、どれかの件に描けない部品があったとき（どの出力先も開かない）
+   * @throws IllegalArgumentException つなぐ PDF が読めないとき（どの出力先も開かない）
+   */
   void write(FormDefinition definition, List<FormData> records, int recordsPerFile, RenderOptions options, PdfSink sink) {
+    checkAppendedPdfs(options);
     List<Chunk> chunks = chunksOf(records, recordsPerFile, options.labelSkip());
     Consumer<RenderIssue> listener = options.renderIssueListener();
     if (options.strict()) {
@@ -59,6 +63,15 @@ final class SplitWriter {
       } catch (IOException error) {
         throw new UncheckedIOException("PDF を書き出せません", error);
       }
+    }
+  }
+
+  /** つなぐ PDF が読めないと分かるのが出力先を開いた後だと、空のファイルが残る。書き出す前に確かめる。 */
+  private static void checkAppendedPdfs(RenderOptions options) {
+    try {
+      PdfAppender.check(options.appendedPdfs());
+    } catch (IOException error) {
+      throw new UncheckedIOException("つなぐ PDF を読めません", error);
     }
   }
 

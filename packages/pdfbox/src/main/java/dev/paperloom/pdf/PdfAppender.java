@@ -43,6 +43,17 @@ final class PdfAppender {
     return marks;
   }
 
+  /**
+   * どの PDF もつなげるかを確かめる。何件ものファイルに書き出す前に使う。
+   *
+   * @throws IllegalArgumentException PDF として読めない・パスワードが付いているとき
+   */
+  static void check(List<RenderOptions.AppendedPdf> pdfs) throws IOException {
+    for (RenderOptions.AppendedPdf pdf : pdfs) {
+      load(pdf).close();
+    }
+  }
+
   private static PDDocument load(RenderOptions.AppendedPdf pdf) throws IOException {
     try {
       return Loader.loadPDF(pdf.pdf());
