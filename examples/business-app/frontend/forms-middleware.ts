@@ -69,10 +69,11 @@ export function createFormsMiddleware(formsDirectory: string): Middleware {
   };
 }
 
-/** URL のパスを読む。% の書き方が誤っているときは undefined。 */
+/** URL のパスを読む。% の書き方が誤っているときと、ファイルの場所として使えない NUL を含むときは undefined。 */
 function decodedPathOf(requestUrl: string): string | undefined {
   try {
-    return decodeURIComponent(new URL(requestUrl, 'http://localhost').pathname);
+    const path = decodeURIComponent(new URL(requestUrl, 'http://localhost').pathname);
+    return path.includes('\0') ? undefined : path;
   } catch (error) {
     if (error instanceof URIError) return undefined;
     throw error;

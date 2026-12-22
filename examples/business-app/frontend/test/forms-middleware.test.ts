@@ -89,6 +89,9 @@ describe('createFormsMiddleware', () => {
   it('% の書き方が誤った URL は 400 にし、その後も返し続ける', async () => {
     expect((await fetch(`${url}100%-x.json`)).status).toBe(400);
     expect((await fetch(`${url}%E0%A4%A`)).status).toBe(400);
+    // NUL を含むパスは、ファイルを調べる処理（statSync）が例外にする。
+    expect((await fetch(`${url}%00`)).status).toBe(400);
+    expect((await fetch(`${url}catalog%00.json`)).status).toBe(400);
     expect((await fetch(`${url}catalog.json`)).status).toBe(200);
   });
 
