@@ -89,3 +89,17 @@ describe('compare-renderers の引数', () => {
     expect(result.stderr).toContain('itemLabel');
   });
 });
+
+describe('print-check の引数', () => {
+  // 帳票を選ぶオプションはない。compare-renderers のつもりで --only を付けると、以前は黙って全部を描いていた。
+  it.each([
+    ['ないオプション', ['--only', 'deliveryNote'], '--only'],
+    ['余分な引数', ['deliveryNote'], 'deliveryNote'],
+  ])('%s は使い方の誤りにする', (_, args, message) => {
+    const result = run('print-check.mjs', ...args);
+    expect(result.error).toBeUndefined();
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain(message);
+    expect(result.stderr).toContain('使い方');
+  });
+});

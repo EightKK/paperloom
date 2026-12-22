@@ -1,8 +1,8 @@
-// 確認用のスクリプト（render-check・compare-renderers・form-preview）の引数の読み方と、使い方の誤りの扱い。
+// 確認用のスクリプト（render-check・print-check・compare-renderers・form-preview）の引数の読み方と、使い方の誤りの扱い。
 // 知らないオプション・値のないオプション・多すぎる引数は、何もせずに使い方の誤りにする。
 // 書き間違えたオプション（--expect-page など）をファイルとして扱ったり捨てたりすると、
 // 確かめたつもりの項目を黙って飛ばし、成功と見誤るため。
-// 使い方の誤りの出し方と終了コード（2）、相対パスの起点は、3つのスクリプトでずれないようにここで決める。
+// 使い方の誤りの出し方と終了コード（2）、相対パスの起点は、どのスクリプトでもずれないようにここで決める。
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 

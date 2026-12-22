@@ -9,10 +9,11 @@
 // - Chrome の場所は環境変数 CHROME_PATH で指定できる
 // - PDF は output/print-check/ に書き出す
 // - 終了コード：ページ数が期待と違う、検証結果・描画の診断にエラーがある、描けない、期待するページ数の書き漏れ・
-//   書き残しがあれば 1
+//   書き残しがあれば 1。引数を付けたら 2
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseCommandArguments, runCommand } from '../lib/arguments.mjs';
 import { countPdfPages, withAppInChrome } from '../lib/chrome.mjs';
 import { listCompareCases } from '../lib/compare-cases.mjs';
 import { printCheckCases, printPagesCases } from '../lib/print-cases.mjs';
@@ -24,6 +25,9 @@ import {
   isAppBuilt,
   renderAppPage,
 } from '../lib/sample-app.mjs';
+
+const USAGE =
+  '使い方：npm run build && npm run print-check（引数はない。いつもすべての組を確かめる）';
 
 const OUTPUT = fileURLToPath(new URL('../../output/print-check/', import.meta.url));
 /** ブラウザと Java の両方で確かめる組（帳票定義・印字データ・cases.json）のフォルダ。 */
@@ -167,4 +171,7 @@ async function main() {
   return failures === 0 ? 0 : 1;
 }
 
-process.exitCode = await main();
+await runCommand(USAGE, async () => {
+  parseCommandArguments(process.argv.slice(2), {}, 0);
+  return main();
+});
