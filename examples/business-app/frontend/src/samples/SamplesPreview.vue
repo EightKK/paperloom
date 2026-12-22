@@ -2,10 +2,10 @@
 import type { Issue } from '@paperloom/core';
 import { PaperloomDocument, type AssetResolver } from '@paperloom/vue';
 import { computed, type PropType } from 'vue';
+import { previewZoomOf } from '../components/fit-mode.js';
 import ServerPdfPane from '../components/ServerPdfPane.vue';
 import SheetViewer from '../components/SheetViewer.vue';
 import type { LoadedForm } from '../forms-source.js';
-import { previewZoomOf } from './samples-view.js';
 
 /**
  * 帳票の見本の描画欄。読み込んだ帳票をブラウザで描き、見比べるときはサーバ（Java）の PDF を右に並べる。
