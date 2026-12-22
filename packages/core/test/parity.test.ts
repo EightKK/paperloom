@@ -109,7 +109,9 @@ describe('印字データの検証の期待値', () => {
   it.each([
     ['print-data.json', ['data.invalid']],
     ['print-limits.json', []],
-  ])('%s で文を比べないのは、文を別々に作る形の誤りだけ', (name, codes) => {
+    // GS1 の値の理由は、core では bwip-js の英語の文なので比べない。
+    ['print-content.json', ['data.barcode_invalid']],
+  ])('%s で文を比べないのは、文を別々に作る誤りだけ', (name, codes) => {
     expect(codesWithoutMessage(readParity<PrintDataParity>(name))).toEqual(codes);
   });
 });

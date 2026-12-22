@@ -24,8 +24,11 @@ const hasFonts = await access(join(fontsDirectory, 'BIZUDGothic-Regular.ttf')).t
 );
 
 describe('書体ごとの描ける文字の表', () => {
-  it('Java の写し（font-coverage.json）が core の表と同じ', async () => {
-    expect(JSON.parse(await readFile(JAVA_OUTPUT, 'utf8'))).toEqual(FONT_COVERAGE);
+  it('Java の写し（font-coverage.json）が core の表・書体の名前と同じ', async () => {
+    const families = Object.fromEntries(
+      Object.entries(FONTS).map(([key, { family }]) => [key, family]),
+    );
+    expect(JSON.parse(await readFile(JAVA_OUTPUT, 'utf8'))).toEqual({ ...FONT_COVERAGE, families });
   });
 
   it('core のすべての書体を持つ', () => {

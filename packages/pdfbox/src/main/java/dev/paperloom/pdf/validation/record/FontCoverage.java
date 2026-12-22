@@ -14,7 +14,7 @@ import java.util.Set;
 
 /**
  * 書体ごとの字形のある文字（npm run font-coverage が同梱の TTF から作る font-coverage.json。core の
- * font-coverage-data.ts と同じ表）。
+ * font-coverage-data.ts と同じ表に、書体の名前を加えたもの）。
  */
 final class FontCoverage {
 
@@ -84,7 +84,7 @@ final class FontCoverage {
     return new ArrayList<>(found);
   }
 
-  /** 「𠮷」（U+20BB7）は書体 gothic にありません、の形の説明。 */
+  /** 「𠮷」（U+20BB7）は書体 gothic（BIZ UDGothic）にありません、の形の説明。 */
   static String describe(String font, List<String> characters) {
     StringBuilder text = new StringBuilder();
     for (String character : characters.subList(0, Math.min(characters.size(), MAX_REPORTED_CHARACTERS))) {
@@ -94,6 +94,7 @@ final class FontCoverage {
     if (characters.size() > MAX_REPORTED_CHARACTERS) {
       text.append(" ほか ").append(characters.size() - MAX_REPORTED_CHARACTERS).append(" 文字");
     }
-    return text.append("は書体 ").append(font).append(" にありません").toString();
+    String family = TABLE.object("families").string(font);
+    return text.append("は書体 ").append(font).append("（").append(family).append("）にありません").toString();
   }
 }
