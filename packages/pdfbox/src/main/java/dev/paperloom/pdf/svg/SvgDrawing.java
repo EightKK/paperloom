@@ -121,18 +121,10 @@ final class SvgDrawing {
   private void nestedSvg(Element element, SvgStyle style) throws IOException {
     double x = SvgGeometry.length(element.getAttribute("x"), 0, style.viewportWidth());
     double y = SvgGeometry.length(element.getAttribute("y"), 0, style.viewportHeight());
-    double width = SvgGeometry.length(element.getAttribute("width"), -1, style.viewportWidth());
-    double height = SvgGeometry.length(element.getAttribute("height"), -1, style.viewportHeight());
-    double[] box = SvgViewport.viewBoxOf(element);
-    if (SvgViewport.isZero(element, "width", width)
-        || SvgViewport.isZero(element, "height", height)
-        || SvgViewport.isEmpty(box)) {
-      // 幅・高さ・viewBox の大きさが 0 の入れ子の svg は、SVG の仕様で描かない。
-      return;
-    }
     out.transform(SvgGeometry.matrix(1, 0, 0, 1, x, y));
-    SvgViewport.apply(box, width, height, style, out);
-    children(element, style);
+    if (SvgViewport.enter(element, element, style, out)) {
+      children(element, style);
+    }
   }
 
   private void use(Element element, SvgStyle style) throws IOException {
@@ -147,16 +139,9 @@ final class SvgDrawing {
       out.transform(SvgGeometry.matrix(1, 0, 0, 1, x, y));
       if (SvgElements.tag(target).equals("symbol")) {
         SvgStyle symbolStyle = SvgStyle.of(target, style, styleSheet.declarationsOf(target));
-        double[] box = SvgViewport.viewBoxOf(target);
-        double width = SvgGeometry.length(element.getAttribute("width"), -1, style.viewportWidth());
-        double height = SvgGeometry.length(element.getAttribute("height"), -1, style.viewportHeight());
-        if (SvgViewport.isZero(element, "width", width)
-            || SvgViewport.isZero(element, "height", height)
-            || SvgViewport.isEmpty(box)) {
-          return;
+        if (SvgViewport.enter(target, element, symbolStyle, out)) {
+          children(target, symbolStyle);
         }
-        SvgViewport.apply(box, width, height, symbolStyle, out);
-        children(target, symbolStyle);
       } else {
         element(target, style);
       }

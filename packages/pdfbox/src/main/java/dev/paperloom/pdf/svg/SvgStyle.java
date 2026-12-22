@@ -48,6 +48,8 @@ final class SvgStyle {
   /** この要素だけの値（引き継がない）。 */
   boolean displayNone;
   String clipPath;
+  /** 入れ子の svg・symbol の枠からはみ出した中身も描くか。 */
+  boolean overflowVisible;
 
   /** 大きさの指定がない SVG の大きさ（ブラウザの既定の 300×150）。 */
   static final double DEFAULT_VIEWPORT_WIDTH = 300;
@@ -101,7 +103,7 @@ final class SvgStyle {
   private static final String[] PROPERTIES = {
     "fill", "stroke", "fill-opacity", "stroke-opacity", "fill-rule", "clip-rule", "stroke-width", "stroke-linecap", "stroke-linejoin",
     "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset", "font-size", "font-family", "font-weight", "text-anchor",
-    "color", "visibility", "display", "opacity", "clip-path"
+    "color", "visibility", "display", "opacity", "clip-path", "overflow"
   };
 
   /** 線を引く指定があるか。 */
@@ -160,6 +162,7 @@ final class SvgStyle {
       case "visibility" -> visible = !text.equals("hidden") && !text.equals("collapse");
       case "display" -> displayNone = text.equals("none");
       case "opacity" -> opacity *= SvgValues.unit(text);
+      case "overflow" -> overflowVisible = text.equals("visible") || text.equals("auto");
       case "clip-path" -> clipPath = SvgValues.urlId(text);
       default -> {
         // 扱わない属性。

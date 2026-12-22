@@ -24,27 +24,45 @@ final class SvgViewport {
   }
 
   /**
-   * 入れ子の svg・symbol のビューポート。viewBox と幅・高さがあれば viewBox を枠に合わせる。中の長さの百分率は
-   * viewBox（なければ幅・高さ）に対する割合にする。
+   * 入れ子の svg・symbol の枠に、中の座標を合わせる。viewBox は preserveAspectRatio に従って枠に収め、枠からはみ出す中身は
+   * overflow が visible でなければ切る。中の長さの百分率は viewBox（なければ枠）に対する割合にする。
+   *
+   * @param element 枠を作る要素（svg か symbol）。viewBox と preserveAspectRatio を読む
+   * @param sized 幅と高さを書いた要素（svg 自身か、symbol を参照する use）。書かれていなければ外側の枠と同じ大きさ
+   * @param style element の見た目。viewport を中の座標のものに変える
+   * @return 描くか。枠か viewBox の大きさが 0 なら描かない（SVG の仕様）
    */
-  static void apply(double[] box, double width, double height, SvgStyle style, PDPageContentStream out) throws IOException {
-    if (box != null && width > 0 && height > 0) {
-      Matrix matrix =
-          SvgGeometry.matrix(width / box[2], 0, 0, height / box[3], -box[0] * width / box[2], -box[1] * height / box[3]);
-      if (SvgGeometry.isUsable(matrix)) {
-        out.transform(matrix);
-      }
+  static boolean enter(Element element, Element sized, SvgStyle style, PDPageContentStream out) throws IOException {
+    double width = sizeOf(sized, "width", style.viewportWidth());
+    double height = sizeOf(sized, "height", style.viewportHeight());
+    double[] box = viewBoxOf(element);
+    if (width == 0 || height == 0 || isEmpty(box)) {
+      return false;
     }
-    if (box != null) {
-      style.viewport = new double[] {box[2], box[3]};
-    } else if (width > 0 && height > 0) {
+    if (!style.overflowVisible) {
+      out.addRect(0, 0, (float) width, (float) height);
+      out.clip();
+    }
+    if (box == null) {
       style.viewport = new double[] {width, height};
+      return true;
     }
+    SvgPlacement placement = SvgPlacement.of(element.getAttribute("preserveAspectRatio"), box[2], box[3], width, height);
+    double scaleX = placement.width() / box[2];
+    double scaleY = placement.height() / box[3];
+    Matrix matrix =
+        SvgGeometry.matrix(scaleX, 0, 0, scaleY, placement.x() - box[0] * scaleX, placement.y() - box[1] * scaleY);
+    style.viewport = new double[] {box[2], box[3]};
+    if (!SvgGeometry.isUsable(matrix)) {
+      return false;
+    }
+    out.transform(matrix);
+    return true;
   }
 
-  /** 幅・高さが 0 と書かれているか（SVG の仕様で描かない）。負の値は誤りなので、書かれていないものとして扱う。 */
-  static boolean isZero(Element element, String name, double value) {
-    return element.hasAttribute(name) && value == 0;
+  /** 枠の幅か高さ。書かれていない・読めない・負の値は、外側の枠と同じ大きさ（100%）にする。 */
+  private static double sizeOf(Element element, String name, double outer) {
+    return SvgValues.nonNegative(SvgGeometry.length(element.getAttribute(name), -1, outer), outer);
   }
 
   /** viewBox の幅か高さが 0 か（SVG の仕様で描かない）。 */

@@ -203,6 +203,43 @@ class SvgRendererTest {
     assertArrayEquals(new boolean[] {true}, clipped("", 40, 40));
   }
 
+  // ---- 入れ子の svg・symbol・画像の枠 ----
+
+  /** 絵の点の色（赤・緑・青の 16 進）。 */
+  private static String color(BufferedImage image, int x, int y) {
+    return String.format("%06x", image.getRGB(x, y) & 0xFFFFFF);
+  }
+
+  @Test
+  void 入れ子の_svg_と_symbol_は縦横の比を保つ() throws IOException {
+    String circle = " viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\" fill=\"red\"/>";
+    BufferedImage nested = image("<svg x=\"10\" y=\"10\" width=\"60\" height=\"20\"" + circle + "</svg>");
+    assertEquals("ffffff ff0000 ffffff", color(nested, 15, 20) + " " + color(nested, 40, 20) + " " + color(nested, 65, 20));
+    BufferedImage symbol =
+        image("<symbol id=\"s\" preserveAspectRatio=\"xMaxYMid\"" + circle + "</symbol><use href=\"#s\" width=\"60\" height=\"20\"/>");
+    assertEquals("ffffff ff0000", color(symbol, 30, 10) + " " + color(symbol, 50, 10));
+    BufferedImage stretched = image("<svg width=\"60\" height=\"20\" preserveAspectRatio=\"none\"" + circle + "</svg>");
+    assertEquals("ff0000 ff0000", color(stretched, 5, 10) + " " + color(stretched, 55, 10));
+  }
+
+  @Test
+  void 入れ子の_svg_の枠からはみ出した中身を切る() throws IOException {
+    String body = "><rect width=\"90\" height=\"90\" fill=\"red\"/></svg>";
+    BufferedImage hidden = image("<svg x=\"10\" y=\"10\" width=\"30\" height=\"30\"" + body);
+    assertEquals("ff0000 ffffff", color(hidden, 20, 20) + " " + color(hidden, 50, 50));
+    BufferedImage visible = image("<svg x=\"10\" y=\"10\" width=\"30\" height=\"30\" overflow=\"visible\"" + body);
+    assertEquals("ff0000", color(visible, 50, 50));
+  }
+
+  @Test
+  void 埋め込みの画像を_preserveAspectRatio_に従って置く() throws IOException {
+    String image = "<image href=\"data:image/png;base64," + png(10, 10) + "\" x=\"10\" y=\"10\" width=\"60\" height=\"20\"";
+    BufferedImage left = image(image + " preserveAspectRatio=\"xMinYMid\"/>");
+    assertEquals("000000 ffffff", color(left, 15, 20) + " " + color(left, 40, 20));
+    BufferedImage slice = image(image + " preserveAspectRatio=\"xMidYMid slice\"/>");
+    assertEquals("000000 000000 ffffff", color(slice, 15, 20) + " " + color(slice, 65, 20) + " " + color(slice, 40, 40));
+  }
+
   // ---- グラデーションの線 ----
 
   @Test
