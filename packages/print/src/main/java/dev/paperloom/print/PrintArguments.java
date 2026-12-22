@@ -160,7 +160,8 @@ record PrintArguments(
 
   /** 拡張子から形式を決める。PDF 以外は、プリンタに判断を任せる。 */
   private static String formatOf(Path file) {
-    String name = file.getFileName().toString().toLowerCase(Locale.ROOT);
+    // ルート（/ や C:\）にはファイル名がない。パスの全体で見て、通常のファイルでないことは読むときに断る。
+    String name = file.toString().toLowerCase(Locale.ROOT);
     return name.endsWith(PDF_EXTENSION) ? PrintDocument.FORMAT_PDF : PrintDocument.FORMAT_RAW;
   }
 

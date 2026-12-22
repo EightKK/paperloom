@@ -87,6 +87,11 @@ class PrintCommandTest {
   }
 
   @Test
+  void ファイル名のないパスでも終了コード_2() {
+    assertUsageError(run("socket://127.0.0.1:9", directory.getRoot().toString()), "通常のファイルではありません");
+  }
+
+  @Test
   void 上限より大きなファイルは読まずに終了コード_2() throws Exception {
     String pdf = file("a.pdf").toString();
 
