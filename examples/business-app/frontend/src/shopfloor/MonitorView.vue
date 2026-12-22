@@ -169,7 +169,11 @@ watch(
       </div>
     </header>
     <p v-if="notice" class="monitor__notice pl-screen-only" role="status">{{ notice }}</p>
-    <p v-if="sheet.error.value || shopfloor.error.value" class="monitor__missing" role="alert">
+    <p
+      v-if="sheet.error.value || shopfloor.error.value"
+      class="monitor__missing pl-screen-only"
+      role="alert"
+    >
       {{ sheet.error.value || shopfloor.error.value }}
     </p>
     <p v-if="printError" class="monitor__missing pl-screen-only" role="alert">{{ printError }}</p>

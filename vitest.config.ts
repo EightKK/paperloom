@@ -21,10 +21,12 @@ export default defineConfig({
         test: { name: 'vue', root: 'packages/vue', environment: 'happy-dom' },
       },
       {
+        plugins: [vue()],
         resolve: { alias },
         test: { name: 'examples', root: 'examples/business-app/frontend', environment: 'node' },
       },
       {
+        plugins: [vue()],
         resolve: { alias },
         test: { name: 'form-preview', root: 'tools/form-preview', environment: 'node' },
       },

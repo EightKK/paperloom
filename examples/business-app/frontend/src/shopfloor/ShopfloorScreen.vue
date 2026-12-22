@@ -135,7 +135,7 @@ onMounted(() => {
         {{ order.orderNo }}　{{ sheet.title.value }}
       </p>
       <p v-if="printError" class="load-error pl-screen-only" role="alert">{{ printError }}</p>
-      <p v-if="sheet.error.value" class="load-error" role="alert">
+      <p v-if="sheet.error.value" class="load-error pl-screen-only" role="alert">
         {{ sheet.error.value }}
       </p>
       <!-- rendered には関数をそのまま渡す。描いた帳票の読み込みの番号を閉じ込めた関数なので、
