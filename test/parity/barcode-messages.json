@@ -105,6 +105,46 @@
       "symbology": "gs1-128",
       "value": "(91)AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA(92)AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA(93)AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA(94)AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA(95)AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA(96)AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
       "message": "GS1-128 の値が長すぎます（AI 1つごとに 3 文字を加えて数えて 501 文字。上限は 500 文字）"
+    },
+    {
+      "symbology": "ean13",
+      "value": "4901234567890",
+      "message": "EAN-13 のチェックディジットが合いません（正しくは 4）"
+    },
+    {
+      "symbology": "ean8",
+      "value": "49012340",
+      "message": "EAN-8 のチェックディジットが合いません（正しくは 7）"
+    },
+    {
+      "symbology": "upca",
+      "value": "012345678901",
+      "message": "UPC-A のチェックディジットが合いません（正しくは 5）"
+    },
+    {
+      "symbology": "itf14",
+      "value": "14901234567890",
+      "message": "ITF-14 のチェックディジットが合いません（正しくは 1）"
+    },
+    {
+      "symbology": "itf14",
+      "value": "1 4901234 56789 0",
+      "message": "ITF-14 のチェックディジットが合いません（正しくは 1）"
+    },
+    {
+      "symbology": "itf14",
+      "value": "123",
+      "message": "ITF-14 の値は、数字13桁か14桁にしてください"
+    },
+    {
+      "symbology": "itf14",
+      "value": "1490123456789A",
+      "message": "ITF-14 の値は、数字13桁か14桁にしてください"
+    },
+    {
+      "symbology": "itf14",
+      "value": " ",
+      "message": "ITF-14 の値は、数字13桁か14桁にしてください"
     }
   ]
 }

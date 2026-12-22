@@ -121,7 +121,7 @@ const CAPACITY_ONLY: readonly BarcodeSymbology[] = ['qrcode', 'datamatrix', 'pdf
  * チェックデジット、使えない文字など）。qrcode・datamatrix・pdf417 は確かめない（CAPACITY_ONLY）。
  *
  * @returns 問題の説明。問題がない・確かめない種類なら undefined
- * @example findBarcodeProblem({ symbology: 'ean13', value: '4901234567895' }) // 'バーコードにできない値です（…check digit…）'
+ * @example findBarcodeProblem({ symbology: 'ean13', value: '4901234567895' }) // 'バーコードにできない値です（EAN-13 のチェックディジットが合いません（正しくは 4））'
  */
 export function findBarcodeProblem(request: BarcodeRequest): string | undefined {
   if (request.value === '' || CAPACITY_ONLY.includes(request.symbology)) {
