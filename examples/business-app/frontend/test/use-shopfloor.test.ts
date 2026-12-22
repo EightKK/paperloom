@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getJson, postJson } from '../src/api/http.js';
 import type { MesState } from '../src/api/types.js';
 
@@ -93,5 +93,78 @@ describe('製造現場の状態', () => {
     pending[1]?.resolve(stateAt(2, '08:50'));
     await second;
     expect(shopfloor.state.value?.updatedAt).toBe('08:50');
+  });
+});
+
+describe('更新の知らせの受け取り', () => {
+  /** テストから、つながった・切れたを知らせられる EventSource。 */
+  class FakeEventSource extends EventTarget {
+    static readonly CLOSED = 2;
+    static opened: FakeEventSource[] = [];
+    readyState = 0;
+    constructor() {
+      super();
+      FakeEventSource.opened.push(this);
+    }
+    open(): void {
+      this.readyState = 1;
+      this.dispatchEvent(new Event('open'));
+    }
+    /** 切れた。ブラウザは、途中で切れただけなら自分でつなぎ直し（0）、200 以外の応答ならやめる（2）。 */
+    fail(readyState: 0 | 2): void {
+      this.readyState = readyState;
+      this.dispatchEvent(new Event('error'));
+    }
+  }
+  const last = (): FakeEventSource => FakeEventSource.opened.at(-1)!;
+
+  beforeEach(() => {
+    FakeEventSource.opened = [];
+    vi.useFakeTimers();
+    vi.stubGlobal('EventSource', FakeEventSource);
+    vi.stubGlobal('document', { baseURI: 'http://localhost/' });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('ブラウザがつなぎ直しをやめたら、間を置いて作り直し、つながるまで続ける', async () => {
+    const shopfloor = await load();
+    shopfloor.connect();
+    last().open();
+    expect(shopfloor.connected.value).toBe(true);
+
+    last().fail(2);
+    expect(shopfloor.connected.value).toBe(false);
+    expect(FakeEventSource.opened).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(FakeEventSource.opened).toHaveLength(2);
+    last().fail(2);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(FakeEventSource.opened).toHaveLength(3);
+    last().open();
+    expect(shopfloor.connected.value).toBe(true);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(FakeEventSource.opened).toHaveLength(3);
+  });
+
+  it('ブラウザが自分でつなぎ直しているあいだは、作り直さない', async () => {
+    const shopfloor = await load();
+    shopfloor.connect();
+    last().open();
+    last().fail(0);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(FakeEventSource.opened).toHaveLength(1);
+  });
+
+  it('つなぎ直したら、切れていた間の実績を取り直す（はじめの接続では取り直さない）', async () => {
+    const shopfloor = await load();
+    shopfloor.connect();
+    last().open();
+    expect(pending).toHaveLength(0);
+    last().fail(0);
+    last().open();
+    expect(pending).toHaveLength(1);
   });
 });

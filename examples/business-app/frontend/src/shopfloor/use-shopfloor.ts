@@ -14,6 +14,8 @@ const error = ref('');
 /** 更新の知らせを受け取れているか。 */
 const connected = ref(false);
 let events: EventSource | undefined;
+/** 更新の知らせが一度でも切れて、まだつなぎ直せていないか。 */
+let wasDisconnected = false;
 /** 最後に始めた要求（取り直し・操作）の番号。 */
 let started = 0;
 /** 画面に出した結果の番号。これより前に始めた要求の応答は、あとから届いても捨てる。 */
@@ -45,13 +47,30 @@ function refresh(): Promise<void> {
   return apply(() => getJson<MesState>('api/mes/state'));
 }
 
-/** 更新の知らせを受け取り始める（一度だけ）。切れても EventSource が自動でつなぎ直す。 */
+/** つなぎ直しをやめた接続を、作り直すまでの時間（ms）。再起動中のサーバに要求が続かないよう、間を置く。 */
+const RECONNECT_MS = 3000;
+
+/** 更新の知らせを受け取り始める（一度だけ）。切れたらつなぎ直し、つながったら切れていた間の実績を取り直す。 */
 function connect(): void {
-  if (events !== undefined) return;
-  events = new EventSource(apiUrl('api/mes/events'));
-  events.addEventListener('open', () => (connected.value = true));
-  events.addEventListener('error', () => (connected.value = false));
-  events.addEventListener('mes', (event) => {
+  if (events === undefined) subscribe();
+}
+
+function subscribe(): void {
+  const source = new EventSource(apiUrl('api/mes/events'));
+  events = source;
+  source.addEventListener('open', () => {
+    connected.value = true;
+    if (wasDisconnected) void refresh();
+    wasDisconnected = false;
+  });
+  source.addEventListener('error', () => {
+    connected.value = false;
+    wasDisconnected = true;
+    // 途中で切れただけなら EventSource が自分でつなぎ直す。サーバの再起動中に中継（プロキシ）が 502 を返すなど、
+    // 200 以外の応答ではつなぎ直しをやめて CLOSED になるので、作り直す。
+    if (source.readyState === EventSource.CLOSED) setTimeout(subscribe, RECONNECT_MS);
+  });
+  source.addEventListener('mes', (event) => {
     const change = JSON.parse((event as MessageEvent<string>).data) as MesChange;
     if (change.revision !== state.value?.revision) void refresh();
   });
