@@ -83,6 +83,24 @@ class ApiTest {
   }
 
   @Test
+  void API_に届く前の誤りも_画面に出せる文を付けて返す() {
+    MvcTestResult unreadable = mvc.post().uri("/api/mes/simulation")
+        .contentType(MediaType.APPLICATION_JSON).content("{").exchange();
+    assertProblem(unreadable, 400, "要求の本文を読めません");
+    assertProblem(mvc.post().uri("/api/mes/simulation").contentType(MediaType.TEXT_PLAIN).content("x").exchange(),
+        415, "本文の形式");
+    MvcTestResult wrongMethod = mvc.patch().uri("/api/mes/reset").exchange();
+    assertProblem(wrongMethod, 405, "PATCH");
+    assertThat(wrongMethod).headers().hasValue("Allow", "POST");
+    assertProblem(mvc.get().uri("/api/nope").exchange(), 404, "/api/nope");
+  }
+
+  private static void assertProblem(MvcTestResult result, int status, String detail) {
+    assertThat(result).hasStatus(status).hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+        .bodyJson().extractingPath("$.detail").asString().contains(detail);
+  }
+
+  @Test
   void ラベルは得意先ごとの帳票定義と印字データを返す() {
     assertThat(mvc.get().uri("/api/labels/shipments/S-26120503")).hasStatusOk()
         .bodyJson().extractingPath("$.groups[*].formId").asArray()
