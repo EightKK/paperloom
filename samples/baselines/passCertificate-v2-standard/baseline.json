@@ -1,0 +1,33 @@
+{
+  "baselineVersion": 1,
+  "form": "passCertificate",
+  "version": 2,
+  "dataset": "standard",
+  "paper": {
+    "widthMm": 105,
+    "heightMm": 148,
+    "marginMm": 0
+  },
+  "pages": 2,
+  "conditions": {
+    "data": "f705daada3cbfaa39e1e198e5c3e5826a08abc18cbc0140bf97876e7e5ed1968",
+    "images": {
+      "images/pass-certificate-frame-v2.svg": "94a40ee5672b7614a8ae228e8f5faa19005ddcf44e437ec5c8e649db4846131b"
+    },
+    "fonts": "2d68b97cd849061097622963061ef2efee6d54d0249fcadcb5c69b113fd80370",
+    "dpi": 150
+  },
+  "environment": {
+    "chrome": "159.0.8154.112",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "poppler": "pdftoppm version 24.02.0"
+  },
+  "renderers": {
+    "traces": [
+      "browser",
+      "java"
+    ],
+    "images": "java"
+  },
+  "definition": "74fe4e1219af560065e14ea0f9fede268d086110e4252002fcf8f77ca0372b81"
+}
