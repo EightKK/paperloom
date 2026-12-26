@@ -1,0 +1,83 @@
+{
+  "$schema": "../../../schema/form-part.schema.json",
+  "formatVersion": 1,
+  "kind": "part",
+  "id": "company",
+  "version": 1,
+  "title": "自社情報",
+  "description": "発行元のロゴ・社名・住所・電話番号。74×24mm。社名や住所が変わったら、新しい版を作り、使っている帳票の新しい版で指定する",
+  "fields": { "department": { "type": "string", "label": "担当部署" } },
+  "texts": {
+    "name": "青葉電子部品株式会社",
+    "address": "〒980-0811 宮城県仙台市青葉区一番町 9-9",
+    "phone": "TEL 022-000-0001　FAX 022-000-0002"
+  },
+  "body": {
+    "type": "box",
+    "widthMm": 74,
+    "heightMm": 24,
+    "children": [
+      {
+        "type": "image",
+        "src": "images/aoba-logo.png",
+        "alt": "AOBAのロゴ",
+        "xMm": 0,
+        "yMm": 0,
+        "widthMm": 20,
+        "heightMm": 7.5
+      },
+      {
+        "id": "name",
+        "type": "text",
+        "field": "$text.name",
+        "xMm": 22,
+        "yMm": 0,
+        "widthMm": 52,
+        "heightMm": 7.5,
+        "fontPt": 11,
+        "verticalAlign": "middle",
+        "bold": true,
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "$text.address",
+        "xMm": 0,
+        "yMm": 9,
+        "widthMm": 74,
+        "heightMm": 4.5,
+        "fontPt": 8,
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "$text.phone",
+        "xMm": 0,
+        "yMm": 13.5,
+        "widthMm": 74,
+        "heightMm": 4.5,
+        "fontPt": 8,
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "department",
+        "prefix": "担当 ",
+        "xMm": 0,
+        "yMm": 18.5,
+        "widthMm": 74,
+        "heightMm": 4.5,
+        "fontPt": 8,
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6,
+        "when": { "field": "department", "isEmpty": false }
+      }
+    ]
+  }
+}

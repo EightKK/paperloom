@@ -1,7 +1,7 @@
 import { formDefinitionSchema, type FormDefinition } from '../definition/form-definition.js';
 import { isVariantInput } from '../definition/form-variant.js';
 import { withComponentIds } from './component-ids.js';
-import { createError, hasErrors, type ValidationResult } from './issue.js';
+import { createError, hasErrors, type Issue, type ValidationResult } from './issue.js';
 import { boundsRule } from './rules/bounds-rule.js';
 import type { DefinitionRule } from './rules/definition-rule.js';
 import { conditionRule } from './rules/condition-rule.js';
@@ -18,7 +18,8 @@ import { referenceRule } from './rules/reference-rule.js';
 import { tableBreakRule } from './rules/table-break-rule.js';
 import { sheetOptionsRule } from './rules/sheet-options-rule.js';
 import { parseDefinition } from './definition-proto-keys.js';
-import { walkComponents } from '../definition/walk-components.js';
+import { BODY_PATH, walkComponents } from '../definition/walk-components.js';
+import { partUseOf, treeOf, walkTree } from './parts/part-tree.js';
 
 /** 意味の検証の一覧。新しい観点を加えるときは、ルールを1つ作ってここに足す。 */
 const DEFINITION_RULES: readonly DefinitionRule[] = [
@@ -41,7 +42,7 @@ const DEFINITION_RULES: readonly DefinitionRule[] = [
 /**
  * 帳票定義を検証する。形の検証（スキーマ）に通ったものだけ、意味の検証を行う。
  * 入れ子が深すぎる入力（MAX_NESTING_DEPTH 段を超える）は、形を確かめる前に schema.invalid を1件だけ返す。
- * 派生定義（extends あり）は検証できないので、resolveDefinition を使う。
+ * 派生定義（extends あり）と共通部品（part）を使う帳票定義は検証できないので、resolveDefinition を使う。
  *
  * @param input JSON を読み込んだだけの、型の付いていない値
  * @returns エラーがなければ ok: true と型の付いた帳票定義。警告は issues に入る
@@ -74,7 +75,24 @@ function checkDefinition(input: unknown): ValidationResult<FormDefinition> {
     return parsed;
   }
   const definition = parsed.value;
+  const unresolved = findUnresolvedParts(definition);
+  if (unresolved.length > 0) {
+    return { ok: false, issues: unresolved };
+  }
   const visits = walkComponents(definition);
   const issues = DEFINITION_RULES.flatMap((rule) => rule(definition, visits));
   return hasErrors(issues) ? { ok: false, issues } : { ok: true, value: definition, issues };
+}
+
+/** 共通部品の中身はファイルを読み込まないと分からない。置き換えずに渡されたときは、使う関数を案内する。 */
+function findUnresolvedParts({ body }: FormDefinition): Issue[] {
+  return walkTree(treeOf(body), BODY_PATH)
+    .filter(({ node }) => partUseOf(node) !== undefined)
+    .map(({ path }) =>
+      createError(
+        'part.unresolved',
+        path,
+        '共通部品（part）を使う帳票定義です。resolveDefinition で共通部品を組み込んでから検証してください',
+      ),
+    );
 }

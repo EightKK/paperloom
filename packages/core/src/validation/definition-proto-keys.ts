@@ -28,7 +28,8 @@ export function parseDefinition<T>(schema: z.ZodType<T>, input: unknown): Schema
   const parsed = parseWithSchema(schema, input, 'schema.invalid');
   const protoIssues = [
     ...nameDictionariesOf(input).flatMap(checkName),
-    ...mapEntriesOf({ value: input, path: '' }).flatMap(checkEntryValue),
+    ...recordsOf({ value: input, path: '' }, 'part', 'fields').flatMap(checkName),
+    ...recordsOf({ value: input, path: '' }, 'map', 'entries').flatMap(checkEntryValue),
   ];
   if (protoIssues.length === 0) {
     return parsed;
@@ -36,7 +37,7 @@ export function parseDefinition<T>(schema: z.ZodType<T>, input: unknown): Schema
   return { ok: false, issues: [...(parsed.ok ? [] : parsed.issues), ...protoIssues] };
 }
 
-/** 英字で始まる名前をキーに書く所（文言・書式・印字データの項目と一覧・一覧の行の項目）。 */
+/** 英字で始まる名前をキーに書く所（文言・書式・共通部品の項目・印字データの項目と一覧・一覧の行の項目）。 */
 function nameDictionariesOf(input: unknown): Located[] {
   const inputs = childOf({ value: input, path: '' }, 'inputs');
   const lists = childOf(inputs, 'lists');
@@ -44,22 +45,22 @@ function nameDictionariesOf(input: unknown): Located[] {
   return [
     childOf({ value: input, path: '' }, 'texts'),
     childOf({ value: input, path: '' }, 'formats'),
+    childOf({ value: input, path: '' }, 'fields'),
     childOf(inputs, 'values'),
     lists,
     ...listSpecs.map((name) => childOf(childOf(lists, name), 'fields')),
   ];
 }
 
-/** 帳票定義の中の、すべての対応表（書式 map）の entries。 */
-function mapEntriesOf(parent: Located): Located[] {
+/** 帳票定義の中のすべての、type が指定のもの（書式 map・共通部品を使う場所 part）の、key の対応表。 */
+function recordsOf(parent: Located, type: string, key: string): Located[] {
   const { value } = parent;
   if (typeof value !== 'object' || value === null) {
     return [];
   }
-  const own =
-    isJsonObject(value) && ownValue(value, 'type') === 'map' ? [childOf(parent, 'entries')] : [];
-  const children = Object.entries(value).flatMap(([key, child]) =>
-    mapEntriesOf({ value: child, path: appendPointer(parent.path, key) }),
+  const own = isJsonObject(value) && ownValue(value, 'type') === type ? [childOf(parent, key)] : [];
+  const children = Object.entries(value).flatMap(([name, child]) =>
+    recordsOf({ value: child, path: appendPointer(parent.path, name) }, type, key),
   );
   return [...own, ...children];
 }

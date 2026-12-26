@@ -8,6 +8,7 @@ import { conditionProblems, pageImageName, sha256Of, writeBaseline } from './bas
 import { commandFailureOf } from './command-failure.mjs';
 import { readRenderTrace, renderFormPage } from './form-page.mjs';
 import { loadDefinition } from './form-tests.mjs';
+import { issueText } from './issue-text.mjs';
 import { renderInJava } from './java-renderer.mjs';
 import { pdfPageCount } from './page-diff.mjs';
 
@@ -70,7 +71,7 @@ export async function renderBaseline(context, testCase, directory) {
 async function traceInBrowser({ page, url }, testCase, directory) {
   const { issues, loadError, pdf } = await renderFormPage(page, `${url}?${testCase.query}&trace=1`);
   if (pdf === undefined) {
-    const reasons = issues.map(({ code, path, message }) => `${code} ${path} ${message}`);
+    const reasons = issues.map(issueText);
     throw new Error(`ブラウザで描けません：${loadError || reasons.join('、')}`);
   }
   const pdfFile = join(directory, 'browser.pdf');

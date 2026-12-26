@@ -3734,6 +3734,35 @@
           "message": "改ページの指定は、flow の帳票の body か、その中の高さを決めない stack に直接置いた表でだけ使えます"
         }
       ]
+    },
+    {
+      "name": "共通部品を組み込んでいない帳票定義",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "part",
+              "id": "shipTo",
+              "file": "./parts/address-v1.json",
+              "version": 1,
+              "xMm": 0,
+              "yMm": 0
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "part.unresolved",
+          "path": "/body/children/0",
+          "message": "共通部品（part）を使う帳票定義です。resolveDefinition で共通部品を組み込んでから検証してください",
+          "javaMessage": "共通部品（part）を使う帳票定義です。DefinitionLoader で共通部品を組み込んでから検証してください",
+          "componentId": "shipTo"
+        }
+      ]
     }
   ]
 }

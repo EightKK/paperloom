@@ -4,6 +4,7 @@ import {
   presentationShape,
   type FormDefinition,
 } from './form-definition.js';
+import { DEFINITION_FILE_PATTERN } from './primitives.js';
 import { isJsonObject } from './unknown-value.js';
 
 /**
@@ -12,15 +13,11 @@ import { isJsonObject } from './unknown-value.js';
  * 取引先・拠点・言語ごとに見せ方だけが違う帳票を、本体を複製せずに作るために使う。
  */
 
-/**
- * 基の帳票定義の場所。派生定義のファイルからの相対パスで、上の階層（..）はたどらない。
- * 画像の参照（assetPathSchema）と同じ考え方で、URLの指定も認めない（開発標準 11章）。
- * 階層ごとの組の繰り返しで書かないのも、同じ理由（階層の深いパスで、Java の検証が StackOverflowError になる）。
- */
+/** 基の帳票定義の場所。派生定義のファイルからの相対パス。 */
 export const definitionReferenceSchema = z
   .string()
   .regex(
-    /^(?:\.\/)?(?![.\/])(?!.*\/[.\/])[A-Za-z0-9_.\/-]*[A-Za-z0-9_.-]\.json$/,
+    DEFINITION_FILE_PATTERN,
     '派生定義のファイルからの相対パス（例：./delivery-note-v1.json）で、上の階層をたどらない形にしてください',
   )
   .describe(

@@ -1,6 +1,6 @@
 ---
 name: paperloom-form-authoring
-description: 'Create, update or review Paperloom form/label definition JSON (帳票定義・ラベル・現品票・伝票・納品書), including per-customer or per-language variants (extends): inputs, layout, pagination, versioning, validation, render check and comparison with approved output.'
+description: 'Create, update or review Paperloom form/label definition JSON (帳票定義・ラベル・現品票・伝票・納品書), including per-customer or per-language variants (extends) and parts shared by several forms (part): inputs, layout, pagination, versioning, validation, render check and comparison with approved output.'
 ---
 
 # Paperloom form definition authoring
@@ -32,6 +32,7 @@ npm run --silent paperloom -- <command> --json
 | `doctor`                                                            | Check that Chrome, Java, poppler and the fonts are available. Run it first.                                                                                      |
 | `validate <def.json> <data.json> [--lint --dpi <dpi>]`              | Validate one definition and its data. Add `--monochrome` for thermal or monochrome printers. `--min-font-pt <pt>` changes the smallest allowed text (default 6). |
 | `validate`                                                          | Validate every version and dataset in the catalog                                                                                                                |
+| `parts [--part <part id or file>]`                                  | List the forms (every version) that use each shared part. Run it before changing a part.                                                                         |
 | `render <def.json> <data.json>`                                     | Render one definition that may not be in the catalog yet                                                                                                         |
 | `sample-test --only <id>`                                           | Render generated data: row-count boundaries, longest text, empty values, conditions. Uses the newest version only.                                               |
 | `verify --only <id>`                                                | Validate, render, check expected values and compare with the approved output                                                                                     |
@@ -55,7 +56,7 @@ Inside the Paperloom repo, run `npm run pack:cli` once before the first renderin
 ## Hard rules
 
 1. Definitions are data. Use only schema properties; never put CSS, HTML or script into strings. Lengths are mm (`…Mm`), font sizes pt (`fontPt`), colors `#RRGGBB`.
-2. Never modify a published version. Copy it to `<name>-v<N+1>.json`, set `version: N+1`, and add the file to the catalog `versions` with a short `note`. Change `publishedVersion` only when the user asks.
+2. Never modify a published version, or a shared part version that any form uses. Copy it to `<name>-v<N+1>.json`, set `version: N+1`, and add the file to the catalog `versions` with a short `note`. Change `publishedVersion` only when the user asks.
 3. Declare every referenced field in `inputs`. Keep input keys and types stable across versions. Renaming, removing or retyping a key breaks the data provider, so ask the user first.
 4. Use only what `references/components.md` lists. Some things cannot be expressed yet: several values in one text (use two texts side by side), per-page totals in `flow`, and a background or watermark in `flow`. Do not fake them with spaces or extra hacks. Tell the user which capability is missing.
 5. Never make a check pass by weakening it. See "When a check fails".
@@ -107,6 +108,7 @@ If you cannot fix it within these limits, stop and report:
 3. Copy the matching template, or the closest existing definition in the repo's forms folder. Set `id` (identifier, unchanged across versions), `version: 1`, `title` and `description`.
 4. Write `inputs` first, then top-level `formats` and `texts`, then `body`.
    - Reference every date, number and code format, and every wording that may vary, by name (`"format": "date"`, `"field": "$text.honorific"`). See `references/components.md`.
+   - If the project already has a shared part for a block (address, own company details), use it (`type: "part"`) instead of copying its components. See "Shared parts" in `references/components.md`.
    - Give an `id` (letters, digits, `_`; unique in the form) to parts that must never go wrong: numbers, quantities, totals, barcodes. Issues then name the part in `componentId`, and reviews can follow it across versions.
    - Pick `font` for the tone of the document (formal: `oldmincho`/`mincho`; English: `pgothic`; friendly: `rounded`; default `gothic`), and tell the user which `@fontsource` package the app must load.
    - Size boxes with `references/layout.md` for the chosen font, not by guesswork.
@@ -177,6 +179,17 @@ Use this when a customer, site or language needs different date shapes, number s
 3. Validate the variant like any definition (`validate <variant.json> <data.json>`). The validator loads the base relative to the variant file. Fix `reference.unused_override` warnings, which usually mean a misspelt name.
 4. Register the variant in the catalog as its own form, then run the same checks as for a new form.
 5. A later change to the base `body` also changes every variant. Run `verify` for the variants (`--only <variant id>`) whenever the base changes.
+
+## Workflow: shared part (same block in several forms)
+
+Use a shared part when several forms contain the same block, such as an address or the company details, but differ in the rest. When the whole body is the same, use a variant instead.
+
+1. To create one, write `parts/<name>-v1.json` (schema `form-part.schema.json`, see "Shared parts" in `references/components.md`), and place it in each form with `type: "part"`. Validate the part file alone (`validate <part.json>`), then each form.
+2. To change one, first run `parts --part <id>`, and tell the user which forms and versions use it. If it exits 1, some forms could not be read and may be missing from the list: say which.
+3. Copy the part to `<name>-v<N+1>.json` with `version: N+1`, and edit the copy. Do not edit the version that forms use.
+4. Ask the user which forms should move to the new version, unless the request says so. For each one, follow "Workflow: update": the only edit in the new form version is `file` and `version` at the place of use (and `fields`, if the part's fields changed).
+5. An issue inside a part has `source` with the part file and the `path` in it. Fix it there, not at `path` in the form.
+6. Run `parts --part <id>` again, and report which forms still use the old version.
 
 ## Report to the user
 

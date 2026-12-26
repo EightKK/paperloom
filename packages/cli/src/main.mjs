@@ -3,6 +3,7 @@
 import { approve } from './commands/approve.mjs';
 import { diff } from './commands/diff.mjs';
 import { doctor } from './commands/doctor.mjs';
+import { parts } from './commands/parts.mjs';
 import { preview } from './commands/preview.mjs';
 import { render } from './commands/render.mjs';
 import { sampleTest } from './commands/sample-test.mjs';
@@ -24,7 +25,7 @@ import { TOOL } from './tool.mjs';
 /** @type {ReadonlyMap<string, Command>} */
 const COMMANDS = new Map(
   Object.entries({
-    ...{ validate, doctor, render, test, diff, verify, approve, preview },
+    ...{ validate, parts, doctor, render, test, diff, verify, approve, preview },
     'sample-test': sampleTest,
   }),
 );

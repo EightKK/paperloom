@@ -95,6 +95,14 @@ export const assetPathSchema = z
   .describe('画像の相対パス。png・jpg・webp・svg');
 
 /**
+ * ほかの定義のファイル（派生定義の基の定義・共通部品）の場所の形。書いてあるファイルからの相対パスで、上の階層（..）は
+ * たどらない。画像の参照と同じ考え方で、URLの指定も認めない（開発標準 11章）。
+ * 階層ごとの組の繰り返しで書かないのも、同じ理由（階層の深いパスで、Java の検証が StackOverflowError になる）。
+ */
+export const DEFINITION_FILE_PATTERN =
+  /^(?:\.\/)?(?![.\/])(?!.*\/[.\/])[A-Za-z0-9_.\/-]*[A-Za-z0-9_.-]\.json$/;
+
+/**
  * 印字データの値への参照。文法は field-reference.ts を参照。
  * ここでは文字の種類だけを確かめ、意味の検証は reference ルールで行う。
  */

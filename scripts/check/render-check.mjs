@@ -157,9 +157,11 @@ function formatReport(report) {
       ? '検証結果・診断：問題はありません'
       : `検証結果・診断：${report.issues.length} 件`,
   );
-  for (const issue of report.issues) {
+  for (const { severity, code, path, message, componentId, source } of report.issues) {
+    const id = componentId ? `（${componentId}）` : '';
+    const from = source ? `［共通部品 ${source.file} の ${source.path}］` : '';
     lines.push(
-      `  ${issue.severity === 'error' ? 'エラー' : '警告  '} ${issue.code}  ${issue.path || '/'}${issue.componentId ? `（${issue.componentId}）` : ''}  ${issue.message}`,
+      `  ${severity === 'error' ? 'エラー' : '警告  '} ${code}  ${path || '/'}${id}${from}  ${message}`,
     );
   }
   return lines.join('\n');

@@ -7,6 +7,7 @@
 export * from './definition/components.js';
 export * from './definition/form-definition.js';
 export * from './definition/form-variant.js';
+export * from './definition/form-part.js';
 export * from './definition/sheet-options.js';
 export * from './definition/fonts.js';
 export * from './definition/condition.js';
@@ -42,7 +43,19 @@ export {
 export { withComponentIds } from './validation/component-ids.js';
 export * from './validation/issue.js';
 export { validateDefinition } from './validation/validate-definition.js';
-export { resolveDefinition, type DefinitionLoader } from './validation/resolve-definition.js';
+export {
+  resolveDefinition,
+  type DefinitionLoader,
+  type ResolvedDefinition,
+} from './validation/resolve-definition.js';
+export { validatePart } from './validation/parts/validate-part.js';
+export { findPartAt, withPartSources, type ResolvedPart } from './validation/parts/part-sources.js';
+export {
+  listPartUsages,
+  type FormWithParts,
+  type PartPlace,
+  type PartUsage,
+} from './tools/list-part-usages.js';
 export { validateRecords } from './validation/validate-data.js';
 export { validateCatalog, findPublishedVersion } from './catalog/validate-catalog.js';
 export { checkDefinitionMatchesCatalog } from './catalog/check-definition-matches.js';

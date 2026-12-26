@@ -9,6 +9,7 @@ import dev.paperloom.pdf.text.FontSession;
 import dev.paperloom.pdf.text.Units;
 import dev.paperloom.pdf.trace.TraceRecorder;
 import dev.paperloom.pdf.validation.ComponentIds;
+import dev.paperloom.pdf.validation.IssueSource;
 import dev.paperloom.pdf.values.RenderScope;
 import org.apache.pdfbox.pdmodel.PDDocument;
 
@@ -64,7 +65,7 @@ final class PageContexts {
         definition.font(),
         rowsPerPage(definition),
         originOf(definition),
-        issue -> issues.report(ComponentIds.addTo(issue, definition.json().asMap()), job, recordIndex, pageNumber))
+        issue -> issues.report(IssueSource.addTo(ComponentIds.addTo(issue, definition.json().asMap()), definition.parts()), job, recordIndex, pageNumber))
         .withTrace(traces.page(scope, pageNumber, slotIndex));
   }
 

@@ -16,9 +16,11 @@ import '@paperloom/vue/style.css';
 import {
   resolveDefinition,
   validateRecords,
+  withPartSources,
   type FormData,
   type FormDefinition,
   type Issue,
+  type ResolvedPart,
 } from '@paperloom/core';
 import { collectRenderTrace, PaperloomDocument } from '@paperloom/vue';
 import { createApp, h } from 'vue';
@@ -40,9 +42,10 @@ function append(className: string, text = ''): HTMLElement {
 }
 
 function showIssues(issues: readonly Issue[]): void {
-  for (const { severity, code, path, message, componentId } of issues) {
+  for (const { severity, code, path, message, componentId, source } of issues) {
     const data = { severity, code, path, message, ...(componentId ? { componentId } : {}) };
-    Object.assign(append('issue', message).dataset, data);
+    const from = source ? { sourceFile: source.file, sourcePath: source.path } : {};
+    Object.assign(append('issue', message).dataset, data, from);
   }
 }
 
@@ -60,11 +63,13 @@ function urlOf(params: URLSearchParams, name: string): URL {
   return new URL(value, location.origin);
 }
 
+interface LoadedForm {
+  readonly form: { definition: FormDefinition; records: FormData[] };
+  readonly parts: readonly ResolvedPart[];
+}
+
 /** 帳票定義と印字データを読んで検証する。誤りがあれば undefined（検証の結果は画面に出す）。 */
-async function load(
-  definitionUrl: URL,
-  dataUrl: URL,
-): Promise<{ definition: FormDefinition; records: FormData[] } | undefined> {
+async function load(definitionUrl: URL, dataUrl: URL): Promise<LoadedForm | undefined> {
   const definition = await resolveDefinition(await fetchJson(definitionUrl), (reference) =>
     fetchJson(new URL(reference, definitionUrl)),
   );
@@ -72,21 +77,24 @@ async function load(
   if (!definition.ok) return undefined;
   const records = validateRecords(definition.value, await fetchJson(dataUrl));
   showIssues(records.issues);
-  return records.ok ? { definition: definition.value, records: [...records.value] } : undefined;
+  if (!records.ok) return undefined;
+  const form = { definition: definition.value, records: [...records.value] };
+  return { form, parts: definition.parts };
 }
 
 async function main(): Promise<void> {
   const params = new URLSearchParams(location.search);
   const assets = urlOf(params, 'assets');
-  const form = await load(urlOf(params, 'definition'), urlOf(params, 'data'));
-  if (form === undefined) {
+  const loaded = await load(urlOf(params, 'definition'), urlOf(params, 'data'));
+  if (loaded === undefined) {
     append('invalid').dataset['loadState'] = 'invalid';
     return;
   }
+  const { form, parts } = loaded;
   const container = elementOf('app');
   const labelSkip = Number(params.get('labelSkip') ?? 0);
   const onRendered = (issues: Issue[]): void => {
-    showIssues(issues);
+    showIssues(withPartSources(issues, parts));
     if (params.get('trace') !== '1') return;
     const trace = collectRenderTrace(container, { ...form, labelSkip, includeValues: true });
     append('render-trace', JSON.stringify(trace)).hidden = true;

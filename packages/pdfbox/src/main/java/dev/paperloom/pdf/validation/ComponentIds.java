@@ -33,7 +33,7 @@ public final class ComponentIds {
     }
     // 形の誤った id は、改行などを含むことがあり、部品を指す名前として使えない。
     return component.get("id") instanceof String id && IDENTIFIER.matcher(id).matches()
-        ? new Issue(issue.severity(), issue.code(), issue.path(), issue.message(), id)
+        ? issue.withComponentId(id)
         : issue;
   }
 

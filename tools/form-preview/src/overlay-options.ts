@@ -1,4 +1,4 @@
-import type { Issue } from '@paperloom/core';
+import type { Issue, ResolvedPart } from '@paperloom/core';
 import type { OverlayItem } from './inspect/measure-sheet.js';
 
 /** 帳票に重ねて表示するものの切り替え。 */
@@ -32,4 +32,6 @@ export interface SelectedComponent {
   readonly items: readonly OverlayItem[];
   /** 描画の診断。 */
   readonly issues: readonly Issue[];
+  /** 帳票定義に組み込んだ共通部品。選んだ部品が、どの共通部品のものかを調べるのに使う。 */
+  readonly parts: readonly ResolvedPart[];
 }

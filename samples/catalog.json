@@ -780,6 +780,44 @@
           "file": "data/parts-quotation.json"
         }
       ]
+    },
+    {
+      "id": "customerADeliveryNote",
+      "title": "作例：A社向け納品書（共通部品）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/customer-a-delivery-note-v1.json",
+          "note": "A5 横・固定行、住所欄と自社情報の共通部品（part）、注文番号の列"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "明細 5 件（1ページ）",
+          "file": "data/customer-a-delivery-note.json"
+        }
+      ]
+    },
+    {
+      "id": "customerBDeliveryNote",
+      "title": "作例：B社向け納品書（共通部品）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/customer-b-delivery-note-v1.json",
+          "note": "A5 横・固定行、住所欄の共通部品を納品先と請求先の2か所で使用、製造ロットの列、受領印"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "明細 8 件（2ページ）・請求先の担当者なし",
+          "file": "data/customer-b-delivery-note.json"
+        }
+      ]
     }
   ]
 }

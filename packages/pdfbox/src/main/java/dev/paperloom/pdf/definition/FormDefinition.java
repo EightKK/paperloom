@@ -28,18 +28,21 @@ public final class FormDefinition {
 
   private final JsonObject root;
   private final List<Issue> resolveIssues;
+  private final List<ResolvedPart> parts;
   private final Map<String, JsonObject> detailConditions;
 
   public FormDefinition(JsonObject root) {
-    this(root, List.of());
+    this(root, List.of(), List.of());
   }
 
   /**
    * @param resolveIssues 派生定義を重ねたときに分かった問題（基の定義にない名前の書式・文言など）。
    *     重ねた後の JSON には残らないので、検証の結果に含めるために持っておく
+   * @param parts 組み込んだ共通部品
    */
-  FormDefinition(JsonObject root, List<Issue> resolveIssues) {
+  FormDefinition(JsonObject root, List<Issue> resolveIssues, List<ResolvedPart> parts) {
     this.root = root;
+    this.parts = List.copyOf(parts);
     this.resolveIssues = List.copyOf(resolveIssues);
     // ページごとに参照するので、読み込んだときに1回だけ作る。
     this.detailConditions = readDetailConditions(root);
@@ -52,6 +55,11 @@ public final class FormDefinition {
   /** 派生定義を重ねたときに分かった問題。派生定義でなければ空。 */
   public List<Issue> resolveIssues() {
     return resolveIssues;
+  }
+
+  /** 組み込んだ共通部品（親から子、上から順）。使っていなければ空。 */
+  public List<ResolvedPart> parts() {
+    return parts;
   }
 
   public String id() {

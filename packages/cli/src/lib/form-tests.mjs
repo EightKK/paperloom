@@ -3,6 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { resolveDefinition } from '@paperloom/core';
 import { parseFormTest } from '@paperloom/testing';
+import { issueText } from './issue-text.mjs';
 
 /** @typedef {import('@paperloom/testing').FormTest} FormTest */
 /** @typedef {import('@paperloom/core').FormDefinition} FormDefinition */
@@ -91,7 +92,7 @@ export async function loadDefinition(file) {
     readJson(resolve(dirname(file), reference)),
   );
   if (result.ok) return result.value;
-  const problems = result.issues.map(({ code, path, message }) => `  ${code} ${path} ${message}`);
+  const problems = result.issues.map((issue) => `  ${issueText(issue)}`);
   throw new Error(`帳票定義 ${file} に誤りがあります\n${problems.join('\n')}`);
 }
 

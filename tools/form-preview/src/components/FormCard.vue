@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Issue } from '@paperloom/core';
+import { withPartSources, type Issue } from '@paperloom/core';
 import { PaperloomDocument, type AssetResolver } from '@paperloom/vue';
 import { computed, ref, shallowRef, watch, type PropType } from 'vue';
 import {
@@ -126,7 +126,7 @@ function onRendered(issues: Issue[]): void {
   const { definition, records, labelSkip } = preview;
   const measured = measureDocument(root, { definition, records, labelSkip }, props.zoom);
   if (measured === undefined) return;
-  rendering.value = { issues, ...measured };
+  rendering.value = { issues: withPartSources(issues, preview.parts), ...measured };
   reselect();
 }
 
@@ -153,6 +153,7 @@ function select(item: OverlayItem): void {
     item,
     items: rendering.value.items,
     issues: rendering.value.issues,
+    parts: loaded.value?.parts ?? [],
   });
 }
 

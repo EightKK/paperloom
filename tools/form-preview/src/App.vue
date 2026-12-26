@@ -148,6 +148,11 @@ async function openLocal(files: readonly File[]): Promise<void> {
       :pane="inspectorPane"
       label="部品の詳しい情報の幅"
     />
-    <ComponentInspector class="app__inspector" :selected="selected" @select="selectItem" />
+    <ComponentInspector
+      class="app__inspector"
+      :selected="selected"
+      :part-usages="index?.partUsages"
+      @select="selectItem"
+    />
   </div>
 </template>

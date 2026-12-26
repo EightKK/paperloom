@@ -5,6 +5,7 @@ import {
   resolveDefinition,
   validateCatalog,
   validateDefinition,
+  validatePart,
   validateRecords,
   lintDefinition,
   type FormDefinition,
@@ -70,6 +71,33 @@ const labelVariant = {
 
 async function variantIssues(variant: object, base: unknown): Promise<Issue[]> {
   const result = await resolveDefinition(variant, async () => copy(base));
+  return [...result.issues];
+}
+
+/** labelDefinition に置く共通部品。 */
+const partFile = {
+  formatVersion: 1,
+  kind: 'part',
+  id: 'address',
+  version: 1,
+  title: '住所',
+  fields: { name: { type: 'string' } },
+  texts: { honorific: '様' },
+  body: { type: 'box', widthMm: 10, heightMm: 5, children: [] as object[] },
+};
+const partUse = {
+  ...{ type: 'part', id: 'shipTo', file: 'address.json', version: 1, fields: { name: 'code' } },
+  ...{ xMm: 0, yMm: 0 },
+};
+
+/** labelDefinition に共通部品を組み込んだ結果。use は使う場所、form は帳票定義の最上位の項目を差し替える。 */
+async function partIssues(use: object, part: object = partFile, form: object = {}) {
+  const definition = { ...(copy(labelDefinition) as Record<string, any>), ...form };
+  definition.body.children.push({ ...partUse, ...use });
+  const result = await resolveDefinition(definition, async (reference) => {
+    if (reference === 'none.json') throw new Error('ファイルがありません');
+    return copy(part);
+  });
   return [...result.issues];
 }
 
@@ -226,6 +254,26 @@ const CASES: Record<Exclude<IssueCode, `render.${string}`>, () => Issue[] | Prom
       },
       { isMonochrome: true },
     ),
+  'part.unresolved': () => definitionIssues(labelDefinition, (d) => d.body.children.push(partUse)),
+  'part.not_found': () => partIssues({ file: 'none.json' }),
+  'part.invalid': () => partIssues({}, { ...partFile, title: '' }),
+  'part.version_mismatch': () => partIssues({ version: 2 }),
+  'part.cycle': () =>
+    partIssues(
+      {},
+      { ...partFile, body: { type: 'box', children: [{ ...partUse, fields: { name: 'name' } }] } },
+    ),
+  'part.too_many': () => {
+    const children = Array.from({ length: 201 }, (_, index) => ({ ...partUse, id: `p${index}` }));
+    return partIssues({}, partFile, { body: { type: 'box', children } });
+  },
+  'part.missing_field': () => partIssues({ fields: {} }),
+  'part.unknown_field': () => partIssues({ fields: { name: 'code', kana: 'code' } }),
+  'part.field_type_mismatch': () => partIssues({ fields: { name: 'quantity' } }),
+  'part.duplicate_name': () => partIssues({}, partFile, { texts: { shipTo_honorific: '御中' } }),
+  'part.not_supported': () => [
+    ...validatePart({ ...partFile, body: { type: 'spacer', heightMm: 5 } }).issues,
+  ],
   'catalog.duplicate_form': () => {
     const catalog = copy(validCatalog);
     catalog.forms.push(copy(validCatalog.forms[0]!));

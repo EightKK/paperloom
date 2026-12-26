@@ -297,3 +297,38 @@ A separate file (schema `form-variant.schema.json`) that reuses a base definitio
 | anything else                                             | Not allowed (`paper`, `pagination`, `inputs`, `body` come from the base).                                                                                                 |
 
 Issue paths for a variant point into the merged definition, so `/body/...` refers to the base file.
+
+## Shared parts (`type: "part"`)
+
+A block that several forms use, kept in its own file and pinned by version. The loader replaces the place of use with the part's body before validation and rendering.
+
+Part file (schema `form-part.schema.json`):
+
+| Key                                                                          | Notes                                                                                                                                                                                               |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `formatVersion: 1`, `kind: "part"`, `id`, `version`, `title`, `description?` | `id` stays the same across versions.                                                                                                                                                                |
+| `fields?`                                                                    | Values the part receives: `{ "<name>": { "type": "string"\|"number"\|"date"\|"datetime"\|"time", "label?", "description?" } }`. Components inside refer to these names, not to the form's `inputs`. |
+| `formats?`, `texts?`                                                         | Names used inside the part only.                                                                                                                                                                    |
+| `body`                                                                       | A `box`, `stack` or `row`. Give a box `widthMm` and `heightMm`. Do not write `id`, `xMm`, `yMm`, `weight` or `when` on it: they belong to the place of use.                                         |
+
+Place of use in a form (or in another part):
+
+```json
+{
+  "id": "shipTo",
+  "type": "part",
+  "file": "./parts/address-v1.json",
+  "version": 1,
+  "fields": { "postalCode": "shipToPostalCode", "name": "shipToName" },
+  "xMm": 0,
+  "yMm": 13
+}
+```
+
+- `id`, `file` and `version` are required. `file` is relative to the file it is written in (no `..`, no URL). `version` must equal the version in that file.
+- `fields` maps every field of the part to an `inputs.values` name or `$text.<name>` of the form. Types must be the same (`$text` counts as `string`).
+- `when`, `xMm`, `yMm`, `widthMm`, `heightMm`, `weight` and `description` work as on any component. `widthMm` and `heightMm` replace the part's own size.
+- Names inside the part get the place's `id` as a prefix: `shipTo_name`, or `header_shipTo_name` for a part inside a part. Use these names in change plans, expected values, and in the `formats`/`texts` of a variant.
+- Not allowed inside a part: `table`, `fixedTable`, `$list.*`, `$page.sum.*`, `$page.carriedSum.*`. `$page.number`, `$page.count`, `$record.*` and `$copy.*` work.
+- Parts can use other parts, without cycles, up to 200 per form.
+- Image `src` paths are relative to the folder of `catalog.json`, as in a form.

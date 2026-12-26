@@ -1,11 +1,15 @@
 <script setup lang="ts">
+import { findPartAt } from '@paperloom/core';
 import { computed, type PropType } from 'vue';
 import { formatBoxMm, formatGeometry, formatOverflow } from '../inspect/format.js';
 import { ALIGN_LABELS, FIT_LABELS, fontNameOf } from '../inspect/labels.js';
 import { positionLabelOf } from '../inspect/item-position.js';
 import type { OverlayItem } from '../inspect/measure-sheet.js';
 import { countCharacters, formatCapacity, formatCharacterCount } from '../inspect/text-capacity.js';
+import { NO_PART_USAGES, type PartUsages } from '../forms/part-usages.js';
 import type { SelectedComponent } from '../overlay-options.js';
+import { directoryOf, joinPath } from '../sources/relative-path.js';
+import PartUsageList from './PartUsageList.vue';
 
 /** 場所の選択肢に付ける、描いた文字の最大の長さ。 */
 const INSTANCE_TEXT_LENGTH = 16;
@@ -13,6 +17,8 @@ const INSTANCE_TEXT_LENGTH = 16;
 /** 選んだ部品の詳しい情報。何を・どこに・どの書体で・何文字ぐらい描くかを並べる。 */
 const props = defineProps({
   selected: { type: Object as PropType<SelectedComponent>, default: undefined },
+  /** 共通部品ごとの、使っている帳票定義。 */
+  partUsages: { type: Object as PropType<PartUsages>, default: () => NO_PART_USAGES },
 });
 
 const emit = defineEmits<{
@@ -39,6 +45,17 @@ const issues = computed(() =>
     ({ path }) => path !== '' && (path === item.value?.path || path === summary.value?.tablePath),
   ),
 );
+
+/** 選んだ部品を持ち込んだ共通部品と、それを使う帳票定義。 */
+const part = computed(() => {
+  const { selected } = props;
+  if (selected === undefined || summary.value === undefined) return undefined;
+  const found = findPartAt(summary.value.tablePath ?? summary.value.path, selected.parts);
+  if (found === undefined) return undefined;
+  const file = joinPath(directoryOf(selected.cardKey), found.file);
+  const forms = props.partUsages.usages.find((usage) => usage.file === file)?.forms ?? [];
+  return { ...found, file, forms };
+});
 
 function selectKey(event: Event): void {
   const { value } = event.target as HTMLSelectElement;
@@ -203,6 +220,18 @@ const json = computed(() => JSON.stringify(summary.value?.json ?? {}, null, 2));
         <dd>
           <code>{{ summary.path }}</code>
         </dd>
+        <template v-if="part">
+          <dt>共通部品</dt>
+          <dd>
+            {{ part.title }}
+            <span class="inspector__muted">{{ part.partId }} v{{ part.version }}</span>
+            <div>
+              <code>{{ part.file }}</code>
+            </div>
+          </dd>
+          <dt>この共通部品を使う帳票（{{ part.forms.length }} 件）</dt>
+          <dd><PartUsageList :forms="part.forms" /></dd>
+        </template>
       </dl>
       <details class="inspector__json">
         <summary>部品の定義（子の部品を除く）</summary>

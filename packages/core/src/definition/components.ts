@@ -21,6 +21,7 @@ import {
   type tableGroupSchema,
   type tableLowerCellSchema,
 } from './table-components.js';
+import { partComponentSchema } from './part-component.js';
 import { textComponentSchema } from './text-component.js';
 
 export { barcodeComponentSchema, MAX_MODULE_MM, MIN_MODULE_MM } from './barcode-component.js';
@@ -40,6 +41,7 @@ export {
   tableComponentSchema,
 } from './table-components.js';
 export { textCellsSchema, textComponentSchema } from './text-component.js';
+export { partComponentSchema } from './part-component.js';
 
 /**
  * 帳票の本体（body）を組み立てる部品の定義。
@@ -138,7 +140,12 @@ export const rowComponentSchema = rowBaseSchema
       '部品を左から順に並べる領域。流し込み型の帳票では、row の途中で改ページしない（1ページより高いときを除く）',
   });
 
-export const componentSchema: z.ZodType<Component> = z
+/**
+ * 部品の形。共通部品を使う場所（part）も書けるが、型（Component）には含めない。part は resolveDefinition が共通部品の中身に
+ * 置き換え、置き換えていない定義は validateDefinition がエラー（part.unresolved）にするので、検証を通った帳票定義には残らない。
+ * 型に含めると、描画のすべての場所で、起こらない part の扱いを書くことになる。
+ */
+const anyComponentSchema = z
   .discriminatedUnion('type', [
     boxComponentSchema,
     stackComponentSchema,
@@ -152,10 +159,14 @@ export const componentSchema: z.ZodType<Component> = z
     barcodeComponentSchema,
     tableComponentSchema,
     fixedTableComponentSchema,
+    partComponentSchema,
   ])
   .meta({ id: 'PaperloomComponent', description: '帳票の部品' });
 
+export const componentSchema = anyComponentSchema as unknown as z.ZodType<Component>;
+
 export type ComponentType = Component['type'];
+export type PartComponent = z.infer<typeof partComponentSchema>;
 export type TextComponent = z.infer<typeof textComponentSchema>;
 export type LineComponent = z.infer<typeof lineComponentSchema>;
 export type RectComponent = z.infer<typeof rectComponentSchema>;

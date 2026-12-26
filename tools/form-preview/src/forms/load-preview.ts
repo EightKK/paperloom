@@ -5,6 +5,7 @@ import {
   type FormData,
   type FormDefinition,
   type Issue,
+  type ResolvedPart,
   type ValidSampleCase,
 } from '@paperloom/core';
 import type { FileSource } from '../sources/file-source.js';
@@ -23,6 +24,8 @@ export type DataChoice =
 export interface LoadedPreview {
   /** 描ける帳票定義。誤りがあって描けないときは undefined。 */
   readonly definition: FormDefinition | undefined;
+  /** 帳票定義に組み込んだ共通部品。 */
+  readonly parts: readonly ResolvedPart[];
   readonly records: readonly FormData[];
   /** ラベル用紙の1枚目で飛ばす面の数。 */
   readonly labelSkip: number;
@@ -50,7 +53,7 @@ export async function loadPreview(
 ): Promise<LoadedPreview> {
   const definition = await resolveDefinition(
     await source.readJson(definitionPath),
-    // 派生定義の基の定義は、派生定義のファイルからの相対パスで読む。
+    // 派生定義の基の定義と共通部品は、帳票定義のファイルからの相対パスで読む。
     (reference) => {
       const path = joinPath(directoryOf(definitionPath), reference);
       return path === undefined
@@ -65,6 +68,7 @@ export async function loadPreview(
   return {
     ...NOTHING_TO_DRAW,
     definition: definition.value,
+    parts: definition.parts,
     definitionIssues: definition.issues,
     ...generated,
     ...(await chosenDataOf(source, definition.value, data, generated.cases)),
@@ -73,6 +77,7 @@ export async function loadPreview(
 
 const NOTHING_TO_DRAW: LoadedPreview = {
   definition: undefined,
+  parts: [],
   records: [],
   labelSkip: 0,
   cases: [],

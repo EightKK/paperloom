@@ -125,7 +125,7 @@ describe('JSON Schema', () => {
         )
         .map(([name]) => `${type}.${name}`);
     });
-    expect(components).toHaveLength(12);
+    expect(components).toHaveLength(13);
     expect(undocumented).toEqual([]);
   });
 });

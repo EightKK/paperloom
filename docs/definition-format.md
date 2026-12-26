@@ -149,6 +149,7 @@
 | `barcode`    | 1次元・2次元のバーコード13種類（4.15節）                | ○   | ○                    | ○                    |
 | `table`      | 流し込み型の表。ページをまたぐと見出しを繰り返す        |     | ○                    |                      |
 | `fixedTable` | 固定行数の表。`fixedRows` の帳票でだけ使う              | ○   |                      |                      |
+| `part`       | 共通部品のファイルを組み込む（4.21節）                  | ○   | ○                    | ○                    |
 
 `stack`・`row` に `heightMm` を書いても、子は縮みません（ブラウザも Java も同じ）。子が高さに収まらなければ、`stack`・`row` の外にはみ出して後ろの部品に重なるか、用紙の端で切れます。検証では、帳票定義だけで高さが決まる子（`heightMm` を書いた部品と、線の太さが高さになる `rule`）を比べ、はみ出すと `layout.out_of_bounds`（場所は `stack`・`row`）にします。印字データで高さが変わる子が描ける領域からはみ出すと、描画時に `render.page_overflow`（1章）を知らせます。
 
@@ -684,6 +685,102 @@
 - `fixedTable` では使えません。
 - ブラウザは、見出しの高さがページの約4分の1を超えると次のページで繰り返しません。グループの見出しは1行に収まる長さにします。
 - 例：サンプルの「得意先別 売上明細一覧」（`customer-sales-list-v1.json`）。
+
+### 4.21 複数の帳票で使う共通部品（part）
+
+住所欄や自社情報のように、複数の帳票で同じ部品は、共通部品のファイルにして、帳票定義から版を指定して使います。
+
+共通部品のファイル（`parts/address-v1.json`）：
+
+```json
+{
+  "$schema": "../../../schema/form-part.schema.json",
+  "formatVersion": 1,
+  "kind": "part",
+  "id": "address",
+  "version": 1,
+  "title": "住所欄",
+  "fields": {
+    "postalCode": { "type": "string", "label": "郵便番号" },
+    "name": { "type": "string", "label": "社名" }
+  },
+  "body": {
+    "type": "box",
+    "widthMm": 90,
+    "heightMm": 12,
+    "children": [
+      {
+        "id": "postalCode",
+        "type": "text",
+        "field": "postalCode",
+        "prefix": "〒",
+        "xMm": 0,
+        "yMm": 0,
+        "widthMm": 90,
+        "heightMm": 5
+      },
+      {
+        "id": "name",
+        "type": "text",
+        "field": "name",
+        "suffix": " 御中",
+        "xMm": 0,
+        "yMm": 5,
+        "widthMm": 90,
+        "heightMm": 7
+      }
+    ]
+  }
+}
+```
+
+帳票定義の使う場所：
+
+```json
+{
+  "id": "shipTo",
+  "type": "part",
+  "file": "./parts/address-v1.json",
+  "version": 1,
+  "fields": { "postalCode": "shipToPostalCode", "name": "shipToName" },
+  "xMm": 0,
+  "yMm": 13
+}
+```
+
+| 使う場所の項目                                                       | 内容                                                                                                                                                                                |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                                                                 | 使う場所の名前（必須）。中の部品の id・書式・文言は、`shipTo_name` のように、前に「この名前\_」を付けて帳票に入る                                                                   |
+| `file`                                                               | 共通部品のファイル。書いてあるファイルからの相対パス。上の階層（`..`）と URL は書けない                                                                                             |
+| `version`                                                            | 使う版。ファイルの中の `version` と違うとエラーになる                                                                                                                               |
+| `fields`                                                             | 共通部品の項目に渡す値。キーは共通部品の項目名、値は帳票の `inputs.values` の項目名か `$text.名前`。共通部品のすべての項目に書き、種類（`type`）を同じにする（`$text` は `string`） |
+| `when`・`xMm`・`yMm`・`widthMm`・`heightMm`・`weight`・`description` | ほかの部品と同じ。`widthMm`・`heightMm` は、書くと共通部品の大きさの代わりになる                                                                                                    |
+
+- 共通部品の `body` は `box`・`stack`・`row` のどれかです。`id`・`xMm`・`yMm`・`weight`・`when` は使う場所に書くので、`body` のいちばん外側には書けません。
+- 共通部品に、表（`table`・`fixedTable`）と、一覧の件数・合計の参照（`$list.*`・`$page.sum.*`・`$page.carriedSum.*`）は置けません（`part.not_supported`）。`$page.number`・`$page.count`・`$record.*`・`$copy.*` は使えます。
+- 共通部品の中で、別の共通部品を使えます。`file` は共通部品のファイルからの相対パスです。1つの帳票に組み込めるのは 200 個までです。
+- 画像の `src` は、帳票定義に書くときと同じく、帳票の置き場（作例では `samples`）からの相対パスです。共通部品のファイルの場所は関係しません。
+- 使っている帳票のある共通部品の版は、書き換えません。`<名前>-v<N+1>.json` を作り、使う帳票も新しい版を作って、`file` と `version` を変えます。帳票が新しい版を指すまで、印刷結果は変わりません。
+- 直す前に、`npm run paperloom -- parts --part <共通部品の id>` で、使っている帳票の版と場所を確認します。帳票プレビューの一覧でも確認できます。
+- 派生定義（4.5節）では、組み込んだ後の名前で書式と文言を変えられます（例：`"texts": { "issuer_phone": "…" }`）。
+- 利用側のアプリは、派生定義と同じ `resolveDefinition`（Java は `DefinitionLoader`）を使います。渡す関数は、基の帳票定義と共通部品の両方を読み込みます。受け取るのは、検証する帳票定義のファイルからの相対パスです。組み込んだ共通部品の一覧は、結果の `parts`（Java は `FormDefinition.parts()`）で分かります。
+- 検証結果の `path` は、組み込んだ後の帳票定義での場所です。共通部品の中の問題には、直すファイルとその中の場所（`source` の `file` と `path`）も付きます。描画の診断に付けるときは `withPartSources(issues, parts)` を使います（Java は自動で付く）。
+
+| 検証結果の code            | 意味                                                                                         |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `part.not_found`           | 共通部品のファイルを読み込めない                                                             |
+| `part.invalid`             | 共通部品のファイルにエラーがあるか、共通部品（`kind` が `part`）ではない。先に共通部品を直す |
+| `part.version_mismatch`    | 指定した版と、ファイルの中の版が違う                                                         |
+| `part.cycle`               | 共通部品が、自分自身を直接、または別の共通部品を通して使っている                             |
+| `part.too_many`            | 組み込む共通部品が 200 個を超える                                                            |
+| `part.missing_field`       | 共通部品の項目に渡す値を書いていない                                                         |
+| `part.unknown_field`       | 共通部品にない項目に値を渡している                                                           |
+| `part.field_type_mismatch` | 渡す値の種類が、共通部品の項目と違う                                                         |
+| `part.duplicate_name`      | 組み込んだ後の書式か文言の名前が、帳票の名前と重なる                                         |
+| `part.not_supported`       | 共通部品に使えない部品・参照・項目を書いた                                                   |
+| `part.unresolved`          | 共通部品を使う帳票定義を `validateDefinition` に渡した（`resolveDefinition` を使う）         |
+
+例：サンプルの「A社向け納品書」（`customer-a-delivery-note-v1.json`）と「B社向け納品書」（`customer-b-delivery-note-v1.json`）は、住所欄（`parts/address-v1.json`）と自社情報（`parts/company-v1.json`）を使います。この形に決めた理由は [ADR 0017](adr/0017-form-parts.md) にあります。
 
 ## 5. 書くときの手順（AI向け）
 

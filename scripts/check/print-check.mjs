@@ -78,6 +78,8 @@ const EXPECTED_PAGES = {
   'workInstruction-v1-allOperations': 12,
   'workInstruction-v2-allOperations': 12,
   'salesLedger-v1-standard': 2,
+  'customerADeliveryNote-v1-standard': 1,
+  'customerBDeliveryNote-v1-standard': 2,
   'customerSalesList-v1-standard': 3,
   'nonconformanceReport-v1-standard': 2,
   'packingList-v1-standard': 4,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Catalog } from '@paperloom/core';
+import { withPartSources, type Catalog } from '@paperloom/core';
 import { computed, onMounted, ref, shallowRef, watch, type PropType } from 'vue';
 import { apiUrl, messageOf } from '../api/http.js';
 import type { ServerStatus } from '../api/types.js';
@@ -60,6 +60,10 @@ const resolveAsset = shallowRef(assetResolverFor(FORMS_BASE_URL));
 const labelSkipInput = ref(Number(new URLSearchParams(location.search).get('labelSkip') ?? 0));
 
 const definition = computed(() => loaded.value?.definition);
+/** 描画の診断。共通部品の中の問題には、直すファイルを添える。 */
+const renderIssueList = computed(() =>
+  withPartSources(renderIssues.value, loaded.value?.parts ?? []),
+);
 /** 描画とサーバの PDF に渡す、使用済みの面の数（0 以上の整数。label-skip.ts）。 */
 const labelSkip = computed(() => labelSkipOf(labelSkipInput.value, definition.value));
 const isLabelSheet = computed(() => definition.value?.pagination.mode === 'labelSheet');
@@ -243,7 +247,7 @@ onMounted(async () => {
 
       <IssueList title="帳票定義の検証" :issues="loaded?.definitionIssues ?? []" />
       <IssueList title="印字データの検証" :issues="loaded?.dataIssues ?? []" />
-      <IssueList title="描画の診断" :issues="renderIssues" />
+      <IssueList title="描画の診断" :issues="renderIssueList" />
 
       <section v-if="printRecord" class="print-record">
         <h3>発行の記録（例）</h3>

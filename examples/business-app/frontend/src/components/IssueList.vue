@@ -23,13 +23,18 @@ defineProps({
         :data-code="issue.code"
         :data-path="issue.path"
         :data-component-id="issue.componentId"
+        :data-source-file="issue.source?.file"
+        :data-source-path="issue.source?.path"
         :data-message="issue.message"
       >
         <span class="issue__badge">{{ issue.severity === 'error' ? 'エラー' : '警告' }}</span>
         <span class="issue__message">{{ issue.message }}</span>
         <code class="issue__where"
           >{{ issue.code }} {{ issue.path || '/'
-          }}{{ issue.componentId ? `（${issue.componentId}）` : '' }}</code
+          }}{{ issue.componentId ? `（${issue.componentId}）` : ''
+          }}{{
+            issue.source ? `［共通部品 ${issue.source.file} の ${issue.source.path}］` : ''
+          }}</code
         >
       </li>
     </ul>

@@ -2601,6 +2601,91 @@
           ],
           "additionalProperties": false,
           "description": "固定行数の表。1ページの行数は pagination.rowsPerPage で決まり、余った行は空欄で描く。fixedRows の帳票の box の中にだけ置ける"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "part"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "description": "共通部品を使う場所の名前（必須）。共通部品の中の id・書式・文言の名前は、前に「この名前_」を付けて帳票に入る"
+            },
+            "description": {
+              "description": "人やAIのための説明。描画には使わない",
+              "type": "string"
+            },
+            "when": {
+              "description": "表示する条件。満たさないときは描かない。stack・row の中では、その部品の場所も詰める",
+              "$ref": "#/$defs/PaperloomCondition"
+            },
+            "file": {
+              "type": "string",
+              "pattern": "^(?:\\.\\/)?(?![.\\/])(?!.*\\/[.\\/])[A-Za-z0-9_.\\/-]*[A-Za-z0-9_.-]\\.json$",
+              "description": "共通部品のファイル。このファイルからの相対パス（例：./parts/address-v1.json）"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647,
+              "description": "使う共通部品の版。ファイルの中の version と違うとエラーになる"
+            },
+            "fields": {
+              "description": "共通部品の項目（共通部品の fields）に渡す値。キーは共通部品の項目名、値はこの帳票の inputs.values の項目名か $text.名前。共通部品のすべての項目に書く",
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                "description": "英字で始まり、英数字と _ だけを使う名前"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(?:\\$text\\.)?[A-Za-z][A-Za-z0-9_]*$",
+                "description": "共通部品の項目に渡す値。inputs.values の項目名か、$text.名前"
+              }
+            },
+            "xMm": {
+              "description": "box の中での左端の位置（mm）。box の中に置くときは必須",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450
+            },
+            "yMm": {
+              "description": "box の中での上端の位置（mm）。box の中に置くときは必須",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450
+            },
+            "widthMm": {
+              "description": "幅（mm）",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450
+            },
+            "heightMm": {
+              "description": "高さ（mm）",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450
+            },
+            "weight": {
+              "description": "row の中での幅の比率。widthMm を指定しない子に使う",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "type",
+            "id",
+            "file",
+            "version"
+          ],
+          "additionalProperties": false,
+          "description": "共通部品を使う場所。位置・大きさ・表示の条件はここに書き、中身は共通部品のファイルから取り込む"
         }
       ],
       "description": "帳票の部品"

@@ -2,6 +2,7 @@ import { validateCatalog, type Catalog } from '@paperloom/core';
 import type { FileSource } from '../sources/file-source.js';
 import { directoryOf, fileNameOf, joinPath } from '../sources/relative-path.js';
 import { classifyJson, isRecord } from './classify-json.js';
+import { NO_PART_USAGES, readPartUsages, type PartUsages } from './part-usages.js';
 
 /**
  * 置き場の JSON を読み、帳票定義・印字データ・カタログに分けた索引を作る。
@@ -17,6 +18,9 @@ export interface DefinitionEntry {
   readonly isVariant: boolean;
 }
 
+/** 共通部品のファイル。 */
+export type PartEntry = Pick<DefinitionEntry, 'path' | 'id' | 'version' | 'title'>;
+
 export interface UnreadableFile {
   readonly path: string;
   readonly message: string;
@@ -24,6 +28,9 @@ export interface UnreadableFile {
 
 export interface FileIndex {
   readonly definitions: readonly DefinitionEntry[];
+  readonly parts: readonly PartEntry[];
+  /** 共通部品ごとの、使っている帳票定義。 */
+  readonly partUsages: PartUsages;
   readonly dataFiles: readonly string[];
   readonly catalogs: readonly { readonly path: string; readonly catalog: Catalog }[];
   readonly unreadable: readonly UnreadableFile[];
@@ -46,11 +53,15 @@ export async function readFileIndex(source: FileSource): Promise<FileIndex> {
       }
     }),
   );
-  return buildFileIndex(results);
+  const index = buildFileIndex(results);
+  if (index.parts.length === 0) return index;
+  return { ...index, partUsages: await readPartUsages(index.definitions, results) };
 }
 
+/** 読んだ JSON を種類ごとに分ける。共通部品の使用先（partUsages）は、読み込みが要るので readFileIndex が加える。 */
 export function buildFileIndex(results: readonly ReadResult[]): FileIndex {
   const definitions: DefinitionEntry[] = [];
+  const parts: PartEntry[] = [];
   const dataFiles: string[] = [];
   const catalogs: { path: string; catalog: Catalog }[] = [];
   const unreadable: UnreadableFile[] = [];
@@ -61,13 +72,19 @@ export function buildFileIndex(results: readonly ReadResult[]): FileIndex {
     }
     const kind = classifyJson(json);
     if (kind === 'definition') definitions.push(definitionEntryOf(path, json));
+    else if (kind === 'part') parts.push(partEntryOf(path, json));
     else if (kind === 'data') dataFiles.push(path);
     else if (kind === 'catalog') addCatalog(path, json, catalogs, unreadable);
   }
-  return { definitions, dataFiles, catalogs, unreadable };
+  return { definitions, parts, partUsages: NO_PART_USAGES, dataFiles, catalogs, unreadable };
 }
 
 function definitionEntryOf(path: string, json: unknown): DefinitionEntry {
+  return { ...partEntryOf(path, json), isVariant: isRecord(json) && 'extends' in json };
+}
+
+/** 書きかけで id などがないファイルも、一覧に出せるようにする。 */
+function partEntryOf(path: string, json: unknown): PartEntry {
   const value = isRecord(json) ? json : {};
   const id = typeof value['id'] === 'string' ? value['id'] : fileNameOf(path);
   return {
@@ -75,7 +92,6 @@ function definitionEntryOf(path: string, json: unknown): DefinitionEntry {
     id,
     version: typeof value['version'] === 'number' ? value['version'] : undefined,
     title: typeof value['title'] === 'string' ? value['title'] : id,
-    isVariant: 'extends' in value,
   };
 }
 

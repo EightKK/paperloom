@@ -801,3 +801,33 @@ code {
     transform: none !important;
   }
 }
+
+.part-list__item {
+  padding: 6px 12px;
+  border-bottom: 1px solid #f1f4f8;
+}
+
+.part-list__item > summary {
+  cursor: pointer;
+}
+
+.part-usages {
+  padding-left: 18px;
+  margin: 4px 0 0;
+}
+
+.part-usages__detail,
+.part-usages__none,
+.issues__source {
+  font-size: 11px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.part-usages__detail {
+  display: block;
+}
+
+.part-usages__none {
+  padding: 0 12px;
+}

@@ -13,16 +13,18 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
- * 帳票定義を読み込む。派生定義（extends あり）なら、基の定義を読み込んで重ねる。
+ * 帳票定義を読み込む。派生定義（extends あり）なら、基の定義を読み込んで重ねる。共通部品（part）を使う定義なら、
+ * 共通部品を読み込んで組み込む。
  */
 public final class DefinitionLoader {
 
   private DefinitionLoader() {}
 
   /**
-   * ファイルから読み込む。extends の相対パスは、そのファイルの場所から解決する。
+   * ファイルから読み込む。extends と共通部品の相対パスは、そのファイルの場所から解決する。
    *
-   * @throws ValidationException 帳票定義が JSON のオブジェクトでないとき、派生定義の形の誤り、または基の定義を使えないとき
+   * @throws ValidationException 帳票定義が JSON のオブジェクトでないとき、派生定義の形の誤り、または基の定義か共通部品を
+   *     使えないとき
    */
   public static FormDefinition load(Path file) {
     Path directory = file.toAbsolutePath().getParent();
@@ -32,7 +34,7 @@ public final class DefinitionLoader {
   /**
    * JSON の文字列から帳票定義を作る（データベースや S3 に置いた帳票定義に使う）。
    *
-   * @param loadBaseJson extends に書かれた相対パスから、基の定義の JSON の文字列を読み込む関数
+   * @param loadBaseJson 帳票定義からの相対パスから、基の定義か共通部品の JSON の文字列を読み込む関数
    */
   public static FormDefinition fromJson(String json, Function<String, String> loadBaseJson) {
     return resolveJson(Json.parse(json), reference -> Json.parse(loadBaseJson.apply(reference)));
@@ -43,8 +45,8 @@ public final class DefinitionLoader {
    * 入れ子の深さと派生定義の形、基の定義の読み込み、基の定義が派生定義でないこと、基の定義そのものの検証。
    * 基の定義にない名前の書式・文言は警告として {@link FormDefinition#resolveIssues()} に持たせる。
    *
-   * @param loadBase extends に書かれた相対パスから、基の定義の JSON を読み込む関数
-   * @throws ValidationException 派生定義の形の誤り、または基の定義を使えないとき（reference.extends_* のコード）
+   * @param loadBase 帳票定義からの相対パスから、基の定義か共通部品の JSON を読み込む関数
+   * @throws ValidationException 派生定義の形の誤り、または基の定義か共通部品を使えないとき（reference.extends_*・part.* のコード）
    */
   public static FormDefinition resolve(JsonObject input, Function<String, JsonObject> loadBase) {
     return resolveJson(input.asMap(), reference -> loadBase.apply(reference).asMap());
@@ -59,19 +61,42 @@ public final class DefinitionLoader {
       if (!(input instanceof Map<?, ?>)) {
         throw new ValidationException("帳票定義", PaperloomValidator.validateDefinitionJson(input));
       }
-      return new FormDefinition(JsonObject.of(input));
+      return resolveParts(JsonObject.of(input), "", loadBase);
     }
     JsonObject variant = JsonObject.of(input);
     List<Issue> issues = PaperloomValidator.validateVariant(variant);
     if (PaperloomValidator.hasErrors(issues)) {
       throw new ValidationException("派生定義", issues);
     }
-    JsonObject base = loadBase(variant.string("extends"), loadBase);
-    return new FormDefinition(applyVariant(base, variant), unusedOverrides(base, variant));
+    FormDefinition base = loadBase(variant.string("extends"), loadBase);
+    return new FormDefinition(
+        applyVariant(base.json(), variant), unusedOverrides(base.json(), variant), base.parts());
+  }
+
+  /**
+   * 共通部品を使う場所があれば、組み込む。形の誤りがある定義は組み込めないので、そのまま包む（誤りは検証が返す）。
+   *
+   * @param directory この帳票定義のフォルダ（読み込んだ帳票定義のファイルから。直下なら空文字）
+   */
+  private static FormDefinition resolveParts(JsonObject definition, String directory, Function<String, Object> load) {
+    if (!PartTree.containsUse(definition.asMap()) || !needsOnlyParts(definition)) {
+      return new FormDefinition(definition);
+    }
+    PartExpander.Result result = PartExpander.expand(definition, directory, load);
+    if (!result.issues().isEmpty()) {
+      throw new ValidationException("共通部品", result.issues());
+    }
+    return new FormDefinition(result.definition(), List.of(), result.parts());
+  }
+
+  /** 形の検証を通り、共通部品を組み込んでいないことだけが問題か（part.unresolved は、形の検証の後にだけ出る）。 */
+  private static boolean needsOnlyParts(JsonObject definition) {
+    return PaperloomValidator.validateDefinition(definition).stream()
+        .anyMatch(issue -> issue.code().equals("part.unresolved"));
   }
 
   /** 基の定義を読み込み、基にできるものか確かめる。 */
-  private static JsonObject loadBase(String reference, Function<String, Object> loadBase) {
+  private static FormDefinition loadBase(String reference, Function<String, Object> loadBase) {
     Object base;
     try {
       base = loadBase.apply(reference);
@@ -86,13 +111,21 @@ public final class DefinitionLoader {
     }
     // 基の定義は重ねる前に単独で検証する。派生定義が足りない文言を補えても、基の定義の誤りは基で直す（core と同じ）。
     // オブジェクトでない基の定義（配列など）も、ここで形の誤りとして数える。
-    long errors = PaperloomValidator.validateDefinitionJson(base).stream().filter(Issue::isError).count();
+    FormDefinition resolved = null;
+    List<Issue> issues;
+    try {
+      resolved = base instanceof Map<?, ?> ? resolveParts(JsonObject.of(base), PartExpander.directoryOf(reference), loadBase) : null;
+      issues = resolved == null ? PaperloomValidator.validateDefinitionJson(base) : PaperloomValidator.validateDefinition(resolved);
+    } catch (ValidationException error) {
+      issues = error.issues();
+    }
+    long errors = issues.stream().filter(Issue::isError).count();
     if (errors > 0) {
       throw failure(
           "reference.extends_base_invalid",
           "基の帳票定義「" + reference + "」にエラーが " + errors + " 件あります。先に基の定義を直してください");
     }
-    return JsonObject.of(base);
+    return resolved;
   }
 
   private static ValidationException failure(String code, String message) {

@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { renderTraceSchema } from '@paperloom/core';
 import { countPdfPages } from './chrome.mjs';
 import { readRenderTrace, renderFormPage } from './form-page.mjs';
+import { issueText } from './issue-text.mjs';
 import { renderCommandArguments } from './java-renderer.mjs';
 import { judgeTrace } from './sample-judge.mjs';
 
@@ -25,7 +26,7 @@ import { judgeTrace } from './sample-judge.mjs';
 /** 画面の診断のうち、描画の記録から上限の有無を見分けて判定するもの。 */
 const JUDGED_BY_TRACE = ['render.text_overflow', 'render.row_overflow'];
 /** RenderCommand が標準エラーに出す、検証と描画の問題。 */
-const JAVA_ISSUE = /^(?:エラー|警告) ([a-z]+\.[a-z_]+) ([^\s（]*)/;
+const JAVA_ISSUE = /^(?:エラー|警告) ([a-z]+\.[a-z_]+) ([^\s（［]*)/;
 
 /**
  * ブラウザで描いて確かめる。
@@ -39,7 +40,7 @@ export async function checkInBrowser({ page, url }, { definition, sample, query,
   const { issues, loadError, pdf } = await renderFormPage(page, `${url}?${query}`);
   const problems = issues
     .filter(({ code }) => !JUDGED_BY_TRACE.includes(code))
-    .map(({ code, path, message }) => failure(`${code} ${path} ${message}`));
+    .map((issue) => failure(issueText(issue)));
   if (pdf === undefined) return [failure(`描けません：${loadError}`), ...problems];
   await writeFile(`${file}.browser.pdf`, pdf);
   const trace = renderTraceSchema.parse(await readRenderTrace(page));

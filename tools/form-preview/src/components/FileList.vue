@@ -2,6 +2,7 @@
 import { computed, ref, type PropType } from 'vue';
 import type { DefinitionEntry, FileIndex } from '../forms/file-index.js';
 import { directoryOf } from '../sources/relative-path.js';
+import PartList from './PartList.vue';
 
 /** 置き場の帳票定義の一覧。チェックした帳票を右に並べて表示する。 */
 const props = defineProps({
@@ -68,6 +69,7 @@ ${entry.path}`"
         </span>
       </label>
     </section>
+    <PartList :index="index" />
     <section v-if="index.unreadable.length > 0" class="file-list__group">
       <h3 class="file-list__folder">読めないファイル</h3>
       <p v-for="file in index.unreadable" :key="file.path" class="file-list__unreadable">

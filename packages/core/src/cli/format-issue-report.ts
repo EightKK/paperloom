@@ -10,6 +10,10 @@ export interface FileIssues {
 /** 帳票定義の誤りで、印字データを検証しなかった理由（skipped）。 */
 export const SKIPPED_BY_DEFINITION_ERROR = '帳票定義にエラーがあるため検証していません';
 
+/** 共通部品のファイルと一緒に指定した印字データを、検証しなかった理由（skipped）。 */
+export const SKIPPED_FOR_PART =
+  '共通部品だけでは検証できません。共通部品を使う帳票定義と一緒に指定してください';
+
 /** 問題のあるファイル（検証を飛ばしたものを含む）だけを残す。--quiet で使う。 */
 export function reportsWithProblems(reports: readonly FileIssues[]): FileIssues[] {
   return reports.filter((report) => report.issues.length > 0 || report.skipped !== undefined);
@@ -41,10 +45,12 @@ function formatFile(report: FileIssues): string {
   return [`${report.file}：エラー ${errors} 件、警告 ${warnings} 件`, ...lines].join('\n');
 }
 
-/** 場所。部品の id が分かれば添える（例：/body/children/3（itemName））。 */
+/** 場所。部品の id が分かれば添える（例：/body/children/3（itemName））。共通部品の中の問題には、直すファイルも添える。 */
 function placeOf(issue: Issue): string {
   const path = issue.path || '/';
-  return issue.componentId === undefined ? path : `${path}（${issue.componentId}）`;
+  const place = issue.componentId === undefined ? path : `${path}（${issue.componentId}）`;
+  const { source } = issue;
+  return source === undefined ? place : `${place}［共通部品 ${source.file} の ${source.path}］`;
 }
 
 function summaryOf(reports: readonly FileIssues[], totalFiles: number): string {

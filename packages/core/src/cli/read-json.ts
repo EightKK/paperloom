@@ -1,10 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { formDataSchema, type FormData } from '../definition/form-data.js';
-import type { FormDefinition } from '../definition/form-definition.js';
 import { errorReasonOf, isJsonObject } from '../definition/unknown-value.js';
-import { resolveDefinition, type DefinitionLoader } from '../validation/resolve-definition.js';
-import { createError, type Issue, type ValidationResult } from '../validation/issue.js';
+import {
+  resolveDefinition,
+  type DefinitionLoader,
+  type ResolvedDefinition,
+} from '../validation/resolve-definition.js';
+import { createError, type Issue } from '../validation/issue.js';
 import { parseWithSchema } from '../validation/schema-issues.js';
 
 export type JsonRead =
@@ -28,13 +31,13 @@ export async function readJson(file: string): Promise<JsonRead> {
  * 帳票定義のファイルを読み、検証した結果。isReadable が false なら、ファイルを JSON として読めず、
  * その理由が issues に1件だけ入る（検証はしていない）。
  */
-export type DefinitionFileLoad = ValidationResult<FormDefinition> & {
+export type DefinitionFileLoad = ResolvedDefinition & {
   readonly isReadable: boolean;
 };
 
 /**
- * 帳票定義のファイルを読んで検証する。派生定義なら、基の帳票定義をこのファイルからの相対パスで読み込み、
- * 重ねてから検証する（resolveDefinition）。コマンドが帳票定義を読むときは、すべてこの関数を通す。
+ * 帳票定義のファイルを読んで検証する。派生定義の基の帳票定義と、共通部品は、このファイルからの相対パスで
+ * 読み込み、組み込んでから検証する（resolveDefinition）。コマンドが帳票定義を読むときは、すべてこの関数を通す。
  *
  * @example
  * const definition = await loadDefinitionFile('forms/delivery-note-v2.json');
@@ -83,9 +86,9 @@ export async function readFormDataFile(file: string): Promise<FormDataRead> {
 }
 
 /**
- * 派生定義の基の帳票定義を、派生定義のファイルからの相対パスで読み込む関数を作る。
+ * 派生定義の基の帳票定義と、共通部品を、帳票定義のファイルからの相対パスで読み込む関数を作る。
  *
- * @param definitionFile 派生定義のファイル
+ * @param definitionFile 検証する帳票定義のファイル
  */
 function fileDefinitionLoader(definitionFile: string): DefinitionLoader {
   return async (reference) => {
