@@ -347,9 +347,11 @@
 /*
  * 値の文字は、置き場所（表の列の書体・色・行の太字）に関係なく、帳票全体の書体の黒・標準の太さで描く
  * （Java の描画と同じ）。空白と改行文字は書いたとおりに残し、折り返さない。
+ * 行の高さだけでは、書体によって文字がバーに接するので、間を空ける（Java の BarcodeDrawer と同じ値）。
  */
 .pl-barcode__text {
   flex: 0 0 auto;
+  margin-top: 0.5mm;
   font-family: var(--pl-font-family);
   font-weight: 400;
   color: #000;
