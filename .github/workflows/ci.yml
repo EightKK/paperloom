@@ -104,6 +104,8 @@ jobs:
         if: ${{ !cancelled() }}
       - run: npm run form-test-mutations
         if: github.event_name == 'workflow_dispatch'
+      - run: npm run scan-test
+        if: github.event_name == 'workflow_dispatch'
       - run: npm run print-check
         if: github.event_name == 'workflow_dispatch'
       - run: npm run compare-renderers

@@ -29,6 +29,7 @@ A library for issuing labels and business forms from line-of-business systems. F
 | Compare two versions of a definition  | `npm run compare-definitions -- <before.json> <after.json> <data.json>` (Java only, exact match; exits 1 on any difference) |
 | Check values against expectations     | `npm run form-test -- [--only <name or form id>]` (after build; browser and Java; needs Maven)                              |
 | Check that form-test finds errors     | `npm run form-test-mutations` (same requirements)                                                                           |
+| Scan barcodes in rendered output      | `npm run scan-test -- [--only <name or form id>]` (after build; Java only, PDF and SBPL/ZPL; needs Maven and `pdftoppm`)    |
 | Compare with approved output          | `npm run baseline -- compare [--only <name or form id>]` (after build; needs Maven and `pdftoppm`)                          |
 | Check a change to a form              | `npm run baseline -- check-change <samples/changes/x.json> [--definition <new.json>]` (same requirements)                   |
 | Regenerate schema and field docs      | `npm run schema`                                                                                                            |
@@ -36,7 +37,7 @@ A library for issuing labels and business forms from line-of-business systems. F
 | Regenerate the GS1 AI table for Java  | `npm run gs1-syntax` (after upgrading bwip-js)                                                                              |
 | Regenerate the font coverage table    | `npm run font-coverage` (after changing fonts; reads the TTFs in `fonts/` or `PAPERLOOM_FONTS`)                             |
 
-- Tests run against unbuilt sources (aliases in `vitest.config.ts`). `validate`, `render-check`, `print-check`, `compare-renderers`, `form-test` and `baseline` use `dist`, so build first.
+- Tests run against unbuilt sources (aliases in `vitest.config.ts`). `validate`, `render-check`, `print-check`, `compare-renderers`, `form-test`, `scan-test` and `baseline` use `dist`, so build first.
 - On Windows, `dev-start.cmd` / `dev-stop.cmd` (wrappers for `scripts\dev.ps1 start|stop|restart|status|logs`) start and stop the example app: frontend on 5173, backend on 8080, logs and PIDs in `output\dev`. They install or build only what is missing or outdated. Use `scripts\dev.ps1 status` to check whether it is already running before starting servers yourself. Keep `scripts\dev.ps1` compatible with Windows PowerShell 5.1 and saved as UTF-8 with BOM; keep `.cmd` files ASCII with CRLF line endings.
 - If Chrome / Edge is not found, set `CHROME_PATH`. Fetch fonts into `fonts/` (git-ignored) with `packages/pdfbox/scripts/download-fonts.sh fonts`.
 

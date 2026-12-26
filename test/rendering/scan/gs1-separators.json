@@ -1,0 +1,65 @@
+{
+  "formatVersion": 1,
+  "id": "gs1Separators",
+  "version": 1,
+  "title": "読取試験：先頭のゼロと GS1 の区切り",
+  "description": "長さの決まっていない項目（ロット・製造番号・数量）の後に別の項目が続く GS1 のバーコードと、ゼロで始まる値の Code 128・QR コード。作例の帳票には、区切りの文字が入るバーコードがないので、npm run scan-test が別に試験する。",
+  "paper": { "widthMm": 100, "heightMm": 70, "marginMm": 0 },
+  "pagination": { "mode": "single" },
+  "inputs": {
+    "values": {
+      "linear": { "type": "string", "label": "GS1-128 の値" },
+      "matrix": { "type": "string", "label": "GS1 DataMatrix の値" },
+      "code": { "type": "string", "label": "ゼロで始まる値" }
+    }
+  },
+  "body": {
+    "type": "box",
+    "children": [
+      {
+        "type": "barcode",
+        "id": "linear",
+        "symbology": "gs1-128",
+        "field": "linear",
+        "xMm": 5,
+        "yMm": 5,
+        "widthMm": 90,
+        "heightMm": 18,
+        "moduleMm": 0.25
+      },
+      {
+        "type": "barcode",
+        "id": "code128",
+        "symbology": "code128",
+        "field": "code",
+        "xMm": 5,
+        "yMm": 30,
+        "widthMm": 40,
+        "heightMm": 12,
+        "moduleMm": 0.25
+      },
+      {
+        "type": "barcode",
+        "id": "matrix",
+        "symbology": "gs1-datamatrix",
+        "field": "matrix",
+        "xMm": 5,
+        "yMm": 48,
+        "widthMm": 18,
+        "heightMm": 18,
+        "moduleMm": 0.5
+      },
+      {
+        "type": "barcode",
+        "id": "qr",
+        "symbology": "qrcode",
+        "field": "code",
+        "xMm": 60,
+        "yMm": 35,
+        "widthMm": 20,
+        "heightMm": 20,
+        "moduleMm": 0.5
+      }
+    ]
+  }
+}

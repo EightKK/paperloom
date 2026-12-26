@@ -119,6 +119,20 @@ function rasterizePage(pdfFile, page, dpi, options) {
 }
 
 /**
+ * PDF の1ページを、灰色の画像にする。
+ *
+ * @param {string} pdfFile PDF のファイル
+ * @param {number} page 何ページ目か（1 から）
+ * @param {number} dpi 解像度
+ * @returns {ReturnType<typeof parsePgm>} 画像
+ * @throws {Error} 画像にできないとき
+ * @example renderGrayPage('label.pdf', 1, 600)
+ */
+export function renderGrayPage(pdfFile, page, dpi) {
+  return parsePgm(rasterizePage(pdfFile, page, dpi, ['-gray']));
+}
+
+/**
  * PDF の1ページを、色の付いた画像にする。
  *
  * @param {string} pdfFile PDF のファイル

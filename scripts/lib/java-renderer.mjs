@@ -75,6 +75,28 @@ export async function buildJavaLibrary() {
 }
 
 /**
+ * 帳票を描く java コマンドの引数。
+ *
+ * @param {string} classpath java コマンドのクラスパス（buildJavaLibrary の結果）
+ * @param {JavaRendering} rendering 描くもの
+ * @returns {string[]} 引数
+ * @example spawnSync('java', renderCommandArguments(classpath, rendering))
+ */
+export function renderCommandArguments(
+  classpath,
+  { definition, data, file, fonts, assets, trace },
+) {
+  return [
+    '-Dfile.encoding=UTF-8',
+    // 標準エラーは端末の文字コードで書かれるので、読む側の UTF-8 にそろえる（合わないと誤りの説明が読めない）。
+    '-Dstderr.encoding=UTF-8',
+    ...['-cp', classpath, 'dev.paperloom.pdf.RenderCommand'],
+    ...[definition, data, file, '--fonts', fonts, '--assets', assets],
+    ...(trace === undefined ? [] : ['--trace', trace, '--trace-values']),
+  ];
+}
+
+/**
  * 帳票定義と印字データを Java で PDF にする。
  *
  * @param {string} classpath java コマンドのクラスパス（buildJavaLibrary の結果）
@@ -83,31 +105,13 @@ export async function buildJavaLibrary() {
  * @throws {Error} java がない・帳票定義や印字データの誤りで描けないとき
  * @example renderInJava(classpath, { definition, data, file, fonts, assets }) // 3
  */
-export function renderInJava(classpath, { definition, data, file, fonts, assets, trace }) {
-  const result = spawnSync(
-    'java',
-    [
-      '-Dfile.encoding=UTF-8',
-      // 標準エラーは端末の文字コードで書かれるので、下で読む UTF-8 にそろえる（合わないと誤りの説明が読めない）。
-      '-Dstderr.encoding=UTF-8',
-      '-cp',
-      classpath,
-      'dev.paperloom.pdf.RenderCommand',
-      definition,
-      data,
-      file,
-      '--fonts',
-      fonts,
-      '--assets',
-      assets,
-      ...(trace === undefined ? [] : ['--trace', trace, '--trace-values']),
-    ],
-    { encoding: 'utf8' },
-  );
+export function renderInJava(classpath, rendering) {
+  const args = renderCommandArguments(classpath, rendering);
+  const result = spawnSync('java', args, { encoding: 'utf8' });
   const failure = commandFailureOf(result);
   if (failure?.isMissing) {
     throw new Error('java を起動できません。Java をインストールし、PATH を確かめてください');
   }
   if (failure !== undefined) throw new Error(`Java で描けません：${failure.reason}`);
-  return pdfPageCount(file);
+  return pdfPageCount(rendering.file);
 }

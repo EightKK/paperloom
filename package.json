@@ -23,6 +23,7 @@
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "scan-test": "node scripts/check/scan-test.mjs",
     "schema": "npm run build -w @paperloom/core && npm run build -w @paperloom/testing && node scripts/generate/schema.mjs",
     "gs1-syntax": "node scripts/generate/gs1-syntax.mjs",
     "font-coverage": "node scripts/generate/font-coverage.mjs",
@@ -56,6 +57,7 @@
     "vite": "^8.4.1",
     "vitest": "^5.1.2",
     "vue": "^3.5.47",
-    "vue-tsc": "^3.3.14"
+    "vue-tsc": "^3.3.14",
+    "zxing-wasm": "^3.1.9"
   }
 }

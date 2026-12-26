@@ -2,17 +2,18 @@
 
 作例（[`examples/business-app`](../examples/business-app/README.md)）で作ったすべての帳票を、取り出して使いやすいようにまとめたものです。帳票定義・試し刷りの印字データ・使う画像と、1ページ目の見本の画像があります。データはすべて架空です。「再現」は、公開されている標準帳票や記載要件を参考に作り直したものです。
 
-| フォルダ                       | 中身                                                                                                  |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| [`catalog.json`](catalog.json) | 帳票の一覧（版と試し刷りのデータの組）。作例の画面とサーバもこれを読む                                |
-| [`definitions`](definitions)   | 帳票定義                                                                                              |
-| [`data`](data)                 | 試し刷りの印字データ。`data/labels` は得意先別ラベルのデータ                                          |
-| [`tests`](tests)               | 帳票に出る値の期待値（業務の担当者が確かめたもの）。`npm run form-test` が使う                        |
-| [`changes`](changes)           | 帳票の新しい版で変更してよい部品と属性（変更許可ファイル）。`npm run baseline -- check-change` が使う |
-| `baselines`                    | 承認済みの描画結果（記録とページ画像）。`npm run baseline -- approve` で作る。手で編集しない          |
-| [`labels`](labels)             | 得意先別ラベルの帳票定義（作例の「得意先ラベル」の画面で使うもの）                                    |
-| [`images`](images)             | 帳票定義と印字データが使う画像（ロゴ・印影・図・下地の様式など）                                      |
-| [`previews`](previews)         | 1ページ目の見本の画像（`npm run render-check` で描いたもの）                                          |
+| フォルダ                             | 中身                                                                                                  |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| [`catalog.json`](catalog.json)       | 帳票の一覧（版と試し刷りのデータの組）。作例の画面とサーバもこれを読む                                |
+| [`definitions`](definitions)         | 帳票定義                                                                                              |
+| [`data`](data)                       | 試し刷りの印字データ。`data/labels` は得意先別ラベルのデータ                                          |
+| [`tests`](tests)                     | 帳票に出る値の期待値（業務の担当者が確かめたもの）。`npm run form-test` が使う                        |
+| [`changes`](changes)                 | 帳票の新しい版で変更してよい部品と属性（変更許可ファイル）。`npm run baseline -- check-change` が使う |
+| `baselines`                          | 承認済みの描画結果（記録とページ画像）。`npm run baseline -- approve` で作る。手で編集しない          |
+| [`scan-tests.json`](scan-tests.json) | バーコードの読取試験（`npm run scan-test`）で、SBPL・ZPL のデータも試験するラベルの id                |
+| [`labels`](labels)                   | 得意先別ラベルの帳票定義（作例の「得意先ラベル」の画面で使うもの）                                    |
+| [`images`](images)                   | 帳票定義と印字データが使う画像（ロゴ・印影・図・下地の様式など）                                      |
+| [`previews`](previews)               | 1ページ目の見本の画像（`npm run render-check` で描いたもの）                                          |
 
 ## 事務・取引の帳票
 
