@@ -4,7 +4,7 @@
   "type": "module",
   "description": "帳票定義を、業務アプリを起動せずにブラウザで描画して確かめるツール",
   "scripts": {
-    "dev": "node ../../scripts/form-preview.mjs",
+    "dev": "node ../../scripts/check/form-preview.mjs",
     "typecheck": "vue-tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

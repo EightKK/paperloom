@@ -18,7 +18,7 @@ import {
   listJsonFiles,
   resolvePreviewFile,
   serveFile,
-} from '../server/preview-files.js';
+} from '../src/lib/preview-files.mjs';
 
 /**
  * プレビューの開発サーバが、開いたフォルダの中のファイルだけを返すことを確かめる（README の「注意」）。
@@ -139,7 +139,7 @@ describe('serveFile', () => {
 
   beforeAll(async () => {
     server = createServer((request, response) =>
-      serveFile(root, request, response, () => response.writeHead(404).end()),
+      serveFile(root, request.url ?? '/', response, () => response.writeHead(404).end()),
     );
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
     url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;

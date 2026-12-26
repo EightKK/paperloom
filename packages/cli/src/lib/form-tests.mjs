@@ -1,4 +1,4 @@
-// 期待値ファイル（samples/tests）を読み、帳票の一覧（samples/catalog.json）の帳票定義と印字データに結び付ける。
+// 期待値ファイルを読み、帳票の一覧（catalog.json）の帳票定義と印字データに結び付ける。
 import { readdir, readFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { resolveDefinition } from '@paperloom/core';
@@ -19,14 +19,15 @@ import { parseFormTest } from '@paperloom/testing';
  * フォルダの中の期待値ファイルをすべて読む。
  *
  * @param {string} directory 期待値ファイルのフォルダ
- * @param {string} formsDirectory catalog.json のあるフォルダ
+ * @param {string} catalogFile 帳票の一覧（catalog.json）
  * @param {readonly string[]} only 動かす期待値ファイルの名前（拡張子を除く）か帳票の id。空ならすべて
  * @returns {Promise<FormTestCase[]>} 名前の順
  * @throws {Error} 形の誤り、一覧にない帳票・版・データ、only に合うものがないとき
- * @example await loadFormTests('samples/tests', 'samples', ['itemLabel'])
+ * @example await loadFormTests('samples/tests', 'samples/catalog.json', ['itemLabel'])
  */
-export async function loadFormTests(directory, formsDirectory, only) {
-  const catalog = await readJson(join(formsDirectory, 'catalog.json'));
+export async function loadFormTests(directory, catalogFile, only) {
+  const catalog = await readJson(catalogFile);
+  const formsDirectory = dirname(catalogFile);
   const files = (await readdir(directory)).filter((file) => file.endsWith('.json')).sort();
   const cases = await Promise.all(
     files.map(async (file) =>

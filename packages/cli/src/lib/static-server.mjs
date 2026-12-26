@@ -1,12 +1,8 @@
-// 確認用のスクリプトが使う、小さな静的ファイルサーバー。127.0.0.1 だけで待ち受ける。
+// CLI と確認用のスクリプトが使う、小さな静的ファイルサーバー。127.0.0.1 だけで待ち受ける。
 //
-// 帳票プレビュー（tools/form-preview/server/preview-files.ts）と、作例の開発サーバ
-// （examples/business-app/frontend/forms-middleware.ts）にも、ファイルの種類の表と、ファイルを返す処理がある。
-// まとめないのは、依存の向き（開発標準 2章）のため。表で上の段にある examples と tools は scripts に依存できず、
-// scripts が依存してよいのはビルドした core と作例の画面で、ほかの2つの TypeScript のソースは含まない（node で直接
-// 動かすので、ビルドしていない TypeScript も読み込めない）。3つが依存できる共通の置き場もない（core は Node.js を使わない）。
-// 返すものも違う（ここはビルドした画面全体で、ないファイルは 404。ほかの2つは帳票の置き場だけで、ないものは次の処理へ）。
-// どれかを直すときは、ほかの2つにも同じ問題がないか確かめる。
+// プレビューのサーバ（preview-files.mjs）と、作例の開発サーバ（examples/business-app/frontend/forms-middleware.ts）にも、
+// ファイルの種類の表と、ファイルを返す処理がある。返すものが違うので分けている（ここは画面全体で、ないファイルは 404。
+// ほかの2つは帳票の置き場だけで、ないものは次の処理へ）。どれかを直すときは、ほかの2つにも同じ問題がないか確かめる。
 import { once } from 'node:events';
 import { open, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -37,13 +33,7 @@ const CONTENT_TYPES = {
  * @example await startStaticServer('C:/app/dist', { '/__check/assets/': 'C:/forms' })
  */
 export async function startStaticServer(root, mounts = {}) {
-  const server = createServer((request, response) => {
-    // 応答の途中の失敗で、確認のコマンドごと止まらないようにする（失敗はブラウザ側で読み込みの失敗として出る）。
-    respond(root, mounts, request, response).catch(() => {
-      if (response.headersSent) response.destroy();
-      else response.writeHead(500).end();
-    });
-  });
+  const server = createServer((request, response) => serveStatic(root, mounts, request, response));
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const address = server.address();
@@ -53,6 +43,23 @@ export async function startStaticServer(root, mounts = {}) {
     throw new Error(`静的サーバーのポートを読めません：${address}`);
   }
   return { server, url: `http://127.0.0.1:${address.port}/` };
+}
+
+/**
+ * 1つの要求に、root か mounts のファイルを返す。
+ *
+ * @param {string} root 配信するフォルダ
+ * @param {Readonly<Record<string, string>>} mounts URL の先頭部分ごとに割り当てるフォルダ
+ * @param {import('node:http').IncomingMessage} request 要求
+ * @param {import('node:http').ServerResponse} response 応答
+ * @example createServer((request, response) => serveStatic('dist/web', {}, request, response))
+ */
+export function serveStatic(root, mounts, request, response) {
+  // 応答の途中の失敗で、コマンドごと止まらないようにする（失敗はブラウザ側で読み込みの失敗として出る）。
+  respond(root, mounts, request, response).catch(() => {
+    if (response.headersSent) response.destroy();
+    else response.writeHead(500).end();
+  });
 }
 
 /**

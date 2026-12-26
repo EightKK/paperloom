@@ -6,7 +6,7 @@ import { pipeline } from 'node:stream';
 /**
  * 作例の開発サーバ（vite.config.ts）が、帳票の置き場（samples）を /forms/ で返す処理。
  *
- * 帳票プレビュー（tools/form-preview/server/preview-files.ts）と確認用のスクリプト（scripts/lib/static-server.mjs）にも、
+ * 帳票プレビュー（packages/cli/src/lib/preview-files.mjs）と確認用のスクリプト（packages/cli/src/lib/static-server.mjs）にも、
  * ファイルの種類の表とファイルを返す処理がある。まとめないのは、依存の向き（開発標準 2章）のため。表で examples より
  * 下の段にある tools と scripts には依存できず、3つが依存できる共通の置き場もない（core は Node.js を使わない）。
  * どれかを直すときは、ほかの2つにも同じ問題がないか確かめる。
@@ -42,7 +42,7 @@ export function createFormsMiddleware(formsDirectory: string): Middleware {
     const path = decodedPathOf(request.url ?? '/');
     if (path === undefined) {
       // 「100%-x.json」のような、% の後ろが文字の番号でない URL は読めない。要求の誤りとして返す
-      // （scripts/lib/static-server.mjs と同じ）。例外のままだと、開発サーバの 500 とエラーの記録になる。
+      // （packages/cli/src/lib/static-server.mjs と同じ）。例外のままだと、開発サーバの 500 とエラーの記録になる。
       response.writeHead(400).end();
       return;
     }
@@ -55,7 +55,7 @@ export function createFormsMiddleware(formsDirectory: string): Middleware {
     response.setHeader('content-type', contentTypeOf(file));
     response.setHeader('cache-control', 'no-cache');
     // 保存中のファイル（Windows の EBUSY・EPERM）は開くときに失敗する。誤りを受けずに pipe すると開発サーバの
-    // プロセスごと落ちるので、開けてから返し始め、開けなければ 500 にする（scripts/lib/static-server.mjs と同じ）。
+    // プロセスごと落ちるので、開けてから返し始め、開けなければ 500 にする（packages/cli/src/lib/static-server.mjs と同じ）。
     // 読み始めた後の失敗では、pipeline が両方を閉じる。
     const stream = createReadStream(file);
     const failToOpen = (): void => {

@@ -7,13 +7,14 @@
 - サーバで作った PDF は、印刷ダイアログを出さずに、ネットワークのプリンタ・複合機へ直接送れます（IPP・LPR・Raw）。部数・両面・用紙・給紙口を指定できます。PDF を印刷できないラベルプリンタには、SATO の SBPL か Zebra の ZPL のデータにして送れます。
 - 帳票定義と印字データの誤りは、場所（JSON Pointer）付きの検証結果で返します。描画したときの文字のはみ出しなども診断できます。
 
-| パッケージ                                 | 言語       | 役割                                                                                           |
-| ------------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------- |
-| `@paperloom/core`（`packages/core`）       | TypeScript | 帳票定義の形と検証、値の書式、ページ分割、バーコード。画面に依存しない                         |
-| `@paperloom/vue`（`packages/vue`）         | TypeScript | Vue の画面部品として描画し、ブラウザで印刷する                                                 |
-| `@paperloom/testing`（`packages/testing`） | TypeScript | 帳票に正しい値が出ることを、期待値と描画の記録で確かめる（[説明](packages/testing/README.md)） |
-| `paperloom-pdfbox`（`packages/pdfbox`）    | Java       | 同じ帳票定義を PDF にする（[説明](packages/pdfbox/README.md)）。形式の検証も行う               |
-| `paperloom-print`（`packages/print`）      | Java       | PDF などを、ネットワークのプリンタ・複合機へ直接送る（[説明](packages/print/README.md)）       |
+| パッケージ                                 | 言語             | 役割                                                                                                   |
+| ------------------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------ |
+| `@paperloom/core`（`packages/core`）       | TypeScript       | 帳票定義の形と検証、値の書式、ページ分割、バーコード。画面に依存しない                                 |
+| `@paperloom/vue`（`packages/vue`）         | TypeScript       | Vue の画面部品として描画し、ブラウザで印刷する                                                         |
+| `@paperloom/testing`（`packages/testing`） | TypeScript       | 帳票に正しい値が出ることを、期待値と描画の記録で確かめる（[説明](packages/testing/README.md)）         |
+| `@paperloom/cli`（`packages/cli`）         | TypeScript・Java | 業務アプリのリポジトリで、帳票の検証・描画・検査・比較を行うコマンド（[説明](packages/cli/README.md)） |
+| `paperloom-pdfbox`（`packages/pdfbox`）    | Java             | 同じ帳票定義を PDF にする（[説明](packages/pdfbox/README.md)）。形式の検証も行う                       |
+| `paperloom-print`（`packages/print`）      | Java             | PDF などを、ネットワークのプリンタ・複合機へ直接送る（[説明](packages/print/README.md)）               |
 
 ## できること
 

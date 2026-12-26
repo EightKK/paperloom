@@ -36,7 +36,11 @@ import { findUnexpectedDifferences } from './masked-compare.mjs';
 export async function compareWithBaseline(approved, current, plan) {
   const compared = compareChanges(approved, current, plan);
   const images = await compareImages(approved, current, compared);
-  const problems = [...conditionProblemsFor(approved, current, plan), ...compared.problems];
+  const problems = [
+    ...rendererProblems(approved, current),
+    ...conditionProblemsFor(approved, current, plan),
+    ...compared.problems,
+  ];
   const isExpected = compared.findings.every(({ isAllowed }) => isAllowed) && images.length === 0;
   return {
     problems,
@@ -45,6 +49,22 @@ export async function compareWithBaseline(approved, current, plan) {
     notes: [...environmentNotes(approved, current), ...compared.unusedAllowances.map(unusedNote)],
     ok: problems.length === 0 && isExpected,
   };
+}
+
+/**
+ * 描画の種類が違うと、記録が片方にしかないまま合格になるか、別の描画の画像を比べてしまう。
+ *
+ * @param {Baseline} approved
+ * @param {Baseline} current
+ * @returns {string[]}
+ */
+function rendererProblems(approved, current) {
+  const [before, after] = [approved, current].map(({ info }) =>
+    [...info.renderers.traces].sort().join('・'),
+  );
+  return before === after
+    ? []
+    : [`使う描画（renderers）が、承認したときと違います：${before} → ${after}`];
 }
 
 /**

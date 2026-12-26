@@ -7,7 +7,7 @@ import { join } from 'node:path';
  * @property {string} form 帳票の id
  * @property {number} version 帳票定義の版
  * @property {string} dataset 試し刷りのデータの id
- * @property {string} query サンプルアプリの URL の問い合わせ（form・version・dataset）
+ * @property {string} query 描く画面の URL の問い合わせ（作例アプリでは form・version・dataset）
  * @property {string} definition 帳票定義のファイル
  * @property {string} data 印字データのファイル
  */
@@ -57,4 +57,21 @@ export function listCompareCases(catalog, formsDirectory, only) {
     );
   }
   return cases;
+}
+
+/**
+ * 組を、組の名前か帳票の id で選ぶ。
+ *
+ * @param {readonly CompareCase[]} cases すべての組
+ * @param {readonly string[]} only 組の名前か帳票の id（空ならすべて）
+ * @returns {CompareCase[]} 選んだ組
+ * @throws {Error} 合う組のない指定があるとき。書き間違えた指定で、確かめたつもりの組を飛ばさないため
+ * @example selectCases(cases, ['itemLabel'])
+ */
+export function selectCases(cases, only) {
+  const unknown = only.filter((id) => !cases.some(({ name, form }) => name === id || form === id));
+  if (unknown.length > 0) throw new Error(`--only に合う組がありません：${unknown.join('、')}`);
+  return cases.filter(
+    ({ name, form }) => only.length === 0 || only.includes(name) || only.includes(form),
+  );
 }

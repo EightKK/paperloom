@@ -79,7 +79,11 @@ function parseArguments(argv) {
  * @returns {Promise<FormTestCase[]>}
  */
 async function listCases(options) {
-  const cases = await loadFormTests(join(FORMS_DIRECTORY, 'tests'), FORMS_DIRECTORY, options.only);
+  const cases = await loadFormTests(
+    join(FORMS_DIRECTORY, 'tests'),
+    join(FORMS_DIRECTORY, 'catalog.json'),
+    options.only,
+  );
   if (options.definition === undefined && options.data === undefined) return cases;
   if (cases.length !== 1) {
     throw new UsageError(

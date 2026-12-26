@@ -4,6 +4,10 @@ import { defineConfig, type ViteUserConfig } from 'vitest/config';
 
 // テストでは、ビルド前のソースを直接使う。ビルドを待たずにテストを回せるようにするため。
 const alias = {
+  // 前方一致で置き換わるので、長い名前を先に書く。
+  '@paperloom/core/cli': fileURLToPath(
+    new URL('./packages/core/src/cli/index.ts', import.meta.url),
+  ),
   '@paperloom/core': fileURLToPath(new URL('./packages/core/src/index.ts', import.meta.url)),
   '@paperloom/vue': fileURLToPath(new URL('./packages/vue/src/index.ts', import.meta.url)),
   '@paperloom/testing': fileURLToPath(new URL('./packages/testing/src/index.ts', import.meta.url)),

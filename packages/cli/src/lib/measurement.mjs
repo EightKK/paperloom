@@ -8,6 +8,8 @@ import { join } from 'node:path';
 
 const BYTES_PER_MIB = 1024 * 1024;
 const KIB_PER_MIB = 1024;
+/** 描くのに使わなかったものの版。 */
+const NOT_USED = '使用しない';
 
 /**
  * @typedef {object} Environment 確認のコマンドを動かした環境
@@ -63,8 +65,8 @@ async function fontHashes(directory) {
 }
 
 /**
- * @param {string} chrome Chrome の版（起動した Browser の version()）
- * @param {string} fonts 書体（TTF）のフォルダ
+ * @param {string | undefined} chrome Chrome の版（起動した Browser の version()）。ブラウザで描かないなら undefined
+ * @param {string | undefined} fonts Java が使う書体（TTF）のフォルダ。Java で描かないなら undefined
  * @returns {Promise<Environment>} 今の環境
  * @example await readEnvironment(browser.version(), 'fonts')
  */
@@ -74,10 +76,10 @@ export async function readEnvironment(chrome, fonts) {
     cpus: availableParallelism(),
     memoryMiB: Math.round(totalmem() / BYTES_PER_MIB),
     node: process.version,
-    chrome,
-    java: commandVersion('java', '-version'),
+    chrome: chrome ?? NOT_USED,
+    java: fonts === undefined ? NOT_USED : commandVersion('java', '-version'),
     poppler: commandVersion('pdftoppm', '-v'),
-    fonts: await fontHashes(fonts),
+    fonts: fonts === undefined ? {} : await fontHashes(fonts),
   };
 }
 

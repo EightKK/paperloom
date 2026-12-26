@@ -1,0 +1,312 @@
+// 配布する CLI（output/cli の tgz）を空のプロジェクトにインストールし、Paperloom 本体のソースなしで動くことを確かめる。
+// テスト（vitest）はソースを直接使うので、まとめ忘れたファイルや、本体のフォルダにあるファイルへの依存に気づけない。
+//
+// 使い方：npm run pack:cli && npm run cli-package-test -- [--fonts <フォルダ>]
+//   --fonts <フォルダ>  Java が使う書体（TTF）。既定は環境変数 PAPERLOOM_FONTS、なければ fonts
+// 前もって必要なもの：Java 21、Chrome、poppler。playwright-core を npm から取得する
+// 終了コード：期待どおりでないものがあれば 1。引数の誤りは 2
+import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { delimiter, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseCommandArguments, runCommand } from '../../packages/cli/src/lib/arguments.mjs';
+import { fontDirectoryOf } from '../lib/java-library.mjs';
+import { FORMS_DIRECTORY } from '../lib/sample-app.mjs';
+
+const USAGE = '使い方：npm run cli-package-test -- [--fonts <フォルダ>]';
+const PACKAGES = fileURLToPath(new URL('../../output/cli/', import.meta.url));
+/** ラベルと、内容が流れる帳票（期待値ファイルのあるもの）。 */
+const FORM_IDS = ['itemLabel', 'salesLedger'];
+const DATA = 'forms/data/item-label-batch.json';
+
+/** @typedef {{ status: number | null, json: any, stderr: string }} CommandResult */
+
+/** 空のプロジェクトと、その中での CLI の動かし方。 */
+class Project {
+  /** @type {string[]} 期待どおりでなかったもの */
+  failures = [];
+
+  /**
+   * @param {string} directory プロジェクトのフォルダ
+   * @param {string} fonts 書体のフォルダ
+   */
+  constructor(directory, fonts) {
+    this.directory = directory;
+    this.fonts = fonts;
+    this.cli = join(directory, 'node_modules/@paperloom/cli');
+  }
+
+  /** @param {string} path プロジェクトからの相対パス */
+  pathOf(path) {
+    return join(this.directory, path);
+  }
+
+  /**
+   * @param {string} path 書き出すファイル
+   * @param {unknown} value JSON にする値
+   */
+  async write(path, value) {
+    await writeFile(this.pathOf(path), `${JSON.stringify(value, null, 2)}\n`);
+  }
+
+  /** @returns {Record<string, string | undefined>} 打った場所を CLI が取り違えないよう、npm run の印を除いた環境変数 */
+  get environment() {
+    return { ...process.env, INIT_CWD: undefined, PAPERLOOM_FONTS: undefined };
+  }
+
+  /**
+   * @param {readonly string[]} args CLI の引数
+   * @param {Record<string, string>} [env] 足す環境変数
+   * @returns {CommandResult}
+   */
+  run(args, env = {}) {
+    const result = spawnSync(process.execPath, [this.command, ...args, '--json'], {
+      cwd: this.directory,
+      env: { ...this.environment, ...env },
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    return { status: result.status, json: jsonOf(result.stdout), stderr: result.stderr };
+  }
+
+  /** @returns {string} */
+  get command() {
+    return join(this.cli, 'dist/paperloom.mjs');
+  }
+
+  /**
+   * CLI を動かし、終了コードと結果を確かめる。
+   *
+   * @param {string} title 確かめること
+   * @param {number} status 期待する終了コード
+   * @param {readonly string[]} args CLI の引数
+   * @param {{ env?: Record<string, string>, verify?: (json: any) => boolean }} [options] 足す環境変数と、結果の JSON の確かめ方
+   */
+  expect(title, status, args, { env, verify = () => true } = {}) {
+    const result = this.run(args, env);
+    const isOk =
+      result.status === status && result.json?.exitCode === status && verify(result.json);
+    this.report(title, isOk, `終了コード ${result.status}（期待 ${status}）\n${result.stderr}`);
+  }
+
+  /**
+   * @param {string} title 確かめること
+   * @param {boolean} isOk 期待どおりか
+   * @param {string} detail 期待どおりでないときの説明
+   */
+  report(title, isOk, detail) {
+    console.log(`${isOk ? 'OK' : 'NG'}   ${title}`);
+    if (isOk) return;
+    this.failures.push(title);
+    console.log(detail.replace(/^/gm, '       '));
+  }
+}
+
+/** @param {string} text */
+function jsonOf(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+/** @returns {Promise<string>} 配布物の tgz */
+async function packageFile() {
+  const names = await readdir(PACKAGES).catch(() => []);
+  const name = names.find((item) => item.endsWith('.tgz'));
+  if (name === undefined)
+    throw new Error('配布物がありません。先に npm run pack:cli を実行してください');
+  return join(PACKAGES, name);
+}
+
+/**
+ * 作例の一部を帳票に使う、空のプロジェクトを作って CLI をインストールする。
+ *
+ * @param {string} directory プロジェクトのフォルダ
+ * @param {string} fonts 書体のフォルダ
+ * @returns {Promise<Project>}
+ */
+async function createProject(directory, fonts) {
+  const project = new Project(directory, fonts);
+  await project.write('package.json', { name: 'cli-package-test', private: true });
+  // npm audit は、インストールしたパッケージの名前を npm のサーバに送る。確認のたびに送る必要はないので止める。
+  const install = ['install', '--no-audit', '--no-fund', `"${await packageFile()}"`].join(' ');
+  const installed = spawnSync(`npm ${install}`, { cwd: directory, shell: true, encoding: 'utf8' });
+  if (installed.status !== 0) throw new Error(`npm install が失敗しました：${installed.stderr}`);
+  await mkdir(project.pathOf('forms'));
+  for (const name of ['definitions', 'data', 'images', 'tests']) {
+    await cp(join(FORMS_DIRECTORY, name), project.pathOf(`forms/${name}`), { recursive: true });
+  }
+  const catalog = JSON.parse(await readFile(join(FORMS_DIRECTORY, 'catalog.json'), 'utf8'));
+  const forms = catalog.forms.filter((/** @type {{ id: string }} */ { id }) =>
+    FORM_IDS.includes(id),
+  );
+  await project.write('forms/catalog.json', { ...catalog, forms });
+  await project.write('paperloom.config.json', configOf(fonts));
+  await project.write('browser.config.json', {
+    ...{ catalog: 'forms/catalog.json', output: 'output/browser', renderers: ['browser'] },
+  });
+  return project;
+}
+
+/** @param {string} fonts 書体のフォルダ */
+function configOf(fonts) {
+  const directories = {
+    tests: 'forms/tests',
+    baselines: 'forms/approved',
+    output: 'output/verify',
+  };
+  return { catalog: 'forms/catalog.json', ...directories, fonts };
+}
+
+/**
+ * @param {string} step 検査の種類
+ * @param {string} status 期待する結果
+ */
+const stepIs = (step, status) => (/** @type {any} */ json) =>
+  json.steps.find((/** @type {any} */ item) => item.step === step)?.status === status;
+
+/** @param {Project} project 検査がそろっているときの、描画・承認・比較 */
+async function checkCommands(project) {
+  project.expect('doctor が、必要なものがそろっていると判定する', 0, ['doctor']);
+  project.expect('validate が合格する', 0, ['validate', '--lint']);
+  project.expect('承認していない描画結果は、verify で不合格にする', 1, ['verify'], {
+    verify: (json) =>
+      stepIs('render', 'passed')(json) &&
+      stepIs('test', 'passed')(json) &&
+      stepIs('diff', 'failed')(json),
+  });
+  project.expect('approve で承認する', 0, ['approve', '--all']);
+  project.expect('承認した後の verify が合格する', 0, ['verify'], {
+    verify: (json) => json.steps.every((/** @type {any} */ { counts }) => counts.total > 0),
+  });
+  const folders = ['--baseline', 'forms/approved', '--candidate', 'output/verify'];
+  project.expect('diff が、同じ描画結果を合格にする', 0, ['diff', ...folders]);
+  const direct = ['forms/definitions/item-label-v2.json', DATA, '--fonts', project.fonts];
+  project.expect('render で、帳票定義と印字データを直接描く', 0, ['render', ...direct]);
+  project.expect('ブラウザだけの設定で描く', 0, [
+    ...['render', '--config', 'browser.config.json', '--only', 'itemLabel'],
+  ]);
+}
+
+/** @param {Project} project 誤りのあるときの終了コード */
+async function checkFailures(project) {
+  const original = await readFile(project.pathOf(DATA), 'utf8');
+  const records = JSON.parse(original);
+  records[0].values.tagNumber = 'TAG-000000-000';
+  await project.write(DATA, records);
+  project.expect(
+    '印字データが変わると、期待値の検査と比較が不合格になる',
+    1,
+    [...['verify', '--only', 'itemLabel-v2-batch']],
+    { verify: (json) => stepIs('test', 'failed')(json) && stepIs('diff', 'failed')(json) },
+  );
+  await writeFile(project.pathOf(DATA), '[{}]');
+  project.expect(
+    '印字データの誤りで描けない組を、合格に数えない',
+    1,
+    [...['verify', '--only', 'itemLabel-v2-batch']],
+    { verify: (json) => stepIs('render', 'notRun')(json) && stepIs('diff', 'notRun')(json) },
+  );
+  await writeFile(project.pathOf(DATA), original);
+
+  await project.write('empty.json', { catalog: 'forms/none.json' });
+  project.expect('帳票の一覧がなければ 2', 2, ['verify', '--config', 'empty.json']);
+  project.expect('対象が0件なら 2', 2, ['verify', '--only', 'nothing']);
+  project.expect('知らないオプションは 2', 2, ['render', '--unknown']);
+}
+
+/** @param {Project} project 必要なものが足りないときの終了コード */
+async function checkMissingDependencies(project) {
+  const notRun = (/** @type {any} */ json) =>
+    stepIs('validate', 'passed')(json) && stepIs('render', 'notRun')(json);
+  project.expect('Chrome がなければ、描かずに 3', 3, ['verify'], {
+    env: { CHROME_PATH: project.pathOf('no-chrome') },
+    verify: notRun,
+  });
+  await mkdir(project.pathOf('no-fonts'));
+  const fonts = ['--fonts', 'no-fonts'];
+  project.expect('書体がなければ、描かずに 3', 3, ['verify', ...fonts], { verify: notRun });
+  project.expect('doctor が、足りない書体を知らせる', 3, ['doctor', ...fonts], {
+    verify: (json) =>
+      json.checks.some(
+        (/** @type {any} */ { ok, remedy }) => !ok && remedy.includes('download-fonts.sh'),
+      ),
+  });
+  if (process.platform !== 'win32') {
+    const bin = await pathWithoutJava(project.pathOf('bin'));
+    project.expect('Java がなければ 3', 3, ['doctor'], {
+      env: { PATH: bin },
+      verify: (json) =>
+        json.checks.some((/** @type {any} */ { name, ok }) => name === 'Java' && !ok),
+    });
+  }
+  const java = join(project.cli, 'dist/java');
+  const [jar = ''] = (await readdir(java)).filter((name) => name.startsWith('paperloom-pdfbox'));
+  await writeFile(join(java, jar), 'broken');
+  project.expect('JAR が壊れていれば 3', 3, ['verify'], { verify: notRun });
+}
+
+/**
+ * Java だけを見つからなくする。ほかの必要なコマンドは、リンクを置いて使えるようにする。
+ *
+ * @param {string} directory リンクを置くフォルダ
+ * @returns {Promise<string>} PATH の値
+ */
+async function pathWithoutJava(directory) {
+  await mkdir(directory);
+  for (const command of ['pdftoppm', 'pdfinfo']) {
+    const found = spawnSync('which', [command], { encoding: 'utf8' }).stdout.trim();
+    await symlink(found, join(directory, command));
+  }
+  return [directory, dirname(process.execPath)].join(delimiter);
+}
+
+/** @param {Project} project preview が、画面と帳票を返し、保存を知らせるか */
+async function checkPreview(project) {
+  const child = spawn(process.execPath, [project.command, 'preview', 'forms', '--port', '5187'], {
+    cwd: project.directory,
+    env: project.environment,
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  try {
+    await once(child.stdout, 'data', { signal: AbortSignal.timeout(20_000) });
+    const base = 'http://127.0.0.1:5187';
+    const page = await (await fetch(base)).text();
+    const list = /** @type {any} */ (await (await fetch(`${base}/__preview/files`)).json());
+    const script = /src="([^"]+\.js)"/.exec(page)?.[1] ?? '/none';
+    const isOk = list.files.includes('catalog.json') && (await fetch(`${base}${script}`)).ok;
+    project.report('preview が、画面と帳票の一覧を返す', isOk, page);
+    const events = await fetch(`${base}/__preview/events`, { signal: AbortSignal.timeout(20_000) });
+    const reader = events.body?.getReader();
+    await reader?.read();
+    await project.write('forms/data/new.json', {});
+    const { value } = (await reader?.read()) ?? {};
+    const text = new TextDecoder().decode(value);
+    project.report('preview が、保存したファイルを知らせる', text.includes('new.json'), text);
+    await reader?.cancel();
+  } finally {
+    child.kill();
+  }
+}
+
+await runCommand(USAGE, async () => {
+  const options = /** @type {const} */ ({ fonts: { type: 'string' } });
+  const { values } = parseCommandArguments(process.argv.slice(2), options, 0);
+  const directory = await mkdtemp(join(tmpdir(), 'paperloom-cli-'));
+  try {
+    const project = await createProject(directory, fontDirectoryOf(values.fonts));
+    await checkCommands(project);
+    await checkFailures(project);
+    await checkPreview(project);
+    // JAR を壊すので最後に行う。
+    await checkMissingDependencies(project);
+    console.log(`\n期待どおりでないもの：${project.failures.length} 件`);
+    return project.failures.length === 0 ? 0 : 1;
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

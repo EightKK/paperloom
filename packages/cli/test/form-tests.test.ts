@@ -7,6 +7,7 @@ import { loadFormTests } from '../src/lib/form-tests.mjs';
 
 /** form-test が期待値ファイルを読むところ。書き間違いで、確かめないまま成功にしないことを確かめる。 */
 const SAMPLES = fileURLToPath(new URL('../../../samples/', import.meta.url));
+const CATALOG = join(SAMPLES, 'catalog.json');
 const TESTS = join(SAMPLES, 'tests');
 let directory = '';
 
@@ -16,7 +17,7 @@ beforeAll(async () => {
 afterAll(() => rm(directory, { recursive: true, force: true }));
 
 const namesOf = async (only: string[]) =>
-  (await loadFormTests(TESTS, SAMPLES, only)).map(({ name }) => name);
+  (await loadFormTests(TESTS, CATALOG, only)).map(({ name }) => name);
 
 describe('loadFormTests', () => {
   it('作例の期待値ファイルをすべて読み、名前か帳票の id で絞る', async () => {
@@ -30,7 +31,7 @@ describe('loadFormTests', () => {
   });
 
   it('期待値ファイルが1つもなければ失敗にする', async () => {
-    await expect(loadFormTests(directory, SAMPLES, [])).rejects.toThrow(
+    await expect(loadFormTests(directory, CATALOG, [])).rejects.toThrow(
       '期待値ファイルがありません',
     );
   });
@@ -45,6 +46,6 @@ describe('loadFormTests', () => {
       assertions: [{ id: 'tagQr', count: 3 }],
     };
     await writeFile(join(directory, 'a.json'), JSON.stringify(test));
-    await expect(loadFormTests(directory, SAMPLES, [])).rejects.toThrow('itemLabel v99');
+    await expect(loadFormTests(directory, CATALOG, [])).rejects.toThrow('itemLabel v99');
   });
 });

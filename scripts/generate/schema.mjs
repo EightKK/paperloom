@@ -1,9 +1,10 @@
 // core の zod スキーマから JSON Schema と項目一覧を生成する（ADR 0002）。
-// 期待値ファイルと変更許可ファイル（@paperloom/testing）の JSON Schema も、同じ場所に書き出す。
+// 期待値ファイルと変更許可ファイル（@paperloom/testing）、CLI の設定（@paperloom/cli）の JSON Schema も、同じ場所に書き出す。
 // 使い方：npm run schema（core と testing をビルドしてから実行する）
 import { mkdir, writeFile } from 'node:fs/promises';
 import { buildDefinitionReference, buildJsonSchemas } from '@paperloom/core';
 import { buildChangePlanJsonSchema, buildFormTestJsonSchema } from '@paperloom/testing';
+import { buildConfigJsonSchema } from '../../packages/cli/src/config.mjs';
 import {
   JAVA_SCHEMA_DIRECTORY,
   JAVA_SCHEMA_FILES,
@@ -15,6 +16,7 @@ const schemas = {
   ...buildJsonSchemas(),
   'form-test.schema.json': buildFormTestJsonSchema(),
   'change-plan.schema.json': buildChangePlanJsonSchema(),
+  'cli-config.schema.json': buildConfigJsonSchema(),
 };
 for (const [fileName, schema] of Object.entries(schemas)) {
   const text = `${JSON.stringify(schema, null, 2)}\n`;

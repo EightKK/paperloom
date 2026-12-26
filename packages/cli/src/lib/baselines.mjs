@@ -62,10 +62,11 @@ export function sha256Of(content) {
  */
 export async function writeBaseline(directory, info, definition, traces) {
   const definitionText = `${JSON.stringify(definition, null, 1)}\n`;
+  const renderers = traces.map(({ renderer }) => renderer);
   const full = {
     baselineVersion: BASELINE_VERSION,
     ...info,
-    renderers: { traces: traces.map(({ renderer }) => renderer), images: 'java' },
+    renderers: { traces: renderers, images: renderers.includes('java') ? 'java' : 'browser' },
     definition: sha256Of(definitionText),
   };
   await writeFile(join(directory, 'baseline.json'), `${JSON.stringify(full, null, 2)}\n`);
@@ -151,9 +152,7 @@ export function conditionProblems(before, after) {
       .map((name) => `画像が、承認したときと違います：${name}`),
     ...(before.fonts === after.fonts
       ? []
-      : [
-          '書体が、承認したときと違います（packages/pdfbox/scripts/download-fonts.sh で取得し直してください）',
-        ]),
+      : ['書体が、承認したときと違います（download-fonts.sh で取得し直してください）']),
     ...(before.dpi === after.dpi ? [] : [`解像度が違います：${before.dpi}・${after.dpi}`]),
   ];
 }

@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
-import { previewFiles } from './server/preview-files.js';
+import { previewFiles } from './server/preview-plugin.js';
 
 /**
  * 帳票プレビューの開発サーバ。scripts/check/form-preview.mjs から起動する。

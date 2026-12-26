@@ -28,7 +28,7 @@ describe('配るパッケージの LICENSE', () => {
     expect(notices).toContain('Permission is hereby granted, free of charge');
   });
 
-  it.each(['core', 'vue', 'testing'])(
+  it.each(['core', 'vue', 'testing', 'cli'])(
     '@paperloom/%s の pack に、ルートと同じ LICENSE が入る',
     (name) => {
       expect(packedFilesOf(name)).toContain('LICENSE');

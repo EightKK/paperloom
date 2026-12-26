@@ -39,7 +39,7 @@ import {
 } from '../../packages/cli/src/lib/baselines.mjs';
 import { BASELINE_PATH, extractBaselines } from '../lib/baseline-updates.mjs';
 import { withAppInChrome } from '../../packages/cli/src/lib/chrome.mjs';
-import { listCompareCases } from '../../packages/cli/src/lib/form-cases.mjs';
+import { listCompareCases, selectCases } from '../../packages/cli/src/lib/form-cases.mjs';
 import { loadDefinition } from '../../packages/cli/src/lib/form-tests.mjs';
 import { requireFonts } from '../../packages/cli/src/lib/java-renderer.mjs';
 import { buildJavaLibrary, fontDirectoryOf } from '../lib/java-library.mjs';
@@ -134,12 +134,7 @@ function parseArguments(argv) {
  */
 async function listCases(only) {
   const catalog = JSON.parse(await readFile(join(FORMS_DIRECTORY, 'catalog.json'), 'utf8'));
-  const cases = listCompareCases(catalog, FORMS_DIRECTORY, []);
-  const unknown = only.filter((id) => !cases.some(({ name, form }) => name === id || form === id));
-  if (unknown.length > 0) throw new Error(`--only に合う組がありません：${unknown.join('、')}`);
-  return cases.filter(
-    ({ name, form }) => only.length === 0 || only.includes(name) || only.includes(form),
-  );
+  return selectCases(listCompareCases(catalog, FORMS_DIRECTORY, []), only);
 }
 
 /**

@@ -13,7 +13,7 @@ A library for issuing labels and business forms from line-of-business systems. F
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Definition of done (all TS checks)    | `npm run check` (format, lint, build, typecheck, test)                                                                      |
 | Test a single file                    | `npx vitest run packages/core/test/format-value.test.ts`                                                                    |
-| Test a single project                 | `npx vitest run --project core` (`core`, `vue`, `testing`, `examples`, `form-preview`, `repo`)                              |
+| Test a single project                 | `npx vitest run --project core` (`core`, `vue`, `testing`, `cli`, `examples`, `form-preview`, `repo`)                       |
 | Format                                | `npm run format`                                                                                                            |
 | Java build and test                   | `mvn install` (set `PAPERLOOM_FONTS` to a font folder to also run the PDF tests)                                            |
 | Java library only                     | `mvn -pl packages/pdfbox test`                                                                                              |
@@ -32,6 +32,8 @@ A library for issuing labels and business forms from line-of-business systems. F
 | Scan barcodes in rendered output      | `npm run scan-test -- [--only <name or form id>]` (after build; Java only, PDF and SBPL/ZPL; needs Maven and `pdftoppm`)    |
 | Compare with approved output          | `npm run baseline -- compare [--only <name or form id>]` (after build; needs Maven and `pdftoppm`)                          |
 | Check a change to a form              | `npm run baseline -- check-change <samples/changes/x.json> [--definition <new.json>]` (same requirements)                   |
+| Build the distributable CLI           | `npm run pack:cli` (needs Maven; writes the tgz to `output/cli`; see `packages/cli/README.md`)                              |
+| Test the packed CLI                   | `npm run cli-package-test` (after `pack:cli`; installs it into an empty project)                                            |
 | Regenerate schema and field docs      | `npm run schema`                                                                                                            |
 | Rebuild the SKILL's bundled validator | `npm run build:skill`                                                                                                       |
 | Regenerate the GS1 AI table for Java  | `npm run gs1-syntax` (after upgrading bwip-js)                                                                              |

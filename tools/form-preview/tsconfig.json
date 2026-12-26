@@ -3,7 +3,8 @@
   "compilerOptions": {
     "jsx": "preserve",
     "types": ["vite/client", "node"],
-    "noEmit": true
+    "noEmit": true,
+    "allowJs": true
   },
   "include": ["src/**/*.ts", "src/**/*.vue", "server/**/*.ts", "test/**/*.ts", "vite.config.ts"]
 }

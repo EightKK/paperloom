@@ -6,6 +6,7 @@
     "packages/core",
     "packages/vue",
     "packages/testing",
+    "packages/cli",
     "examples/business-app/frontend",
     "tools/form-preview"
   ],
@@ -14,12 +15,14 @@
   },
   "scripts": {
     "prepare": "npm run build:packages",
-    "build": "npm run build:packages && npm run build -w paperloom-example-business-app && npm run build:skill",
+    "build": "npm run build:packages && npm run build -w paperloom-example-business-app && npm run build:cli && npm run build:skill",
     "build:packages": "npm run build -w @paperloom/core && npm run build -w @paperloom/vue && npm run build -w @paperloom/testing",
+    "build:cli": "node scripts/generate/cli.mjs",
+    "pack:cli": "npm run build:cli && node scripts/generate/cli-package.mjs",
     "build:skill": "node scripts/generate/skill-validator.mjs",
     "test": "vitest run",
     "typecheck": "npm run build:packages && npm run typecheck:sources",
-    "typecheck:sources": "npm run typecheck -w @paperloom/core && tsc -p tsconfig.json && npm run typecheck -w @paperloom/vue && npm run typecheck -w @paperloom/testing && npm run typecheck -w paperloom-example-business-app && npm run typecheck -w paperloom-form-preview",
+    "typecheck:sources": "npm run typecheck -w @paperloom/core && tsc -p tsconfig.json && npm run typecheck -w @paperloom/vue && npm run typecheck -w @paperloom/testing && npm run typecheck -w @paperloom/cli && npm run typecheck -w paperloom-example-business-app && npm run typecheck -w paperloom-form-preview",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -39,6 +42,7 @@
     "form-test": "node scripts/check/form-test.mjs",
     "form-test-mutations": "node scripts/check/form-test-mutations.mjs",
     "form-preview": "node scripts/check/form-preview.mjs",
+    "cli-package-test": "node scripts/check/cli-package-test.mjs",
     "check": "npm run format:check && npm run lint && npm run build && npm run typecheck:sources && npm run test"
   },
   "devDependencies": {

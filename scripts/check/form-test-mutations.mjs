@@ -144,7 +144,11 @@ function isDetected({ finds, error }, result) {
 async function checkMutations(fonts) {
   if (!(await isAppBuilt())) throw new Error(APP_NOT_BUILT_MESSAGE);
   await requireFonts(fonts);
-  const testCases = await loadFormTests(join(FORMS_DIRECTORY, 'tests'), FORMS_DIRECTORY, []);
+  const testCases = await loadFormTests(
+    join(FORMS_DIRECTORY, 'tests'),
+    join(FORMS_DIRECTORY, 'catalog.json'),
+    [],
+  );
   const classpath = await buildJavaLibrary();
   await mkdir(OUTPUT, { recursive: true });
   let missed = 0;
