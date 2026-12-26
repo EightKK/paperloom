@@ -29,6 +29,7 @@ public final class PageTrace {
   private final RenderScope scope;
   private final boolean includesValues;
   private boolean continued;
+  private boolean blockContinued;
 
   private PageTrace(
       List<TraceEntry> entries, TraceEntry.Position position, RenderScope scope, boolean includesValues) {
@@ -52,6 +53,16 @@ public final class PageTrace {
     // OFF はすべての描画で共有するので、書き換えない。
     if (isOn()) {
       continued = value;
+    }
+  }
+
+  /**
+   * これから描くまとまり（row など、途中で分けない部品）が、前のページの続きか。中の表は、見出しと行ごとに
+   * {@link #continued} を切り替えるので、まとまり全体の続きは別に持つ。
+   */
+  public void blockContinued(boolean value) {
+    if (isOn()) {
+      blockContinued = value;
     }
   }
 
@@ -220,8 +231,8 @@ public final class PageTrace {
     TraceEntry.Values values = includesValues ? new TraceEntry.Values(source.value(), null) : null;
     entries.add(
         new TraceEntry(
-            path, type, owner.string("id", null), position, rowIndex, continued, reason, source.field(), values, bounds,
-            null, null));
+            path, type, owner.string("id", null), position, rowIndex, continued || blockContinued, reason,
+            source.field(), values, bounds, null, null));
   }
 
   private TraceEntry.Values valuesWith(TraceEntry entry, String displayText) {

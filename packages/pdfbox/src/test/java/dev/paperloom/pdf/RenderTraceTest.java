@@ -105,6 +105,25 @@ class RenderTraceTest {
   }
 
   @Test
+  void ページより高いrowの続きは_中の表の行と_その後の部品も続きとして記録する() throws IOException {
+    String table = FLOW.substring(FLOW.indexOf("{\"type\":\"table\""), FLOW.indexOf("]}}\n"));
+    String nested =
+        "{\"type\":\"row\",\"children\":[{\"type\":\"stack\",\"weight\":1,\"children\":["
+            + table
+            + ",{\"type\":\"text\",\"id\":\"after\",\"text\":\"表の後\"}]}]}";
+    RenderTrace trace = traceOf(FLOW.replace(table, nested), flowData("一覧", 20), false);
+    List<TraceEntry> parts =
+        trace.entries().stream()
+            .filter(entry -> entry.type().equals("cell") || "after".equals(entry.componentId()))
+            .toList();
+    int firstPage = parts.getFirst().position().page();
+    assertTrue(parts.getLast().position().page() > firstPage);
+    assertEquals(
+        parts.stream().map(entry -> entry.position().page() > firstPage).toList(),
+        parts.stream().map(TraceEntry::continued).toList());
+  }
+
+  @Test
   void 描かなかった部品を理由を付けて記録する() throws IOException {
     RenderTrace trace = traceOf(FLOW, flowData("一覧", 1), false);
     assertEquals(TraceEntry.HiddenReason.CONDITION, entry(trace, "note").hiddenReason());

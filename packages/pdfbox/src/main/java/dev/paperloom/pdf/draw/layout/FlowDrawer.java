@@ -61,7 +61,7 @@ public final class FlowDrawer {
     for (FlowLayout.Item item : page.plan.items()) {
       switch (item) {
         case FlowLayout.Block block -> {
-          context.trace().continued(block.continued());
+          context.trace().blockContinued(block.continued());
           ComponentDrawer.draw(
               block.component(),
               block.path(),
@@ -71,7 +71,7 @@ public final class FlowDrawer {
                   Units.pxToMm(block.widthPx()),
                   Units.pxToMm(block.heightPx())),
               context);
-          context.trace().continued(false);
+          context.trace().blockContinued(false);
         }
         case FlowLayout.TableSlice slice -> drawTable(slice, area, context);
       }
