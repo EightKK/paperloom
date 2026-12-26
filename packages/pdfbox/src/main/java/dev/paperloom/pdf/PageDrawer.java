@@ -154,7 +154,7 @@ final class PageDrawer {
     // 描ける領域がない用紙（検証では layout.out_of_bounds）を検証を止めて描いても、ページ分けが終わるよう下限を設ける。
     double areaHeightPx =
         Math.max(
-            Math.round(Units.mmToPx(paper.heightMm())) - Math.round(Units.mmToPx(paper.marginMm())) * 2,
+            FlowDrawer.pageAreaHeightPx(paper.heightMm(), paper.marginMm()),
             FlowDrawer.MIN_PAGE_HEIGHT_PX);
     List<RenderScope> scopes = new ArrayList<>();
     List<FlowDrawer.Page> flowPages = new ArrayList<>();

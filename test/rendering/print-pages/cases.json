@@ -28,6 +28,13 @@
       "data": "table-spans-data.json",
       "pages": 5,
       "markersPerPage": [20, 44, 33, 19, 4]
+    },
+    {
+      "name": "fullPageHeight",
+      "definition": "full-page-height.json",
+      "data": "full-page-height-data.json",
+      "pages": 1,
+      "markersPerPage": [120]
     }
   ]
 }

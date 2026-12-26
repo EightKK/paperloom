@@ -40,6 +40,17 @@ public final class FlowDrawer {
   /** ページの高さの下限（px）。描ける領域がない用紙でも、ページ分けが終わるようにする。 */
   public static final double MIN_PAGE_HEIGHT_PX = FlowLayout.MIN_PAGE_HEIGHT_PX;
 
+  /**
+   * 用紙1枚で内容を並べられる高さ（px）。Chrome は、用紙の高さを 1/64 px の単位に丸め、余白を同じ単位に切り捨ててから、
+   * 差を px の整数に切り上げる（Chrome で印刷して測った規則。値は FlowPageAreaTest）。1px でも違うと、行の数が
+   * ちょうど境目の帳票で、改ページの位置がブラウザと変わる。
+   */
+  public static double pageAreaHeightPx(double paperHeightMm, double marginMm) {
+    double units = LineMetrics.LAYOUT_UNITS_PER_PX;
+    double paperPx = Math.round(Units.mmToPx(paperHeightMm) * units) / units;
+    return Math.ceil(paperPx - LineMetrics.mmToLayoutUnit(marginMm) * 2);
+  }
+
   private FlowDrawer() {}
 
   /**
