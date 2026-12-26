@@ -5,6 +5,9 @@ import { join } from 'node:path';
 /**
  * @typedef {object} CompareCase 帳票の版と試し刷りのデータの組
  * @property {string} name 組の名前（<帳票の id>-v<版>-<データの id>）
+ * @property {string} form 帳票の id
+ * @property {number} version 帳票定義の版
+ * @property {string} dataset 試し刷りのデータの id
  * @property {string} query サンプルアプリの URL の問い合わせ（form・version・dataset）
  * @property {string} definition 帳票定義のファイル
  * @property {string} data 印字データのファイル
@@ -54,6 +57,9 @@ export function listCompareCases(catalog, formsDirectory, only) {
       form.versions.flatMap((version) =>
         (form.datasets ?? []).map((dataset) => ({
           name: `${form.id}-v${version.version}-${dataset.id}`,
+          form: form.id,
+          version: version.version,
+          dataset: dataset.id,
           query: `form=${form.id}&version=${version.version}&dataset=${dataset.id}`,
           definition: join(formsDirectory, version.file),
           data: join(formsDirectory, dataset.file),

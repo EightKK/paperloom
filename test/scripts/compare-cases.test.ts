@@ -58,6 +58,9 @@ describe('listCompareCases', () => {
     ]);
     expect(cases[2]).toEqual({
       name: 'itemLabel-v2-batch',
+      form: 'itemLabel',
+      version: 2,
+      dataset: 'batch',
       query: 'form=itemLabel&version=2&dataset=batch',
       definition: join(FORMS, 'definitions/item-label-v2.json'),
       data: join(FORMS, 'data/item-label-batch.json'),

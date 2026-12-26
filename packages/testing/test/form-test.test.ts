@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { buildFormTestJsonSchema, parseFormTest } from '../src/index.js';
+import { buildChangePlanJsonSchema, buildFormTestJsonSchema, parseFormTest } from '../src/index.js';
 
 const valid = {
   testVersion: 1,
@@ -33,14 +33,19 @@ describe('期待値ファイルの形', () => {
   it('確かめることが1つもないファイルを受け付けない', () => {
     expect(parseFormTest({ ...valid, assertions: [] })).toMatchObject({ ok: false });
   });
+});
 
-  it('schema/form-test.schema.json が最新である（npm run schema で再生成）', async () => {
-    const url = new URL('../../../schema/form-test.schema.json', import.meta.url);
-    expect(JSON.parse(await readFile(url, 'utf8'))).toEqual(buildFormTestJsonSchema());
+describe.each([
+  ['form-test.schema.json', buildFormTestJsonSchema()],
+  ['change-plan.schema.json', buildChangePlanJsonSchema()],
+])('schema/%s', (name, schema) => {
+  it('最新である（npm run schema で再生成）', async () => {
+    const url = new URL(`../../../schema/${name}`, import.meta.url);
+    expect(JSON.parse(await readFile(url, 'utf8'))).toEqual(schema);
   });
 
   it('すべての項目に説明がある', () => {
-    expect(undescribedOf(buildFormTestJsonSchema())).toEqual([]);
+    expect(undescribedOf(schema)).toEqual([]);
   });
 });
 

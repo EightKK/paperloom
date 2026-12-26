@@ -45,3 +45,28 @@ console.log(failures.map(formatFormTestFailure).join('\n'));
 | `minFontPt`                                              | 文字の大きさの下限（縮めた後）。ファイルの直下に書くと、帳票のすべての文字を確かめる                   |
 
 すべての項目は [`schema/form-test.schema.json`](../../schema/form-test.schema.json) にあります。このリポジトリの作例は `npm run form-test` で確かめます。
+
+## 帳票の変更の範囲を確認する
+
+`compareChanges` は、承認済みの描画結果と現在の描画結果を比べ、変更許可にない違いを返します（[ADR 0011](../../docs/adr/0011-approved-baselines.md)）。帳票定義と描画の記録を比べます。ページ画像の比較は含みません。
+
+```ts
+import { changePlanSchema, compareChanges, formatChangeFinding } from '@paperloom/testing';
+
+const plan = changePlanSchema.parse(planJson);
+const { findings, problems } = compareChanges(
+  { definition: approvedDefinition, traces: approvedTraces },
+  { definition: currentDefinition, traces: currentTraces },
+  plan,
+);
+const unexpected = findings.filter(({ isAllowed }) => !isAllowed).map(formatChangeFinding);
+```
+
+合格は、`unexpected` と `problems` がどちらも空のときです。変更許可の項目は [`schema/change-plan.schema.json`](../../schema/change-plan.schema.json) にあります。
+
+| 書き方                                                         | 意味                                          |
+| -------------------------------------------------------------- | --------------------------------------------- |
+| `{ "operation": "add", "id": "purchaseOrder" }`                | 部品の追加を許す（枠なら中の部品も含む）      |
+| `{ "operation": "change", "id": "…", "attributes": ["text"] }` | 部品の、指定した属性の変更だけを許す          |
+| `{ "operation": "change", "path": "/inputs" }`                 | 部品でない項目の変更を許す                    |
+| `protect` に `{ "id": "tagQr" }`                               | 変更・削除・`id` の変更を、すべて不合格にする |

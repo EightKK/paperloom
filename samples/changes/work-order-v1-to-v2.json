@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schema/change-plan.schema.json",
+  "planVersion": 1,
+  "name": "製造指図書の注意の見出しの記号を変える",
+  "description": "第1版の「⚠」は帳票の書体にない文字なので、第2版で「▲」に変えた。ほかは変えない。",
+  "form": "workOrder",
+  "fromVersion": 1,
+  "toVersion": 2,
+  "dataset": "standard",
+  "allow": [
+    {
+      "description": "書体にある記号に変える",
+      "operation": "change",
+      "path": "/body/children/36",
+      "attributes": ["text"]
+    }
+  ]
+}

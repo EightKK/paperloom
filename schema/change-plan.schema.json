@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Paperloom 帳票の変更許可",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "この JSON Schema の場所（エディタの補完用）",
+      "type": "string"
+    },
+    "planVersion": {
+      "type": "number",
+      "const": 1,
+      "description": "この形式の版"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "変更の名前"
+    },
+    "description": {
+      "description": "変更の目的",
+      "type": "string"
+    },
+    "form": {
+      "type": "string",
+      "minLength": 1,
+      "description": "帳票の id"
+    },
+    "fromVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "変更前の版。承認済みの基準と比べる"
+    },
+    "toVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "変更後の版"
+    },
+    "dataset": {
+      "type": "string",
+      "minLength": 1,
+      "description": "変更前の、試し刷りのデータの id"
+    },
+    "datasetAfter": {
+      "description": "変更後の、試し刷りのデータの id。項目を足した変更で、データも変えるときだけ書く",
+      "type": "string",
+      "minLength": 1
+    },
+    "allow": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "description": "なぜ変えるか",
+            "type": "string"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "add",
+              "remove",
+              "change"
+            ],
+            "description": "add は足す、remove は消す（どちらも、枠を指すと中の部品も含む）、change は変える"
+          },
+          "id": {
+            "description": "部品の id。id のある部品は、path ではなく id で指す",
+            "type": "string",
+            "minLength": 1
+          },
+          "part": {
+            "description": "id の部品の中の場所。表の列は /columns/番号",
+            "type": "string",
+            "format": "starts_with",
+            "pattern": "^\\/.*"
+          },
+          "path": {
+            "description": "部品の場所（JSON Pointer）。id のない部品か、部品でない項目（/inputs・/texts・/formats など）に使う。add は変更後、ほかは変更前の場所",
+            "type": "string",
+            "format": "starts_with",
+            "pattern": "^\\/.*"
+          },
+          "attributes": {
+            "description": "change で変えてよい属性。text は文字と値、source は参照元、position は位置、size は大きさ、font は書体と文字の大きさ、visibility は表示の条件、style は色・線・揃えなど、overflow ははみ出し",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "text",
+                "source",
+                "position",
+                "size",
+                "font",
+                "visibility",
+                "style",
+                "overflow"
+              ]
+            }
+          }
+        },
+        "required": [
+          "operation"
+        ],
+        "additionalProperties": false,
+        "description": "許す変更1つ"
+      },
+      "description": "許す変更。ここにない違いは不合格にする"
+    },
+    "protect": {
+      "description": "変えてはならない部品。allow と重ねると誤りにし、周りの部品の変更に隠れた違いも不合格にする",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "部品の id。id のある部品は、path ではなく id で指す",
+            "type": "string",
+            "minLength": 1
+          },
+          "part": {
+            "description": "id の部品の中の場所。表の列は /columns/番号",
+            "type": "string",
+            "format": "starts_with",
+            "pattern": "^\\/.*"
+          },
+          "path": {
+            "description": "部品の場所（JSON Pointer）。id のない部品か、部品でない項目（/inputs・/texts・/formats など）に使う。add は変更後、ほかは変更前の場所",
+            "type": "string",
+            "format": "starts_with",
+            "pattern": "^\\/.*"
+          }
+        },
+        "additionalProperties": false,
+        "description": "部品1つ"
+      }
+    },
+    "positionToleranceMm": {
+      "description": "位置と大きさの許す差（mm）。省略すると 0.1",
+      "type": "number",
+      "minimum": 0
+    },
+    "allowPageCountChange": {
+      "description": "ページ数と改ページが変わってよいか。省略すると、変わったら不合格にする",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "planVersion",
+    "name",
+    "form",
+    "fromVersion",
+    "toVersion",
+    "dataset",
+    "allow"
+  ],
+  "additionalProperties": false,
+  "description": "帳票の変更で、変えてよいところ"
+}

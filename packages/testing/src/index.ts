@@ -18,3 +18,16 @@ export {
   type FormTestFailure,
   type FormTestFailureCode,
 } from './form-test-failure.js';
+export {
+  buildChangePlanJsonSchema,
+  CHANGE_ATTRIBUTES,
+  CHANGE_PLAN_VERSION,
+  changePlanSchema,
+  DEFAULT_POSITION_TOLERANCE_MM,
+  type ChangeAllowance,
+  type ChangeAttribute,
+  type ChangePlan,
+  type ChangeTarget,
+} from './change-plan.js';
+export { compareChanges, type ChangeComparison, type RenderedForm } from './compare-changes.js';
+export { formatChangeFinding, type ChangeFinding, type PageRegion } from './change-finding.js';
