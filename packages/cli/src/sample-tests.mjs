@@ -37,35 +37,40 @@ const MAX_INVALID_DETAILS = 20;
  * @typedef {object} SampleForm 確かめる帳票の版
  * @property {string} name 名前（<帳票の id>-v<版>）
  * @property {string} form 帳票の id
+ * @property {boolean} isLatest 最も新しい版か
  * @property {string} definitionFile 帳票定義のファイル
  * @property {string | undefined} baseFile 基の印字データのファイル。試し刷りのデータの1つ目
  */
 
 /**
- * 帳票の一覧から、確かめる帳票の版を作る。
+ * 帳票の一覧から、確かめる帳票の版を作る。版を指定しなければ、帳票ごとに最も新しい版だけを確かめる。
+ * 公開した版は書き換えられず、見つけた問題は次の版で直すので、前の版の不合格は残り続けるため。
  *
  * @param {Settings} settings 設定
- * @param {readonly string[]} only 名前か帳票の id（空ならすべて）
+ * @param {readonly string[]} only 帳票の id（最も新しい版）か、名前（その版）。空ならすべての帳票
  * @returns {Promise<SampleForm[]>}
  * @throws {SettingsError} 合う帳票がない指定があるとき
  * @example await loadSampleForms(settings, ['itemLabel'])
  */
 export async function loadSampleForms(settings, only) {
   const { forms } = await readCatalog(settings);
-  const all = forms.flatMap(({ id, versions, datasets }) =>
-    versions.map(({ version, file }) => ({
+  const all = forms.flatMap(({ id, versions, datasets }) => {
+    const latest = Math.max(...versions.map(({ version }) => version));
+    return versions.map(({ version, file }) => ({
       name: `${id}-v${version}`,
       form: id,
+      isLatest: version === latest,
       definitionFile: join(settings.formsDirectory, file),
       baseFile: datasets?.[0] && join(settings.formsDirectory, datasets[0].file),
-    })),
-  );
+    }));
+  });
   const unknown = only.filter((id) => !all.some(({ name, form }) => name === id || form === id));
   if (unknown.length > 0) {
     throw new SettingsError(`--only に合う帳票がありません：${unknown.join('、')}`);
   }
   const selected = all.filter(
-    ({ name, form }) => only.length === 0 || only.includes(name) || only.includes(form),
+    ({ name, form, isLatest }) =>
+      only.includes(name) || (isLatest && (only.length === 0 || only.includes(form))),
   );
   if (selected.length === 0) throw new SettingsError('帳票の一覧に帳票がありません');
   return selected;
