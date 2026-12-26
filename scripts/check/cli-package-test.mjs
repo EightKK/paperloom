@@ -156,6 +156,35 @@ function configOf(fonts) {
 const stepIs = (step, status) => (/** @type {any} */ json) =>
   json.steps.find((/** @type {any} */ item) => item.step === step)?.status === status;
 
+/** @param {Project} project 描けなかった部品のある帳票を、合格にしないこと */
+async function checkMissingImage(project) {
+  await project.write('missing-image.json', {
+    ...{ formatVersion: 1, id: 'missingImage', version: 1, title: '画像がない帳票' },
+    ...{ paper: { widthMm: 60, heightMm: 40, marginMm: 2 }, pagination: { mode: 'single' } },
+    inputs: { values: {} },
+    body: {
+      type: 'box',
+      children: [
+        {
+          type: 'image',
+          src: 'images/no-such-file.png',
+          xMm: 0,
+          yMm: 0,
+          widthMm: 20,
+          heightMm: 10,
+        },
+      ],
+    },
+  });
+  await project.write('missing-image-data.json', { values: {} });
+  project.expect(
+    'render が、画像を読み込めない帳票を不合格にする',
+    1,
+    ['render', 'missing-image.json', 'missing-image-data.json'],
+    { verify: ({ steps }) => steps[0].results[0].reason.includes('render.asset_missing') },
+  );
+}
+
 /** @param {Project} project 検査がそろっているときの、描画・承認・比較 */
 async function checkCommands(project) {
   project.expect('doctor が、必要なものがそろっていると判定する', 0, ['doctor']);
@@ -174,6 +203,7 @@ async function checkCommands(project) {
   project.expect('diff が、同じ描画結果を合格にする', 0, ['diff', ...folders]);
   const direct = ['forms/definitions/item-label-v2.json', DATA, '--fonts', project.fonts];
   project.expect('render で、帳票定義と印字データを直接描く', 0, ['render', ...direct]);
+  await checkMissingImage(project);
   project.expect('sample-test が、作った試験データを描いて合格する', 0, [
     ...['sample-test', '--only', 'itemLabel-v2'],
   ]);

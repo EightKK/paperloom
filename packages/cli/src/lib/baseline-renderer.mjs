@@ -8,7 +8,7 @@ import { conditionProblems, pageImageName, sha256Of, writeBaseline } from './bas
 import { commandFailureOf } from './command-failure.mjs';
 import { readRenderTrace, renderFormPage } from './form-page.mjs';
 import { loadDefinition } from './form-tests.mjs';
-import { issueText } from './issue-text.mjs';
+import { browserErrorsOf, isUndrawn, issueText } from './issue-text.mjs';
 import { renderInJava } from './java-renderer.mjs';
 import { pdfPageCount } from './page-diff.mjs';
 
@@ -34,7 +34,8 @@ export const BASELINE_DPI = 150;
  * @param {RendererContext} context 描くのに要るもの
  * @param {CompareCase} testCase 描く組
  * @param {string} directory 書き出すフォルダ。先に空にする
- * @throws {Error} 描けないとき
+ * @returns {Promise<string[]>} 部品は描けたが、確認が必要なエラー（書体にない文字など）。合否には関わらない
+ * @throws {Error} 描けないとき・描けなかった部品があるとき。後の場合は、確認できるように PDF・記録・ページ画像を残す
  * @example await renderBaseline(context, testCase, 'output/baselines/itemLabel-v2-batch')
  */
 export async function renderBaseline(context, testCase, directory) {
@@ -51,6 +52,9 @@ export async function renderBaseline(context, testCase, directory) {
   if (imageSource === undefined) throw new Error('描く方法（ブラウザか Java）が選ばれていません');
   const pages = pdfPageCount(imageSource.pdfFile);
   await writePageImages(imageSource.pdfFile, directory, pages);
+  // 基準の形で書き出す前に止める。描けなかった部品のある結果を、合格や、承認できる候補にしないため。
+  const undrawn = errorTexts(outputs, isUndrawn);
+  if (undrawn.length > 0) throw new Error(`描けなかった部品があります：${undrawn.join('、')}`);
   const { chrome, java, poppler, fonts } = context.environment;
   const { form, dataset } = testCase;
   const info = {
@@ -60,13 +64,25 @@ export async function renderBaseline(context, testCase, directory) {
   };
   const traces = outputs.map(({ trace }) => renderTraceSchema.parse(trace));
   await writeBaseline(directory, info, definition, traces);
+  return errorTexts(outputs, (text) => !isUndrawn(text));
+}
+
+/**
+ * @param {readonly { renderer: string, errors: readonly string[] }[]} outputs 描いた結果
+ * @param {(text: string) => boolean} isIncluded 含めるエラーか
+ * @returns {string[]} 描画の種類を付けたエラー
+ */
+function errorTexts(outputs, isIncluded) {
+  return outputs.flatMap(({ renderer, errors }) =>
+    errors.filter(isIncluded).map((text) => `${renderer} ${text}`),
+  );
 }
 
 /**
  * @param {NonNullable<RendererContext['browser']>} browser
  * @param {CompareCase} testCase 描く組
  * @param {string} directory 書き出すフォルダ
- * @returns {Promise<{ pdfFile: string, trace: unknown }>} PDF と描画の記録
+ * @returns {Promise<{ renderer: string, pdfFile: string, trace: unknown, errors: string[] }>} 描画の種類、PDF と描画の記録、描画のエラー
  */
 async function traceInBrowser({ page, url }, testCase, directory) {
   const { issues, loadError, pdf } = await renderFormPage(page, `${url}?${testCase.query}&trace=1`);
@@ -76,19 +92,20 @@ async function traceInBrowser({ page, url }, testCase, directory) {
   }
   const pdfFile = join(directory, 'browser.pdf');
   await writeFile(pdfFile, pdf);
-  return { pdfFile, trace: await readRenderTrace(page) };
+  const errors = browserErrorsOf(issues);
+  return { renderer: 'ブラウザ', pdfFile, trace: await readRenderTrace(page), errors };
 }
 
 /**
  * @param {RendererContext} context 描くのに要るもの
  * @param {CompareCase} testCase 描く組
  * @param {string} directory 書き出すフォルダ
- * @returns {Promise<{ pdfFile: string, trace: unknown }>} PDF と描画の記録
+ * @returns {Promise<{ renderer: string, pdfFile: string, trace: unknown, errors: string[] }>} 描画の種類、PDF と描画の記録、描画のエラー
  */
 async function traceInJava({ java, formsDirectory }, testCase, directory) {
   if (java === undefined) throw new Error('Java で描く準備がありません');
   const [pdfFile, trace] = [join(directory, 'java.pdf'), join(directory, 'java.trace.json')];
-  renderInJava(java.classpath, {
+  const { errors } = renderInJava(java.classpath, {
     definition: testCase.definition,
     data: testCase.data,
     file: pdfFile,
@@ -96,7 +113,10 @@ async function traceInJava({ java, formsDirectory }, testCase, directory) {
     assets: formsDirectory,
     trace,
   });
-  return { pdfFile, trace: JSON.parse(await readFile(trace, 'utf8')) };
+  return {
+    ...{ renderer: 'Java', pdfFile, errors },
+    trace: JSON.parse(await readFile(trace, 'utf8')),
+  };
 }
 
 /**

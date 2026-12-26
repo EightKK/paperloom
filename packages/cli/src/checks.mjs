@@ -148,8 +148,9 @@ export async function renderCases(settings, cases, progress, blocked = new Map()
 export async function renderCase(context, formCase, directory) {
   const { name } = formCase;
   try {
-    await renderBaseline(context, formCase, directory);
-    return { name, status: 'passed', directory, baseline: await readBaseline(directory) };
+    const notes = await renderBaseline(context, formCase, directory);
+    const baseline = await readBaseline(directory);
+    return { name, status: 'passed', directory, baseline, ...(notes.length > 0 && { notes }) };
   } catch (error) {
     return { name, status: 'failed', reason: messageOf(error), directory };
   }

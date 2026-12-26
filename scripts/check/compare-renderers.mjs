@@ -181,14 +181,14 @@ async function checkCase(page, url, classpath, options, testCase) {
   try {
     const chrome = await renderInChrome(page, url, testCase, chromeFile, chromeTraceFile);
     result.chromePages = chrome.pages;
-    result.javaPages = renderInJava(classpath, {
+    ({ pages: result.javaPages } = renderInJava(classpath, {
       definition: testCase.definition,
       data: testCase.data,
       file: javaFile,
       fonts: options.fonts,
       assets: FORMS_DIRECTORY,
       trace: javaTraceFile,
-    });
+    }));
     result.traceProblems = compareTraces(
       chrome.trace,
       JSON.parse(await readFile(javaTraceFile, 'utf8')),

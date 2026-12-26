@@ -2,6 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { access } from 'node:fs/promises';
 import { commandFailureOf } from './command-failure.mjs';
+import { javaErrorsOf } from './issue-text.mjs';
 import { pdfPageCount } from './page-diff.mjs';
 
 /**
@@ -54,9 +55,9 @@ export function renderCommandArguments(
  *
  * @param {string} classpath java コマンドのクラスパス
  * @param {JavaRendering} rendering 描くもの
- * @returns {number} ページ数
+ * @returns {{ pages: number, errors: string[] }} ページ数と、描けなかった部品などのエラー。エラーがあっても PDF はできる
  * @throws {Error} java がない・帳票定義や印字データの誤りで描けないとき
- * @example renderInJava(classpath, { definition, data, file, fonts, assets }) // 3
+ * @example renderInJava(classpath, { definition, data, file, fonts, assets }) // { pages: 3, errors: [] }
  */
 export function renderInJava(classpath, rendering) {
   const args = renderCommandArguments(classpath, rendering);
@@ -66,5 +67,5 @@ export function renderInJava(classpath, rendering) {
     throw new Error('java を起動できません。Java をインストールし、PATH を確かめてください');
   }
   if (failure !== undefined) throw new Error(`Java で描けません：${failure.reason}`);
-  return pdfPageCount(rendering.file);
+  return { pages: pdfPageCount(rendering.file), errors: javaErrorsOf(result.stderr) };
 }
