@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ResolvedOverride } from '@paperloom/core';
 import { computed, type PropType } from 'vue';
 import { componentRowsOf } from '../inspect/component-rows.js';
 import { formatBoxMmShort } from '../inspect/format.js';
@@ -9,6 +10,8 @@ import { contentNameOf } from '../inspect/overlay-label.js';
 const props = defineProps({
   items: { type: Array as PropType<readonly OverlayItem[]>, required: true },
   selectedPath: { type: String, default: undefined },
+  /** 派生定義で変えた部品の属性。 */
+  overrides: { type: Array as PropType<readonly ResolvedOverride[]>, default: () => [] },
 });
 
 const emit = defineEmits<{ select: [item: OverlayItem] }>();
@@ -23,6 +26,8 @@ const overflowPaths = computed(
         .map(({ path, summary }) => summary.tablePath ?? path),
     ),
 );
+
+const overriddenPaths = computed(() => new Set(props.overrides.map(({ path }) => path)));
 
 function referenceOf(item: OverlayItem): string {
   const content = item.summary.content;
@@ -52,7 +57,10 @@ function referenceOf(item: OverlayItem): string {
         }"
         @click="emit('select', row.item)"
       >
-        <td>{{ row.item.summary.typeLabel }}</td>
+        <td>
+          {{ row.item.summary.typeLabel }}
+          <span v-if="overriddenPaths.has(row.item.path)" class="badge">派生定義で変更</span>
+        </td>
         <td>
           <div>{{ contentNameOf(row.item.summary) }}</div>
           <code v-if="referenceOf(row.item) !== ''" class="component-table__ref">{{

@@ -166,6 +166,19 @@ const anyComponentSchema = z
 export const componentSchema = anyComponentSchema as unknown as z.ZodType<Component>;
 
 export type ComponentType = Component['type'];
+
+const PROPERTIES_BY_TYPE = new Map<string, ReadonlySet<string>>(
+  anyComponentSchema.options.map(({ shape }) => [shape.type.value, new Set(Object.keys(shape))]),
+);
+
+/**
+ * 部品の種類ごとの、書ける項目の名前。
+ *
+ * @example componentPropertiesOf('image').has('src') // true
+ */
+export function componentPropertiesOf(type: ComponentType): ReadonlySet<string> {
+  return PROPERTIES_BY_TYPE.get(type) ?? new Set();
+}
 export type PartComponent = z.infer<typeof partComponentSchema>;
 export type TextComponent = z.infer<typeof textComponentSchema>;
 export type LineComponent = z.infer<typeof lineComponentSchema>;

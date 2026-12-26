@@ -126,7 +126,7 @@ function onRendered(issues: Issue[]): void {
   const { definition, records, labelSkip } = preview;
   const measured = measureDocument(root, { definition, records, labelSkip }, props.zoom);
   if (measured === undefined) return;
-  rendering.value = { issues: withPartSources(issues, preview.parts), ...measured };
+  rendering.value = { issues: withPartSources(issues, preview), ...measured };
   reselect();
 }
 
@@ -154,6 +154,7 @@ function select(item: OverlayItem): void {
     items: rendering.value.items,
     issues: rendering.value.issues,
     parts: loaded.value?.parts ?? [],
+    overrides: loaded.value?.overrides ?? [],
   });
 }
 
@@ -241,6 +242,7 @@ const summary = computed(() => {
       <summary>部品の一覧（どこに・何を・何文字ぐらい）</summary>
       <ComponentTable
         :items="rendering.items"
+        :overrides="loaded?.overrides"
         :selected-path="selectedItem?.summary.tablePath ?? selectedItem?.path"
         @select="select"
       />

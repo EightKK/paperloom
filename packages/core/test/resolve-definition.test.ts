@@ -33,7 +33,7 @@ describe('resolveDefinition', () => {
     const loader = () => Promise.reject(new Error('呼ばれないはず'));
     expect(await resolveDefinition(labelDefinition, loader)).toEqual({
       ...validateDefinition(labelDefinition),
-      parts: [],
+      ...{ parts: [], overrides: [] },
     });
   });
 

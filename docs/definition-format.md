@@ -264,7 +264,7 @@
 
 ### 4.5 見せ方だけが違う帳票（派生定義・extends）
 
-取引先・拠点・言語ごとに、本体は同じで書式・文言・書体だけが違う帳票は、派生定義で作ります。派生定義は本体を持たず、基にする帳票定義と、変えたい `formats`・`texts`・`font`（帳票全体の書体）だけを書きます。
+取引先・拠点・言語ごとに、本体は同じで、書式・文言・書体や、一部の部品の位置・文字の大きさ・画像だけが違う帳票は、派生定義で作ります。派生定義は本体を持たず、基にする帳票定義と、変えたい `formats`・`texts`・`font`（帳票全体の書体）・`overrides`（部品の上書き）だけを書きます。
 
 ```json
 {
@@ -284,7 +284,8 @@
 | `id`・`version`・`title`・`description` | 派生定義のもの（`description` がなければ基の定義のもの）                                                                       |
 | `formats`・`texts`                      | 名前ごとに派生定義のもので置き換える。書かなかった名前は基の定義のまま                                                         |
 | `font`                                  | 書けば派生定義のもの（英語版でプロポーショナル書体にするなど）。書かなければ基の定義のまま。部品ごとの `font` は基の定義のまま |
-| `paper`・`pagination`・`inputs`・`body` | 基の定義のまま（派生定義には書けない）                                                                                         |
+| `overrides`                             | 部品の id ごとに、書いた属性だけを置き換える                                                                                   |
+| `paper`・`pagination`・`inputs`・`body` | 基の定義のまま（派生定義には書けない）。`body` の部品は `overrides` で指定した属性だけが変わる                                 |
 
 - `extends` は、派生定義のファイルからの相対パスです。上の階層（`..`）とURLは書けません。
 - 基にできるのは、`extends` を使っていない帳票定義だけです（派生の派生はできません）。
@@ -299,9 +300,50 @@
 | `reference.extends_chain`           | 基の定義も派生定義になっている                                                   |
 | `reference.extends_base_invalid`    | 基の定義にエラーがある。先に基の定義を直す                                       |
 | `reference.unused_override`（警告） | 基の定義にない名前の書式・文言を書いた（使われない。名前の書き誤りのことが多い） |
+| `reference.unknown_component`       | `overrides` に、基の定義にない部品の id を書いた                                 |
+| `reference.override_not_allowed`    | `overrides` に、その部品では変えられない属性を書いた                             |
 | `reference.extends_unresolved`      | 派生定義を `validateDefinition` に渡した（`resolveDefinition` を使う）           |
 
-例：サンプルの「書式の例：設定B」は「設定A」の派生定義、「検査成績書（英語版）」は「検査成績書」の派生定義です。
+#### 部品の上書き（overrides）
+
+部品の `id` をキーにして、変えたい属性だけを書きます。書かなかった属性と、ほかの部品は基の定義のままです。
+
+```json
+{
+  "$schema": "../../schema/form-variant.schema.json",
+  "formatVersion": 1,
+  "id": "customerAPlant2DeliveryNote",
+  "version": 1,
+  "title": "納品書（A社 第2工場向け）",
+  "extends": "./customer-a-delivery-note-v2.json",
+  "overrides": {
+    "issuer_logo": { "src": "images/aoba-logo-mono.png" },
+    "shipTo_name": { "yMm": 14, "fontPt": 14 }
+  }
+}
+```
+
+| 属性                                          | 対象の部品                                                          |
+| --------------------------------------------- | ------------------------------------------------------------------- |
+| `xMm`・`yMm`・`widthMm`・`heightMm`・`weight` | その項目を持つ部品。共通部品を使う場所（`part`）も指定できる        |
+| `toXMm`・`toYMm`                              | `line` の終点                                                       |
+| `fontPt`                                      | `text`、表（`table`・`fixedTable`）の本文                           |
+| `minFontPt`                                   | `text`（縮小するときの下限）                                        |
+| `headerFontPt`                                | 表の見出し                                                          |
+| `textFontPt`                                  | `barcode` の下の文字                                                |
+| `src`・`alt`                                  | `image`。印字データの値で選ぶ画像（`field`）の `src` は変えられない |
+
+- 共通部品の中の部品は「使う場所の id\_部品の id」で指定します（例：`issuer` に置いた共通部品の `logo` は `issuer_logo`）。
+- `id` のない部品は指定できません。基の帳票定義か共通部品の新しい版を作り、`id` を付けます。
+- 色・太字・揃え、表の列の幅と行の高さ、値の参照先（`field`）、表示の条件（`when`）は変えられません。変える必要があるときは、別の帳票定義を作ります。
+- 上書きした結果も、通常の帳票定義と同じ規則で検証します。大きくした部品が枠からはみ出すと `layout.out_of_bounds` になります。
+- 上書きした部品の問題には、共通部品のファイル（`source`）は付きません。`componentId` の部品の `overrides` を直します。
+- 変えた属性の一覧は、`resolveDefinition` の結果の `overrides`（Java は `FormDefinition.overrides()`）で分かります。
+- 基の定義・共通部品・上書きをすべて反映した帳票定義は、`npm run paperloom -- resolve <派生定義>` で出力できます。帳票プレビューの部品の詳しい情報には、変えた属性の元の値と新しい値が出ます。
+
+この形に決めた理由は [ADR 0018](adr/0018-component-overrides.md) にあります。
+
+例：サンプルの「書式の例：設定B」は「設定A」の派生定義、「検査成績書（英語版）」は「検査成績書」の派生定義です。「A社 第2工場向け納品書」（`customer-a-plant2-delivery-note-v1.json`）は「A社向け納品書」の第2版の派生定義で、ロゴと納品先の名前を上書きします。
 
 ### 4.6 書体（font）
 
@@ -762,9 +804,9 @@
 - 画像の `src` は、帳票定義に書くときと同じく、帳票の置き場（作例では `samples`）からの相対パスです。共通部品のファイルの場所は関係しません。
 - 使っている帳票のある共通部品の版は、書き換えません。`<名前>-v<N+1>.json` を作り、使う帳票も新しい版を作って、`file` と `version` を変えます。帳票が新しい版を指すまで、印刷結果は変わりません。
 - 直す前に、`npm run paperloom -- parts --part <共通部品の id>` で、使っている帳票の版と場所を確認します。帳票プレビューの一覧でも確認できます。
-- 派生定義（4.5節）では、組み込んだ後の名前で書式と文言を変えられます（例：`"texts": { "issuer_phone": "…" }`）。
+- 派生定義（4.5節）では、組み込んだ後の名前で、書式と文言（例：`"texts": { "issuer_phone": "…" }`）、部品の位置・文字の大きさ・画像（例：`"overrides": { "issuer_logo": { "src": "…" } }`）を変えられます。
 - 利用側のアプリは、派生定義と同じ `resolveDefinition`（Java は `DefinitionLoader`）を使います。渡す関数は、基の帳票定義と共通部品の両方を読み込みます。受け取るのは、検証する帳票定義のファイルからの相対パスです。組み込んだ共通部品の一覧は、結果の `parts`（Java は `FormDefinition.parts()`）で分かります。
-- 検証結果の `path` は、組み込んだ後の帳票定義での場所です。共通部品の中の問題には、直すファイルとその中の場所（`source` の `file` と `path`）も付きます。描画の診断に付けるときは `withPartSources(issues, parts)` を使います（Java は自動で付く）。
+- 検証結果の `path` は、組み込んだ後の帳票定義での場所です。共通部品の中の問題には、直すファイルとその中の場所（`source` の `file` と `path`）も付きます。描画の診断に付けるときは `withPartSources(issues, result)` に `resolveDefinition` の結果を渡します（Java は自動で付く）。
 
 | 検証結果の code            | 意味                                                                                         |
 | -------------------------- | -------------------------------------------------------------------------------------------- |

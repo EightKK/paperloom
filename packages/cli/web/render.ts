@@ -20,7 +20,7 @@ import {
   type FormData,
   type FormDefinition,
   type Issue,
-  type ResolvedPart,
+  type ResolvedSources,
 } from '@paperloom/core';
 import { collectRenderTrace, PaperloomDocument } from '@paperloom/vue';
 import { createApp, h } from 'vue';
@@ -64,8 +64,8 @@ function urlOf(params: URLSearchParams, name: string): URL {
 }
 
 interface LoadedForm {
+  readonly resolved: ResolvedSources;
   readonly form: { definition: FormDefinition; records: FormData[] };
-  readonly parts: readonly ResolvedPart[];
 }
 
 /** 帳票定義と印字データを読んで検証する。誤りがあれば undefined（検証の結果は画面に出す）。 */
@@ -79,7 +79,7 @@ async function load(definitionUrl: URL, dataUrl: URL): Promise<LoadedForm | unde
   showIssues(records.issues);
   if (!records.ok) return undefined;
   const form = { definition: definition.value, records: [...records.value] };
-  return { form, parts: definition.parts };
+  return { form, resolved: definition };
 }
 
 async function main(): Promise<void> {
@@ -90,11 +90,11 @@ async function main(): Promise<void> {
     append('invalid').dataset['loadState'] = 'invalid';
     return;
   }
-  const { form, parts } = loaded;
+  const { form, resolved } = loaded;
   const container = elementOf('app');
   const labelSkip = Number(params.get('labelSkip') ?? 0);
   const onRendered = (issues: Issue[]): void => {
-    showIssues(withPartSources(issues, parts));
+    showIssues(withPartSources(issues, resolved));
     if (params.get('trace') !== '1') return;
     const trace = collectRenderTrace(container, { ...form, labelSkip, includeValues: true });
     append('render-trace', JSON.stringify(trace)).hidden = true;

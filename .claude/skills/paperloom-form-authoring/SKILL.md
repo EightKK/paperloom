@@ -33,6 +33,7 @@ npm run --silent paperloom -- <command> --json
 | `validate <def.json> <data.json> [--lint --dpi <dpi>]`              | Validate one definition and its data. Add `--monochrome` for thermal or monochrome printers. `--min-font-pt <pt>` changes the smallest allowed text (default 6). |
 | `validate`                                                          | Validate every version and dataset in the catalog                                                                                                                |
 | `parts [--part <part id or file>]`                                  | List the forms (every version) that use each shared part. Run it before changing a part.                                                                         |
+| `resolve <def.json> [--out <file>]`                                 | Print the definition with `extends`, shared parts and `overrides` applied. With `--json`, `overrides[]` lists each changed attribute with `before` and `after`.  |
 | `render <def.json> <data.json>`                                     | Render one definition that may not be in the catalog yet                                                                                                         |
 | `sample-test --only <id>`                                           | Render generated data: row-count boundaries, longest text, empty values, conditions. Uses the newest version only.                                               |
 | `verify --only <id>`                                                | Validate, render, check expected values and compare with the approved output                                                                                     |
@@ -172,11 +173,15 @@ Review a definition that someone else wrote. Do not edit any file unless the use
 
 ## Workflow: variant (same body, different presentation)
 
-Use this when a customer, site or language needs different date shapes, number styles, code labels, wording or form-wide typeface, but the same layout and data.
+Use this when a customer, site or language needs different date shapes, number styles, code labels, wording or form-wide typeface, or a different position, size, font size or image for a few components, but otherwise the same layout and data.
 
 1. Make sure the base definition keeps every such setting in top-level `formats`/`texts`, including table column headers (`"header": "$text.colItem"`). If it does not, first move them there in a new version of the base.
-2. Create a variant file (schema `form-variant.schema.json`) next to the base: `formatVersion`, a new `id`, `version`, `title`, `extends: "./<base file>.json"`, and only the `formats`/`texts` entries that differ (plus `font` when the form-wide typeface differs, e.g. `pgothic` for English). Never copy `body`, `paper`, `pagination` or `inputs` into a variant (the validator rejects them).
+2. Create a variant file (schema `form-variant.schema.json`) next to the base: `formatVersion`, a new `id`, `version`, `title`, `extends: "./<base file>.json"`, and only the `formats`/`texts`/`overrides` entries that differ (plus `font` when the form-wide typeface differs, e.g. `pgothic` for English). Never copy `body`, `paper`, `pagination` or `inputs` into a variant (the validator rejects them).
 3. Validate the variant like any definition (`validate <variant.json> <data.json>`). The validator loads the base relative to the variant file. Fix `reference.unused_override` warnings, which usually mean a misspelt name.
+   - To change one component, write `overrides: { "<component id>": { … } }` with only the attributes that differ (see "Variant definition" in `references/components.md`). A component inside a shared part is `<place id>_<id>`.
+   - A component without an `id` cannot be overridden. Add the `id` in a new version of the base or part; do not edit the published version.
+   - Colors, bold, alignment, table column widths, `field` and `when` cannot be overridden. If the request needs them, tell the user, and propose a separate definition.
+   - Run `resolve <variant.json>` to see the result with the base, parts and overrides applied.
 4. Register the variant in the catalog as its own form, then run the same checks as for a new form.
 5. A later change to the base `body` also changes every variant. Run `verify` for the variants (`--only <variant id>`) whenever the base changes.
 

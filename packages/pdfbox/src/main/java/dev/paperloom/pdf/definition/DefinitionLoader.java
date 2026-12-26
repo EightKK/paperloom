@@ -43,10 +43,10 @@ public final class DefinitionLoader {
   /**
    * 読み込んだ JSON から帳票定義を作る。派生定義なら、core の resolveDefinition と同じ順で確かめる：
    * 入れ子の深さと派生定義の形、基の定義の読み込み、基の定義が派生定義でないこと、基の定義そのものの検証。
-   * 基の定義にない名前の書式・文言は警告として {@link FormDefinition#resolveIssues()} に持たせる。
+   * 基の定義にない部品や、変えられない属性の上書きはエラーにし、基の定義にない名前の書式・文言は警告として {@link FormDefinition#resolveIssues()} に持たせる。
    *
    * @param loadBase 帳票定義からの相対パスから、基の定義か共通部品の JSON を読み込む関数
-   * @throws ValidationException 派生定義の形の誤り、または基の定義か共通部品を使えないとき（reference.extends_*・part.* のコード）
+   * @throws ValidationException 派生定義の形の誤り、または基の定義・共通部品・部品の上書きを使えないとき（reference.*・part.* のコード）
    */
   public static FormDefinition resolve(JsonObject input, Function<String, JsonObject> loadBase) {
     return resolveJson(input.asMap(), reference -> loadBase.apply(reference).asMap());
@@ -69,8 +69,14 @@ public final class DefinitionLoader {
       throw new ValidationException("派生定義", issues);
     }
     FormDefinition base = loadBase(variant.string("extends"), loadBase);
+    ComponentOverrides.Result components = ComponentOverrides.resolve(base.body(), variant.entries("overrides"));
+    List<Issue> overrideIssues = new ArrayList<>(unusedOverrides(base.json(), variant));
+    overrideIssues.addAll(components.issues());
+    if (PaperloomValidator.hasErrors(overrideIssues)) {
+      throw new ValidationException("派生定義", overrideIssues);
+    }
     return new FormDefinition(
-        applyVariant(base.json(), variant), unusedOverrides(base.json(), variant), base.parts());
+        applyVariant(base.json(), variant), overrideIssues, base.parts(), components.overrides());
   }
 
   /**
@@ -86,7 +92,7 @@ public final class DefinitionLoader {
     if (!result.issues().isEmpty()) {
       throw new ValidationException("共通部品", result.issues());
     }
-    return new FormDefinition(result.definition(), List.of(), result.parts());
+    return new FormDefinition(result.definition(), List.of(), result.parts(), List.of());
   }
 
   /** 形の検証を通り、共通部品を組み込んでいないことだけが問題か（part.unresolved は、形の検証の後にだけ出る）。 */
@@ -150,7 +156,7 @@ public final class DefinitionLoader {
     return issues;
   }
 
-  /** 基の定義に派生定義を重ねる。書式と文言は名前ごとに置き換え、本体は基の定義のまま使う。 */
+  /** 基の定義に派生定義を重ねる。書式と文言は名前ごと、部品（overrides）は id ごとに置き換え、それ以外は基の定義のまま使う。 */
   static JsonObject applyVariant(JsonObject base, JsonObject variant) {
     return base.with("$schema", null)
         .with("id", variant.raw("id"))
@@ -159,7 +165,8 @@ public final class DefinitionLoader {
         .with("description", variant.has("description") ? variant.raw("description") : base.raw("description"))
         .with("font", variant.has("font") ? variant.raw("font") : base.raw("font"))
         .with("formats", merged(base.entries("formats"), variant.entries("formats")))
-        .with("texts", merged(base.entries("texts"), variant.entries("texts")));
+        .with("texts", merged(base.entries("texts"), variant.entries("texts")))
+        .with("body", ComponentOverrides.apply(base.object("body"), variant.entries("overrides")));
   }
 
   private static Map<String, Object> merged(Map<String, Object> base, Map<String, Object> override) {

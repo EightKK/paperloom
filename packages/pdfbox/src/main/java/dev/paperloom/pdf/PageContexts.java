@@ -65,7 +65,7 @@ final class PageContexts {
         definition.font(),
         rowsPerPage(definition),
         originOf(definition),
-        issue -> issues.report(IssueSource.addTo(ComponentIds.addTo(issue, definition.json().asMap()), definition.parts()), job, recordIndex, pageNumber))
+        issue -> issues.report(IssueSource.addTo(ComponentIds.addTo(issue, definition.json().asMap()), definition), job, recordIndex, pageNumber))
         .withTrace(traces.page(scope, pageNumber, slotIndex));
   }
 

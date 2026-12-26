@@ -7,6 +7,7 @@
 export * from './definition/components.js';
 export * from './definition/form-definition.js';
 export * from './definition/form-variant.js';
+export type { ComponentOverride, ComponentOverrides } from './definition/component-override.js';
 export * from './definition/form-part.js';
 export * from './definition/sheet-options.js';
 export * from './definition/fonts.js';
@@ -48,8 +49,15 @@ export {
   type DefinitionLoader,
   type ResolvedDefinition,
 } from './validation/resolve-definition.js';
+export type { ResolvedOverride } from './validation/resolve-overrides.js';
 export { validatePart } from './validation/parts/validate-part.js';
-export { findPartAt, withPartSources, type ResolvedPart } from './validation/parts/part-sources.js';
+export {
+  findPartAt,
+  NOTHING_RESOLVED,
+  withPartSources,
+  type ResolvedPart,
+  type ResolvedSources,
+} from './validation/parts/part-sources.js';
 export {
   listPartUsages,
   type FormWithParts,

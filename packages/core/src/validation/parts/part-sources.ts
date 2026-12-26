@@ -1,4 +1,5 @@
 import type { Issue } from '../issue.js';
+import type { ResolvedOverride } from '../resolve-overrides.js';
 
 /** 帳票に組み込んだ共通部品1つ。どの場所が、どのファイルから来たかをたどるために使う。 */
 export interface ResolvedPart {
@@ -16,6 +17,15 @@ export interface ResolvedPart {
   readonly parentId?: string;
 }
 
+/** 帳票定義に組み込んだもの。resolveDefinition の結果をそのまま渡せる。 */
+export interface ResolvedSources {
+  readonly parts: readonly ResolvedPart[];
+  readonly overrides: readonly ResolvedOverride[];
+}
+
+/** 何も組み込んでいないとき。 */
+export const NOTHING_RESOLVED: ResolvedSources = { parts: [], overrides: [] };
+
 /** 使う場所に書く項目。この項目の問題は、共通部品のファイルではなく使う側を直す。 */
 export const KEYS_OF_USE: readonly string[] = [
   'id',
@@ -31,15 +41,19 @@ export const KEYS_OF_USE: readonly string[] = [
 /**
  * 共通部品の中の問題に、直すファイルとその中の場所（source）を添える。場所（path）は展開した後の帳票定義の中を指すので、
  * そのままでは、帳票定義のファイルを開いても該当する行がない。
+ * 派生定義で変えた部品の問題には添えない。直すのは派生定義の overrides で、共通部品を直すとほかの帳票も変わってしまう。
  *
- * @param parts resolveDefinition が返した、組み込んだ共通部品
+ * @param resolved resolveDefinition の結果（組み込んだ共通部品と、派生定義で変えた属性）
  * @example
- * withPartSources([issueAt('/body/children/0/children/1/fontPt')], parts)
+ * withPartSources([issueAt('/body/children/0/children/1/fontPt')], definition)
  * // [{ …, source: { file: 'parts/address-v1.json', path: '/body/children/1/fontPt' } }]
  */
-export function withPartSources(issues: readonly Issue[], parts: readonly ResolvedPart[]): Issue[] {
+export function withPartSources(
+  issues: readonly Issue[],
+  { parts, overrides }: ResolvedSources,
+): Issue[] {
   return issues.map((issue) => {
-    if (issue.source !== undefined) return issue;
+    if (issue.source !== undefined || isCausedByOverride(issue.path, overrides)) return issue;
     const part = deepestOf(parts.filter(({ path }) => isInsidePart(issue.path, path)));
     if (part === undefined) return issue;
     const path = `/body${issue.path.slice(part.path.length)}`;
@@ -65,6 +79,18 @@ function deepestOf(parts: readonly ResolvedPart[]): ResolvedPart | undefined {
       deepest === undefined || part.path.length > deepest.path.length ? part : deepest,
     undefined,
   );
+}
+
+/** 大きさを変えると、中の部品がはみ出すことがある属性。 */
+const SIZE_ATTRIBUTES: readonly string[] = ['widthMm', 'heightMm'];
+
+/** 派生定義で変えた部品か、大きさを変えた部品の中の部品の問題か。 */
+function isCausedByOverride(path: string, overrides: readonly ResolvedOverride[]): boolean {
+  return overrides.some((override) => {
+    if (!`${path}/`.startsWith(`${override.path}/`)) return false;
+    const isInner = path.startsWith(`${override.path}/children/`);
+    return !isInner || SIZE_ATTRIBUTES.includes(override.attribute);
+  });
 }
 
 function isInsidePart(path: string, partPath: string): boolean {

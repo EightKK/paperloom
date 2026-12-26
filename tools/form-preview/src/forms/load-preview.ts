@@ -1,11 +1,12 @@
 import {
   generateSampleCases,
+  NOTHING_RESOLVED,
   resolveDefinition,
   validateRecords,
   type FormData,
   type FormDefinition,
   type Issue,
-  type ResolvedPart,
+  type ResolvedSources,
   type ValidSampleCase,
 } from '@paperloom/core';
 import type { FileSource } from '../sources/file-source.js';
@@ -21,11 +22,10 @@ export type DataChoice =
   | { readonly kind: 'file'; readonly path: string }
   | { readonly kind: 'case'; readonly id: string };
 
-export interface LoadedPreview {
+/** 帳票定義に組み込んだ共通部品（parts）と派生定義で変えた属性（overrides）も持つ。 */
+export interface LoadedPreview extends ResolvedSources {
   /** 描ける帳票定義。誤りがあって描けないときは undefined。 */
   readonly definition: FormDefinition | undefined;
-  /** 帳票定義に組み込んだ共通部品。 */
-  readonly parts: readonly ResolvedPart[];
   readonly records: readonly FormData[];
   /** ラベル用紙の1枚目で飛ばす面の数。 */
   readonly labelSkip: number;
@@ -69,6 +69,7 @@ export async function loadPreview(
     ...NOTHING_TO_DRAW,
     definition: definition.value,
     parts: definition.parts,
+    overrides: definition.overrides,
     definitionIssues: definition.issues,
     ...generated,
     ...(await chosenDataOf(source, definition.value, data, generated.cases)),
@@ -77,7 +78,7 @@ export async function loadPreview(
 
 const NOTHING_TO_DRAW: LoadedPreview = {
   definition: undefined,
-  parts: [],
+  ...NOTHING_RESOLVED,
   records: [],
   labelSkip: 0,
   cases: [],

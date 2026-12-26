@@ -1,0 +1,41 @@
+{
+  "values": {
+    "deliveryNo": "DN-261204-007",
+    "deliveryDate": "2026-12-04",
+    "department": "製造管理部 出荷担当",
+    "shipToPostalCode": "327-0843",
+    "shipToAddress1": "栃木県佐野市堀米町 1200",
+    "shipToAddress2": "",
+    "shipToName": "東都計測機器株式会社 第2工場",
+    "shipToContact": "部品受入係 山田",
+    "note": "第2搬入口にお届けください。"
+  },
+  "lists": {
+    "lines": [
+      {
+        "line": 1,
+        "orderNo": "PO-2611-0118",
+        "itemCode": "NTC-10K-3435",
+        "itemName": "NTC サーミスタ 10 kΩ",
+        "quantity": 1250,
+        "unit": "個"
+      },
+      {
+        "line": 2,
+        "orderNo": "PO-2611-0118",
+        "itemCode": "NTC-47K-3950",
+        "itemName": "NTC サーミスタ 47 kΩ",
+        "quantity": 800,
+        "unit": "個"
+      },
+      {
+        "line": 3,
+        "orderNo": "PO-2611-0119",
+        "itemCode": "NTC-100K-SMD",
+        "itemName": "表面実装型サーミスタ",
+        "quantity": 2400,
+        "unit": "個"
+      }
+    ]
+  }
+}

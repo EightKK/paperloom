@@ -37,7 +37,7 @@ export function parseDefinition<T>(schema: z.ZodType<T>, input: unknown): Schema
   return { ok: false, issues: [...(parsed.ok ? [] : parsed.issues), ...protoIssues] };
 }
 
-/** 英字で始まる名前をキーに書く所（文言・書式・共通部品の項目・印字データの項目と一覧・一覧の行の項目）。 */
+/** 英字で始まる名前をキーに書く所（文言・書式・共通部品の項目・部品の上書き・印字データの項目と一覧・一覧の行の項目）。 */
 function nameDictionariesOf(input: unknown): Located[] {
   const inputs = childOf({ value: input, path: '' }, 'inputs');
   const lists = childOf(inputs, 'lists');
@@ -46,6 +46,7 @@ function nameDictionariesOf(input: unknown): Located[] {
     childOf({ value: input, path: '' }, 'texts'),
     childOf({ value: input, path: '' }, 'formats'),
     childOf({ value: input, path: '' }, 'fields'),
+    childOf({ value: input, path: '' }, 'overrides'),
     childOf(inputs, 'values'),
     lists,
     ...listSpecs.map((name) => childOf(childOf(lists, name), 'fields')),

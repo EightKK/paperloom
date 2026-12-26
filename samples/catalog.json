@@ -790,6 +790,11 @@
           "version": 1,
           "file": "definitions/customer-a-delivery-note-v1.json",
           "note": "A5 横・固定行、住所欄と自社情報の共通部品（part）、注文番号の列"
+        },
+        {
+          "version": 2,
+          "file": "definitions/customer-a-delivery-note-v2.json",
+          "note": "自社情報の共通部品を第2版にする（ロゴに id を付け、派生定義で変えられるようにする）"
         }
       ],
       "datasets": [
@@ -797,6 +802,25 @@
           "id": "standard",
           "name": "明細 5 件（1ページ）",
           "file": "data/customer-a-delivery-note.json"
+        }
+      ]
+    },
+    {
+      "id": "customerAPlant2DeliveryNote",
+      "title": "作例：A社 第2工場向け納品書（部品の上書き）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/customer-a-plant2-delivery-note-v1.json",
+          "note": "A社向け納品書（第2版）の派生定義。ロゴ、納品先の名前の文字の大きさと位置を変える（overrides）"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "明細 3 件（1ページ）",
+          "file": "data/customer-a-plant2-delivery-note.json"
         }
       ]
     },

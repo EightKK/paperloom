@@ -1,4 +1,4 @@
-import { FONTS, type ComponentType, type FontKey } from '@paperloom/core';
+import { FONTS, type ComponentType, type FontKey, type ResolvedOverride } from '@paperloom/core';
 import type { GeometryKey } from './describe-component.js';
 import type { TextAlign, TextFit } from './text-style-summary.js';
 
@@ -52,6 +52,23 @@ export const GEOMETRY_LABELS: Readonly<Record<GeometryKey, string>> = {
   widthMm: '幅',
   heightMm: '高さ',
   weight: '比率',
+};
+
+/** 派生定義で変えられる属性の名前。 */
+export const OVERRIDE_LABELS: Readonly<Record<ResolvedOverride['attribute'], string>> = {
+  xMm: '左端の位置（mm）',
+  yMm: '上端の位置（mm）',
+  widthMm: '幅（mm）',
+  heightMm: '高さ（mm）',
+  weight: '幅の比率',
+  toXMm: '終点の左からの位置（mm）',
+  toYMm: '終点の上からの位置（mm）',
+  fontPt: '文字の大きさ（pt）',
+  minFontPt: '縮小の下限（pt）',
+  headerFontPt: '見出しの文字の大きさ（pt）',
+  textFontPt: 'バーコードの下の文字の大きさ（pt）',
+  src: '画像のファイル',
+  alt: '画像の説明',
 };
 
 /**

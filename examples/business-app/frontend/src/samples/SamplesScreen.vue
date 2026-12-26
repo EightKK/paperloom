@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { withPartSources, type Catalog } from '@paperloom/core';
+import { NOTHING_RESOLVED, withPartSources, type Catalog } from '@paperloom/core';
 import { computed, onMounted, ref, shallowRef, watch, type PropType } from 'vue';
 import { apiUrl, messageOf } from '../api/http.js';
 import type { ServerStatus } from '../api/types.js';
@@ -62,7 +62,7 @@ const labelSkipInput = ref(Number(new URLSearchParams(location.search).get('labe
 const definition = computed(() => loaded.value?.definition);
 /** 描画の診断。共通部品の中の問題には、直すファイルを添える。 */
 const renderIssueList = computed(() =>
-  withPartSources(renderIssues.value, loaded.value?.parts ?? []),
+  withPartSources(renderIssues.value, loaded.value ?? NOTHING_RESOLVED),
 );
 /** 描画とサーバの PDF に渡す、使用済みの面の数（0 以上の整数。label-skip.ts）。 */
 const labelSkip = computed(() => labelSkipOf(labelSkipInput.value, definition.value));

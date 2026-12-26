@@ -2,7 +2,7 @@
 import { findPartAt } from '@paperloom/core';
 import { computed, type PropType } from 'vue';
 import { formatBoxMm, formatGeometry, formatOverflow } from '../inspect/format.js';
-import { ALIGN_LABELS, FIT_LABELS, fontNameOf } from '../inspect/labels.js';
+import { ALIGN_LABELS, FIT_LABELS, fontNameOf, OVERRIDE_LABELS } from '../inspect/labels.js';
 import { positionLabelOf } from '../inspect/item-position.js';
 import type { OverlayItem } from '../inspect/measure-sheet.js';
 import { countCharacters, formatCapacity, formatCharacterCount } from '../inspect/text-capacity.js';
@@ -55,6 +55,12 @@ const part = computed(() => {
   const file = joinPath(directoryOf(selected.cardKey), found.file);
   const forms = props.partUsages.usages.find((usage) => usage.file === file)?.forms ?? [];
   return { ...found, file, forms };
+});
+
+/** 派生定義で変えた、選んだ部品の属性。表のセルを選んだときは表の属性。 */
+const overrides = computed(() => {
+  const path = summary.value?.tablePath ?? summary.value?.path;
+  return (props.selected?.overrides ?? []).filter((override) => override.path === path);
 });
 
 function selectKey(event: Event): void {
@@ -215,6 +221,17 @@ const json = computed(() => JSON.stringify(summary.value?.json ?? {}, null, 2));
         <template v-if="item.textBoxMm">
           <dt>文字の範囲（mm。用紙の左上から）</dt>
           <dd>{{ formatBoxMm(item.textBoxMm) }}</dd>
+        </template>
+        <template v-if="overrides.length > 0">
+          <dt>派生定義で変えた項目（基の帳票定義の値 → この帳票の値）</dt>
+          <dd>
+            <ul class="inspector__columns">
+              <li v-for="{ attribute, before, after } in overrides" :key="attribute">
+                {{ OVERRIDE_LABELS[attribute] }}：<code>{{ before ?? '指定なし' }}</code> →
+                <code>{{ after }}</code>
+              </li>
+            </ul>
+          </dd>
         </template>
         <dt>定義の場所</dt>
         <dd>

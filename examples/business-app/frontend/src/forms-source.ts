@@ -1,5 +1,6 @@
 import {
   checkDefinitionMatchesCatalog,
+  NOTHING_RESOLVED,
   resolveDefinition,
   validateCatalog,
   validateDefinition,
@@ -11,7 +12,7 @@ import {
   type FormDefinition,
   type Issue,
   type ResolvedDefinition,
-  type ResolvedPart,
+  type ResolvedSources,
 } from '@paperloom/core';
 import type { Selection } from './form-selection.js';
 
@@ -52,11 +53,10 @@ export async function loadCatalog(): Promise<Catalog> {
   return result.value;
 }
 
-export interface LoadedForm {
+/** 組み込んだ共通部品（parts）と派生定義で変えた属性（overrides）は、描画の問題に、直すファイルを添えるために使う。 */
+export interface LoadedForm extends ResolvedSources {
   readonly definition: FormDefinition | undefined;
   readonly records: readonly FormData[];
-  /** 帳票に組み込んだ共通部品。描画の問題に、直すファイルを添えるために使う。 */
-  readonly parts: readonly ResolvedPart[];
   readonly definitionIssues: readonly Issue[];
   readonly dataIssues: readonly Issue[];
 }
@@ -111,7 +111,7 @@ export async function loadFiles(
     return {
       definition: undefined,
       records: [],
-      parts: [],
+      ...NOTHING_RESOLVED,
       definitionIssues: definition.issues,
       dataIssues: [],
     };
@@ -129,7 +129,7 @@ export async function loadFiles(
     return {
       definition: undefined,
       records: [],
-      parts: [],
+      ...NOTHING_RESOLVED,
       definitionIssues: [...definition.issues, ...mismatch],
       dataIssues: [],
     };
@@ -139,17 +139,23 @@ export async function loadFiles(
 
 /** 検証を通った帳票定義に、印字データ（なければ空のデータ）を結び付ける。 */
 async function withData(
-  { value: definition, issues: definitionIssues, parts }: ResolvedDefinition & { ok: true },
+  {
+    value: definition,
+    issues: definitionIssues,
+    parts,
+    overrides,
+  }: ResolvedDefinition & { ok: true },
   dataUrl: URL | undefined,
 ): Promise<LoadedForm> {
   if (dataUrl === undefined) {
-    return { definition, records: [{}], parts, definitionIssues, dataIssues: [] };
+    return { definition, records: [{}], parts, overrides, definitionIssues, dataIssues: [] };
   }
   const data = validateRecords(definition, await fetchJson(dataUrl));
   return {
     definition: data.ok ? definition : undefined,
     records: data.ok ? data.value : [],
     parts,
+    overrides,
     definitionIssues,
     dataIssues: data.issues,
   };

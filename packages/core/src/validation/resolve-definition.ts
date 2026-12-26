@@ -6,11 +6,12 @@ import {
   isVariantInput,
   type FormVariant,
 } from '../definition/form-variant.js';
-import { createError, createWarning, type Issue } from './issue.js';
+import { createError, createWarning, hasErrors, type Issue } from './issue.js';
 import { findTooDeepNesting } from './nesting-depth.js';
 import { parseDefinition } from './definition-proto-keys.js';
 import { directoryOf, expandParts } from './parts/expand-parts.js';
-import { withPartSources, type ResolvedPart } from './parts/part-sources.js';
+import { NOTHING_RESOLVED, withPartSources, type ResolvedSources } from './parts/part-sources.js';
+import { resolveOverrides } from './resolve-overrides.js';
 import { validateDefinition } from './validate-definition.js';
 import { ownValue } from '../values/own-value.js';
 
@@ -20,14 +21,13 @@ import { ownValue } from '../values/own-value.js';
  */
 export type DefinitionLoader = (reference: string) => Promise<unknown>;
 
-/** 検証の結果と、帳票に組み込んだ共通部品（使っていなければ空）。 */
+/** 検証の結果と、帳票に組み込んだ共通部品（parts）、派生定義で変えた部品の属性（overrides）。なければ空。 */
 export type ResolvedDefinition =
-  | {
+  | ({
       readonly ok: true;
       readonly value: FormDefinition;
       readonly issues: readonly Issue[];
-      readonly parts: readonly ResolvedPart[];
-    }
+    } & ResolvedSources)
   | { readonly ok: false; readonly issues: readonly Issue[] };
 
 const EXTENDS_PATH = '/extends';
@@ -66,11 +66,15 @@ export async function resolveDefinition(
   if (!base.ok) {
     return base;
   }
-  const overrideIssues = findUnusedOverrides(base.value, variant.value);
+  const components = resolveOverrides(base.value, variant.value.overrides ?? {});
+  const overrideIssues = [...findUnusedOverrides(base.value, variant.value), ...components.issues];
+  if (hasErrors(overrideIssues)) {
+    return { ok: false, issues: overrideIssues };
+  }
+  const resolved = { parts: base.parts, overrides: components.overrides };
   const merged = validateDefinition(applyVariant(base.value, variant.value));
-  const { parts } = base;
-  const issues = [...overrideIssues, ...withPartSources(merged.issues, parts)];
-  return merged.ok ? { ok: true, value: merged.value, issues, parts } : { ok: false, issues };
+  const issues = [...overrideIssues, ...withPartSources(merged.issues, resolved)];
+  return merged.ok ? { ok: true, value: merged.value, issues, ...resolved } : { ok: false, issues };
 }
 
 /**
@@ -84,15 +88,15 @@ async function resolveForm(
   load: DefinitionLoader,
 ): Promise<ResolvedDefinition> {
   const direct = validateDefinition(input);
-  if (direct.ok) return { ...direct, parts: [] };
+  if (direct.ok) return { ...direct, ...NOTHING_RESOLVED };
   if (!direct.issues.some(({ code }) => code === 'part.unresolved')) return direct;
   // part.unresolved は形の検証を通った後だけに出るので、帳票定義として扱える。
   const expanded = await expandParts(input as FormDefinition, directory, load);
   if (!expanded.ok) return expanded;
-  const { value, parts } = expanded;
-  const result = validateDefinition(value);
-  const issues = withPartSources(result.issues, parts);
-  return result.ok ? { ok: true, value: result.value, issues, parts } : { ok: false, issues };
+  const resolved = { parts: expanded.parts, overrides: [] };
+  const result = validateDefinition(expanded.value);
+  const issues = withPartSources(result.issues, resolved);
+  return result.ok ? { ok: true, value: result.value, issues, ...resolved } : { ok: false, issues };
 }
 
 async function loadBaseDefinition(

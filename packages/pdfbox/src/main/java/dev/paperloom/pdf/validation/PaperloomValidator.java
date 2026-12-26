@@ -49,7 +49,7 @@ public final class PaperloomValidator {
    */
   public static List<Issue> validateDefinition(FormDefinition definition) {
     List<Issue> issues = new ArrayList<>(definition.resolveIssues());
-    issues.addAll(IssueSource.addTo(validateDefinition(definition.json()), definition.parts()));
+    issues.addAll(IssueSource.addTo(validateDefinition(definition.json()), definition));
     return issues;
   }
 

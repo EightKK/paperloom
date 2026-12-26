@@ -40,6 +40,8 @@ export const ISSUE_CODES = [
   'reference.extends_chain',
   'reference.extends_base_invalid',
   'reference.unused_override',
+  'reference.unknown_component',
+  'reference.override_not_allowed',
   'part.unresolved',
   'part.not_found',
   'part.invalid',

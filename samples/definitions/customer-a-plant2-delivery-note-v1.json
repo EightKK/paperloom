@@ -1,0 +1,24 @@
+{
+  "$schema": "../../schema/form-variant.schema.json",
+  "formatVersion": 1,
+  "id": "customerAPlant2DeliveryNote",
+  "version": 1,
+  "title": "納品書（A社 第2工場向け）",
+  "description": "A社向け納品書の派生定義。第2工場の指定で、ロゴを白黒にし、納品先の名前を大きくする",
+  "extends": "./customer-a-delivery-note-v2.json",
+  "overrides": {
+    "issuer_logo": {
+      "src": "images/aoba-logo-mono.png",
+      "alt": "AOBAのロゴ（白黒）"
+    },
+    "shipTo": {
+      "widthMm": 112
+    },
+    "shipTo_name": {
+      "yMm": 14,
+      "widthMm": 112,
+      "heightMm": 8,
+      "fontPt": 14
+    }
+  }
+}

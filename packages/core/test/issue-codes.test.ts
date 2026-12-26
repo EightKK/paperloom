@@ -209,6 +209,13 @@ const CASES: Record<Exclude<IssueCode, `render.${string}`>, () => Issue[] | Prom
   },
   'reference.unused_override': () =>
     variantIssues({ ...labelVariant, texts: { notInBase: 'x' } }, labelDefinition),
+  'reference.unknown_component': () =>
+    variantIssues({ ...labelVariant, overrides: { notInBase: { xMm: 1 } } }, labelDefinition),
+  'reference.override_not_allowed': () => {
+    const base = copy(labelDefinition) as Record<string, any>;
+    base.body.children[0].id = 'code';
+    return variantIssues({ ...labelVariant, overrides: { code: { src: 'a.png' } } }, base);
+  },
   'data.invalid': () => dataIssues({ values: 'not-an-object' }),
   'data.missing_required': () => dataIssues({ values: { quantity: 1 } }),
   'data.type_mismatch': () => dataIssues({ values: { code: 'A', quantity: '10' } }),
