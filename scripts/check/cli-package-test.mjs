@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseCommandArguments, runCommand } from '../../packages/cli/src/lib/arguments.mjs';
+import { launchChrome } from '../../packages/cli/src/lib/chrome.mjs';
 import { fontDirectoryOf } from '../lib/java-library.mjs';
 import { FORMS_DIRECTORY } from '../lib/sample-app.mjs';
 
@@ -283,6 +284,7 @@ async function checkPreview(project) {
     const script = /src="([^"]+\.js)"/.exec(page)?.[1] ?? '/none';
     const isOk = list.files.includes('catalog.json') && (await fetch(`${base}${script}`)).ok;
     project.report('preview が、画面と帳票の一覧を返す', isOk, page);
+    await checkPreviewPrint(project, base);
     const events = await fetch(`${base}/__preview/events`, { signal: AbortSignal.timeout(20_000) });
     const reader = events.body?.getReader();
     await reader?.read();
@@ -293,6 +295,31 @@ async function checkPreview(project) {
     await reader?.cancel();
   } finally {
     child.kill();
+  }
+}
+
+/**
+ * 画面を印刷したときに、補助線や一覧を含めず、帳票だけを出すか。
+ *
+ * @param {Project} project
+ * @param {string} base プレビューの URL
+ */
+async function checkPreviewPrint(project, base) {
+  const browser = await launchChrome();
+  try {
+    const page = await browser.newPage();
+    await page.goto(base);
+    await page.locator('.file-list input[type=checkbox]').first().check();
+    await page.locator('.overlay__box').first().waitFor();
+    await page.emulateMedia({ media: 'print' });
+    // innerText は、印刷で隠した要素の文字を含まない。
+    const printed = await page.locator('body').innerText();
+    const form = await page.locator('.pl-document').innerText();
+    const isOk = form.trim() !== '' && printed.trim() === form.trim();
+    const isOverlayHidden = !(await page.locator('.overlay').isVisible());
+    project.report('preview の画面を印刷すると、帳票だけを出す', isOk && isOverlayHidden, printed);
+  } finally {
+    await browser.close();
   }
 }
 

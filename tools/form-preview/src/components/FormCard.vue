@@ -16,7 +16,12 @@ import {
 } from '../forms/file-index.js';
 import { formSummaryOf } from '../forms/form-summary.js';
 import { loadPreview, type LoadedPreview } from '../forms/load-preview.js';
-import { measureDocument, type OverlayItem } from '../inspect/measure-sheet.js';
+import { isSamePrintedPlace } from '../inspect/item-position.js';
+import {
+  measureDocument,
+  type MeasuredDocument,
+  type OverlayItem,
+} from '../inspect/measure-sheet.js';
 import { VUE_DOM } from '../inspect/vue-dom.js';
 import { createLatestRunner } from '../latest-runner.js';
 import type { OverlayOptions, SelectedComponent } from '../overlay-options.js';
@@ -46,15 +51,15 @@ const emit = defineEmits<{
 }>();
 
 /** 描いた帳票から分かったこと。描き直しか、描けない帳票定義になったときに、まとめて入れ替える。 */
-interface Rendering {
+interface Rendering extends MeasuredDocument {
   readonly issues: readonly Issue[];
-  readonly items: readonly OverlayItem[];
-  readonly sheetCount: number;
 }
-const NOT_RENDERED: Rendering = { issues: [], items: [], sheetCount: 0 };
+const NOT_RENDERED: Rendering = { issues: [], items: [], sheets: [] };
 
+const loaded = shallowRef<LoadedPreview>();
+const dataCandidates = computed(() => dataCandidatesOf(props.entry.path, props.index));
 const dataGroups = computed(() =>
-  dataOptionsOf(dataCandidatesOf(props.entry.path, props.index), props.index.dataFiles),
+  dataOptionsOf(dataCandidates.value, props.index.dataFiles, loaded.value?.cases),
 );
 const optgroups = computed(() => optgroupsOf(dataGroups.value));
 /** 選んだ印字データ。選んでいなければ undefined。 */
@@ -71,7 +76,6 @@ const dataKey = computed({
   },
   set: (key) => (chosenDataKey.value = key),
 });
-const loaded = shallowRef<LoadedPreview>();
 const loadError = ref<string>();
 const rendering = shallowRef(NOT_RENDERED);
 // 印字データを選び直したり保存したりして続けて読み込むと、前の読み込みが後から終わることがある。
@@ -84,6 +88,7 @@ async function load(): Promise<void> {
       props.source,
       props.entry.path,
       option?.choice ?? { kind: 'sample', style: 'label' },
+      dataCandidates.value[0],
     ),
   );
   if (outcome.kind === 'superseded') return;
@@ -107,41 +112,35 @@ const resolveAsset = computed<AssetResolver>(() => {
 const scaled = ref<HTMLElement | null>();
 // 帳票の等倍の大きさ。拡大（transform）の影響を受けない大きさを測る。
 const natural = useNaturalSize(scaled);
-const overflowPaths = computed(
-  () =>
-    new Set(
-      rendering.value.issues
-        .filter((issue) => issue.code === 'render.text_overflow')
-        .map((issue) => issue.path),
-    ),
+const selectedItem = computed(() =>
+  props.selected?.cardKey === props.entry.path ? props.selected.item : undefined,
 );
-const selectedPath = computed(() =>
-  props.selected?.cardKey === props.entry.path ? props.selected.item.path : undefined,
-);
+/** 改ページの位置を画面で見せられない帳票か。 */
+const isFlow = computed(() => loaded.value?.definition?.pagination.mode === 'flow');
 
 /** 描画が終わったら、部品の位置と大きさを測る。 */
 function onRendered(issues: Issue[]): void {
   const root = scaled.value?.querySelector<HTMLElement>(VUE_DOM.document);
-  const definition = loaded.value?.definition;
-  if (root === undefined || root === null || definition === undefined) return;
-  rendering.value = {
-    issues,
-    items: measureDocument(root, definition, props.zoom),
-    sheetCount: root.querySelectorAll(VUE_DOM.sheet).length,
-  };
+  const preview = loaded.value;
+  if (root === undefined || root === null || preview?.definition === undefined) return;
+  const { definition, records, labelSkip } = preview;
+  const measured = measureDocument(root, { definition, records, labelSkip }, props.zoom);
+  if (measured === undefined) return;
+  rendering.value = { issues, ...measured };
   reselect();
 }
 
 /** 選んでいる部品の詳しい情報を、描き直した結果に入れ替える。 */
 function reselect(): void {
-  if (props.selected === undefined || selectedPath.value === undefined) return;
-  const { key, path, pageNumber } = props.selected.item;
-  // 同じ部品はページや面ごとにある。描き直しで部品が増減すると番号（key）がずれるので、場所の同じものから、
-  // 番号の同じもの、同じページのもの、最初のものの順に選ぶ。
+  if (selectedItem.value === undefined) return;
+  const { key, path, position } = selectedItem.value;
+  // 同じ部品はページ・部・行ごとにある。行が増えてページがずれたときは、同じ件・部・面・行のものを選び、
+  // それもなければ（行が減ったときなど）、同じページのもの、最初のものの順に選ぶ。
   const candidates = rendering.value.items.filter((candidate) => candidate.path === path);
   const item =
     candidates.find((candidate) => candidate.key === key) ??
-    candidates.find((candidate) => candidate.pageNumber === pageNumber) ??
+    candidates.find((candidate) => isSamePrintedPlace(candidate.position, position)) ??
+    candidates.find((candidate) => candidate.position.sheetNumber === position.sheetNumber) ??
     candidates[0];
   if (item === undefined) emit('select', undefined);
   else select(item);
@@ -152,19 +151,24 @@ function select(item: OverlayItem): void {
     formTitle: props.entry.title,
     cardKey: props.entry.path,
     item,
-    isOverflowing: overflowPaths.value.has(item.path),
+    items: rendering.value.items,
+    issues: rendering.value.issues,
   });
 }
 
+/** 検証結果の場所の部品を選ぶ。文字のはみ出しは表の場所で知らせるので、はみ出したセルがあればそれを選ぶ。 */
 function selectPath(path: string): void {
-  const item = rendering.value.items.find((candidate) => candidate.path === path);
+  const candidates = rendering.value.items.filter(
+    ({ summary }) => summary.path === path || summary.tablePath === path,
+  );
+  const item = candidates.find(({ overflowMm }) => overflowMm !== undefined) ?? candidates[0];
   if (item !== undefined) select(item);
 }
 
 const summary = computed(() => {
   const preview = loaded.value;
   if (preview?.definition === undefined) return '';
-  return formSummaryOf(preview.definition, preview.records.length, rendering.value.sheetCount);
+  return formSummaryOf(preview.definition, preview.records.length, rendering.value.sheets.length);
 });
 </script>
 
@@ -196,6 +200,10 @@ const summary = computed(() => {
     </div>
     <p v-if="loadError" class="card__error">{{ loadError }}</p>
     <p v-if="loaded?.note" class="card__note">{{ loaded.note }}</p>
+    <p v-if="loaded?.casesNote" class="card__info">{{ loaded.casesNote }}</p>
+    <p v-if="isFlow" class="card__info">
+      改ページの位置と理由は印刷のときに決まるため、この画面には表示しません。
+    </p>
     <template v-if="loaded">
       <IssueList
         title="帳票定義の検証"
@@ -214,14 +222,15 @@ const summary = computed(() => {
         <PaperloomDocument
           :definition="loaded.definition"
           :records="loaded.records"
+          :label-skip="loaded.labelSkip"
           :resolve-asset="resolveAsset"
           @rendered="onRendered"
         />
         <SheetOverlay
           :items="rendering.items"
+          :sheets="rendering.sheets"
           :options="options"
-          :overflow-paths="overflowPaths"
-          :selected-path="selectedPath"
+          :selected="selectedItem"
           :zoom="zoom"
           @select="select"
         />
@@ -231,8 +240,7 @@ const summary = computed(() => {
       <summary>部品の一覧（どこに・何を・何文字ぐらい）</summary>
       <ComponentTable
         :items="rendering.items"
-        :overflow-paths="overflowPaths"
-        :selected-path="selectedPath"
+        :selected-path="selectedItem?.summary.tablePath ?? selectedItem?.path"
         @select="select"
       />
     </details>

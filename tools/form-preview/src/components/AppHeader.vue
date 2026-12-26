@@ -26,6 +26,7 @@ const OVERLAY_TOGGLES: readonly { readonly key: keyof OverlayOptions; readonly l
   { key: 'outlines', label: '枠' },
   { key: 'labels', label: '項目名' },
   { key: 'capacity', label: '文字数' },
+  { key: 'cells', label: '表のセル' },
   { key: 'structure', label: '入れ物・線' },
 ];
 

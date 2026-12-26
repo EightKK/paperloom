@@ -6,6 +6,7 @@ import FileList from './components/FileList.vue';
 import FormCard from './components/FormCard.vue';
 import PaneSplitter from './components/PaneSplitter.vue';
 import { selectedEntriesOf, toggleSelection } from './form-selection.js';
+import type { OverlayItem } from './inspect/measure-sheet.js';
 import {
   DEFAULT_OVERLAY_OPTIONS,
   type OverlayOptions,
@@ -50,6 +51,11 @@ const selectedEntries = computed(() =>
 
 function toggle(path: string): void {
   selectedPaths.value = toggleSelection(selectedPaths.value, path);
+}
+
+/** 詳しい情報の欄で、同じ帳票の別の場所に描いた部品を選んだとき。 */
+function selectItem(item: OverlayItem): void {
+  if (selected.value !== undefined) selected.value = { ...selected.value, item };
 }
 
 function onDrop(event: DragEvent): void {
@@ -142,6 +148,6 @@ async function openLocal(files: readonly File[]): Promise<void> {
       :pane="inspectorPane"
       label="部品の詳しい情報の幅"
     />
-    <ComponentInspector class="app__inspector" :selected="selected" />
+    <ComponentInspector class="app__inspector" :selected="selected" @select="selectItem" />
   </div>
 </template>

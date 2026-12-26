@@ -6,7 +6,8 @@ import { formatCapacityShort, type TextCapacity } from './text-capacity.js';
  */
 
 /** 枠の色分け。差し込む値・固定の文言・その他の中身・入れ物・図形に分ける。 */
-export type OverlayKind = 'field' | 'fixed' | 'barcode' | 'image' | 'table' | 'container' | 'shape';
+export type OverlayKind =
+  'field' | 'fixed' | 'barcode' | 'image' | 'table' | 'cell' | 'container' | 'shape';
 
 export function overlayKindOf(summary: ComponentSummary): OverlayKind {
   switch (summary.type) {
@@ -19,6 +20,9 @@ export function overlayKindOf(summary: ComponentSummary): OverlayKind {
     case 'table':
     case 'fixedTable':
       return 'table';
+    case 'cell':
+    case 'headerCell':
+      return 'cell';
     case 'box':
     case 'stack':
     case 'row':

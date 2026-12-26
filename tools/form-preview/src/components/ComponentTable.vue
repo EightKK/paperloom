@@ -8,13 +8,21 @@ import { contentNameOf } from '../inspect/overlay-label.js';
 /** 帳票の中身（文字・バーコード・画像・表）の一覧。どこに・何を・何文字ぐらい描くかを表で見せる。 */
 const props = defineProps({
   items: { type: Array as PropType<readonly OverlayItem[]>, required: true },
-  overflowPaths: { type: Object as PropType<ReadonlySet<string>>, required: true },
   selectedPath: { type: String, default: undefined },
 });
 
 const emit = defineEmits<{ select: [item: OverlayItem] }>();
 
 const rows = computed(() => componentRowsOf(props.items));
+/** はみ出した部品の場所。セルがはみ出した表は、表の場所にする。 */
+const overflowPaths = computed(
+  () =>
+    new Set(
+      props.items
+        .filter(({ overflowMm }) => overflowMm !== undefined)
+        .map(({ path, summary }) => summary.tablePath ?? path),
+    ),
+);
 
 function referenceOf(item: OverlayItem): string {
   const content = item.summary.content;

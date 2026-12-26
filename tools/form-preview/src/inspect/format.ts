@@ -1,3 +1,4 @@
+import type { TraceOverflow } from '@paperloom/core';
 import { GEOMETRY_KEYS, type ComponentSummary } from './describe-component.js';
 import { GEOMETRY_LABELS } from './labels.js';
 import type { PixelBox } from './measure-sheet.js';
@@ -32,6 +33,18 @@ export function formatBoxMmShort(box: PixelBox): string {
 export function formatBoxMm(box: PixelBox): string {
   const { x, y, width, height } = box;
   return `左上 ${formatMm(x)}, ${formatMm(y)} / 幅 ${formatMm(width)} × 高さ ${formatMm(height)}`;
+}
+
+/**
+ * 枠からはみ出した長さ（mm）。はみ出した向きだけを書く。
+ *
+ * @example formatOverflow({ width: 2.31, height: 0 }) // '横 2.3'
+ */
+export function formatOverflow({ width, height = 0 }: TraceOverflow): string {
+  return [
+    ...(width > 0 ? [`横 ${formatMm(width)}`] : []),
+    ...(height > 0 ? [`縦 ${formatMm(height)}`] : []),
+  ].join(' / ');
 }
 
 /**

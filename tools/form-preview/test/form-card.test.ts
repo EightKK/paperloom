@@ -96,6 +96,98 @@ async function save(changes: Record<string, unknown>): Promise<void> {
 
 const selectedItem = () => wrapper.props('selected')?.item;
 
+describe('同じ部品を何度も描く帳票', () => {
+  /** 3部複写で、1ページ2行の帳票。 */
+  const slip = {
+    ...definitionAt(5),
+    pagination: { mode: 'fixedRows', list: 'lines', rowsPerPage: 2 },
+    copies: [
+      { id: 'office', label: '控' },
+      { id: 'customer', label: '納品書' },
+    ],
+    inputs: { lists: { lines: { fields: { name: { type: 'string', label: '品名' } } } } },
+    body: {
+      type: 'box',
+      children: [
+        {
+          type: 'fixedTable',
+          source: 'lines',
+          xMm: 0,
+          yMm: 0,
+          rowHeightMm: 5,
+          columns: [{ header: '品名', field: 'name', widthMm: 30 }],
+        },
+      ],
+    },
+  };
+  const lines = [{ name: '抵抗' }, { name: '抵抗' }, { name: 'ヒューズ' }];
+
+  /** 用紙（0 から）に描いた、品名の列の行のセルを選ぶ。 */
+  async function selectCell(sheetIndex: number, rowOnPage: number): Promise<void> {
+    const overlay = wrapper.findAll('.overlay__box--cell');
+    // 用紙ごとに、見出しと行のセルを描いた順に重ねる（1ページ目は2行、2ページ目は1行）。
+    const cellsBefore = [0, 3, 5, 8][sheetIndex] ?? 0;
+    await overlay[cellsBefore + 1 + rowOnPage]?.trigger('click');
+  }
+
+  it('2ページ目・複写の2部目・同じ値の別の行を、別のものとして選べる', async () => {
+    files = { [PATH]: slip, [DATA]: { lists: { lines } } };
+    await openCard();
+    await selectCell(0, 0);
+    const first = selectedItem();
+    expect(first).toMatchObject({ value: '抵抗', position: { page: 1, rowIndex: 0 } });
+    await selectCell(0, 1);
+    expect(selectedItem()).toMatchObject({ value: '抵抗', position: { page: 1, rowIndex: 1 } });
+    expect(selectedItem()?.path).toBe(first?.path);
+    expect(wrapper.findAll('.overlay__box--selected')).toHaveLength(1);
+    await selectCell(1, 0);
+    expect(selectedItem()).toMatchObject({ value: 'ヒューズ', position: { page: 2, rowIndex: 2 } });
+    await selectCell(2, 0);
+    expect(selectedItem()).toMatchObject({
+      position: { page: 3, rowIndex: 0, copy: { id: 'customer' } },
+    });
+  });
+
+  it('描き直しても、選んでいた部・行のものを選んだままにする', async () => {
+    files = { [PATH]: slip, [DATA]: { lists: { lines } } };
+    await openCard();
+    await selectCell(2, 1);
+    await save({ [DATA]: { lists: { lines: [...lines, ...lines] } } });
+    expect(selectedItem()?.position).toMatchObject({ rowIndex: 1, copy: { id: 'customer' } });
+  });
+
+  it('改ページの理由を、2ページ目からの用紙に出す', async () => {
+    files = { [PATH]: slip, [DATA]: { lists: { lines } } };
+    await openCard();
+    expect(wrapper.findAll('.overlay__sheet').map((sheet) => sheet.text())).toEqual([
+      '2ページ目・控（改ページの理由：1ページの行数を超えた）',
+      '3ページ目・納品書（改ページの理由：次の部）',
+      '4ページ目・納品書（改ページの理由：1ページの行数を超えた）',
+    ]);
+  });
+
+  it('改ページが印刷のときに決まる帳票では、理由を出さずに、そのことを知らせる', async () => {
+    const flow = { ...definitionAt(5), pagination: { mode: 'flow' } };
+    files = {
+      [PATH]: { ...flow, body: { type: 'stack', children: [{ type: 'text', field: 'code' }] } },
+    };
+    await openCard();
+    expect(wrapper.find('.card__info').text()).toContain('印刷のときに決まる');
+    expect(wrapper.find('.overlay__sheet').exists()).toBe(false);
+  });
+});
+
+describe('自動で作った試験データ', () => {
+  it('選ぶと、そのデータで描き直す', async () => {
+    files = { [PATH]: definitionAt(5), [DATA]: { values: { code: 'DATA-1' } } };
+    await openCard();
+    await wrapper.find('select').setValue('case:empty');
+    await settle();
+    expect(wrapper.find('.pl-document').text()).not.toContain('DATA-1');
+    expect(wrapper.find('.card__note').exists()).toBe(false);
+  });
+});
+
 describe('ファイルを保存し直したとき', () => {
   it('帳票定義に誤りが入ったら、前の描画の部品の一覧と診断を消す', async () => {
     await openCard();
