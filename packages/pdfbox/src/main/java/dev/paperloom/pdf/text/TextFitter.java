@@ -1,6 +1,7 @@
 package dev.paperloom.pdf.text;
 
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * 文字を枠に収める大きさを探す（fit: shrink）。
@@ -12,6 +13,11 @@ public final class TextFitter {
   private static final double STEP_PT = 0.25;
   /** はみ出しの判定の許容（px）。 */
   private static final double TOLERANCE_PX = 1;
+  /**
+   * 1行のまま縮める文字（shrink）の、行の長さの許容（px）。はみ出しの判定と同じ 1px を許すと、最後の文字の端が枠で
+   * 切れる。計算の誤差の分だけを許す（ブラウザの measure-overflow.ts と同じ値）。
+   */
+  private static final double LINE_TOLERANCE_PX = 0.05;
 
   private TextFitter() {}
 
@@ -31,8 +37,8 @@ public final class TextFitter {
    */
   public static TextBlock fit(String fit, Layout layout, TextStyle style, double minPt, double widthPx, double heightPx) {
     return switch (fit) {
-      case "shrink" -> shrink(size -> layout.layout(size, false), style, minPt, widthPx, heightPx);
-      case "wrapShrink" -> shrink(size -> layout.layout(size, true), style, minPt, widthPx, heightPx);
+      case "shrink" -> shrink(size -> layout.layout(size, false), style, minPt, block -> fitsOnLine(block, widthPx, heightPx));
+      case "wrapShrink" -> shrink(size -> layout.layout(size, true), style, minPt, block -> fits(block, widthPx, heightPx));
       case "clip" -> layout.layout(style, false);
       default -> layout.layout(style, true);
     };
@@ -43,15 +49,15 @@ public final class TextFitter {
    * 下限の大きさで並べる。
    */
   public static TextBlock shrink(
-      Function<TextStyle, TextBlock> layout, TextStyle style, double minPt, double widthPx, double heightPx) {
+      Function<TextStyle, TextBlock> layout, TextStyle style, double minPt, Predicate<TextBlock> fits) {
     double maxPt = style.sizePt();
     double lowerPt = Math.min(minPt, maxPt);
     TextBlock largest = layout.apply(style);
-    if (fits(largest, widthPx, heightPx)) {
+    if (fits.test(largest)) {
       return largest;
     }
     TextBlock smallest = layout.apply(style.withSize(lowerPt));
-    if (!fits(smallest, widthPx, heightPx)) {
+    if (!fits.test(smallest)) {
       return smallest;
     }
     int low = 0;
@@ -62,7 +68,7 @@ public final class TextFitter {
     while (high - low > 1) {
       int middle = (low + high) / 2;
       TextBlock candidate = layout.apply(style.withSize(lowerPt + middle * STEP_PT));
-      if (fits(candidate, widthPx, heightPx)) {
+      if (fits.test(candidate)) {
         low = middle;
         best = candidate;
       } else {
@@ -70,6 +76,11 @@ public final class TextFitter {
       }
     }
     return best;
+  }
+
+  /** 1行のままの文字が枠に収まるか。行の長さは、文字の端が切れないよう丸めずに比べる。 */
+  static boolean fitsOnLine(TextBlock block, double widthPx, double heightPx) {
+    return block.maxLineWidthPx() <= widthPx + LINE_TOLERANCE_PX && excessPx(block.heightPx(), heightPx) == 0;
   }
 
   /** 幅と高さを整数の px に丸めて比べる。 */
