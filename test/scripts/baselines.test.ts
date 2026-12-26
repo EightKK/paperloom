@@ -10,14 +10,14 @@ import catalog from '../../samples/catalog.json' with { type: 'json' };
 import {
   approveCandidate,
   conditionProblems,
-  extractBaselines,
   readBaseline,
+  unlistedBaselines,
   writeBaseline,
-} from '../../scripts/lib/baselines.mjs';
-import { listBaselineUpdates, unlistedBaselines } from '../../scripts/lib/baseline-updates.mjs';
-import { encodePng } from '../../scripts/lib/color-image.mjs';
-import { findUnexpectedDifferences } from '../../scripts/lib/masked-compare.mjs';
-import { decodePng } from '../../scripts/lib/png.mjs';
+} from '../../packages/cli/src/lib/baselines.mjs';
+import { extractBaselines, listBaselineUpdates } from '../../scripts/lib/baseline-updates.mjs';
+import { encodePng } from '../../packages/cli/src/lib/color-image.mjs';
+import { findUnexpectedDifferences } from '../../packages/cli/src/lib/masked-compare.mjs';
+import { decodePng } from '../../packages/cli/src/lib/png.mjs';
 
 /** 承認済みの基準（npm run baseline）の読み書きと、ページ画像の比べ方。描くことは npm run baseline で確かめる。 */
 

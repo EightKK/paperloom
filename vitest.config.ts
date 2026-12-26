@@ -36,6 +36,11 @@ export default defineConfig({
       {
         plugins: [vue()],
         resolve: { alias },
+        test: { name: 'cli', root: 'packages/cli', environment: 'node' },
+      },
+      {
+        plugins: [vue()],
+        resolve: { alias },
         test: { name: 'examples', root: 'examples/business-app/frontend', environment: 'node' },
       },
       {

@@ -7,7 +7,11 @@
 // 終了コード：更新の有無によらず 0。調べられなければ 1、引数の誤りは 2
 import { appendFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { parseCommandArguments, runCommand, UsageError } from '../lib/arguments.mjs';
+import {
+  parseCommandArguments,
+  runCommand,
+  UsageError,
+} from '../../packages/cli/src/lib/arguments.mjs';
 import { listBaselineUpdates } from '../lib/baseline-updates.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));

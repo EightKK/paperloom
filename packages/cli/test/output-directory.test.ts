@@ -1,6 +1,6 @@
 import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { outputDirectoryOf } from '../../scripts/lib/output-directory.mjs';
+import { outputDirectoryOf } from '../src/lib/output-directory.mjs';
 
 /**
  * render-check が結果を書き出す（先に中を空にする）フォルダ。帳票定義を検証する前に決めるので、

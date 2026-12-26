@@ -21,17 +21,18 @@ import {
   resolveArgumentPath,
   runCommand,
   UsageError,
-} from '../lib/arguments.mjs';
+} from '../../packages/cli/src/lib/arguments.mjs';
 import { checkFormTestCase } from '../lib/form-test-runner.mjs';
-import { loadDefinition, loadFormTests } from '../lib/form-tests.mjs';
-import { buildJavaLibrary, fontDirectoryOf, requireFonts } from '../lib/java-renderer.mjs';
+import { loadDefinition, loadFormTests } from '../../packages/cli/src/lib/form-tests.mjs';
+import { buildJavaLibrary, fontDirectoryOf } from '../lib/java-library.mjs';
+import { requireFonts } from '../../packages/cli/src/lib/java-renderer.mjs';
 import { APP_NOT_BUILT_MESSAGE, FORMS_DIRECTORY, isAppBuilt } from '../lib/sample-app.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const USAGE =
   '使い方：npm run form-test -- [--only <名前>]... [--definition <ファイル>] [--data <ファイル>] [--fonts <フォルダ>] [--out <フォルダ>]';
 
-/** @typedef {import('../lib/form-tests.mjs').FormTestCase} FormTestCase */
+/** @typedef {import('../../packages/cli/src/lib/form-tests.mjs').FormTestCase} FormTestCase */
 /** @typedef {import('../lib/form-test-runner.mjs').CaseResult} CaseResult */
 
 /**

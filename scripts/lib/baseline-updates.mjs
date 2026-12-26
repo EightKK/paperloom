@@ -1,9 +1,12 @@
-// 承認済みの基準（samples/baselines）の、更新と過不足を調べる。基準の更新は比較では失敗にならないので、
+// 承認済みの基準（samples/baselines）の、git の中の更新を調べ、別の時点の基準を取り出す。基準の更新は比較では失敗にならないので、
 // プルリクエストを確認する人が見落とさないように知らせる。
 import { spawnSync } from 'node:child_process';
-import { readdir } from 'node:fs/promises';
-import { BASELINE_PATH } from './baselines.mjs';
-import { commandFailureOf } from './command-failure.mjs';
+import { mkdir, rm } from 'node:fs/promises';
+import { join, relative } from 'node:path';
+import { commandFailureOf } from '../../packages/cli/src/lib/command-failure.mjs';
+
+/** 承認済みの基準の置き場（リポジトリの最上位から）。git の中の場所にも使うので、/ で区切る。 */
+export const BASELINE_PATH = 'samples/baselines';
 
 /**
  * @typedef {object} BaselineUpdate 更新された基準1組
@@ -51,22 +54,50 @@ function updatesOf(fields) {
 }
 
 /**
- * 帳票の一覧にない基準。一覧から帳票を外すと比べられなくなるのに、すべて合格と表示されるのを防ぐ。
+ * git のブランチかコミットにある、承認済みの基準を取り出す。プルリクエストで、変更する側の基準ではなく、
+ * 取り込む先の基準と比べるために使う。
  *
- * @param {string} directory 基準の置き場
- * @param {readonly string[]} names 帳票の一覧にある、すべての組の名前
- * @returns {Promise<string[]>} 一覧にない組の名前。置き場がなければ空
- * @example await unlistedBaselines('samples/baselines', names)
+ * @param {string} root リポジトリの最上位
+ * @param {string} reference ブランチかコミット（origin/main など）
+ * @param {string} temporary 取り出すフォルダ。先に空にする
+ * @returns {Promise<string>} 基準の置き場
+ * @throws {Error} git か tar が失敗したとき（その参照に基準がないときを含む）
+ * @example await extractBaselines(root, 'origin/main', 'output/baselines/.base')
  */
-export async function unlistedBaselines(directory, names) {
-  /** @type {import('node:fs').Dirent[]} */
-  let entries;
-  try {
-    entries = await readdir(directory, { withFileTypes: true });
-  } catch (error) {
-    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return [];
-    throw error;
+export async function extractBaselines(root, reference, temporary) {
+  await rm(temporary, { recursive: true, force: true });
+  await mkdir(temporary, { recursive: true });
+  const archive = relative(root, join(temporary, 'baselines.tar'));
+  // 「-」で始まる名前を git がオプションと読まないよう、参照を確かめてから使う。
+  const commit = run(root, 'git', [
+    'rev-parse',
+    '--verify',
+    '--end-of-options',
+    `${reference}^{commit}`,
+  ]);
+  run(root, 'git', [
+    'archive',
+    '--format=tar',
+    `--output=${archive}`,
+    commit.trim(),
+    BASELINE_PATH,
+  ]);
+  // tar の種類によっては「C:」をサーバ名と読むので、相対パスで渡す。
+  run(temporary, 'tar', ['-xf', 'baselines.tar']);
+  return join(temporary, BASELINE_PATH);
+}
+
+/**
+ * @param {string} cwd 作業フォルダ
+ * @param {string} command コマンド
+ * @param {string[]} args 引数
+ * @returns {string} 標準出力
+ */
+function run(cwd, command, args) {
+  const result = spawnSync(command, args, { cwd, encoding: 'utf8' });
+  const failure = commandFailureOf(result);
+  if (failure !== undefined) {
+    throw new Error(`${command} ${args[0]} が失敗しました：${failure.reason}`);
   }
-  const folders = entries.filter((entry) => entry.isDirectory()).map(({ name }) => name);
-  return folders.filter((name) => !names.includes(name)).sort();
+  return result.stdout;
 }

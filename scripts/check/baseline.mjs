@@ -26,23 +26,26 @@ import {
   resolveArgumentPath,
   runCommand,
   UsageError,
-} from '../lib/arguments.mjs';
-import { compareWithBaseline, describeComparison } from '../lib/baseline-compare.mjs';
-import { conditionsOf, renderBaseline, replaceFiles } from '../lib/baseline-renderer.mjs';
+} from '../../packages/cli/src/lib/arguments.mjs';
+import {
+  compareWithBaseline,
+  describeComparison,
+} from '../../packages/cli/src/lib/baseline-compare.mjs';
+import { renderBaseline, staleReasons } from '../../packages/cli/src/lib/baseline-renderer.mjs';
 import {
   approveCandidate,
-  BASELINE_PATH,
-  conditionProblems,
-  extractBaselines,
+  unlistedBaselines,
   readBaseline,
-} from '../lib/baselines.mjs';
-import { unlistedBaselines } from '../lib/baseline-updates.mjs';
-import { withAppInChrome } from '../lib/chrome.mjs';
-import { listCompareCases } from '../lib/compare-cases.mjs';
-import { loadDefinition } from '../lib/form-tests.mjs';
-import { buildJavaLibrary, fontDirectoryOf, requireFonts } from '../lib/java-renderer.mjs';
-import { readEnvironment } from '../lib/measurement.mjs';
-import { hasPdftoppm } from '../lib/page-diff.mjs';
+} from '../../packages/cli/src/lib/baselines.mjs';
+import { BASELINE_PATH, extractBaselines } from '../lib/baseline-updates.mjs';
+import { withAppInChrome } from '../../packages/cli/src/lib/chrome.mjs';
+import { listCompareCases } from '../../packages/cli/src/lib/form-cases.mjs';
+import { loadDefinition } from '../../packages/cli/src/lib/form-tests.mjs';
+import { requireFonts } from '../../packages/cli/src/lib/java-renderer.mjs';
+import { buildJavaLibrary, fontDirectoryOf } from '../lib/java-library.mjs';
+import { replaceFiles } from '../lib/replace-files.mjs';
+import { readEnvironment } from '../../packages/cli/src/lib/measurement.mjs';
+import { hasPdftoppm } from '../../packages/cli/src/lib/page-diff.mjs';
 import {
   APP_DIRECTORY,
   APP_NOT_BUILT_MESSAGE,
@@ -56,9 +59,9 @@ const OPERATIONS = ['create', 'compare', 'check-change', 'approve'];
 const USAGE =
   '使い方：npm run baseline -- <create|compare|check-change <変更許可.json>|approve> [--only <名前>]... [--all] [--baselines <フォルダ>] [--base-ref <参照>] [--definition <ファイル>] [--fonts <フォルダ>] [--out <フォルダ>]';
 
-/** @typedef {import('../lib/compare-cases.mjs').CompareCase} CompareCase */
-/** @typedef {import('../lib/baseline-renderer.mjs').RendererContext} RendererContext */
-/** @typedef {import('../lib/baseline-compare.mjs').BaselineComparison} BaselineComparison */
+/** @typedef {import('../../packages/cli/src/lib/form-cases.mjs').CompareCase} CompareCase */
+/** @typedef {import('../../packages/cli/src/lib/baseline-renderer.mjs').RendererContext} RendererContext */
+/** @typedef {import('../../packages/cli/src/lib/baseline-compare.mjs').BaselineComparison} BaselineComparison */
 /** @typedef {import('@paperloom/testing').ChangePlan} ChangePlan */
 
 /**
@@ -156,7 +159,13 @@ async function withRenderers({ fonts }, mounts, main) {
   return withAppInChrome(APP_DIRECTORY, mounts, async (page, url) => {
     const chrome = page.context().browser()?.version() ?? '不明';
     const environment = await readEnvironment(chrome, fonts);
-    return main({ page, url, classpath, fonts, environment });
+    const formsDirectory = FORMS_DIRECTORY;
+    return main({
+      browser: { page, url },
+      java: { classpath, fonts },
+      formsDirectory,
+      environment,
+    });
   });
 }
 
@@ -339,7 +348,7 @@ async function readPlan(file) {
 }
 
 /**
- * approve。描いた後に帳票定義やデータが変わった候補は、見て確かめたものと違うので承認しない。
+ * approve。
  *
  * @param {Options} options 読んだ引数
  * @returns {Promise<number>} 終了コード
@@ -349,7 +358,12 @@ async function approve(options) {
   let failed = 0;
   for (const testCase of await listCases(options.only)) {
     const directory = join(options.out, testCase.name);
-    const reasons = await staleReasons(testCase, await readBaseline(directory), fonts);
+    const reasons = await staleReasons(
+      testCase,
+      await readBaseline(directory),
+      fonts,
+      FORMS_DIRECTORY,
+    );
     if (reasons.length === 0) {
       await approveCandidate(directory, join(options.baselines, testCase.name));
       console.log(`承認 ${testCase.name}`);
@@ -359,27 +373,6 @@ async function approve(options) {
     console.log(`NG   ${testCase.name}：${reasons.join('、')}`);
   }
   return failed === 0 ? 0 : 1;
-}
-
-/**
- * @param {CompareCase} testCase 組
- * @param {import('../lib/baselines.mjs').Baseline | undefined} candidate 候補
- * @param {Readonly<Record<string, string>>} fonts 書体のハッシュ
- * @returns {Promise<string[]>} 承認できない理由。なければ空
- */
-async function staleReasons(testCase, candidate, fonts) {
-  if (candidate === undefined)
-    return ['候補がありません（先に create か compare を実行してください）'];
-  const definition = await loadDefinition(testCase.definition);
-  const isSameDefinition = JSON.stringify(definition) === JSON.stringify(candidate.definition);
-  const problems = conditionProblems(
-    candidate.info.conditions,
-    await conditionsOf(testCase, fonts),
-  );
-  return [
-    ...(isSameDefinition ? [] : ['候補を描いた後に、帳票定義が変わっています']),
-    ...problems.map((problem) => problem.replace('承認した', '候補を描いた')),
-  ];
 }
 
 await runCommand(USAGE, async () => {

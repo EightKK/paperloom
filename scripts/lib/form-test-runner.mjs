@@ -4,13 +4,14 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
 import { renderTraceSchema } from '@paperloom/core';
 import { checkFormTest } from '@paperloom/testing';
-import { withAppInChrome } from './chrome.mjs';
-import { loadDefinition } from './form-tests.mjs';
-import { renderInJava } from './java-renderer.mjs';
-import { APP_DIRECTORY, FORMS_DIRECTORY, readRenderTrace, renderAppPage } from './sample-app.mjs';
-import { mountedFileUrl } from './static-server.mjs';
+import { withAppInChrome } from '../../packages/cli/src/lib/chrome.mjs';
+import { loadDefinition } from '../../packages/cli/src/lib/form-tests.mjs';
+import { renderInJava } from '../../packages/cli/src/lib/java-renderer.mjs';
+import { APP_DIRECTORY, FORMS_DIRECTORY } from './sample-app.mjs';
+import { readRenderTrace, renderFormPage } from '../../packages/cli/src/lib/form-page.mjs';
+import { mountedFileUrl } from '../../packages/cli/src/lib/static-server.mjs';
 
-/** @typedef {import('./form-tests.mjs').FormTestCase} FormTestCase */
+/** @typedef {import('../../packages/cli/src/lib/form-tests.mjs').FormTestCase} FormTestCase */
 /** @typedef {import('@paperloom/testing').FormTestFailure} FormTestFailure */
 
 /**
@@ -48,7 +49,7 @@ async function traceInBrowser(testCase, file) {
     trace: '1',
   });
   return withAppInChrome(APP_DIRECTORY, mounts, async (page, url) => {
-    const { issues, loadError, pdf } = await renderAppPage(page, `${url}?${query}`);
+    const { issues, loadError, pdf } = await renderFormPage(page, `${url}?${query}`);
     if (pdf === undefined) {
       const reasons = issues.map(({ code, path, message }) => `${code} ${path} ${message}`);
       throw new Error(`ブラウザで描けません：${loadError || reasons.join('、')}`);

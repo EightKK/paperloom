@@ -1,12 +1,8 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import sampleCatalog from '../../samples/catalog.json' with { type: 'json' };
-import {
-  isMatched,
-  listCompareCases,
-  REPRESENTATIVE_FORM_IDS,
-  type CompareCase,
-} from '../../scripts/lib/compare-cases.mjs';
+import { listCompareCases, type CompareCase } from '../../packages/cli/src/lib/form-cases.mjs';
+import { isMatched, REPRESENTATIVE_FORM_IDS } from '../../scripts/lib/compare-cases.mjs';
 
 /**
  * compare-renderers がブラウザと Java で比べる組（帳票の版と試し刷りのデータ）。

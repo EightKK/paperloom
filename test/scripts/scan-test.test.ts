@@ -4,7 +4,7 @@ import type { RenderTrace } from '@paperloom/core';
 import { describe, expect, it } from 'vitest';
 import { expectedText, scanBarcode } from '../../scripts/lib/barcode-reader.mjs';
 import { readSbpl, readZpl, type Bitmap } from '../../scripts/lib/label-data.mjs';
-import { decodePng } from '../../scripts/lib/png.mjs';
+import { decodePng } from '../../packages/cli/src/lib/png.mjs';
 import { listScanCases } from '../../scripts/lib/scan-cases.mjs';
 import { barcodesOf } from '../../scripts/lib/scan-runner.mjs';
 

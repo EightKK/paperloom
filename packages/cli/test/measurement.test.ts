@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { versionLineOf } from '../../scripts/lib/measurement.mjs';
+import { versionLineOf } from '../src/lib/measurement.mjs';
 
 /** 計測の記録（compare-renderers の measurement.json）に残す、コマンドの版。 */
 describe('versionLineOf', () => {

@@ -22,17 +22,13 @@ import {
   resolveArgumentPath,
   runCommand,
   UsageError,
-} from '../lib/arguments.mjs';
-import { findCatalogDirectory } from '../lib/catalog-directory.mjs';
+} from '../../packages/cli/src/lib/arguments.mjs';
+import { findCatalogDirectory } from '../../packages/cli/src/lib/catalog-directory.mjs';
 import { compareExactly } from '../lib/exact-compare.mjs';
-import {
-  buildJavaLibrary,
-  fontDirectoryOf,
-  renderInJava,
-  requireFonts,
-} from '../lib/java-renderer.mjs';
-import { outputDirectoryOf } from '../lib/output-directory.mjs';
-import { hasPdftoppm } from '../lib/page-diff.mjs';
+import { buildJavaLibrary, fontDirectoryOf } from '../lib/java-library.mjs';
+import { renderInJava, requireFonts } from '../../packages/cli/src/lib/java-renderer.mjs';
+import { outputDirectoryOf } from '../../packages/cli/src/lib/output-directory.mjs';
+import { hasPdftoppm } from '../../packages/cli/src/lib/page-diff.mjs';
 
 const DEFAULT_OUTPUT = fileURLToPath(new URL('../../output/compare-definitions/', import.meta.url));
 const DEFAULT_DPI = 150;
@@ -117,7 +113,7 @@ function describe({ page, kind, before, after, areas = [] }) {
 }
 
 /**
- * @param {readonly import('../lib/diff-areas.mjs').AreaMm[]} areas 見た目の違うところ
+ * @param {readonly import('../../packages/cli/src/lib/diff-areas.mjs').AreaMm[]} areas 見た目の違うところ
  * @returns {string[]} 画面に出す行
  */
 function describeAreas(areas) {

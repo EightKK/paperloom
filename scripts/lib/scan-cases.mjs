@@ -2,8 +2,8 @@
 // 試験用の定義（test/rendering/scan）のうち、バーコードのある帳票をすべて対象にする。
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { listCompareCases } from './compare-cases.mjs';
-import { loadDefinition } from './form-tests.mjs';
+import { listCompareCases } from '../../packages/cli/src/lib/form-cases.mjs';
+import { loadDefinition } from '../../packages/cli/src/lib/form-tests.mjs';
 
 /** @typedef {import('@paperloom/core').FormDefinition} FormDefinition */
 

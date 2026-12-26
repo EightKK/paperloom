@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
  * Chrome を起動できなかったときに静的サーバーだけが残ると、エラーを受け止めて終了コードを決めるスクリプト
  * （compare-renderers）は、いつまでも終わらなかった。
  */
-const chromeModule = new URL('../../scripts/lib/chrome.mjs', import.meta.url).href;
+const chromeModule = new URL('../src/lib/chrome.mjs', import.meta.url).href;
 /** 終わらないときに待つ時間。Chrome の起動の失敗は1秒ほどで分かる。 */
 const EXIT_TIMEOUT_MS = 30_000;
 
@@ -38,7 +38,7 @@ describe('withAppInChrome', () => {
       encoding: 'utf8',
       timeout: EXIT_TIMEOUT_MS,
       env: { ...process.env, CHROME_PATH: join(directory, 'no-such-chrome.exe') },
-      cwd: fileURLToPath(new URL('../..', import.meta.url)),
+      cwd: fileURLToPath(new URL('../../..', import.meta.url)),
     });
     expect(result.error).toBeUndefined();
     expect(result.status).toBe(1);

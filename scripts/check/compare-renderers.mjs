@@ -26,38 +26,34 @@ import {
   parseCommandArguments,
   resolveArgumentPath,
   runCommand,
-} from '../lib/arguments.mjs';
-import { withAppInChrome } from '../lib/chrome.mjs';
-import { isMatched, listCompareCases, REPRESENTATIVE_FORM_IDS } from '../lib/compare-cases.mjs';
-import {
-  buildJavaLibrary,
-  fontDirectoryOf,
-  renderInJava,
-  requireFonts,
-} from '../lib/java-renderer.mjs';
+} from '../../packages/cli/src/lib/arguments.mjs';
+import { withAppInChrome } from '../../packages/cli/src/lib/chrome.mjs';
+import { isMatched, REPRESENTATIVE_FORM_IDS } from '../lib/compare-cases.mjs';
+import { listCompareCases } from '../../packages/cli/src/lib/form-cases.mjs';
+import { buildJavaLibrary, fontDirectoryOf } from '../lib/java-library.mjs';
+import { renderInJava, requireFonts } from '../../packages/cli/src/lib/java-renderer.mjs';
 import { compareTraces, MAX_REPORTED, TRACE_TOLERANCE } from '../lib/compare-traces.mjs';
-import { peakMemoryMiB, readEnvironment } from '../lib/measurement.mjs';
+import { peakMemoryMiB, readEnvironment } from '../../packages/cli/src/lib/measurement.mjs';
 import {
   comparePdfPages,
   hasPdftoppm,
   pdfPageCount,
   RENDERER_COMPARISON,
-} from '../lib/page-diff.mjs';
+} from '../../packages/cli/src/lib/page-diff.mjs';
 import {
   APP_DIRECTORY,
   APP_NOT_BUILT_MESSAGE,
   FORMS_DIRECTORY,
   FORMS_MOUNTS,
   isAppBuilt,
-  readRenderTrace,
-  renderAppPage,
 } from '../lib/sample-app.mjs';
+import { readRenderTrace, renderFormPage } from '../../packages/cli/src/lib/form-page.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 /** 引数の誤りのときに出す使い方。 */
 const USAGE =
   '使い方：npm run compare-renderers -- [--fonts <フォルダ>] [--only <帳票の id>]... [--representative] [--threshold <%>] [--out <フォルダ>]';
-/** @typedef {import('../lib/compare-cases.mjs').CompareCase} CompareCase */
+/** @typedef {import('../../packages/cli/src/lib/form-cases.mjs').CompareCase} CompareCase */
 
 /**
  * @typedef {object} Options 読んだ引数。パスはすべて絶対パス
@@ -71,7 +67,7 @@ const USAGE =
  * @typedef {object} CaseResult 1つの組の結果（result.json にこのまま書く）
  * @property {string} name 組の名前（<帳票の id>-v<版>-<データの id>）
  * @property {number[]} differences ページごとの違う画素の割合（%）
- * @property {import('../lib/diff-areas.mjs').AreaMm[][]} [areas] ページごとの、違うところ
+ * @property {import('../../packages/cli/src/lib/diff-areas.mjs').AreaMm[][]} [areas] ページごとの、違うところ
  * @property {boolean} [isSamePageSize] すべてのページの用紙の大きさが同じか
  * @property {number} [chromePages] ブラウザの PDF のページ数
  * @property {number} [javaPages] Java の PDF のページ数
@@ -90,7 +86,7 @@ const USAGE =
 /**
  * @param {readonly string[]} argv process.argv.slice(2)
  * @returns {Options} 読んだ引数
- * @throws {import('../lib/arguments.mjs').UsageError} 知らないオプション・値のないオプション・余分な引数・数でない上限のとき
+ * @throws {import('../../packages/cli/src/lib/arguments.mjs').UsageError} 知らないオプション・値のないオプション・余分な引数・数でない上限のとき
  */
 function parseArguments(argv) {
   const { values } = parseCommandArguments(
@@ -135,7 +131,7 @@ async function listCases(only) {
  * @returns {Promise<{ pages: number, trace: unknown }>} ページ数と描画の記録
  */
 async function renderInChrome(page, baseUrl, testCase, file, traceFile) {
-  const { loadError, pdf } = await renderAppPage(page, `${baseUrl}?${testCase.query}&trace=1`);
+  const { loadError, pdf } = await renderFormPage(page, `${baseUrl}?${testCase.query}&trace=1`);
   if (pdf === undefined) {
     throw new Error(
       `ブラウザで描けません：${loadError || '帳票定義か印字データの検証でエラーになりました'}`,

@@ -6,8 +6,8 @@ import {
   findColorDifferences,
   markDifferences,
   type ColorImage,
-} from '../../scripts/lib/color-image.mjs';
-import { toAreaMm } from '../../scripts/lib/diff-areas.mjs';
+} from '../../packages/cli/src/lib/color-image.mjs';
+import { toAreaMm } from '../../packages/cli/src/lib/diff-areas.mjs';
 import { compareStructure } from '../../scripts/lib/exact-compare.mjs';
 
 /**

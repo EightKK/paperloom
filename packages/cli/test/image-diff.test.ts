@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blur, differencePercent, type GrayImage } from '../../scripts/lib/image-diff.mjs';
+import { blur, differencePercent, type GrayImage } from '../src/lib/image-diff.mjs';
 
 /**
  * compare-renderers の画素の比べ方の、今の挙動を固定する。

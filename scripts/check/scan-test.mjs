@@ -18,9 +18,10 @@ import {
   resolveArgumentPath,
   runCommand,
   UsageError,
-} from '../lib/arguments.mjs';
-import { buildJavaLibrary, fontDirectoryOf, requireFonts } from '../lib/java-renderer.mjs';
-import { hasPdftoppm } from '../lib/page-diff.mjs';
+} from '../../packages/cli/src/lib/arguments.mjs';
+import { buildJavaLibrary, fontDirectoryOf } from '../lib/java-library.mjs';
+import { requireFonts } from '../../packages/cli/src/lib/java-renderer.mjs';
+import { hasPdftoppm } from '../../packages/cli/src/lib/page-diff.mjs';
 import { listScanCases } from '../lib/scan-cases.mjs';
 import { runScanJob } from '../lib/scan-runner.mjs';
 

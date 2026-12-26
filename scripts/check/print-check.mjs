@@ -13,9 +13,9 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseCommandArguments, runCommand } from '../lib/arguments.mjs';
-import { countPdfPages, withAppInChrome } from '../lib/chrome.mjs';
-import { listCompareCases } from '../lib/compare-cases.mjs';
+import { parseCommandArguments, runCommand } from '../../packages/cli/src/lib/arguments.mjs';
+import { countPdfPages, withAppInChrome } from '../../packages/cli/src/lib/chrome.mjs';
+import { listCompareCases } from '../../packages/cli/src/lib/form-cases.mjs';
 import { printCheckCases, printPagesCases } from '../lib/print-cases.mjs';
 import {
   APP_DIRECTORY,
@@ -23,8 +23,8 @@ import {
   FORMS_DIRECTORY,
   FORMS_MOUNTS,
   isAppBuilt,
-  renderAppPage,
 } from '../lib/sample-app.mjs';
+import { renderFormPage } from '../../packages/cli/src/lib/form-page.mjs';
 
 const USAGE =
   '使い方：npm run build && npm run print-check（引数はない。いつもすべての組を確かめる）';
@@ -104,7 +104,7 @@ const EXTRA_CASES = [
  * @returns {Promise<boolean>} 期待どおりなら true
  */
 async function checkCase(page, baseUrl, testCase) {
-  const { issues, loadError, pdf } = await renderAppPage(page, `${baseUrl}?${testCase.query}`);
+  const { issues, loadError, pdf } = await renderFormPage(page, `${baseUrl}?${testCase.query}`);
   if (pdf === undefined) {
     console.log(`NG   ${testCase.name}：描けませんでした ${loadError}`);
     printIssues(issues);
@@ -123,7 +123,7 @@ async function checkCase(page, baseUrl, testCase) {
   return ok;
 }
 
-/** @param {readonly import('../lib/chrome.mjs').ScreenIssue[]} issues 検証結果と描画の診断 */
+/** @param {readonly import('../../packages/cli/src/lib/chrome.mjs').ScreenIssue[]} issues 検証結果と描画の診断 */
 function printIssues(issues) {
   for (const issue of issues) {
     console.log(`       ${issue.severity} ${issue.code} ${issue.path} ${issue.message}`);

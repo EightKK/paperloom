@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  isSamePageSize,
-  parsePageSizes,
-  parsePgm,
-  parsePpm,
-} from '../../scripts/lib/page-diff.mjs';
+import { isSamePageSize, parsePageSizes, parsePgm, parsePpm } from '../src/lib/page-diff.mjs';
 
 /**
  * compare-renderers がページの見た目を比べるときに読む、pdftoppm の画像（PGM）。

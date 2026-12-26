@@ -3,11 +3,7 @@ import type { Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import {
-  mountedFileUrl,
-  resolveFile,
-  startStaticServer,
-} from '../../scripts/lib/static-server.mjs';
+import { mountedFileUrl, resolveFile, startStaticServer } from '../src/lib/static-server.mjs';
 
 /** 確認用サーバーが、URL を割り当てたフォルダの中のファイルにだけ変換することを確かめる。 */
 describe('resolveFile', () => {

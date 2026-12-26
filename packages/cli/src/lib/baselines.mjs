@@ -1,16 +1,12 @@
-// 承認済みの描画結果（基準。samples/baselines）の読み書き。帳票の版と試し刷りのデータの組ごとに、フォルダを1つ作る。
+// 承認済みの描画結果（基準）の読み書き。帳票の版と試し刷りのデータの組ごとに、フォルダを1つ作る。
 //   baseline.json：何から・どの条件で描いたか、definition.json：描いた帳票定義（派生定義は重ねた後）、
 //   browser.trace.json・java.trace.json：描画の記録、page-1.png など：Java で描いたページの画像
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { access, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 import { renderTraceSchema } from '@paperloom/core';
-import { commandFailureOf } from './command-failure.mjs';
 import { decodePng } from './png.mjs';
 
-/** 承認済みの基準の置き場（リポジトリの最上位から）。git の中の場所にも使うので、/ で区切る。 */
-export const BASELINE_PATH = 'samples/baselines';
 /** baseline.json の形の版。 */
 const BASELINE_VERSION = 1;
 
@@ -163,55 +159,6 @@ export function conditionProblems(before, after) {
 }
 
 /**
- * git のブランチかコミットにある、承認済みの基準を取り出す。プルリクエストで、変更する側の基準ではなく、
- * 取り込む先の基準と比べるために使う。
- *
- * @param {string} root リポジトリの最上位
- * @param {string} reference ブランチかコミット（origin/main など）
- * @param {string} temporary 取り出すフォルダ。先に空にする
- * @returns {Promise<string>} 基準の置き場
- * @throws {Error} git か tar が失敗したとき（その参照に基準がないときを含む）
- * @example await extractBaselines(root, 'origin/main', 'output/baselines/.base')
- */
-export async function extractBaselines(root, reference, temporary) {
-  await rm(temporary, { recursive: true, force: true });
-  await mkdir(temporary, { recursive: true });
-  const archive = relative(root, join(temporary, 'baselines.tar'));
-  // 「-」で始まる名前を git がオプションと読まないよう、参照を確かめてから使う。
-  const commit = run(root, 'git', [
-    'rev-parse',
-    '--verify',
-    '--end-of-options',
-    `${reference}^{commit}`,
-  ]);
-  run(root, 'git', [
-    'archive',
-    '--format=tar',
-    `--output=${archive}`,
-    commit.trim(),
-    BASELINE_PATH,
-  ]);
-  // tar の種類によっては「C:」をサーバ名と読むので、相対パスで渡す。
-  run(temporary, 'tar', ['-xf', 'baselines.tar']);
-  return join(temporary, BASELINE_PATH);
-}
-
-/**
- * @param {string} cwd 作業フォルダ
- * @param {string} command コマンド
- * @param {string[]} args 引数
- * @returns {string} 標準出力
- */
-function run(cwd, command, args) {
-  const result = spawnSync(command, args, { cwd, encoding: 'utf8' });
-  const failure = commandFailureOf(result);
-  if (failure !== undefined) {
-    throw new Error(`${command} ${args[0]} が失敗しました：${failure.reason}`);
-  }
-  return result.stdout;
-}
-
-/**
  * 候補を、承認済みの基準の置き場に写す。
  *
  * @param {string} candidate 候補のフォルダ
@@ -236,4 +183,25 @@ function exists(path) {
     () => true,
     () => false,
   );
+}
+
+/**
+ * 帳票の一覧にない基準。一覧から帳票を外すと比べられなくなるのに、すべて合格と表示されるのを防ぐ。
+ *
+ * @param {string} directory 基準の置き場
+ * @param {readonly string[]} names 帳票の一覧にある、すべての組の名前
+ * @returns {Promise<string[]>} 一覧にない組の名前。置き場がなければ空
+ * @example await unlistedBaselines('samples/baselines', names)
+ */
+export async function unlistedBaselines(directory, names) {
+  /** @type {import('node:fs').Dirent[]} */
+  let entries;
+  try {
+    entries = await readdir(directory, { withFileTypes: true });
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return [];
+    throw error;
+  }
+  const folders = entries.filter((entry) => entry.isDirectory()).map(({ name }) => name);
+  return folders.filter((name) => !names.includes(name)).sort();
 }

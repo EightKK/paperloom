@@ -1,11 +1,20 @@
 // 同じ環境・同じ描き方で作った2つの PDF を、許容値なしで比べる。ページ数・用紙の大きさ・見た目を別々に判定する。
-import { cropImage, encodePng, findColorDifferences, markDifferences } from './color-image.mjs';
-import { toAreaMm } from './diff-areas.mjs';
-import { isSamePageSize, pdfPageSizes, renderColorPage } from './page-diff.mjs';
+import {
+  cropImage,
+  encodePng,
+  findColorDifferences,
+  markDifferences,
+} from '../../packages/cli/src/lib/color-image.mjs';
+import { toAreaMm } from '../../packages/cli/src/lib/diff-areas.mjs';
+import {
+  isSamePageSize,
+  pdfPageSizes,
+  renderColorPage,
+} from '../../packages/cli/src/lib/page-diff.mjs';
 
-/** @typedef {import('./color-image.mjs').ColorImage} ColorImage */
-/** @typedef {import('./diff-areas.mjs').PixelArea} PixelArea */
-/** @typedef {import('./page-diff.mjs').PageSize} PageSize */
+/** @typedef {import('../../packages/cli/src/lib/color-image.mjs').ColorImage} ColorImage */
+/** @typedef {import('../../packages/cli/src/lib/diff-areas.mjs').PixelArea} PixelArea */
+/** @typedef {import('../../packages/cli/src/lib/page-diff.mjs').PageSize} PageSize */
 
 /**
  * 違いの種類。
@@ -22,7 +31,7 @@ import { isSamePageSize, pdfPageSizes, renderColorPage } from './page-diff.mjs';
  * @property {DifferenceKind} kind 違いの種類
  * @property {PageSize} [before] 変更前の用紙の大きさ（変更前にあるページだけ）
  * @property {PageSize} [after] 変更後の用紙の大きさ（変更後にあるページだけ）
- * @property {import('./diff-areas.mjs').AreaMm[]} [areas] 見た目の違うところ
+ * @property {import('../../packages/cli/src/lib/diff-areas.mjs').AreaMm[]} [areas] 見た目の違うところ
  */
 
 /** 切り抜きの周りに残す余白（mm）。何の項目かが分かるように、隣の見出しまで入る幅にする。 */

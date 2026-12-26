@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { launchChrome } from '../../scripts/lib/chrome.mjs';
+import { launchChrome } from '../../packages/cli/src/lib/chrome.mjs';
 
 /**
  * 帳票の文字を合字（ffi・fi などを1字にした字形）にしないことを Chrome で確かめる。合字にすると、1文字ずつ描く

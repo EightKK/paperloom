@@ -3,10 +3,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { loadFormTests } from '../../scripts/lib/form-tests.mjs';
+import { loadFormTests } from '../src/lib/form-tests.mjs';
 
 /** form-test が期待値ファイルを読むところ。書き間違いで、確かめないまま成功にしないことを確かめる。 */
-const SAMPLES = fileURLToPath(new URL('../../samples/', import.meta.url));
+const SAMPLES = fileURLToPath(new URL('../../../samples/', import.meta.url));
 const TESTS = join(SAMPLES, 'tests');
 let directory = '';
 

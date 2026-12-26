@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
-import { commandFailureOf } from '../../scripts/lib/command-failure.mjs';
+import { commandFailureOf } from '../src/lib/command-failure.mjs';
 
 /**
  * 確認用のスクリプトが動かすコマンド（java・pdftoppm など）の失敗。コマンドがないことと、動いて失敗したことを

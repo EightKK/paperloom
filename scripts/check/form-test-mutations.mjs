@@ -10,17 +10,18 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatFormTestFailure } from '@paperloom/testing';
-import { parseCommandArguments, runCommand } from '../lib/arguments.mjs';
+import { parseCommandArguments, runCommand } from '../../packages/cli/src/lib/arguments.mjs';
 import { checkFormTestCase } from '../lib/form-test-runner.mjs';
-import { loadFormTests } from '../lib/form-tests.mjs';
-import { buildJavaLibrary, fontDirectoryOf, requireFonts } from '../lib/java-renderer.mjs';
+import { loadFormTests } from '../../packages/cli/src/lib/form-tests.mjs';
+import { buildJavaLibrary, fontDirectoryOf } from '../lib/java-library.mjs';
+import { requireFonts } from '../../packages/cli/src/lib/java-renderer.mjs';
 import { APP_NOT_BUILT_MESSAGE, FORMS_DIRECTORY, isAppBuilt } from '../lib/sample-app.mjs';
 
 const OUTPUT = fileURLToPath(new URL('../../output/form-test-mutations/', import.meta.url));
 const USAGE = '使い方：npm run form-test-mutations -- [--fonts <フォルダ>]';
 const GRAND_TOTAL_PATH = '/body/children/13/children/1';
 
-/** @typedef {import('../lib/form-tests.mjs').FormTestCase} FormTestCase */
+/** @typedef {import('../../packages/cli/src/lib/form-tests.mjs').FormTestCase} FormTestCase */
 /** @typedef {import('../lib/form-test-runner.mjs').CaseResult} CaseResult */
 /** @typedef {import('@paperloom/testing').FormTestFailure} FormTestFailure */
 

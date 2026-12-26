@@ -4,9 +4,9 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { scanBarcode } from './barcode-reader.mjs';
-import { renderCommandArguments } from './java-renderer.mjs';
+import { renderCommandArguments } from '../../packages/cli/src/lib/java-renderer.mjs';
 import { readSbpl, readZpl } from './label-data.mjs';
-import { pdfPageCount, renderGrayPage } from './page-diff.mjs';
+import { pdfPageCount, renderGrayPage } from '../../packages/cli/src/lib/page-diff.mjs';
 import { FORMS_DIRECTORY } from './sample-app.mjs';
 
 /** @typedef {import('./label-data.mjs').Bitmap} Bitmap */

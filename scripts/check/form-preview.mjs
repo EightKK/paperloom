@@ -17,8 +17,8 @@ import {
   resolveArgumentPath,
   runCommand,
   UsageError,
-} from '../lib/arguments.mjs';
-import { findCatalogDirectory } from '../lib/catalog-directory.mjs';
+} from '../../packages/cli/src/lib/arguments.mjs';
+import { findCatalogDirectory } from '../../packages/cli/src/lib/catalog-directory.mjs';
 
 const TOOL_DIRECTORY = fileURLToPath(new URL('../../tools/form-preview/', import.meta.url));
 const DEFAULT_FOLDER = fileURLToPath(new URL('../../samples/', import.meta.url));
