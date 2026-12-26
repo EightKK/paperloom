@@ -31,4 +31,13 @@ record ColumnCell(JsonObject cell, String path) {
     }
     return cells;
   }
+
+  /** 表のすべての列の段と、グループの見出し（core の rowTextPartsOf と同じ）。行の値の書式を見る処理で使う。 */
+  static List<ColumnCell> textPartsOf(JsonObject table, String path) {
+    List<ColumnCell> parts = allOf(table, path);
+    if (table.has("group")) {
+      parts.add(new ColumnCell(table.object("group").object("header"), path + "/group/header"));
+    }
+    return parts;
+  }
 }

@@ -20,7 +20,7 @@ import {
 
 /**
  * 表の見出しと行のセルの記録。セルの要素は、FixedTableNode.vue・TableNode.vue が付ける data-pl-cell
- * （header-列、cell-行-列、barcode-行-列。下段は末尾に -lower）で見分ける。
+ * （header-列、group-最初の行、cell-行-列、barcode-行-列。下段は末尾に -lower）で見分ける。
  */
 
 type TableNode = TableComponent | FixedTableComponent;
@@ -63,6 +63,7 @@ export function traceTableCells(
   const empty = cells.get('empty');
   return [
     ...traceHeader(area, table, path, cells),
+    ...traceGroupHeaders(area, table, path, cells, rows),
     ...rows.flatMap((row, index) => traceRow(area, table, path, cells, row, index, index, [])),
     ...(empty === undefined
       ? []
@@ -103,6 +104,26 @@ function traceHeader(
       ? []
       : entryOf(`${path}/columns/${index}/lower/header`, `header-${index}-lower`)),
   ]);
+}
+
+/** グループの見出し。ブラウザの記録は改ページの前のものなので、次のページでもう一度描く見出しは含まない。 */
+function traceGroupHeaders(
+  area: TraceArea,
+  table: TableComponent,
+  path: string,
+  cells: CellElements,
+  rows: readonly Row[],
+): TraceEntry[] {
+  const field = table.group?.header.field;
+  if (field === undefined) return [];
+  const headerPath = `${path}/group/header`;
+  return rows.flatMap((row, rowIndex) => {
+    const element = cells.get(`group-${rowIndex}`);
+    if (element === undefined) return [];
+    const source = cellSource(area, { table, path: headerPath, element }, row, rowIndex, field);
+    const details = { ...source, ...cellTextDetails(area, element) };
+    return [shownEntry(area, headerPath, 'groupHeader', details)];
+  });
 }
 
 function traceRow(

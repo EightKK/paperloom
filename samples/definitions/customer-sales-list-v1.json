@@ -1,0 +1,276 @@
+{
+  "$schema": "../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "customerSalesList",
+  "version": 1,
+  "title": "得意先別 売上明細一覧",
+  "description": "A4 縦、行数を決めない流し込みの表。得意先ごとに見出しを付け（group）、1ページに入る得意先は途中で改ページしない。1ページを超える得意先は、続きのページにも見出しを出して分ける。小計と総合計の行は変換の側で一覧に入れ、前の行と同じページに置く（rowBreaks）。detailWhen で明細の行だけを件数と合計に数える。",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 12
+  },
+  "pagination": {
+    "mode": "flow",
+    "pageNumber": {
+      "position": "bottom-center"
+    }
+  },
+  "formats": {
+    "amount": {
+      "type": "number"
+    },
+    "date": {
+      "type": "date",
+      "pattern": "M/d"
+    },
+    "issued": {
+      "type": "date",
+      "pattern": "yyyy年M月d日"
+    }
+  },
+  "inputs": {
+    "values": {
+      "periodFrom": {
+        "type": "date",
+        "label": "集計期間（開始）",
+        "required": true
+      },
+      "periodTo": {
+        "type": "date",
+        "label": "集計期間（終了）",
+        "required": true
+      },
+      "issuedOn": {
+        "type": "date",
+        "label": "発行日",
+        "required": true
+      },
+      "companyName": {
+        "type": "string",
+        "label": "自社名",
+        "required": true,
+        "maxLength": 20
+      }
+    },
+    "lists": {
+      "lines": {
+        "label": "売上明細",
+        "description": "得意先・売上日の順に並べ、得意先ごとの最後に小計の行（kind が subtotal）、一覧の最後に総合計の行（kind が total。得意先コードは空）を入れる",
+        "fields": {
+          "kind": {
+            "type": "string",
+            "label": "行の種類",
+            "required": true,
+            "description": "detail（明細）・subtotal（得意先の小計）・total（総合計）"
+          },
+          "customerCode": {
+            "type": "string",
+            "label": "得意先コード",
+            "description": "この値が変わるところで得意先を分ける。総合計の行では空"
+          },
+          "customerName": {
+            "type": "string",
+            "label": "得意先名",
+            "maxLength": 30
+          },
+          "salesDate": {
+            "type": "date",
+            "label": "売上日"
+          },
+          "slipNo": {
+            "type": "string",
+            "label": "伝票番号",
+            "maxLength": 12
+          },
+          "itemName": {
+            "type": "string",
+            "label": "品名",
+            "maxLength": 30,
+            "description": "小計・総合計の行では「小計」「総合計」"
+          },
+          "quantity": {
+            "type": "number",
+            "label": "数量"
+          },
+          "amount": {
+            "type": "number",
+            "label": "金額",
+            "required": true
+          }
+        },
+        "detailWhen": {
+          "field": "kind",
+          "equals": "detail"
+        }
+      }
+    }
+  },
+  "body": {
+    "type": "stack",
+    "gapMm": 2,
+    "children": [
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "text",
+            "text": "得意先別 売上明細一覧",
+            "weight": 2,
+            "fontPt": 17,
+            "bold": true
+          },
+          {
+            "type": "text",
+            "field": "issuedOn",
+            "format": "issued",
+            "prefix": "発行日 ",
+            "weight": 1,
+            "fontPt": 9,
+            "align": "right"
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "text",
+            "field": "periodFrom",
+            "format": "issued",
+            "prefix": "集計期間　",
+            "suffix": " ～",
+            "widthMm": 46,
+            "fontPt": 9
+          },
+          {
+            "type": "text",
+            "field": "periodTo",
+            "format": "issued",
+            "weight": 1,
+            "fontPt": 9
+          },
+          {
+            "type": "text",
+            "field": "companyName",
+            "weight": 1,
+            "fontPt": 9,
+            "align": "right"
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "text",
+            "field": "$list.lines.sum.amount",
+            "format": "amount",
+            "prefix": "売上合計　¥",
+            "widthMm": 70,
+            "fontPt": 12,
+            "bold": true
+          },
+          {
+            "type": "text",
+            "field": "$list.lines.count",
+            "format": "amount",
+            "prefix": "明細 ",
+            "suffix": " 件",
+            "weight": 1,
+            "fontPt": 9,
+            "align": "right"
+          }
+        ]
+      },
+      {
+        "type": "table",
+        "id": "salesLines",
+        "source": "lines",
+        "fontPt": 9,
+        "cellPaddingMm": 1.5,
+        "borders": "horizontal",
+        "lineColor": "#5f6b73",
+        "headerFill": "#e3e9ee",
+        "emptyText": "該当する売上はありません",
+        "group": {
+          "by": "customerCode",
+          "header": {
+            "field": "customerName",
+            "prefix": "得意先：",
+            "fill": "#f4f6f8"
+          },
+          "keepTogether": true
+        },
+        "rowBreaks": [
+          {
+            "when": {
+              "field": "kind",
+              "equals": "subtotal"
+            },
+            "rule": "keepWithPrevious"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "total"
+            },
+            "rule": "keepWithPrevious"
+          }
+        ],
+        "rowStyles": [
+          {
+            "when": {
+              "field": "kind",
+              "equals": "subtotal"
+            },
+            "bold": true
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "total"
+            },
+            "fill": "#e3e9ee",
+            "bold": true
+          }
+        ],
+        "columns": [
+          {
+            "header": "売上日",
+            "field": "salesDate",
+            "format": "date",
+            "weight": 16,
+            "align": "center"
+          },
+          {
+            "header": "伝票番号",
+            "field": "slipNo",
+            "weight": 28,
+            "align": "center"
+          },
+          {
+            "header": "品名",
+            "field": "itemName",
+            "weight": 82
+          },
+          {
+            "header": "数量",
+            "field": "quantity",
+            "format": "amount",
+            "weight": 24,
+            "align": "right"
+          },
+          {
+            "header": "金額",
+            "field": "amount",
+            "format": "amount",
+            "prefix": "¥",
+            "weight": 36,
+            "align": "right"
+          }
+        ]
+      }
+    ]
+  }
+}

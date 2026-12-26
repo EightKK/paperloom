@@ -58,6 +58,29 @@ export function tableCellsOf(table: TableComponent | FixedTableComponent): Table
   );
 }
 
+/** 表の行の値を、書式を当てて文字にする指定（列の段とグループの見出しに共通の項目）。 */
+export type RowTextSpec = Omit<ColumnCell, 'header' | 'align'>;
+
+/** 表の中の、行の値を文字にする1つの場所と、表からその場所への JSON Pointer の続き。 */
+export interface RowTextPart {
+  readonly cell: RowTextSpec;
+  readonly pointer: string;
+}
+
+/**
+ * 表のすべての列の段と、グループの見出し。書式の検証や試験データの日付のように、見出しの文言（header）を使わずに、
+ * 行の値の描き方だけを見る処理で使う。
+ *
+ * @example rowTextPartsOf(table).map(({ pointer }) => pointer) // ['/columns/0', '/columns/1', '/group/header']
+ */
+export function rowTextPartsOf(table: TableComponent | FixedTableComponent): RowTextPart[] {
+  const header = table.type === 'table' ? table.group?.header : undefined;
+  return [
+    ...tableCellsOf(table),
+    ...(header === undefined ? [] : [{ cell: header, pointer: '/group/header' }]),
+  ];
+}
+
 /**
  * 表が2段の明細か（lower を書いた列が1つでもあるか）。2段の明細では、lower のない列は上下2段をつないだ
  * 1つのセルになる。

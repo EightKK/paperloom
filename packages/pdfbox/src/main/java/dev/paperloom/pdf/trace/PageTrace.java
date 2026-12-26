@@ -135,6 +135,14 @@ public final class PageTrace {
     }
   }
 
+  /** 表のグループの見出しを描く。rowIndex と row は、グループの最初の行。 */
+  public void groupHeader(
+      JsonObject table, String path, int rowIndex, Map<String, Object> row, String field, Rect bounds) {
+    if (isOn()) {
+      add(path, "groupHeader", table, rowIndex, null, cellSource(row, field), bounds);
+    }
+  }
+
   /** 表の行のセルを描かない。 */
   public void hiddenCell(
       JsonObject table, String path, int rowIndex, Map<String, Object> row, String field, HiddenReason reason) {

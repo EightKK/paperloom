@@ -38,6 +38,11 @@ public final class ComponentPaths {
     return column + "/header";
   }
 
+  /** 表のグループの見出し。 */
+  public static String groupHeader(String table) {
+    return table + "/group/header";
+  }
+
   /** 一覧が空のときの文言。 */
   public static String emptyText(String table) {
     return table + "/emptyText";

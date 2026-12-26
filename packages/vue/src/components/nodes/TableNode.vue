@@ -4,24 +4,23 @@ import { DEFAULTS, ownValue, type TableComponent } from '@paperloom/core';
 import { computed } from 'vue';
 import { nodeProps, useRenderContext } from '../../injection.js';
 import { mm, pt } from '../../layout/css-units.js';
-import { bodyRecordsOf, headerTiersOf } from '../../layout/flow-table-rows.js';
-import BarcodeNode from './BarcodeNode.vue';
+import { bodyGroupsOf } from '../../layout/flow-table-rows.js';
+import TableColumns from './TableColumns.vue';
+import TableHead from './TableHead.vue';
+import TableRows from './TableRows.vue';
 
 const props = defineProps(nodeProps<TableComponent>());
 const context = useRenderContext();
 
 const rows = computed(() => ownValue(context.scope.lists, props.node.source) ?? []);
-const headerTiers = computed(() => headerTiersOf(props.node, context.texts));
-const records = computed(() => bodyRecordsOf(props.node, rows.value, context.formats));
-
-const totalWeight = computed(() =>
-  props.node.columns.reduce((total, column) => total + column.weight, 0),
+const groups = computed(() => bodyGroupsOf(props.node, rows.value, context.formats));
+/** 行がなければグループもないので、ふつうの表と同じ形で見出しと emptyText を描く。 */
+const isGrouped = computed(() => props.node.group !== undefined && rows.value.length > 0);
+const bordersClass = computed(() => `pl-table--${props.node.borders ?? DEFAULTS.tableBorders}`);
+/** 改ページの指定がある表では、1ページに収まらない行を誤りとして知らせる（diagnostics/table-row-height.ts）。 */
+const rowHeightCheck = computed(() =>
+  props.node.group !== undefined || props.node.rowBreaks !== undefined ? 'row-height' : undefined,
 );
-
-/** 描画の記録（diagnostics/collect-render-trace.ts）がセルを見分ける名前。下段は -lower を付ける。 */
-function cellKeyOf(row: string, columnIndex: number, tierIndex: number): string {
-  return `${row}-${columnIndex}${tierIndex > 0 ? '-lower' : ''}`;
-}
 
 // 罫線や色は CSS 変数で渡し、セルの規則は paperloom.css にまとめる。
 const tableStyle = computed(() => ({
@@ -38,58 +37,75 @@ const tableStyle = computed(() => ({
 </script>
 
 <template>
+  <!--
+    グループのある表。グループの見出しを次のページでもう一度描けるように、グループごとの表を外側の表の行に入れ、
+    列の見出しは外側の表の、グループの見出しは内側の表の thead にする（Chrome は、どちらの thead もページごとに描く）。
+  -->
   <table
-    class="pl-table"
-    :class="`pl-table--${node.borders ?? DEFAULTS.tableBorders}`"
+    v-if="isGrouped"
+    class="pl-table-groups"
     :style="tableStyle"
     :data-pl-path="path"
+    :data-pl-check="rowHeightCheck"
   >
-    <colgroup>
-      <col
-        v-for="(column, index) in node.columns"
-        :key="index"
-        :style="{ width: `${(column.weight / totalWeight) * 100}%` }"
-      />
-    </colgroup>
     <thead>
-      <tr v-for="(tier, tierIndex) in headerTiers" :key="tierIndex">
-        <th
-          v-for="cell in tier"
-          :key="cell.columnIndex"
-          :data-pl-cell="cellKeyOf('header', cell.columnIndex, tierIndex)"
-          scope="col"
-          :rowspan="cell.rowspan"
-          :style="cell.style"
-        >
-          {{ cell.text }}
-        </th>
+      <tr>
+        <td>
+          <table class="pl-table" :class="bordersClass">
+            <TableColumns :node="node" />
+            <TableHead :node="node" />
+          </table>
+        </td>
       </tr>
     </thead>
     <tbody>
-      <template v-for="(record, recordIndex) in records" :key="recordIndex">
-        <tr
-          v-for="(tier, tierIndex) in record.tiers"
-          :key="tierIndex"
-          :class="{ 'pl-table__stripe': record.isStriped, 'pl-table__upper': tier.isUpper }"
-        >
-          <td
-            v-for="cell in tier.cells"
-            :key="cell.columnIndex"
-            :data-pl-cell="cellKeyOf(`cell-${recordIndex}`, cell.columnIndex, tierIndex)"
-            :rowspan="cell.rowspan"
-            :class="{ 'pl-table__linear-barcode': cell.linear }"
-            :style="cell.style"
-          >
-            <BarcodeNode
-              v-if="cell.barcode !== undefined"
-              :node="cell.barcode"
-              :path="`${path}/columns/${cell.columnIndex}`"
-              placement="stack"
-            />
-            <template v-else>{{ cell.text }}</template>
-          </td>
-        </tr>
-      </template>
+      <tr
+        v-for="group in groups"
+        :key="group.firstRowIndex"
+        :class="{
+          'pl-table__page-break': group.breakBefore === 'page',
+          'pl-table-groups__keep-together': group.isKeptTogether,
+        }"
+      >
+        <td>
+          <table class="pl-table pl-table--joined" :class="bordersClass">
+            <TableColumns :node="node" />
+            <thead v-if="group.header !== undefined">
+              <tr>
+                <td
+                  :colspan="node.columns.length"
+                  :data-pl-cell="`group-${group.firstRowIndex}`"
+                  :style="group.header.style"
+                >
+                  {{ group.header.text }}
+                </td>
+              </tr>
+            </thead>
+            <tbody>
+              <TableRows :records="group.records" :path="path" />
+            </tbody>
+          </table>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <table
+    v-else
+    class="pl-table"
+    :class="bordersClass"
+    :style="tableStyle"
+    :data-pl-path="path"
+    :data-pl-check="rowHeightCheck"
+  >
+    <TableColumns :node="node" />
+    <TableHead :node="node" />
+    <tbody>
+      <TableRows
+        v-for="group in groups"
+        :key="group.firstRowIndex"
+        :records="group.records"
+        :path="path"
+      />
       <tr v-if="rows.length === 0 && node.emptyText !== undefined">
         <td data-pl-cell="empty" :colspan="node.columns.length">{{ node.emptyText }}</td>
       </tr>

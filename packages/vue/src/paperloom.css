@@ -408,6 +408,29 @@
   background-color: var(--pl-table-stripe-fill, transparent);
 }
 
+/*
+ * グループのある表（TableNode.vue）。外側の表は、列の見出しとグループごとの表を縦に並べるだけで、罫線と余白を持たない。
+ * グループごとの表は、上の罫線を前の表の下の罫線に任せて、二重に引かない。
+ */
+.pl-table-groups {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.pl-table-groups > * > tr > td {
+  padding: 0;
+}
+
+.pl-table-groups > thead {
+  display: table-header-group;
+}
+
+.pl-table-groups__keep-together {
+  break-inside: avoid;
+}
+
 /* 見出しをページごとに繰り返し、行の途中で改ページしない。 */
 .pl-table thead {
   display: table-header-group;
@@ -415,6 +438,15 @@
 
 .pl-table tr {
   break-inside: avoid;
+}
+
+/* 行ごとの改ページの指定（rowBreaks）と、グループごとの改ページ（group の pageBreak）。 */
+.pl-table__page-break {
+  break-before: page;
+}
+
+.pl-table__keep-with-previous {
+  break-before: avoid;
 }
 
 /*
@@ -447,6 +479,15 @@
 .pl-table--outer thead tr:last-child th,
 .pl-table--outer thead th[rowspan] {
   border-bottom: var(--pl-table-line);
+}
+
+/* グループごとの表の上の罫線。規則の強さを罫線の引き方の規則にそろえるため、その後に置く。 */
+.pl-table--joined > colgroup + * > tr:first-child > td {
+  border-top: none;
+}
+
+.pl-table--joined.pl-table--outer {
+  border-top: none;
 }
 
 /* ---- 固定行数の表 ---- */

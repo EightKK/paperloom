@@ -14,6 +14,7 @@ import dev.paperloom.pdf.text.LineMetrics;
 import dev.paperloom.pdf.text.TextBlock;
 import dev.paperloom.pdf.text.TextStyle;
 import dev.paperloom.pdf.text.Units;
+import dev.paperloom.pdf.validation.Issue;
 import java.util.List;
 
 /**
@@ -84,6 +85,9 @@ public final class FlowDrawer {
     double heightPx = table.headerHeightPx();
     for (RowPiece piece : slice.rows()) {
       heightPx += piece.heightPx();
+      if (table.isTooTall(piece, Units.mmToPx(area.height()))) {
+        context.report(tooTall(slice.path(), piece.index()));
+      }
     }
     double x = area.x() + Units.pxToMm(slice.xPx());
     double y = area.y() + Units.pxToMm(slice.yPx());
@@ -95,6 +99,15 @@ public final class FlowDrawer {
             slice.path(),
             new Rect(x, y, Units.pxToMm(table.widthPx()), Units.pxToMm(heightPx)));
     table.draw(context, slice.path(), slice.rows(), x, y);
+  }
+
+  /** 改ページの指定がある表の、1行だけで1ページに収まらない行。ブラウザの診断（table-row-height.ts）と同じ文。 */
+  private static Issue tooTall(String path, int rowIndex) {
+    return Issue.error(
+        "render.row_too_tall",
+        path,
+        "一覧の " + (rowIndex + 1) + " 行目が、1行だけで1ページに収まりません。改ページの指定（group・rowBreaks）がある表では、"
+            + "見出しを除いた1ページの高さに収まる長さにしてください");
   }
 
   private static void traceNotes(List<FlowLayout.Note> notes, DrawContext context) {

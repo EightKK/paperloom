@@ -94,6 +94,21 @@ describe('描いた試験データの判定', () => {
     ]);
     expect(judge(breakOf(TABLE))).toEqual([]);
   });
+
+  it('同じページに置く指定を守れなかった改ページは、知らせるだけにする', () => {
+    const relaxedRules: ('keepTogether' | 'keepWithPrevious')[] = [
+      'keepTogether',
+      'keepWithPrevious',
+    ];
+    const trace = traceOf([table, cell(0), cell(1)], {
+      pageBreaks: [
+        { page: 2, recordIndex: 0, reason: 'noSpace', path: TABLE, rowIndex: 1, relaxedRules },
+      ],
+    });
+    expect(judge(trace)).toEqual([
+      [false, expect.stringMatching(/2 行目の前.*keepTogether・keepWithPrevious/)],
+    ]);
+  });
 });
 
 it('同時に動かす数を抑え、途中で失敗しても残りを動かす', async () => {

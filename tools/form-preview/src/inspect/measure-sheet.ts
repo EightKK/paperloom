@@ -172,7 +172,7 @@ function cellItemOf(
   if (summary === undefined) return [];
   const { rowOnPage, columnIndex, isLower } = address;
   const rowIndex = rowOnPage === undefined ? undefined : firstRowIndex + rowOnPage;
-  const hasCapacity = rowOnPage !== undefined && !isLower;
+  const hasCapacity = address.kind === 'cell' && !isLower;
   const text = {
     ...NO_TEXT,
     text: element.textContent.trim() || undefined,

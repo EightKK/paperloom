@@ -26,7 +26,7 @@ export const DEFAULT_SAMPLE_SEED = 1;
  * | text | 上限の長さの漢字・英字・幅の違う文字の混在 |
  * | empty | 必須でない項目がすべて空 |
  * | number・date | 最も小さい数、年末年始・うるう日・改元日 |
- * | branch | 条件（when・rowStyles・detailWhen）を満たすときと満たさないとき |
+ * | branch | 条件（when・rowStyles・rowBreaks・detailWhen）を満たすときと満たさないとき |
  * | slots | ラベル用紙の面の数の前後と、途中の面からの開始 |
  *
  * @returns 基になるデータに問題があれば ok: false（すべての試験データに同じ問題が出て、結果を読み違えるため）

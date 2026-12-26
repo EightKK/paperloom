@@ -101,7 +101,7 @@ If you cannot fix it within these limits, stop and report:
    - logos
 2. Pick the pagination mode:
    - `single`: one record is one page (labels, one-sheet forms).
-   - `flow`: an open-ended list with no per-page totals. The browser breaks pages and repeats table headers.
+   - `flow`: an open-ended list with no per-page totals. The browser breaks pages and repeats table headers. For lists by customer and the like, `group` and `rowBreaks` on the table repeat the group heading and keep subtotals with their rows.
    - `fixedRows`: a fixed number of rows per page, or a need for per-page subtotals or carry-forward (頁計・繰越).
    - `labelSheet`: one record per label, many labels on stock sheets (A4 12-up address labels etc.).
 3. Copy the matching template, or the closest existing definition in the repo's forms folder. Set `id` (identifier, unchanged across versions), `version: 1`, `title` and `description`.

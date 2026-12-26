@@ -39,6 +39,7 @@ public final class ReferenceRule {
       case "table", "fixedTable" -> {
         issues.addAll(tableColumns(definition, component, path));
         issues.addAll(columnHeaders(definition, component, path));
+        issues.addAll(group(definition, component, path));
       }
       default -> {
         // 参照を持たない部品。
@@ -75,6 +76,19 @@ public final class ReferenceRule {
     for (ColumnCell cell : ColumnCell.allOf(table, path)) {
       issues.addAll(ReferenceChecks.rowField(definition, source, cell.cell().string("field"), cell.path() + "/field"));
     }
+    return issues;
+  }
+
+  /** グループを分ける項目と見出しの項目が、表の一覧の行の項目か。 */
+  private static List<Issue> group(JsonObject definition, JsonObject table, String path) {
+    if (!table.has("group")) {
+      return List.of();
+    }
+    JsonObject group = table.object("group");
+    String source = table.string("source");
+    List<Issue> issues = new ArrayList<>(ReferenceChecks.rowField(definition, source, group.string("by"), path + "/group/by"));
+    String field = group.object("header").string("field");
+    issues.addAll(ReferenceChecks.rowField(definition, source, field, path + "/group/header/field"));
     return issues;
   }
 

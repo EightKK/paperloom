@@ -11,6 +11,7 @@ import {
   lineMmSchema,
   positiveLengthMmSchema,
 } from './primitives.js';
+import { tablePaginationShape } from './table-pagination.js';
 import {
   columnBarcodeSchema,
   columnHeaderSchema,
@@ -21,6 +22,12 @@ import {
 } from './table-shapes.js';
 
 export { MAX_ROW_STYLES, rowStyleSchema } from './table-shapes.js';
+export {
+  MAX_ROW_BREAKS,
+  ROW_BREAK_RULES,
+  rowBreakSchema,
+  tableGroupSchema,
+} from './table-pagination.js';
 
 /**
  * 一覧を行として描く表の部品（table・fixedTable）の定義。両方に共通の項目は table-shapes.ts に置く。
@@ -73,6 +80,7 @@ export const tableComponentSchema = z
     headerColor: colorSchema.optional().describe('見出し行の文字の色'),
     stripeFill: colorSchema.optional().describe('偶数行の背景の色'),
     ...rowStylesShape,
+    ...tablePaginationShape,
     emptyText: z.string().optional().describe('行がないときに表示する文言'),
   })
   .strict()

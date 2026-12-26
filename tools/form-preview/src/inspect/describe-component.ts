@@ -48,7 +48,7 @@ export interface ColumnSummary {
 
 export interface ComponentSummary {
   readonly path: string;
-  /** 部品の種類。表のセル（describe-cell.ts）では cell か headerCell。 */
+  /** 部品の種類。表のセル（describe-cell.ts）では cell・headerCell・groupHeader。 */
   readonly type: ComponentType | keyof typeof CELL_TYPE_LABELS;
   /** 表のセルで、表の部品の場所。ほかでは undefined。 */
   readonly tablePath: string | undefined;

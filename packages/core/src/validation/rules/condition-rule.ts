@@ -15,10 +15,10 @@ import { checkScopeReference } from './reference-checks.js';
 type FieldCheck = (field: string, path: string) => Issue[];
 
 /**
- * 部品の表示条件（when）と、表の行の書式（rowStyles）の条件の形と参照を確かめる。
+ * 部品の表示条件（when）と、表の行の書式（rowStyles）・改ページの指定（rowBreaks）の条件の形と参照を確かめる。
  * - 比べる条件は field と演算をちょうど1つ、組み合わせは all・any・not のどれか1つ
  * - when の field の参照が inputs にあり、その帳票で使えること
- * - 行の書式の field が、表の一覧の行の項目であること
+ * - 行の書式と改ページの指定の field が、表の一覧の行の項目であること
  */
 export const conditionRule: DefinitionRule = (definition, visits) => {
   const scopeField: FieldCheck = (field, path) => checkScopeReference(definition, field, path);
@@ -31,7 +31,7 @@ export const conditionRule: DefinitionRule = (definition, visits) => {
     ...(definition.watermark?.when === undefined
       ? []
       : checkCondition(definition.watermark.when, '/watermark/when', scopeField)),
-    ...visits.flatMap((visit) => checkRowStyles(definition, visit)),
+    ...visits.flatMap((visit) => checkRowConditions(definition, visit)),
     ...checkDetailConditions(definition),
   ];
 };
@@ -48,18 +48,27 @@ function checkDetailConditions(definition: FormDefinition): Issue[] {
   });
 }
 
-function checkRowStyles(definition: FormDefinition, { component, path }: ComponentVisit): Issue[] {
-  if (!hasRowStyles(component)) {
+function checkRowConditions(
+  definition: FormDefinition,
+  { component, path }: ComponentVisit,
+): Issue[] {
+  if (!isTable(component)) {
     return [];
   }
   const rowField: FieldCheck = (field, fieldPath) =>
     checkRowFieldReference(definition, component.source, field, fieldPath);
-  return (component.rowStyles ?? []).flatMap((style, index) =>
-    checkCondition(style.when, `${path}/rowStyles/${index}/when`, rowField),
-  );
+  const rowBreaks = component.type === 'table' ? (component.rowBreaks ?? []) : [];
+  return [
+    ...(component.rowStyles ?? []).flatMap((style, index) =>
+      checkCondition(style.when, `${path}/rowStyles/${index}/when`, rowField),
+    ),
+    ...rowBreaks.flatMap(({ when }, index) =>
+      checkCondition(when, `${path}/rowBreaks/${index}/when`, rowField),
+    ),
+  ];
 }
 
-function hasRowStyles(
+function isTable(
   component: Component,
 ): component is Extract<Component, { type: 'table' | 'fixedTable' }> {
   return component.type === 'table' || component.type === 'fixedTable';

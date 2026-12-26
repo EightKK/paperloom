@@ -87,7 +87,7 @@ final class PageDrawer {
     for (RenderPage page : pages) {
       drawPage(definition, page);
       if (previous != null) {
-        traces.pageBreak(page.scope(), document.getNumberOfPages(), breakReason(previous, page), null, null);
+        traces.pageBreak(page.scope(), document.getNumberOfPages(), breakReason(previous, page));
       }
       previous = page;
       pageRecords.add(
@@ -195,13 +195,12 @@ final class PageDrawer {
   /** flow の帳票の改ページを記録する。1件（1部）の最初のページは、次の件か次の部へ移ったもの。 */
   private void traceFlowBreak(FlowDrawer.Page page, RenderScope scope, RenderScope previous) {
     FlowLayout.Break cause = page.cause();
-    TracePageBreak.Reason reason = cause == null ? newBodyReason(scope, previous) : cause.reason();
-    traces.pageBreak(
-        scope,
-        document.getNumberOfPages(),
-        reason,
-        cause == null ? null : cause.path(),
-        cause == null ? null : cause.rowIndex());
+    int pageNumber = document.getNumberOfPages();
+    if (cause == null) {
+      traces.pageBreak(scope, pageNumber, newBodyReason(scope, previous));
+    } else {
+      traces.pageBreak(scope, pageNumber, cause.reason(), cause.path(), cause.rowIndex(), cause.relaxedRules());
+    }
   }
 
   /** 用紙1枚のページを足して、中身を描く。 */

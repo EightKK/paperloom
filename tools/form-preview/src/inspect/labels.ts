@@ -23,7 +23,11 @@ export const TYPE_LABELS: Readonly<Record<ComponentType, string>> = {
 };
 
 /** 表のセルの名前。部品ではないが、部品と同じように枠を出して選べる。 */
-export const CELL_TYPE_LABELS = { cell: '表のセル', headerCell: '表の見出し' } as const;
+export const CELL_TYPE_LABELS = {
+  cell: '表のセル',
+  headerCell: '表の見出し',
+  groupHeader: 'グループの見出し',
+} as const;
 
 /** 文字の収め方（fit）。定義に書く値も添える。 */
 export const FIT_LABELS: Readonly<Record<TextFit, string>> = {

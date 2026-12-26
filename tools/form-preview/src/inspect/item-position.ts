@@ -131,6 +131,7 @@ const BREAK_REASON_LABELS: Readonly<Record<(typeof PAGE_BREAK_REASONS)[number], 
   noSpace: '残りの高さに入らない',
   tallContent: '1ページより高い部品の続き',
   spacer: '空白がページの境を越えた',
+  forced: '表の改ページの指定',
 };
 
 /** 改ページの理由を画面に出す文。 */

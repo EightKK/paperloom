@@ -562,6 +562,25 @@
       ]
     },
     {
+      "id": "customerSalesList",
+      "title": "得意先別 売上明細一覧",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/customer-sales-list-v1.json",
+          "note": "flow・得意先ごとの見出しと続きのページでの再掲（group）・小計を前の行と離さない指定（rowBreaks）"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "5社（1ページを超える1社を含む）",
+          "file": "data/customer-sales-list.json"
+        }
+      ]
+    },
+    {
       "id": "nonconformanceReport",
       "title": "不適合報告書",
       "publishedVersion": 1,

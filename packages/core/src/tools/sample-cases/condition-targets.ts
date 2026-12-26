@@ -9,7 +9,7 @@ import { parseFieldReference } from '../../values/field-reference.js';
 import { ownValue } from '../../values/own-value.js';
 import { evaluateRowCondition } from '../../values/row-condition.js';
 
-/** 帳票定義の条件（when・rowStyles・detailWhen）と、その条件を満たす・満たさないデータの見分け方。 */
+/** 帳票定義の条件（when・rowStyles・rowBreaks・detailWhen）と、その条件を満たす・満たさないデータの見分け方。 */
 
 /** 満たすときと満たさないときの両方を試す条件。 */
 export interface ConditionTarget {
@@ -35,6 +35,11 @@ export function conditionTargetsOf(definition: FormDefinition): ConditionTarget[
     (component.rowStyles ?? []).forEach(({ when }, index, styles) => {
       const earlier = styles.slice(0, index).map((style): Condition => ({ not: style.when }));
       targets.push(targetOf(`${path}/rowStyles/${index}/when`, component.source, when, earlier));
+    });
+    // 改ページの指定は、条件を満たしたものをすべて使う。
+    const rowBreaks = component.type === 'table' ? (component.rowBreaks ?? []) : [];
+    rowBreaks.forEach(({ when }, index) => {
+      targets.push(targetOf(`${path}/rowBreaks/${index}/when`, component.source, when, []));
     });
   }
   const watermark = definition.watermark?.when;

@@ -98,6 +98,14 @@ final class FlowTableGrid {
     return Math.max(width - inset, 0);
   }
 
+  /** 表の幅いっぱいのセル（emptyText とグループの見出し）で、文字を置ける幅（px）。 */
+  double spanningContentWidthPx() {
+    return widthPx
+        - paddingPx * 2
+        - verticalBorderInsetPx(0, true)
+        - verticalBorderInsetPx(columns.size() - 1, false);
+  }
+
   /** セルの左（left）か右の縦の罫線のうち、セルの中に入る幅（罫線の半分）。 */
   double verticalBorderInsetPx(int columnIndex, boolean left) {
     boolean edge = left ? columnIndex == 0 : columnIndex == columns.size() - 1;
@@ -124,10 +132,19 @@ final class FlowTableGrid {
   /**
    * 横の罫線（上端と太さ）と、all なら縦の罫線を描く。
    *
-   * @param lines 横の罫線の上端（mm）と太さ（px）。outer では2つ目が見出しの下の線
+   * @param lines 横の罫線の上端（mm）と太さ（px）。outer では、1つ目が外枠の上の線、2つ目が見出しの下の線、その後が
+   *     グループごとの下の線
+   * @param spans 列をまたぐ行（グループの見出し）の上端と下端（mm）。all でも、列の間の縦の罫線を引かない
    * @param closed 行の境で終わるか。outer で、行の途中で分けたページ（false）には外枠の下の線を引かない
    */
-  void drawBorders(Canvas canvas, List<double[]> lines, double leftMm, double topMm, double bottomMm, boolean closed) {
+  void drawBorders(
+      Canvas canvas,
+      List<double[]> lines,
+      List<double[]> spans,
+      double leftMm,
+      double topMm,
+      double bottomMm,
+      boolean closed) {
     if ("none".equals(borders)) {
       return;
     }
@@ -141,18 +158,38 @@ final class FlowTableGrid {
       }
       canvas.fillRect(new Rect(leftMm - border / 2, topMm, border, bottomMm - topMm), lineColor);
       canvas.fillRect(new Rect(leftMm + widthMm - border / 2, topMm, border, bottomMm - topMm), lineColor);
-      double[] headerLine = lines.get(1);
-      canvas.fillRect(new Rect(leftMm, headerLine[0], widthMm, Units.pxToMm(headerLine[1])), lineColor);
+      for (double[] line : lines.subList(1, lines.size())) {
+        // 最後のグループの下の線は、外枠の下の線として引いてある。重ねて引くと、角の色が濃くなる。
+        if (closed && line != lines.get(1) && line[0] + border * 1.5 > bottomMm) {
+          continue;
+        }
+        canvas.fillRect(new Rect(leftMm, line[0], widthMm, Units.pxToMm(line[1])), lineColor);
+      }
       return;
     }
     for (double[] line : lines) {
       canvas.fillRect(new Rect(leftMm, line[0], widthMm, Units.pxToMm(line[1])), lineColor);
     }
     if ("all".equals(borders)) {
-      double border = Units.pxToMm(borderPx);
-      for (double x : columnXs) {
-        canvas.fillRect(new Rect(leftMm + Units.pxToMm(x) - border / 2, topMm, border, bottomMm - topMm), lineColor);
+      for (int index = 0; index < columnXs.length; index++) {
+        boolean isEdge = index == 0 || index == columnXs.length - 1;
+        drawVertical(canvas, leftMm + Units.pxToMm(columnXs[index]), topMm, bottomMm, isEdge ? List.of() : spans);
       }
+    }
+  }
+
+  /** 縦の罫線を、spans の範囲を除いて引く。 */
+  private void drawVertical(Canvas canvas, double centerMm, double topMm, double bottomMm, List<double[]> spans) {
+    double border = Units.pxToMm(borderPx);
+    double top = topMm;
+    for (double[] span : spans) {
+      if (span[0] > top) {
+        canvas.fillRect(new Rect(centerMm - border / 2, top, border, span[0] - top), lineColor);
+      }
+      top = span[1];
+    }
+    if (bottomMm > top) {
+      canvas.fillRect(new Rect(centerMm - border / 2, top, border, bottomMm - top), lineColor);
     }
   }
 

@@ -104,6 +104,14 @@ const CASES: Record<Exclude<IssueCode, `render.${string}`>, () => Issue[] | Prom
     definitionIssues(labelDefinition, (d) => (d.body.children[0].xMm = 60)),
   'layout.body_must_be_box': () =>
     definitionIssues(labelDefinition, (d) => (d.body = { type: 'stack', children: [] })),
+  'layout.page_break_not_available': () =>
+    definitionIssues(flowDefinition, (d) => {
+      const table = d.body.children[1];
+      table.rowBreaks = [{ when: { field: 'name', equals: '小計' }, rule: 'keepWithPrevious' }];
+      d.body.children = [
+        { type: 'row', children: [{ type: 'stack', weight: 1, children: [table] }] },
+      ];
+    }),
   'layout.fixed_table_count': () =>
     definitionIssues(fixedRowsDefinition, (d) => (d.pagination = { mode: 'single' })),
   'layout.fixed_table_source_mismatch': () =>

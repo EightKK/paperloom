@@ -15,8 +15,10 @@ import {
   tableComponentSchema,
   type fixedTableColumnSchema,
   type fixedTableLowerCellSchema,
+  type rowBreakSchema,
   type rowStyleSchema,
   type tableColumnSchema,
+  type tableGroupSchema,
   type tableLowerCellSchema,
 } from './table-components.js';
 import { textComponentSchema } from './text-component.js';
@@ -31,7 +33,9 @@ export {
 } from './shape-components.js';
 export {
   fixedTableComponentSchema,
+  MAX_ROW_BREAKS,
   MAX_ROW_STYLES,
+  ROW_BREAK_RULES,
   rowStyleSchema,
   tableComponentSchema,
 } from './table-components.js';
@@ -166,6 +170,8 @@ export type FixedTableComponent = z.infer<typeof fixedTableComponentSchema>;
 export type FixedTableColumn = z.infer<typeof fixedTableColumnSchema>;
 export type FixedTableLowerCell = z.infer<typeof fixedTableLowerCellSchema>;
 export type RowStyle = z.infer<typeof rowStyleSchema>;
+export type RowBreak = z.infer<typeof rowBreakSchema>;
+export type TableGroup = z.infer<typeof tableGroupSchema>;
 
 /** 子の部品を持つ部品。 */
 export type ContainerComponent = BoxComponent | StackComponent | RowComponent;

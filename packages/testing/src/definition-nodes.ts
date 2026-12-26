@@ -83,7 +83,10 @@ export function stableJson(value: unknown): string {
   );
 }
 
-/** 記録の場所から、表の列の見出し・下段・空の表の文言を除き、部品か列の場所にする。 */
+/** 記録の場所から、表の列の見出し・下段・グループの見出し・空の表の文言を除き、部品か列の場所にする。 */
 export function nodePathOf(path: string): string {
-  return path.replace(/(?<=\/columns\/\d+)(?:\/lower)?(?:\/header)?$|\/emptyText$/, '');
+  return path.replace(
+    /(?<=\/columns\/\d+)(?:\/lower)?(?:\/header)?$|\/group\/header$|\/emptyText$/,
+    '',
+  );
 }

@@ -44,7 +44,7 @@ function componentsUnder(
   ];
 }
 
-/** 表の見出し・列・下段・空の表の文言の場所。 */
+/** 表の見出し・列・下段・グループの見出し・空の表の文言の場所。 */
 function tablePartsOf(component: Component, path: string): string[] {
   if (component.type !== 'table' && component.type !== 'fixedTable') return [];
   const columns = component.columns.flatMap((column, index) => {
@@ -52,5 +52,7 @@ function tablePartsOf(component: Component, path: string): string[] {
     const lower = column.lower === undefined ? [] : [`${own}/lower`, `${own}/lower/header`];
     return [own, `${own}/header`, ...lower];
   });
-  return component.type === 'table' ? [...columns, `${path}/emptyText`] : columns;
+  if (component.type !== 'table') return columns;
+  const group = component.group === undefined ? [] : [`${path}/group/header`];
+  return [...columns, ...group, `${path}/emptyText`];
 }

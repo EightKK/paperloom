@@ -106,13 +106,19 @@ final class FlowTableCells {
 
   /** 一覧が空のときの文言（emptyText）を、表の幅いっぱいの1つのセルに置く。 */
   Cell empty() {
-    double width =
-        grid.widthPx()
-            - grid.paddingPx() * 2
-            - grid.verticalBorderInsetPx(0, true)
-            - grid.verticalBorderInsetPx(columns.size() - 1, false);
-    String text = table.string("emptyText");
-    TextBlock block = TextBlock.layout(text, bodyStyle(null), context.fonts(), width, true, "left");
+    return spanning(table.string("emptyText"), bodyStyle(null));
+  }
+
+  /** グループの見出しを、表の幅いっぱいの1つのセルに置く。 */
+  Cell groupHeader(JsonObject header, Map<String, Object> data) {
+    boolean bold = header.bool("bold", Defaults.TABLE_GROUP_HEADER_BOLD);
+    double fontPt = table.number("fontPt", Defaults.TABLE_FONT_PT);
+    TextStyle style = new TextStyle(context.fontOf(table), bold, fontPt, LINE_HEIGHT, 0);
+    return spanning(ComponentText.cellTextOf(header, data, context.formats()), style);
+  }
+
+  private Cell spanning(String text, TextStyle style) {
+    TextBlock block = TextBlock.layout(text, style, context.fonts(), grid.spanningContentWidthPx(), true, "left");
     return Cell.ofText(0, Tier.BOTH, block, text);
   }
 }

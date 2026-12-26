@@ -35,6 +35,7 @@ export {
   hasLowerCells,
   type ColumnCell,
   type ColumnCellPart,
+  type RowTextSpec,
 } from './definition/table-columns.js';
 
 // 検証
@@ -56,6 +57,12 @@ export { resolveFieldValue, resolveRowValue, sumOf } from './values/resolve-valu
 export { evaluateCondition } from './values/evaluate-condition.js';
 export { evaluateRowCondition } from './values/row-condition.js';
 export { findRowStyle } from './values/row-style.js';
+export {
+  planTableRows,
+  type KeepRule,
+  type PlannedGroup,
+  type PlannedRow,
+} from './values/table-row-plan.js';
 export { findRepeatedCells, type RepeatedCellText } from './values/repeated-cells.js';
 export { formatValue, type ValueTextOptions } from './values/format-value.js';
 export { resolveLabel, textNameOf } from './values/resolve-label.js';

@@ -4,10 +4,10 @@ import {
   resolveFieldValue,
   resolveRowValue,
   type BarcodeComponent,
-  type ColumnCell,
   type FixedTableColumn,
   type NamedFormats,
   type RenderScope,
+  type RowTextSpec,
   type Row,
   type TableColumn,
   type TextComponent,
@@ -76,7 +76,7 @@ export function cellBarcodeValueOf(
   return formatValue(resolveRowValue(row, column.field), { format: column.format }, formats);
 }
 
-/** 表のセルの文字。列の段（上段＝列そのもの、下段＝lower）の書式と前後の文言を当てる。 */
-export function cellTextOf(cell: ColumnCell, row: Row, formats: NamedFormats = {}): string {
+/** 表のセルとグループの見出しの文字。列の段（上段＝列そのもの、下段＝lower）か見出しの、書式と前後の文言を当てる。 */
+export function cellTextOf(cell: RowTextSpec, row: Row, formats: NamedFormats = {}): string {
   return formatValue(resolveRowValue(row, cell.field), cell, formats);
 }

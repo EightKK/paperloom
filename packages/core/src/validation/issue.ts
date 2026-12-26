@@ -15,6 +15,7 @@ export const ISSUE_CODES = [
   'layout.weight_outside_row',
   'layout.out_of_bounds',
   'layout.body_must_be_box',
+  'layout.page_break_not_available',
   'layout.fixed_table_count',
   'layout.fixed_table_source_mismatch',
   'layout.page_number_margin',
@@ -65,6 +66,7 @@ export const ISSUE_CODES = [
   'render.barcode_invalid',
   'render.asset_missing',
   'render.page_overflow',
+  'render.row_too_tall',
   'render.missing_glyph',
 ] as const;
 

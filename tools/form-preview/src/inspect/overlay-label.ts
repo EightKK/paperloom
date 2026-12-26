@@ -22,6 +22,7 @@ export function overlayKindOf(summary: ComponentSummary): OverlayKind {
       return 'table';
     case 'cell':
     case 'headerCell':
+    case 'groupHeader':
       return 'cell';
     case 'box':
     case 'stack':

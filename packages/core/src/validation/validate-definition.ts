@@ -15,6 +15,7 @@ import { paginationRule } from './rules/pagination-rule.js';
 import { paperRule } from './rules/paper-rule.js';
 import { placementRule } from './rules/placement-rule.js';
 import { referenceRule } from './rules/reference-rule.js';
+import { tableBreakRule } from './rules/table-break-rule.js';
 import { sheetOptionsRule } from './rules/sheet-options-rule.js';
 import { parseDefinition } from './definition-proto-keys.js';
 import { walkComponents } from '../definition/walk-components.js';
@@ -34,6 +35,7 @@ const DEFINITION_RULES: readonly DefinitionRule[] = [
   conditionRule,
   formatRule,
   sheetOptionsRule,
+  tableBreakRule,
 ];
 
 /**

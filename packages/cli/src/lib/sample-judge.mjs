@@ -31,6 +31,7 @@ export function judgeTrace(definition, sample, trace) {
     ...pageFindings(sample, trace),
     ...rowFindings(definition, sample, trace),
     ...splitFindings(definition, trace),
+    ...relaxedFindings(trace),
     ...overflowFindings(definition, trace),
   ];
   return [...new Map(findings.map((finding) => [finding.message, finding])).values()];
@@ -122,6 +123,22 @@ function splitFindings(definition, { pageBreaks }) {
   });
 }
 
+/**
+ * 表の改ページで守れなかった、同じページに置く指定（group の keepTogether、rowBreaks の keepWithPrevious・keepWithNext）。
+ * 1ページに入らない件数のデータでは避けられず、明細は欠けないので、合否には含めない。
+ *
+ * @param {RenderTrace} trace
+ * @returns {SampleFinding[]}
+ */
+function relaxedFindings({ pageBreaks }) {
+  return (pageBreaks ?? []).flatMap(({ page, path, rowIndex, relaxedRules }) => {
+    if (relaxedRules === undefined) return [];
+    const place = `${path} の ${(rowIndex ?? 0) + 1} 行目の前（${page} ページの先頭）`;
+    const message = `${place}で改ページし、同じページに置く指定（${relaxedRules.join('・')}）を守れていません`;
+    return [{ isFailure: false, message }];
+  });
+}
+
 /** @param {TraceEntry} entry */
 function describeEntry({ path, componentId, sourceField }) {
   const names = [...new Set([componentId, sourceField])].filter((name) => name !== undefined);
@@ -140,7 +157,7 @@ function hasLimit(definition, { path, sourceField, rowIndex }) {
   if (sourceField === undefined) return true;
   const { values, lists } = definition.inputs;
   if (rowIndex !== undefined) {
-    const table = valueAt(definition, path.replace(/\/columns\/.*$/, ''));
+    const table = valueAt(definition, path.replace(/\/(?:columns|group)\/.*$/, ''));
     const { source } = /** @type {{ source: string }} */ (table);
     return isLimited(lists?.[source]?.fields[sourceField]);
   }

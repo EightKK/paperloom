@@ -14,6 +14,13 @@
       "data": "tall-table-row-two-tier-data.json",
       "pages": 3,
       "markersPerPage": [44, 47, 29]
+    },
+    {
+      "name": "tableGroups",
+      "definition": "table-groups.json",
+      "data": "table-groups-data.json",
+      "pages": 6,
+      "markersPerPage": [18, 25, 25, 8, 27, 17]
     }
   ]
 }

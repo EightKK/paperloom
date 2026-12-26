@@ -31,17 +31,24 @@ import java.util.Map;
  *       ページごとの部分に分け、続きを次のページの見出しの下に描く（{@link FlowTableRowSplit}）
  *   <li>2段の明細（下段 lower のある列がある表）では、見出しと1件の行を上段と下段に分ける（{@link FlowTableRows}）。
  *       1件の途中では改ページしない（1ページより高い1件を除く）
+ *   <li>グループ（group）のある表では、グループの最初の行の上に、表の幅いっぱいの見出しの行を入れる（{@link FlowTableGroups}）
  * </ul>
  *
  * 長さはすべて px（LayoutUnit の 1/64 px に切り捨てた値）。
  */
 public final class FlowTable {
 
+  /** 1ページに収まらない行の判定で、計測の丸めとして許す高さ（px。0.1mm。ブラウザの診断と同じ）。 */
+  private static final double HEIGHT_TOLERANCE_PX = Units.mmToPx(0.1);
+
   private final JsonObject table;
   private final List<JsonObject> columns;
   private final FlowTableGrid grid;
   private final FlowTableRow header;
   private final List<FlowTableRow> rows = new ArrayList<>();
+  private final FlowTableGroups groups;
+  /** 行ごとの、その行の入っているグループの見出し。見出しのない行では null。 */
+  private final List<FlowTableRow> groupHeaders = new ArrayList<>();
 
   public FlowTable(JsonObject table, double widthPx, DrawContext context) {
     this.table = table;
@@ -50,8 +57,15 @@ public final class FlowTable {
     FlowTableRows layout = new FlowTableRows(table, columns, grid, new FlowTableCells(table, columns, grid, context));
     this.header = layout.header();
     List<Map<String, Object>> data = context.scope().lists().getOrDefault(table.string("source"), List.of());
+    this.groups = new FlowTableGroups(table, data);
+    boolean hasGroups = table.has("group");
     for (int index = 0; index < data.size(); index++) {
-      rows.add(layout.body(data.get(index), index == 0, index == data.size() - 1));
+      rows.add(layout.body(data.get(index), index == 0 && !hasGroups, groups.isLast(index)));
+      boolean continues = !groups.isFirst(index);
+      groupHeaders.add(
+          !groups.hasHeader(index)
+              ? null
+              : continues ? groupHeaders.getLast() : layout.groupHeader(data.get(index)));
     }
     if (data.isEmpty() && table.has("emptyText")) {
       rows.add(layout.empty());
@@ -62,12 +76,47 @@ public final class FlowTable {
     return header.heightPx();
   }
 
+  /** 列の見出しと同じページに置く、最初の行の高さ（グループの見出しも含む）。行がなければ 0。 */
+  public double firstRowHeightPx() {
+    return rows.isEmpty() ? 0 : groupHeaderHeightPx(0) + rowHeightPx(0);
+  }
+
   public int rowCount() {
     return rows.size();
   }
 
   public double rowHeightPx(int index) {
     return rows.get(index).heightPx();
+  }
+
+  /** 改ページの指定（group・rowBreaks）があり、行があるか。 */
+  boolean isGrouping() {
+    return !groupHeaders.isEmpty() && (table.has("group") || table.has("rowBreaks"));
+  }
+
+  FlowTableGroups groups() {
+    return groups;
+  }
+
+  /** 行の入っているグループの見出しの高さ。見出しのない行では 0。 */
+  double groupHeaderHeightPx(int index) {
+    FlowTableRow row = index < groupHeaders.size() ? groupHeaders.get(index) : null;
+    return row == null ? 0 : row.heightPx();
+  }
+
+  /** 行の入っているグループの見出し。continued は、前のページで描いた見出しをもう一度描くか。 */
+  RowPiece groupHeaderPiece(int index, boolean continued) {
+    RowPiece piece = RowPiece.whole(index, groupHeaders.get(index), grid.paddingPx());
+    return continued ? piece.asContinued() : piece;
+  }
+
+  /** 改ページの指定がある表で、行（の最初の部分）が、見出しと合わせて1ページに収まらないか。 */
+  public boolean isTooTall(RowPiece piece, double pageHeightPx) {
+    int index = piece.index();
+    return isGrouping()
+        && !piece.isGroupHeader()
+        && !piece.continued()
+        && header.heightPx() + groupHeaderHeightPx(index) + rowHeightPx(index) > pageHeightPx + HEIGHT_TOLERANCE_PX;
   }
 
   /** 行の全部を1ページに描く部分。 */
@@ -79,6 +128,9 @@ public final class FlowTable {
   public List<RowPiece> wholeRows() {
     List<RowPiece> pieces = new ArrayList<>();
     for (int index = 0; index < rows.size(); index++) {
+      if (index < groupHeaders.size() && groupHeaders.get(index) != null && groups.isFirst(index)) {
+        pieces.add(groupHeaderPiece(index, false));
+      }
       pieces.add(piece(index));
     }
     return pieces;
@@ -87,8 +139,8 @@ public final class FlowTable {
   /**
    * 1ページの描ける領域（pageHeightPx）より高い行を分けられるか。見出しだけでページが埋まるときは、続きを置く場所がない。
    */
-  boolean canSplit(double pageHeightPx) {
-    return pageHeightPx - header.heightPx() >= FlowLayout.MIN_PAGE_HEIGHT_PX;
+  boolean canSplit(int index, double pageHeightPx) {
+    return pageHeightPx - header.heightPx() - groupHeaderHeightPx(index) >= FlowLayout.MIN_PAGE_HEIGHT_PX;
   }
 
   /**
@@ -98,7 +150,7 @@ public final class FlowTable {
    * @return ページごとの部分。2つ目からは、次のページの見出しの下に置く
    */
   List<RowPiece> split(int index, double topPx, double pageHeightPx) {
-    return new FlowTableRowSplit(grid, header.heightPx(), pageHeightPx).split(index, rows.get(index), topPx);
+    return new FlowTableRowSplit(grid, header.heightPx() + groupHeaderHeightPx(index), pageHeightPx).split(index, rows.get(index), topPx);
   }
 
   /** 帳票定義の表。 */
@@ -111,13 +163,9 @@ public final class FlowTable {
     return grid.widthPx();
   }
 
-  /** 見出しと全部の行の高さ（px）。 */
+  /** 見出し（グループの見出しも）と全部の行の高さ（px）。 */
   public double totalHeightPx() {
-    double total = header.heightPx();
-    for (FlowTableRow row : rows) {
-      total += row.heightPx();
-    }
-    return total;
+    return header.heightPx() + wholeRows().stream().mapToDouble(RowPiece::heightPx).sum();
   }
 
   /**
@@ -141,6 +189,7 @@ public final class FlowTable {
     page.trace().continued(false);
     List<double[]> lines = new ArrayList<>();
     List<Double> tierLines = new ArrayList<>();
+    List<double[]> spans = new ArrayList<>();
     if (!"none".equals(grid.borders())) {
       lines.add(new double[] {y, grid.borderPx()});
       lines.add(new double[] {y + headerHeightMm - Units.pxToMm(grid.borderPx()), grid.borderPx()});
@@ -156,11 +205,14 @@ public final class FlowTable {
         lines.add(new double[] {y + heightMm - Units.pxToMm(bottom), bottom});
       }
       addTierLine(tierLines, piece, y);
+      if (piece.isGroupHeader()) {
+        spans.add(new double[] {y, y + heightMm});
+      }
       y += heightMm;
     }
     // 行の途中で分けたページでは、Chrome と同じく、表の外枠の下の線を引かない。
     boolean closed = pieces.isEmpty() || pieces.get(pieces.size() - 1).complete();
-    grid.drawBorders(canvas, lines, leftMm, topMm, y, closed);
+    grid.drawBorders(canvas, lines, spans, leftMm, topMm, y, closed);
     grid.drawTierLines(canvas, tierLines, leftMm);
   }
 
@@ -172,6 +224,12 @@ public final class FlowTable {
 
   /** 行の背景：行の書式の fill、なければ列の backgroundColor、なければ偶数行の stripeFill。2段の明細では1件の全体に敷く。 */
   private void fillRow(Canvas canvas, FlowTableRow row, int index, double leftMm, double topMm, double heightMm) {
+    if (row.groupHeader() != null) {
+      if (row.groupHeader().has("fill")) {
+        canvas.fillRect(new Rect(leftMm, topMm, Units.pxToMm(grid.widthPx()), heightMm), row.groupHeader().string("fill"));
+      }
+      return;
+    }
     String stripe = index % 2 == 1 ? table.string("stripeFill", null) : null;
     if (row.spanning()) {
       if (stripe != null) {
@@ -210,7 +268,7 @@ public final class FlowTable {
       double top = topMm + Units.pxToMm(placed.topPx());
       if (cell.text() != null) {
         // 空の表の文言は列をまたぐので、列ではなく表の場所で知らせる。
-        String cellPath = piece.row().spanning() ? path : ComponentPaths.column(path, index);
+        String cellPath = piece.row().spanning() ? spanningPath(path, piece) : ComponentPaths.column(path, index);
         Rect area = new Rect(x, top, contentWidthMm(piece, index), Units.pxToMm(cell.contentHeightPx()));
         traceCell(page, path, piece, cell, area);
         page.trace().text(cell.content(), cell.text());
@@ -226,12 +284,23 @@ public final class FlowTable {
 
   /** セルの中身の幅（mm）。空の表の文言は、表の幅いっぱいの1つのセルに置く。 */
   private double contentWidthMm(RowPiece piece, int column) {
+    if (piece.isGroupHeader()) {
+      return Units.pxToMm(grid.spanningContentWidthPx());
+    }
     boolean spanning = piece.row().spanning();
     return Units.pxToMm(spanning ? grid.widthPx() - grid.paddingPx() * 2 : grid.contentWidthPx(column, false));
   }
 
   /** セルを記録する。area はセルの中身の範囲。 */
   private void traceCell(DrawContext page, String path, RowPiece piece, Cell cell, Rect area) {
+    if (piece.isGroupHeader()) {
+      page.trace().continued(piece.continued());
+      String field = piece.row().groupHeader().string("field");
+      int first = groups.firstOf(piece.index());
+      page.trace().groupHeader(table, spanningPath(path, piece), first, rowData(page, first), field, area);
+      page.trace().continued(false);
+      return;
+    }
     if (piece.row().spanning()) {
       page.trace().part("emptyText", ComponentPaths.emptyText(path), table, area);
       return;
@@ -242,7 +311,7 @@ public final class FlowTable {
       return;
     }
     page.trace().continued(cell.continued());
-    page.trace().cell(table, cellPath, piece.index(), rowData(page, piece), fieldOf(cell), area);
+    page.trace().cell(table, cellPath, piece.index(), rowData(page, piece.index()), fieldOf(cell), area);
     page.trace().continued(false);
   }
 
@@ -255,9 +324,14 @@ public final class FlowTable {
       if (cell.text() == null && cell.barcodeSpec() == null) {
         page.trace()
             .hiddenCell(
-                table, cellPath(path, cell), piece.index(), rowData(page, piece), fieldOf(cell), HiddenReason.EMPTY_VALUE);
+                table, cellPath(path, cell), piece.index(), rowData(page, piece.index()), fieldOf(cell), HiddenReason.EMPTY_VALUE);
       }
     }
+  }
+
+  /** 列をまたぐ行の場所。グループの見出しは見出しの場所、空の表の文言は表の場所。 */
+  private static String spanningPath(String path, RowPiece piece) {
+    return piece.isGroupHeader() ? ComponentPaths.groupHeader(path) : path;
   }
 
   private static String cellPath(String path, Cell cell) {
@@ -270,14 +344,17 @@ public final class FlowTable {
     return (cell.tier() == Tier.LOWER ? column.object("lower") : column).string("field");
   }
 
-  private Map<String, Object> rowData(DrawContext page, RowPiece piece) {
-    return page.scope().lists().get(table.string("source")).get(piece.index());
+  private Map<String, Object> rowData(DrawContext page, int index) {
+    return page.scope().lists().get(table.string("source")).get(index);
   }
 
   /** セルの文字の色：見出しの色、行の書式の color、列の color の順に使う。 */
   private String textColor(FlowTableRow row, int columnIndex, String headerColor) {
     if (headerColor != null) {
       return headerColor;
+    }
+    if (row.groupHeader() != null) {
+      return row.groupHeader().string("color", Defaults.TEXT_COLOR);
     }
     if (row.spanning()) {
       return Defaults.TEXT_COLOR;

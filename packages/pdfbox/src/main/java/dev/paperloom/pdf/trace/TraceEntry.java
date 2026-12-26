@@ -9,7 +9,7 @@ import java.util.Map;
  * その部品に当てはまらない項目は null（JSON には書かない）。
  *
  * @param path 帳票定義の中の場所（JSON Pointer）
- * @param type 部品の type か、headerCell・cell・emptyText・background・watermark・pageNumber
+ * @param type 部品の type か、headerCell・groupHeader・cell・emptyText・background・watermark・pageNumber
  * @param componentId 部品の id（表のセルでは表の id）
  * @param position どのページ・件・部・面か
  * @param rowIndex 表の行のセルで、一覧の何行目か（0 から）

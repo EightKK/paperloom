@@ -38,6 +38,7 @@ function checkComponent(definition: FormDefinition, visit: ComponentVisit): Issu
       return [
         ...checkTableColumns(definition, component, path),
         ...checkColumnHeaders(definition, component, path),
+        ...(component.type === 'table' ? checkGroup(definition, component, path) : []),
       ];
     default:
       return [];
@@ -91,6 +92,16 @@ function checkTableColumns(
   return tableCellsOf(table).flatMap(({ cell, pointer }) =>
     checkRowFieldReference(definition, table.source, cell.field, `${path}${pointer}/field`),
   );
+}
+
+/** グループを分ける項目と見出しの項目が、表の一覧の行の項目か。 */
+function checkGroup(definition: FormDefinition, table: TableComponent, path: string): Issue[] {
+  const { source, group } = table;
+  if (group === undefined) return [];
+  return [
+    ...checkRowFieldReference(definition, source, group.by, `${path}/group/by`),
+    ...checkRowFieldReference(definition, source, group.header.field, `${path}/group/header/field`),
+  ];
 }
 
 /** 列の見出し（下段の見出しも）に「$text.名前」と書いたとき、その文言が texts にあるか。 */

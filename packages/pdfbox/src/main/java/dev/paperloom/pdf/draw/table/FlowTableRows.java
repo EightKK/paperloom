@@ -49,9 +49,20 @@ final class FlowTableRows {
     return twoTier ? twoTierHeader() : singleHeader();
   }
 
-  /** 一覧の1件の行。first・last は一覧の最初・最後の件か（outer の罫線の位置を決める）。 */
+  /**
+   * 一覧の1件の行。first・last は、列の見出しのすぐ下の行か、外枠の下の線を引く行か（outer の罫線の位置を決める）。
+   * グループのある表では、グループごとに外枠を閉じるので、last はグループの最後の行。
+   */
   FlowTableRow body(Map<String, Object> data, boolean first, boolean last) {
     return twoTier ? twoTierBody(data, first, last) : singleBody(data, last);
+  }
+
+  /** グループの見出しの行。data はグループの最初の行の値。 */
+  FlowTableRow groupHeader(Map<String, Object> data) {
+    JsonObject header = table.object("group").object("header");
+    Cell cell = cells.groupHeader(header, data);
+    double bottom = grid.rowBottomBorderPx(false);
+    return FlowTableRow.groupHeader(cell, grid.paddingPx() * 2 + cell.contentHeightPx() + bottom, bottom, header);
   }
 
   /** 一覧が空のときの文言（emptyText）の行。 */
@@ -126,7 +137,8 @@ final class FlowTableRows {
         null,
         edge + layout.heights().upperPx(),
         edge + layout.lowerContentTopPx(),
-        layout.tierLineTopPx() < 0 ? -1 : edge + layout.tierLineTopPx());
+        layout.tierLineTopPx() < 0 ? -1 : edge + layout.tierLineTopPx(),
+        null);
   }
 
   /** 2段の明細の1件。上の罫線の半分（top）は、Java の行の位置では前の行（見出し）に含めているので、行の高さから除く。 */
@@ -163,7 +175,8 @@ final class FlowTableRows {
         rowStyle,
         layout.heights().upperPx() - top,
         layout.lowerContentTopPx() - top,
-        layout.tierLineTopPx() < 0 ? -1 : layout.tierLineTopPx() - top);
+        layout.tierLineTopPx() < 0 ? -1 : layout.tierLineTopPx() - top,
+        null);
   }
 
   /**

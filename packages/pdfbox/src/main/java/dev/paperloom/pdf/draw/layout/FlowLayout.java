@@ -5,6 +5,7 @@ import dev.paperloom.pdf.draw.ComponentPaths;
 import dev.paperloom.pdf.draw.DrawContext;
 import dev.paperloom.pdf.draw.table.FlowTable;
 import dev.paperloom.pdf.draw.table.FlowTablePages;
+import dev.paperloom.pdf.draw.table.FlowTablePages.Slice;
 import dev.paperloom.pdf.draw.table.RowPiece;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.LineMetrics;
@@ -21,7 +22,7 @@ import java.util.List;
  *   <li>stack の中の stack は、中の部品を1つずつ流し込む（途中で改ページできる）
  *   <li>表（table）は行の間で改ページし、次のページの先頭に見出しの行を繰り返す。
  *       見出しと最初の行が入らないときは、表ごと次のページへ送る。1ページより高い行は、文字の行の境で分けて
- *       続きを次のページに描く（{@link FlowTablePages}）
+ *       続きを次のページに描く（{@link FlowTablePages}）。改ページの指定（group・rowBreaks）があれば、それに従う
  *   <li>空白（spacer）は途中で改ページでき、残りを次のページの先頭で空ける。1ページより長い残りは、
  *       さらに次のページへ繰り越す
  *   <li>それ以外の部品（row・text・box など）は途中で分けず、入らなければ次のページへ送る。
@@ -66,8 +67,9 @@ public final class FlowLayout {
    *
    * @param path 原因になった部品の場所
    * @param rowIndex 表の途中の改ページで、次のページの最初の行が一覧の何行目か（0 から）。それ以外では null
+   * @param relaxedRules 表の改ページで守れなかった、同じページに置く指定
    */
-  public record Break(TracePageBreak.Reason reason, String path, Integer rowIndex) {}
+  public record Break(TracePageBreak.Reason reason, String path, Integer rowIndex, List<String> relaxedRules) {}
 
   /**
    * 1ページ。
@@ -167,14 +169,14 @@ public final class FlowLayout {
   private void place(JsonObject component, String path, double x, double width, double height) {
     double gap = takeGap();
     if (y + gap + height > pageHeightPx + EPSILON_PX && !atPageTop()) {
-      newPage(new Break(TracePageBreak.Reason.NO_SPACE, path, null));
+      newPage(new Break(TracePageBreak.Reason.NO_SPACE, path, null, List.of()));
       gap = 0;
     }
     double top = y + gap;
     current.items().add(new Block(component, path, x, top, width, height, false));
     // ページに入りきらない分は、次のページに部品を上へずらして描く（描ける領域で切るので、続きだけが見える）。
     while (top + height > pageHeightPx + EPSILON_PX) {
-      newPage(new Break(TracePageBreak.Reason.TALL_CONTENT, path, null));
+      newPage(new Break(TracePageBreak.Reason.TALL_CONTENT, path, null, List.of()));
       top -= pageHeightPx;
       current.items().add(new Block(component, path, x, top, width, height, true));
     }
@@ -183,7 +185,7 @@ public final class FlowLayout {
 
   /** 空白。入りきらない分は次のページの先頭で空け、1ページより長ければさらに次のページへ繰り越す。 */
   private void flowSpace(String path, double height) {
-    Break cause = new Break(TracePageBreak.Reason.SPACER, path, null);
+    Break cause = new Break(TracePageBreak.Reason.SPACER, path, null, List.of());
     double gap = takeGap();
     double remaining = pageHeightPx - (y + gap);
     if (height <= remaining + EPSILON_PX) {
@@ -202,23 +204,26 @@ public final class FlowLayout {
   private void flowTable(JsonObject component, String path, double x, double width) {
     FlowTable table = new FlowTable(component, width, context);
     double gap = takeGap();
-    double first = table.rowCount() > 0 ? table.rowHeightPx(0) : 0;
+    double first = table.firstRowHeightPx();
     if (y + gap + table.headerHeightPx() + first > pageHeightPx + EPSILON_PX && !atPageTop()) {
-      newPage(new Break(TracePageBreak.Reason.NO_SPACE, path, null));
+      newPage(new Break(TracePageBreak.Reason.NO_SPACE, path, null, List.of()));
       gap = 0;
     }
     y += gap;
-    List<List<RowPiece>> slices = FlowTablePages.paginate(table, y, pageHeightPx);
+    List<Slice> slices = FlowTablePages.paginate(table, y, pageHeightPx);
+    if (!atPageTop() && slices.size() > 1 && slices.get(1).isRelaxedForSpace()) {
+      // 同じページに置く指定を守れる場所が表の前にしかなければ、Chrome と同じく、表ごと次のページへ送る。
+      newPage(new Break(TracePageBreak.Reason.NO_SPACE, path, null, List.of()));
+      slices = FlowTablePages.paginate(table, y, pageHeightPx);
+    }
     for (int index = 0; index < slices.size(); index++) {
+      Slice slice = slices.get(index);
       if (index > 0) {
-        RowPiece firstPiece = slices.get(index).getFirst();
-        TracePageBreak.Reason reason =
-            firstPiece.continued() ? TracePageBreak.Reason.TALL_CONTENT : TracePageBreak.Reason.NO_SPACE;
-        newPage(new Break(reason, path, firstPiece.index()));
+        newPage(new Break(slice.reason(), path, slice.rowIndex(), slice.relaxedRules()));
       }
-      current.items().add(new TableSlice(table, path, slices.get(index), x, y, index > 0));
+      current.items().add(new TableSlice(table, path, slice.pieces(), x, y, index > 0));
       y += table.headerHeightPx();
-      for (RowPiece piece : slices.get(index)) {
+      for (RowPiece piece : slice.pieces()) {
         y += piece.heightPx();
       }
     }

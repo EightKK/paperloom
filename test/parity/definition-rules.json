@@ -3533,6 +3533,207 @@
           "path": "/texts/__proto__"
         }
       ]
+    },
+    {
+      "name": "table：グループと改ページの条件の項目は、一覧の項目だけを参照できる",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [{ "header": "品名", "field": "name", "weight": 1 }],
+              "group": { "by": "missing", "header": { "field": "other", "format": "unknown" } },
+              "rowBreaks": [{ "when": { "field": "lost", "equals": 1 }, "rule": "pageBreakBefore" }]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_list_field",
+          "path": "/body/children/0/group/by",
+          "message": "項目「missing」が一覧「lines」の fields にありません"
+        },
+        {
+          "severity": "error",
+          "code": "reference.unknown_list_field",
+          "path": "/body/children/0/group/header/field",
+          "message": "項目「other」が一覧「lines」の fields にありません"
+        },
+        {
+          "severity": "error",
+          "code": "reference.unknown_list_field",
+          "path": "/body/children/0/rowBreaks/0/when/field",
+          "message": "項目「lost」が一覧「lines」の fields にありません"
+        },
+        {
+          "severity": "error",
+          "code": "reference.unknown_format",
+          "path": "/body/children/0/group/header/format",
+          "message": "書式「unknown」が帳票定義の formats にありません"
+        }
+      ]
+    },
+    {
+      "name": "table：改ページの指定は、高さを決めない stack の中の表では使える",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "heightMm": 100,
+          "children": [
+            {
+              "type": "stack",
+              "children": [
+                {
+                  "type": "table",
+                  "source": "lines",
+                  "columns": [{ "header": "品名", "field": "name", "weight": 1 }],
+                  "group": {
+                    "by": "name",
+                    "header": { "field": "name" },
+                    "keepTogether": true,
+                    "pageBreak": true
+                  },
+                  "rowBreaks": [
+                    { "when": { "field": "name", "equals": "小計" }, "rule": "keepWithPrevious" }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "table：改ページの指定は、row と高さを決めた stack の中の表では使えない",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "row",
+              "children": [
+                {
+                  "type": "stack",
+                  "weight": 1,
+                  "children": [
+                    {
+                      "type": "table",
+                      "source": "lines",
+                      "columns": [{ "header": "品名", "field": "name", "weight": 1 }],
+                      "group": {
+                        "by": "name",
+                        "header": { "field": "name" },
+                        "keepTogether": true,
+                        "pageBreak": true
+                      },
+                      "rowBreaks": [
+                        {
+                          "when": { "field": "name", "equals": "小計" },
+                          "rule": "keepWithPrevious"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "stack",
+              "heightMm": 50,
+              "children": [
+                {
+                  "type": "table",
+                  "source": "lines",
+                  "columns": [{ "header": "品名", "field": "name", "weight": 1 }],
+                  "rowBreaks": [
+                    { "when": { "field": "name", "equals": "小計" }, "rule": "keepWithPrevious" }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.page_break_not_available",
+          "path": "/body/children/0/children/0/children/0/group/keepTogether",
+          "message": "改ページの指定は、flow の帳票の body か、その中の高さを決めない stack に直接置いた表でだけ使えます"
+        },
+        {
+          "severity": "error",
+          "code": "layout.page_break_not_available",
+          "path": "/body/children/0/children/0/children/0/group/pageBreak",
+          "message": "改ページの指定は、flow の帳票の body か、その中の高さを決めない stack に直接置いた表でだけ使えます"
+        },
+        {
+          "severity": "error",
+          "code": "layout.page_break_not_available",
+          "path": "/body/children/0/children/0/children/0/rowBreaks",
+          "message": "改ページの指定は、flow の帳票の body か、その中の高さを決めない stack に直接置いた表でだけ使えます"
+        },
+        {
+          "severity": "error",
+          "code": "layout.page_break_not_available",
+          "path": "/body/children/1/children/0/rowBreaks",
+          "message": "改ページの指定は、flow の帳票の body か、その中の高さを決めない stack に直接置いた表でだけ使えます"
+        }
+      ]
+    },
+    {
+      "name": "table：改ページしない帳票では、グループの見出しだけを使える",
+      "base": "flow",
+      "with": {
+        "pagination": { "mode": "single" },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "stack",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 80,
+              "children": [
+                {
+                  "type": "table",
+                  "source": "lines",
+                  "columns": [{ "header": "品名", "field": "name", "weight": 1 }],
+                  "group": { "by": "name", "header": { "field": "name" } }
+                },
+                {
+                  "type": "table",
+                  "source": "lines",
+                  "columns": [{ "header": "品名", "field": "name", "weight": 1 }],
+                  "group": {
+                    "by": "name",
+                    "header": { "field": "name" },
+                    "keepTogether": true,
+                    "pageBreak": false
+                  }
+                }
+              ],
+              "heightMm": 30
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.page_break_not_available",
+          "path": "/body/children/0/children/1/group/keepTogether",
+          "message": "改ページの指定は、flow の帳票の body か、その中の高さを決めない stack に直接置いた表でだけ使えます"
+        }
+      ]
     }
   ]
 }

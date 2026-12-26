@@ -166,6 +166,7 @@ Every component accepts `when?` (see "Conditional display" below).
   - `borders?: all | horizontal | outer | none = all`, `lineColor? = #808080`, `lineMm? = 0.2`
   - `headerFill?`, `headerColor?`, `stripeFill?`
   - `rowStyles?` (below)
+  - `group?`, `rowBreaks?` (see "Groups and page breaks" below)
   - `emptyText?`: shown when the list has no rows
 - The header repeats on every printed page, and rows never split across pages.
 - Borders print in about 0.265mm steps, unlike `line`, `rule`, `rect` and `fixedTable`, which print at the exact thickness.
@@ -195,6 +196,23 @@ Every component accepts `when?` (see "Conditional display" below).
 - Errors point at the lower cell, e.g. `/body/children/3/columns/1/lower/field`.
 - Examples: `purchase-slip-v1.json` (fixedRows) and `parts-quotation-v1.json` (flow).
 
+**Groups and page breaks** (`group` and `rowBreaks` on `table` only, not `fixedTable`):
+
+- `group: { by, header, keepTogether?, pageBreak? }` starts a new group wherever the value of row key `by` changes. Rows are never sorted, so the data producer must order them.
+  - `header: { field, format?, prefix?, suffix?, emptyText?, fill?, color?, bold? = true }` draws a full-width heading row from the group's first row. It repeats under the column header on each continued page and never stays alone at the bottom of a page. Do not put heading rows in the data. Keep it to one line.
+  - `keepTogether: true` moves a group that does not fit the rest of the page to the next page. Only a group taller than a page is split.
+  - `pageBreak: true` starts every group after the first on a new page.
+  - Rows whose `by` value is empty get no heading. Use this for a grand total row.
+- `rowBreaks`: 1–20 entries of `{ when, rule }`. Unlike `rowStyles`, every matching entry applies.
+  - `keepWithPrevious`: for subtotal and total rows, so they never start a page alone. An empty-`by` row with this rule continues the previous group.
+  - `keepWithNext`: for heading rows that are in the data.
+  - `pageBreakBefore`: always break before the row (ignored on the first row).
+  - The keep rules work between rows of one group.
+- When rules conflict: paper height, then forced breaks, then the keep rules, then `keepTogether`. No row is ever lost. `sample-test` prints a note for each rule it could not keep; this is normal when a group is longer than a page.
+- `keepTogether`, `pageBreak` and `rowBreaks` work only on a table placed directly in the body of a `flow` form, or in stacks without `heightMm` inside it. Elsewhere: `layout.page_break_not_available`. A `group` with only a `header` works wherever a `table` does.
+- With `group` or `rowBreaks`, a single row taller than a page is the error `render.row_too_tall`. Limit the text with `maxLength`.
+- Example: `customer-sales-list-v1.json`.
+
 **Row styles** (`rowStyles` on `table` and `fixedTable`): 1–20 entries of `{ when, fill?, color?, bold? }`.
 
 - Each row uses the first entry whose `when` is true; entries never combine, so put combined conditions (`all`) first.
@@ -219,7 +237,7 @@ Every component accepts `when?` (see "Conditional display" below).
 
 Sums require `F` to be a `number` field. For format type checks, `$text.name`, `$copy.label` and `$copy.id` are strings, `$page.isLast` is a boolean, and the other `$` references are numbers. Table and fixedTable columns take plain row keys only. `$copy.*` without `copies` gives `reference.copy_value_not_available`.
 
-Grouped reports (subtotals per customer and so on): the data producer computes the groups and inserts subtotal rows with a kind field; the library never groups or sums by key. In the form, use `detailWhen` on the list so totals skip those rows, `rowStyles` to make them bold or shaded, `hideRepeated` on the grouping columns, and `{ "field": "$page.isLast", "equals": true }` to show the grand total only on the last page (with `not` for a 「次頁へ続く」 note on the other pages). Example: `samples/definitions/sales-ledger-v1.json`.
+Grouped reports (subtotals per customer and so on): the data producer computes the groups and inserts subtotal rows with a kind field; the library never sorts or sums by key. In a `flow` table, use `group` for the headings and `rowBreaks` to keep subtotals with their rows (above). In the form, use `detailWhen` on the list so totals skip those rows, `rowStyles` to make them bold or shaded, `hideRepeated` on the grouping columns, and `{ "field": "$page.isLast", "equals": true }` to show the grand total only on the last page (with `not` for a 「次頁へ続く」 note on the other pages). Example: `samples/definitions/sales-ledger-v1.json`.
 
 ## Conditional display (`when`)
 

@@ -130,6 +130,11 @@ class TargetCollector {
           );
         }
       }
+      const header = component.type === 'table' ? component.group?.header : undefined;
+      if (header !== undefined) {
+        const source: ValueSource = { kind: 'list', list: component.source, field: header.field };
+        this.addText(source, component.font, header);
+      }
     }
   }
 

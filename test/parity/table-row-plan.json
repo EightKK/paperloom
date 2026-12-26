@@ -1,0 +1,533 @@
+{
+  "description": "表（table）の行を、グループ（group）に分け、行ごとの改ページの決まり（rowBreaks）を付けた結果を、core（planTableRows）と Java（TableRowPlan）で突き合わせる。expected は集まりごとの、見出しを描くかと、行の並び。行は「一覧の何行目か（0 から） 前の改ページ 同じページに置く指定」",
+  "cases": [
+    {
+      "name": "group も rowBreaks もなければ、すべての行が見出しのない1つの集まり",
+      "table": {},
+      "rows": [
+        {
+          "code": "A",
+          "kind": ""
+        },
+        {
+          "code": "B",
+          "kind": ""
+        }
+      ],
+      "expected": [
+        {
+          "hasHeader": false,
+          "rows": ["0 auto", "1 auto"]
+        }
+      ]
+    },
+    {
+      "name": "行がなければ集まりもない",
+      "table": {
+        "group": {
+          "by": "code",
+          "header": {
+            "field": "code"
+          }
+        }
+      },
+      "rows": [],
+      "expected": []
+    },
+    {
+      "name": "項目の値が変わるところで分け、並べ替えない",
+      "table": {
+        "group": {
+          "by": "code",
+          "header": {
+            "field": "code"
+          }
+        }
+      },
+      "rows": [
+        {
+          "code": "A",
+          "kind": ""
+        },
+        {
+          "code": "A",
+          "kind": ""
+        },
+        {
+          "code": "B",
+          "kind": ""
+        },
+        {
+          "code": "A",
+          "kind": ""
+        }
+      ],
+      "expected": [
+        {
+          "hasHeader": true,
+          "rows": ["0 auto", "1 auto"]
+        },
+        {
+          "hasHeader": true,
+          "rows": ["2 auto"]
+        },
+        {
+          "hasHeader": true,
+          "rows": ["3 auto"]
+        }
+      ]
+    },
+    {
+      "name": "数値の 1 と文字の 1 は同じグループ",
+      "table": {
+        "group": {
+          "by": "code",
+          "header": {
+            "field": "code"
+          }
+        }
+      },
+      "rows": [
+        {
+          "code": 1,
+          "kind": ""
+        },
+        {
+          "code": "1",
+          "kind": ""
+        },
+        {
+          "code": "01",
+          "kind": ""
+        }
+      ],
+      "expected": [
+        {
+          "hasHeader": true,
+          "rows": ["0 auto", "1 auto"]
+        },
+        {
+          "hasHeader": true,
+          "rows": ["2 auto"]
+        }
+      ]
+    },
+    {
+      "name": "値が空の行（空文字・null・項目なし）は、見出しのない1つの集まり",
+      "table": {
+        "group": {
+          "by": "code",
+          "header": {
+            "field": "code"
+          }
+        }
+      },
+      "rows": [
+        {
+          "code": "A",
+          "kind": ""
+        },
+        {
+          "code": "",
+          "kind": ""
+        },
+        {
+          "code": null,
+          "kind": ""
+        },
+        {
+          "kind": ""
+        },
+        {
+          "code": "A",
+          "kind": ""
+        }
+      ],
+      "expected": [
+        {
+          "hasHeader": true,
+          "rows": ["0 auto"]
+        },
+        {
+          "hasHeader": false,
+          "rows": ["1 auto", "2 auto", "3 auto"]
+        },
+        {
+          "hasHeader": true,
+          "rows": ["4 auto"]
+        }
+      ]
+    },
+    {
+      "name": "値が空でも keepWithPrevious を満たす行は、前のグループの続きに入れる",
+      "table": {
+        "group": {
+          "by": "code",
+          "header": {
+            "field": "code"
+          }
+        },
+        "rowBreaks": [
+          {
+            "when": {
+              "field": "kind",
+              "equals": "sub"
+            },
+            "rule": "keepWithPrevious"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "title"
+            },
+            "rule": "keepWithNext"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "new"
+            },
+            "rule": "pageBreakBefore"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "newSub"
+            },
+            "rule": "pageBreakBefore"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "newSub"
+            },
+            "rule": "keepWithPrevious"
+          }
+        ]
+      },
+      "rows": [
+        {
+          "code": "A",
+          "kind": ""
+        },
+        {
+          "code": "A",
+          "kind": "sub"
+        },
+        {
+          "code": "",
+          "kind": "sub"
+        },
+        {
+          "code": "",
+          "kind": ""
+        }
+      ],
+      "expected": [
+        {
+          "hasHeader": true,
+          "rows": ["0 auto", "1 avoid keepWithPrevious", "2 avoid keepWithPrevious"]
+        },
+        {
+          "hasHeader": false,
+          "rows": ["3 auto"]
+        }
+      ]
+    },
+    {
+      "name": "同じページに置く指定は、グループの境では付けない",
+      "table": {
+        "group": {
+          "by": "code",
+          "header": {
+            "field": "code"
+          }
+        },
+        "rowBreaks": [
+          {
+            "when": {
+              "field": "kind",
+              "equals": "sub"
+            },
+            "rule": "keepWithPrevious"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "title"
+            },
+            "rule": "keepWithNext"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "new"
+            },
+            "rule": "pageBreakBefore"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "newSub"
+            },
+            "rule": "pageBreakBefore"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "newSub"
+            },
+            "rule": "keepWithPrevious"
+          }
+        ]
+      },
+      "rows": [
+        {
+          "code": "A",
+          "kind": "title"
+        },
+        {
+          "code": "B",
+          "kind": "sub"
+        },
+        {
+          "code": "B",
+          "kind": "title"
+        },
+        {
+          "code": "B",
+          "kind": "sub"
+        }
+      ],
+      "expected": [
+        {
+          "hasHeader": true,
+          "rows": ["0 auto"]
+        },
+        {
+          "hasHeader": true,
+          "rows": ["1 auto", "2 auto", "3 avoid keepWithNext,keepWithPrevious"]
+        }
+      ]
+    },
+    {
+      "name": "pageBreakBefore は、表の最初の行では使わない",
+      "table": {
+        "rowBreaks": [
+          {
+            "when": {
+              "field": "kind",
+              "equals": "sub"
+            },
+            "rule": "keepWithPrevious"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "title"
+            },
+            "rule": "keepWithNext"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "new"
+            },
+            "rule": "pageBreakBefore"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "newSub"
+            },
+            "rule": "pageBreakBefore"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "newSub"
+            },
+            "rule": "keepWithPrevious"
+          }
+        ]
+      },
+      "rows": [
+        {
+          "code": "A",
+          "kind": "new"
+        },
+        {
+          "code": "A",
+          "kind": "new"
+        },
+        {
+          "code": "A",
+          "kind": ""
+        }
+      ],
+      "expected": [
+        {
+          "hasHeader": false,
+          "rows": ["0 auto", "1 page", "2 auto"]
+        }
+      ]
+    },
+    {
+      "name": "pageBreakBefore は、同じページに置く指定より優先する",
+      "table": {
+        "group": {
+          "by": "code",
+          "header": {
+            "field": "code"
+          }
+        },
+        "rowBreaks": [
+          {
+            "when": {
+              "field": "kind",
+              "equals": "sub"
+            },
+            "rule": "keepWithPrevious"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "title"
+            },
+            "rule": "keepWithNext"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "new"
+            },
+            "rule": "pageBreakBefore"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "newSub"
+            },
+            "rule": "pageBreakBefore"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "newSub"
+            },
+            "rule": "keepWithPrevious"
+          }
+        ]
+      },
+      "rows": [
+        {
+          "code": "A",
+          "kind": "title"
+        },
+        {
+          "code": "A",
+          "kind": "newSub"
+        },
+        {
+          "code": "",
+          "kind": "newSub"
+        }
+      ],
+      "expected": [
+        {
+          "hasHeader": true,
+          "rows": ["0 auto", "1 page keepWithNext,keepWithPrevious"]
+        },
+        {
+          "hasHeader": false,
+          "rows": ["2 page"]
+        }
+      ]
+    },
+    {
+      "name": "pageBreak は、2つ目からのグループの前で改ページする",
+      "table": {
+        "group": {
+          "by": "code",
+          "header": {
+            "field": "code"
+          },
+          "pageBreak": true
+        },
+        "rowBreaks": [
+          {
+            "when": {
+              "field": "kind",
+              "equals": "sub"
+            },
+            "rule": "keepWithPrevious"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "title"
+            },
+            "rule": "keepWithNext"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "new"
+            },
+            "rule": "pageBreakBefore"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "newSub"
+            },
+            "rule": "pageBreakBefore"
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "newSub"
+            },
+            "rule": "keepWithPrevious"
+          }
+        ]
+      },
+      "rows": [
+        {
+          "code": "A",
+          "kind": ""
+        },
+        {
+          "code": "A",
+          "kind": "sub"
+        },
+        {
+          "code": "B",
+          "kind": ""
+        },
+        {
+          "code": "",
+          "kind": ""
+        },
+        {
+          "code": "",
+          "kind": "sub"
+        }
+      ],
+      "expected": [
+        {
+          "hasHeader": true,
+          "rows": ["0 auto", "1 avoid keepWithPrevious"]
+        },
+        {
+          "hasHeader": true,
+          "rows": ["2 page"]
+        },
+        {
+          "hasHeader": false,
+          "rows": ["3 page", "4 avoid keepWithPrevious"]
+        }
+      ]
+    }
+  ]
+}

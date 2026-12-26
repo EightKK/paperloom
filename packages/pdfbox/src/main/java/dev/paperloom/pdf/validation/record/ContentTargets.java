@@ -138,6 +138,10 @@ final class ContentTargets {
         addText(new Source(table.string("source"), lower.string("field")), font, lower);
       }
     }
+    if (table.has("group")) {
+      JsonObject header = table.object("group").object("header");
+      addText(new Source(table.string("source"), header.string("field")), font, header);
+    }
   }
 
   /** field が帳票の values の項目を指すときだけ、値の在りかにする（$page などは印字データの値ではない）。 */

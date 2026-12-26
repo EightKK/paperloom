@@ -3,9 +3,11 @@ import {
   findRowStyle,
   hasLowerCells,
   isTwoDimensional,
+  planTableRows,
   resolveLabel,
   type BarcodeComponent,
   type NamedFormats,
+  type PlannedRow,
   type Row,
   type TableColumn,
   type TableComponent,
@@ -54,12 +56,32 @@ export interface BodyTier {
 
 /** 1件の行。偶数件目（2件目・4件目…）は偶数行の背景（stripeFill）を敷く。 */
 export interface BodyRecord {
+  /** 一覧の何行目か（0 から）。 */
+  readonly index: number;
+  /** この行の前の改ページの決まり。 */
+  readonly breakBefore: PlannedRow['breakBefore'];
   readonly tiers: readonly BodyTier[];
   readonly isStriped: boolean;
 }
 
+/** 行の集まり。group のない表では、すべての行で1つ。 */
+export interface BodyGroup {
+  readonly firstRowIndex: number;
+  readonly breakBefore: PlannedRow['breakBefore'];
+  /** 1ページに入る限り、途中で改ページしないか。by の値が空の行の集まりはグループではないので、当てはめない。 */
+  readonly isKeptTogether: boolean;
+  /** グループの見出し。見出しを付けない集まりでは undefined。 */
+  readonly header: { readonly text: string; readonly style: CellStyle } | undefined;
+  readonly records: readonly BodyRecord[];
+}
+
 /** 上下2段をつなぐセルの rowspan。 */
 const SPANNING_ROWS = 2;
+
+/** 描画の記録（diagnostics/collect-render-trace.ts）がセルを見分ける名前。下段は -lower を付ける。 */
+export function cellKeyOf(row: string, columnIndex: number, tierIndex: number): string {
+  return `${row}-${columnIndex}${tierIndex > 0 ? '-lower' : ''}`;
+}
 
 /** 見出しの tr ごとのセル。2段の明細では上段・下段の2つ。 */
 export function headerTiersOf(
@@ -89,14 +111,54 @@ export function headerTiersOf(
   return [upper, lower];
 }
 
-/** 行（1件ずつ）の tr とセル。行の書式（rowStyles）は列の色と偶数行の背景より優先する。 */
-export function bodyRecordsOf(
+/** 行を、グループごとにまとめる。group のない表では、1つの集まりにする。 */
+export function bodyGroupsOf(
   table: TableComponent,
   rows: readonly Row[],
   formats: NamedFormats,
-): BodyRecord[] {
+): BodyGroup[] {
+  const toRecord = recordMaker(table, formats);
+  return planTableRows(table, rows).map(({ hasHeader, rows: planned }) => {
+    const [first] = planned;
+    const firstRowIndex = first?.index ?? 0;
+    return {
+      firstRowIndex,
+      breakBefore: first?.breakBefore ?? 'auto',
+      isKeptTogether: hasHeader && table.group?.keepTogether === true,
+      header: hasHeader ? groupHeaderOf(table, rows[firstRowIndex] ?? {}, formats) : undefined,
+      records: planned.map(({ index, breakBefore }, position) => ({
+        ...toRecord(rows[index] ?? {}, index),
+        // 集まりの最初の行の前の改ページは、集まり（グループの見出し）の前でする。
+        breakBefore: position === 0 && table.group !== undefined ? 'auto' : breakBefore,
+      })),
+    };
+  });
+}
+
+function groupHeaderOf(
+  { group }: TableComponent,
+  row: Row,
+  formats: NamedFormats,
+): BodyGroup['header'] {
+  if (group === undefined) return undefined;
+  const { header } = group;
+  return {
+    text: cellTextOf(header, row, formats),
+    style: {
+      color: header.color,
+      backgroundColor: header.fill,
+      fontWeight: (header.bold ?? DEFAULTS.tableGroupHeaderBold) ? 700 : undefined,
+    },
+  };
+}
+
+/** 行（1件）の tr とセル。行の書式（rowStyles）は列の色と偶数行の背景より優先する。 */
+function recordMaker(
+  table: TableComponent,
+  formats: NamedFormats,
+): (row: Row, rowIndex: number) => Omit<BodyRecord, 'breakBefore'> {
   const isTwoTier = hasLowerCells(table);
-  return rows.map((row, rowIndex) => {
+  return (row, rowIndex) => {
     const rowStyle = findRowStyle(table.rowStyles, row);
     const styleOf: StyleOf = (column, align) => ({
       ...horizontalAlignStyle(align ?? DEFAULTS.horizontalAlign),
@@ -116,8 +178,8 @@ export function bodyRecordsOf(
           { cells: lowerCellsOf(table, row, formats, styleOf), isUpper: false },
         ]
       : [{ cells: upper, isUpper: false }];
-    return { tiers, isStriped: rowIndex % 2 === 1 };
-  });
+    return { index: rowIndex, tiers, isStriped: rowIndex % 2 === 1 };
+  };
 }
 
 /** 列と揃えから、行の書式を当てたセルの書式を作る。 */

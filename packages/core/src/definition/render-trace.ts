@@ -26,6 +26,7 @@ export const TRACE_TYPES = [
   'table',
   'fixedTable',
   'headerCell',
+  'groupHeader',
   'cell',
   'emptyText',
   'background',
@@ -50,7 +51,11 @@ export const PAGE_BREAK_REASONS = [
   'noSpace',
   'tallContent',
   'spacer',
+  'forced',
 ] as const;
+
+/** 改ページで守れなかった、同じページに置く指定。 */
+export const RELAXED_RULES = ['keepTogether', 'keepWithNext', 'keepWithPrevious'] as const;
 
 const pageSchema = z
   .number()
@@ -90,11 +95,13 @@ const traceEntrySchema = z
     path: z
       .string()
       .describe(
-        '帳票定義の中の場所（JSON Pointer）。表の見出しは /columns/番号/header、下段は /columns/番号/lower',
+        '帳票定義の中の場所（JSON Pointer）。表の見出しは /columns/番号/header、下段は /columns/番号/lower、グループの見出しは /group/header',
       ),
     type: z
       .enum(TRACE_TYPES)
-      .describe('描いたものの種類。部品の type か、headerCell・cell などの部品でないもの'),
+      .describe(
+        '描いたものの種類。部品の type か、headerCell・groupHeader・cell などの部品でないもの',
+      ),
     componentId: z
       .string()
       .optional()
@@ -107,11 +114,15 @@ const traceEntrySchema = z
       .describe('ラベル用紙（labelSheet）で、用紙の何番目の面か（0 から。使用済みの面も数える）'),
     rowIndex: indexSchema
       .optional()
-      .describe('表の行のセルで、一覧の何行目か（0 から。ページで区切らずに数える）'),
+      .describe(
+        '表の行のセルで、一覧の何行目か（0 から。ページで区切らずに数える）。グループの見出しでは、グループの最初の行',
+      ),
     continued: z
       .literal(true)
       .optional()
-      .describe('前のページの続き（ページの境で分けた部品と、繰り返した見出し）なら true'),
+      .describe(
+        '前のページの続き（ページの境で分けた部品と、繰り返した見出し・グループの見出し）なら true',
+      ),
     visible: z.boolean().describe('描いたか'),
     hiddenReason: z
       .enum(HIDDEN_REASONS)
@@ -160,12 +171,19 @@ const pageBreakSchema = z
     reason: z
       .enum(PAGE_BREAK_REASONS)
       .describe(
-        '改ページの理由。record は次の件、copy は次の部、rowsPerPage は1ページの行数、sheetFull はラベル用紙の面を使い切った、noSpace は残りに入らない、tallContent は1ページより高いものの続き、spacer は空白がページの境を越えた',
+        '改ページの理由。record は次の件、copy は次の部、rowsPerPage は1ページの行数、sheetFull はラベル用紙の面を使い切った、noSpace は残りに入らない、tallContent は1ページより高いものの続き、spacer は空白がページの境を越えた、forced は表の改ページの指定（group の pageBreak、rowBreaks の pageBreakBefore）',
       ),
     path: z.string().optional().describe('flow の帳票で、改ページの原因になった部品の場所'),
     rowIndex: indexSchema
       .optional()
       .describe('表の途中の改ページで、このページの最初の行が一覧の何行目か（0 から）'),
+    relaxedRules: z
+      .array(z.enum(RELAXED_RULES))
+      .min(1)
+      .optional()
+      .describe(
+        '表の改ページで守れなかった、同じページに置く指定。keepTogether はグループを1ページにまとめる、keepWithNext と keepWithPrevious は rowIndex の行と前の行を同じページに置く。1ページに入らないときと、必ず改ページする指定があるときに守れない',
+      ),
   })
   .strict();
 

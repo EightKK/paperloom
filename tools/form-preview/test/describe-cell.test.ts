@@ -18,6 +18,7 @@ describe('parseCellKey', () => {
     ['cell-12-0', { kind: 'cell', rowOnPage: 12, columnIndex: 0, isLower: false }],
     ['cell-2-1-lower', { kind: 'cell', rowOnPage: 2, columnIndex: 1, isLower: true }],
     ['barcode-0-4', { kind: 'cell', rowOnPage: 0, columnIndex: 4, isLower: false }],
+    ['group-7', { kind: 'groupHeader', rowOnPage: 7, columnIndex: 0, isLower: false }],
     ['empty', undefined],
   ])('%s を読む', (key, expected) => {
     expect(parseCellKey(key)).toEqual(expected);
@@ -37,6 +38,18 @@ describe('describeCell', () => {
       content: { kind: 'field', reference: 'itemName', label: '品名', valueType: 'string' },
       textStyle: { fontPt: 8.5, fit: 'shrink' },
     });
+  });
+
+  it('グループの見出しを、値の項目名で説明する', () => {
+    const list = loadExample('customer-sales-list-v1.json');
+    const address = { kind: 'groupHeader', rowOnPage: 0, columnIndex: 0, isLower: false } as const;
+    expect(describeCell(list, '/body/children/3', address)).toMatchObject({
+      path: '/body/children/3/group/header',
+      typeLabel: 'グループの見出し',
+      content: { kind: 'field', reference: 'customerName', label: '得意先名' },
+      textStyle: { fontPt: 9, bold: true },
+    });
+    expect(describeCell(definition, TABLE, address)).toBeUndefined();
   });
 
   it('見出しのセルは、見出しの文言で説明する', () => {

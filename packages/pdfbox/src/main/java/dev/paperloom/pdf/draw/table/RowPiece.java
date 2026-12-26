@@ -9,7 +9,7 @@ import java.util.List;
  * 流し込み型の表（{@link FlowTable}）の1ページに描く、1行の全部か一部。1ページより高い行は、ページごとの部分に分ける
  * （{@link FlowTableRowSplit}）。
  *
- * @param index 一覧の何件目か（0 から。偶数件目の背景 stripeFill に使う）
+ * @param index 一覧の何件目か（0 から。偶数件目の背景 stripeFill に使う）。グループの見出しでは、このページで下に続く行
  * @param row 元の行（背景と文字の色）
  * @param cells 描くセルと、その中身の上端の位置
  * @param heightPx この部分の高さ
@@ -34,6 +34,15 @@ public record RowPiece(
    * @param topPx 部分の上端から、セルの中身（文字かバーコード）の上端まで
    */
   record PlacedCell(Cell cell, double topPx) {}
+
+  boolean isGroupHeader() {
+    return row.groupHeader() != null;
+  }
+
+  /** 前のページで描いたグループの見出しを、もう一度描くもの。 */
+  RowPiece asContinued() {
+    return new RowPiece(index, row, cells, heightPx, bottomBorderPx, tierLineTopPx, true, complete);
+  }
 
   /**
    * 行の全部。

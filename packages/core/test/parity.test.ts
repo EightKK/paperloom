@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   findRepeatedCells,
   findRowStyle,
+  planTableRows,
   formatValue,
   paginate,
   resolveFieldValue,
@@ -11,6 +12,7 @@ import {
   type Issue,
   type Row,
   type RowStyle,
+  type TableComponent,
   type ValueFormat,
   type ValueTextOptions,
 } from '../src/index.js';
@@ -94,6 +96,15 @@ interface RowStyleParity {
   readonly cases: readonly { name: string; row: Row; expected: number | null }[];
 }
 
+interface RowPlanParity {
+  readonly cases: readonly {
+    name: string;
+    table: Pick<TableComponent, 'group' | 'rowBreaks'>;
+    rows: readonly Row[];
+    expected: readonly { hasHeader: boolean; rows: readonly string[] }[];
+  }[];
+}
+
 describe('印字データの検証（Java と同じ結果）', () => {
   const parity = readParity<PrintDataParity>('print-data.json');
   const definition = validateDefinition(parity.definition);
@@ -164,6 +175,20 @@ describe('表の行の書式の選び方（Java と同じ結果）', () => {
   it.each(parity.cases)('$name', ({ row, expected }) => {
     const style = findRowStyle(parity.rowStyles, row);
     expect(style === undefined ? null : parity.rowStyles.indexOf(style)).toBe(expected);
+  });
+});
+
+describe('表の行のグループと改ページの決まり（Java と同じ結果）', () => {
+  const parity = readParity<RowPlanParity>('table-row-plan.json');
+
+  it.each(parity.cases)('$name', ({ table, rows, expected }) => {
+    const groups = planTableRows(table, rows).map(({ hasHeader, rows: planned }) => ({
+      hasHeader,
+      rows: planned.map(({ index, breakBefore, keepRules }) =>
+        `${index} ${breakBefore} ${keepRules.join(',')}`.trim(),
+      ),
+    }));
+    expect(groups).toEqual(expected);
   });
 });
 

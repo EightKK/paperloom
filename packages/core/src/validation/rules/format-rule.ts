@@ -1,7 +1,7 @@
 import type { Component } from '../../definition/components.js';
 import type { FormDefinition } from '../../definition/form-definition.js';
 import type { FieldType } from '../../definition/inputs.js';
-import { tableCellsOf } from '../../definition/table-columns.js';
+import { rowTextPartsOf } from '../../definition/table-columns.js';
 import type { FormatSpec, ValueFormat } from '../../definition/value-format.js';
 import { parseFieldReference } from '../../values/field-reference.js';
 import { createError, createWarning, type Issue } from '../issue.js';
@@ -49,7 +49,7 @@ function formatTargetsOf(
     case 'table':
     case 'fixedTable': {
       const fields = ownValue(definition.inputs.lists, component.source)?.fields ?? {};
-      return tableCellsOf(component).map(({ cell, pointer }) => ({
+      return rowTextPartsOf(component).map(({ cell, pointer }) => ({
         format: cell.format,
         valueType: ownValue(fields, cell.field)?.type,
         path: `${path}${pointer}/format`,

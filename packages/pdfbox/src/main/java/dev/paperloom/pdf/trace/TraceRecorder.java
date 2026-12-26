@@ -46,11 +46,22 @@ public final class TraceRecorder {
     return PageTrace.on(entries, position, scope, includesValues);
   }
 
-  /** 改ページを記録する。path と rowIndex は、当てはまらなければ null。 */
-  public void pageBreak(RenderScope scope, int pageNumber, TracePageBreak.Reason reason, String path, Integer rowIndex) {
+  /** 件・部・行の数・ラベル用紙の面で決まる改ページを記録する。 */
+  public void pageBreak(RenderScope scope, int pageNumber, TracePageBreak.Reason reason) {
+    pageBreak(scope, pageNumber, reason, null, null, List.of());
+  }
+
+  /** 改ページを記録する。path と rowIndex は、当てはまらなければ null。relaxedRules は、守れなかった指定。 */
+  public void pageBreak(
+      RenderScope scope,
+      int pageNumber,
+      TracePageBreak.Reason reason,
+      String path,
+      Integer rowIndex,
+      List<String> relaxedRules) {
     if (listener != null) {
       pageBreaks.add(
-          new TracePageBreak(pageNumber, recordIndexOf(scope), copyIdOf(scope), reason, path, rowIndex));
+          new TracePageBreak(pageNumber, recordIndexOf(scope), copyIdOf(scope), reason, path, rowIndex, relaxedRules));
     }
   }
 
