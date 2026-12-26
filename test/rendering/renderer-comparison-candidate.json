@@ -1,0 +1,386 @@
+{
+  "approved": false,
+  "threshold": 1,
+  "environment": {
+    "os": "Linux 6.18.44-fc-v5705 x64",
+    "cpus": 4,
+    "memoryMiB": 16087,
+    "node": "v22.24.0",
+    "chrome": "159.0.8154.112",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "poppler": "pdftoppm version 24.02.0",
+    "fonts": {
+      "BIZUDGothic-Bold.ttf": "98a528b6b638463041968783cc0f63adaf4cdc26f5398afed68bab712d1113f3",
+      "BIZUDGothic-Regular.ttf": "709fcd41e3209fb765da750472f55ccdf925653e9fa7e1eb007cb65c8f749c75",
+      "BIZUDMincho-Bold.ttf": "1f077f8f84c1e09d5c4acdd6828048180c2f733ae5ae13271f48cf01bee4ae83",
+      "BIZUDMincho-Regular.ttf": "468ee6d9b149ca144809e03841bf18740ecf014e055a00da6ecaf1aaf4165af2",
+      "BIZUDPGothic-Bold.ttf": "30eba52fc837e8b62c97d4b82e6706583149fb7294e3712dd71a655eaea80a90",
+      "BIZUDPGothic-Regular.ttf": "258d7156c165f2ff774b6efee637c22c3b950de0d8a10e501137061bc8085d01",
+      "BIZUDPMincho-Bold.ttf": "99618e39b881597efc03d58706bd194757c968c1bf7a7017a893efead6b1b260",
+      "BIZUDPMincho-Regular.ttf": "dbcea04578ac1e9d3484525e870ce491bd04361768f4d2ba4b827d96e20f891d",
+      "ZenMaruGothic-Bold.ttf": "fe24426b9c8b5523a0146a8235c8674eccf0493af354a53ec895c3596d9eb745",
+      "ZenMaruGothic-Regular.ttf": "a0c0b53543e0993ae2225e629c833f3d51495ad31720694ff112ce4ce11111ef",
+      "ZenOldMincho-Bold.ttf": "d6b95c1ff45c8dac153d28961e4c37d7d03b648330c71f884d124dc652a13c0d",
+      "ZenOldMincho-Regular.ttf": "4c051a78a21c4e8e9dccf1c754776d33f356b8cc6ef95d9b64761b9bae814b84"
+    }
+  },
+  "totalMs": 68251,
+  "peakMemoryMiB": 235,
+  "cases": [
+    {
+      "name": "itemLabel-v2-batch",
+      "differences": [0, 0, 0],
+      "chromePages": 3,
+      "javaPages": 3,
+      "ok": true,
+      "durationMs": 1702
+    },
+    {
+      "name": "itemLabel-v2-longText",
+      "differences": [0],
+      "chromePages": 1,
+      "javaPages": 1,
+      "ok": true,
+      "durationMs": 1347
+    },
+    {
+      "name": "itemLabel-v1-batch",
+      "differences": [0, 0, 0],
+      "chromePages": 3,
+      "javaPages": 3,
+      "ok": true,
+      "durationMs": 1177
+    },
+    {
+      "name": "itemLabel-v1-longText",
+      "differences": [0],
+      "chromePages": 1,
+      "javaPages": 1,
+      "ok": true,
+      "durationMs": 1217
+    },
+    {
+      "name": "deliveryNote-v1-short",
+      "differences": [0],
+      "chromePages": 1,
+      "javaPages": 1,
+      "ok": true,
+      "durationMs": 1259
+    },
+    {
+      "name": "deliveryNote-v1-long",
+      "differences": [0, 0],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 1487
+    },
+    {
+      "name": "shippingSlip-v1-standard",
+      "differences": [0, 0, 0, 0],
+      "chromePages": 4,
+      "javaPages": 4,
+      "ok": true,
+      "durationMs": 1600
+    },
+    {
+      "name": "printerCheckScale-v1-standard",
+      "differences": [0.2293157218858925],
+      "chromePages": 1,
+      "javaPages": 1,
+      "ok": true,
+      "durationMs": 1064
+    },
+    {
+      "name": "printerCheckBarcode-v2-standard",
+      "differences": [0.0458631443771785],
+      "chromePages": 1,
+      "javaPages": 1,
+      "ok": true,
+      "durationMs": 1168
+    },
+    {
+      "name": "printerCheckBarcode-v1-standard",
+      "differences": [0.3118693817648138],
+      "chromePages": 1,
+      "javaPages": 1,
+      "ok": true,
+      "durationMs": 1159
+    },
+    {
+      "name": "formatDemoA-v1-standard",
+      "differences": [0],
+      "chromePages": 1,
+      "javaPages": 1,
+      "ok": true,
+      "durationMs": 1047
+    },
+    {
+      "name": "formatDemoB-v1-standard",
+      "differences": [0],
+      "chromePages": 1,
+      "javaPages": 1,
+      "ok": true,
+      "durationMs": 1136
+    },
+    {
+      "name": "chainStoreSlip-v1-standard",
+      "differences": [0.0020869565217391307, 0.0020869565217391307],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 1429
+    },
+    {
+      "name": "gs1LogisticLabel-v1-standard",
+      "differences": [0.037224538415723644, 0.037224538415723644, 0.10091985970485076],
+      "chromePages": 3,
+      "javaPages": 3,
+      "ok": true,
+      "durationMs": 1478
+    },
+    {
+      "name": "jamaPartsTag-v1-standard",
+      "differences": [0.04376729014410174, 0.04376729014410174, 0.04954787563483216],
+      "chromePages": 3,
+      "javaPages": 3,
+      "ok": true,
+      "durationMs": 1622
+    },
+    {
+      "name": "qualifiedInvoice-v1-standard",
+      "differences": [0, 0],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 1548
+    },
+    {
+      "name": "estimate-v1-standard",
+      "differences": [0],
+      "chromePages": 1,
+      "javaPages": 1,
+      "ok": true,
+      "durationMs": 1503
+    },
+    {
+      "name": "addressLabels-v1-standard",
+      "differences": [0, 0],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 1444
+    },
+    {
+      "name": "workOrder-v1-standard",
+      "differences": [0.05656715801643338, 0.030554523308146495],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 2384
+    },
+    {
+      "name": "waybill-v1-standard",
+      "differences": [0.002675120046012065, 0.002675120046012065],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 1430
+    },
+    {
+      "name": "payslip-v1-standard",
+      "differences": [0, 0],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 1524
+    },
+    {
+      "name": "commercialInvoice-v1-standard",
+      "differences": [0.0008257979272472026],
+      "chromePages": 1,
+      "javaPages": 1,
+      "ok": true,
+      "durationMs": 1397
+    },
+    {
+      "name": "inspectionCertificate-v1-standard",
+      "differences": [0.0012386968908708038, 0.0012386968908708038],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 1722
+    },
+    {
+      "name": "inspectionCertificateEn-v1-standard",
+      "differences": [0.0012386968908708038, 0.0012386968908708038],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 1617
+    },
+    {
+      "name": "inspectionCertificateEn-v1-japaneseData",
+      "differences": [0.0012386968908708038, 0.0012386968908708038],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 1754
+    },
+    {
+      "name": "envelopeNaga3-v1-standard",
+      "differences": [0.15219035641705625, 0.14672243942003627],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 1587
+    },
+    {
+      "name": "barcodeCatalog-v1-standard",
+      "differences": [0.06730253107064701],
+      "chromePages": 1,
+      "javaPages": 1,
+      "ok": true,
+      "durationMs": 1349
+    },
+    {
+      "name": "binLabels-v1-standard",
+      "differences": [0.06688963210702341],
+      "chromePages": 1,
+      "javaPages": 1,
+      "ok": true,
+      "durationMs": 1330
+    },
+    {
+      "name": "passCertificate-v1-standard",
+      "differences": [0, 0],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 1530
+    },
+    {
+      "name": "outsourcingOrder-v1-standard",
+      "differences": [0, 0],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 1411
+    },
+    {
+      "name": "cartonLabel-v1-standard",
+      "differences": [0.04973247359034161, 0.022293867471532447, 0.04630264782549046],
+      "chromePages": 3,
+      "javaPages": 3,
+      "ok": true,
+      "durationMs": 1383
+    },
+    {
+      "name": "deliverySet-v1-standard",
+      "differences": [0, 0, 0, 0, 0, 0],
+      "chromePages": 6,
+      "javaPages": 6,
+      "ok": true,
+      "durationMs": 1751
+    },
+    {
+      "name": "bomList-v1-standard",
+      "differences": [0.15359841446797967, 0, 0],
+      "chromePages": 3,
+      "javaPages": 3,
+      "ok": true,
+      "durationMs": 1662
+    },
+    {
+      "name": "salesLedger-v1-standard",
+      "differences": [0, 0],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 1262
+    },
+    {
+      "name": "nonconformanceReport-v1-standard",
+      "differences": [0, 0.0016515958544944052],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 1715
+    },
+    {
+      "name": "processTraveler-v2-running",
+      "differences": [0.2683843263553409, 0.015277261654073247],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 1804
+    },
+    {
+      "name": "processTraveler-v1-running",
+      "differences": [0.2696230232462116, 0.015277261654073247],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 1884
+    },
+    {
+      "name": "workInstruction-v1-allOperations",
+      "differences": [0, 0, 0, 0.0033031917089888104, 0, 0, 0, 0.0004128989636236013, 0, 0, 0, 0],
+      "chromePages": 12,
+      "javaPages": 12,
+      "ok": true,
+      "durationMs": 2961
+    },
+    {
+      "name": "packingList-v1-standard",
+      "differences": [0, 0, 0, 0],
+      "chromePages": 4,
+      "javaPages": 4,
+      "ok": true,
+      "durationMs": 1914
+    },
+    {
+      "name": "exportCaseMark-v1-standard",
+      "differences": [
+        0.005790483753557011, 0.005790483753557011, 0.005790483753557011, 0.005790483753557011,
+        0.005790483753557011
+      ],
+      "chromePages": 5,
+      "javaPages": 5,
+      "ok": true,
+      "durationMs": 1854
+    },
+    {
+      "name": "kanbanCards-v1-standard",
+      "differences": [0.018167554399438457, 0],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 1664
+    },
+    {
+      "name": "shiftProductionReport-v1-standard",
+      "differences": [0, 0, 0.0004128989636236013],
+      "chromePages": 3,
+      "javaPages": 3,
+      "ok": true,
+      "durationMs": 1782
+    },
+    {
+      "name": "purchaseSlip-v1-standard",
+      "differences": [0, 0.006617695718350871, 0],
+      "chromePages": 3,
+      "javaPages": 3,
+      "ok": true,
+      "durationMs": 1486
+    },
+    {
+      "name": "partsQuotation-v1-standard",
+      "differences": [0, 0],
+      "chromePages": 2,
+      "javaPages": 2,
+      "ok": true,
+      "durationMs": 1707
+    }
+  ]
+}

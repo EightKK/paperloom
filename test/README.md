@@ -8,3 +8,5 @@
 | `rendering/`   | Chrome で描いて確かめるテスト。`page-overflow/`・`print-pages/` の入力と期待値は Java のテストも読む |
 | `consistency/` | 生成物・写し・SKILL・サンプル・ESLint の設定が、元のデータや開発標準と合っていることを確かめるテスト |
 | `scripts/`     | `scripts/` のコマンドと共通の処理のテスト                                                            |
+
+`rendering/renderer-comparison-candidate.json` は、全帳票の `compare-renderers` の初回の結果と、そのときの環境・時間・メモリの記録（出力先の `measurement.json` の写し）です。人が確かめていない承認候補（`approved` は `false`）なので、合否の判定には使いません。

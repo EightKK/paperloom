@@ -5,9 +5,11 @@
 //   --fonts <フォルダ>     Java が使う書体（TTF）。既定は環境変数 PAPERLOOM_FONTS、なければ fonts
 //   --only <帳票の id>     その帳票（の、すべての版）だけを確かめる（何度でも指定できる）。帳票の一覧にない id や、
 //                         試し刷りのデータのない帳票を指定したら、何も比べずに失敗にする
+//   --representative      代表帳票（lib/compare-cases.mjs の REPRESENTATIVE_FORM_IDS）を確かめる。--only と一緒に書くと両方
 //   --threshold <%>       ページごとの違う画素の割合の上限（既定 1）。超えたら失敗にする。
 //                         書体の描き方やバーコードの細い線の違いは、ぼかしてから数えるので含まない
-//   --out <フォルダ>       出力先（既定：output/compare-renderers）。両方の PDF と結果の JSON を出す
+//   --out <フォルダ>       出力先（既定：output/compare-renderers）。両方の PDF と結果の JSON（result.json）、
+//                         動かした環境と時間・メモリの記録（measurement.json）を出す
 // フォルダの相対パス（--fonts・--out）は、コマンドを打った場所から読む（npm run が作業フォルダを変えても同じ）。
 // 環境変数 PAPERLOOM_FONTS の相対パスは、ほかのコマンド（npm run font-coverage）と同じく作業フォルダから読む。
 // 前もって必要なもの：Java 21 と Maven（ライブラリを作る）、Chrome、poppler の pdftoppm と pdfinfo
@@ -27,7 +29,8 @@ import {
 } from '../lib/arguments.mjs';
 import { withAppInChrome } from '../lib/chrome.mjs';
 import { commandFailureOf } from '../lib/command-failure.mjs';
-import { listCompareCases } from '../lib/compare-cases.mjs';
+import { isMatched, listCompareCases, REPRESENTATIVE_FORM_IDS } from '../lib/compare-cases.mjs';
+import { peakMemoryMiB, readEnvironment } from '../lib/measurement.mjs';
 import { comparePdfPages, hasPdftoppm, pdfPageCount } from '../lib/page-diff.mjs';
 import {
   APP_DIRECTORY,
@@ -42,7 +45,7 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const LIBRARY_DIRECTORY = join(ROOT, 'packages/pdfbox/');
 /** 引数の誤りのときに出す使い方。 */
 const USAGE =
-  '使い方：npm run compare-renderers -- [--fonts <フォルダ>] [--only <帳票の id>]... [--threshold <%>] [--out <フォルダ>]';
+  '使い方：npm run compare-renderers -- [--fonts <フォルダ>] [--only <帳票の id>]... [--representative] [--threshold <%>] [--out <フォルダ>]';
 /**
  * ライブラリを作り、クラスパスを書き出す Maven のコマンド。パスは引数に入れず、作業フォルダを packages/pdfbox にして
  * 出力先も相対パスにする（Maven はプロジェクトのフォルダから解決する）。Windows の mvn は mvn.cmd なのでシェル経由でしか
@@ -73,6 +76,13 @@ const MAVEN_COMMAND =
  */
 
 /**
+ * @typedef {object} Checked すべての組を比べた結果と、その記録
+ * @property {CaseResult[]} results 組ごとの結果
+ * @property {Record<string, number>} durationsMs 組の名前ごとの、描いて比べるのにかかった時間（ミリ秒）
+ * @property {string} chrome Chrome の版
+ */
+
+/**
  * @param {readonly string[]} argv process.argv.slice(2)
  * @returns {Options} 読んだ引数
  * @throws {import('../lib/arguments.mjs').UsageError} 知らないオプション・値のないオプション・余分な引数・数でない上限のとき
@@ -83,6 +93,7 @@ function parseArguments(argv) {
     {
       fonts: { type: 'string' },
       only: { type: 'string', multiple: true },
+      representative: { type: 'boolean' },
       threshold: { type: 'string' },
       out: { type: 'string' },
     },
@@ -93,7 +104,7 @@ function parseArguments(argv) {
       values.fonts === undefined
         ? resolve(process.env.PAPERLOOM_FONTS ?? join(ROOT, 'fonts'))
         : resolveArgumentPath(values.fonts),
-    only: values.only ?? [],
+    only: [...(values.only ?? []), ...(values.representative ? REPRESENTATIVE_FORM_IDS : [])],
     threshold: numberOption(values.threshold, '--threshold', { min: 0, max: 100 }) ?? 1,
     out:
       values.out === undefined
@@ -213,9 +224,8 @@ async function checkCase(page, url, classpath, options, testCase) {
     result.chromePages = await renderInChrome(page, url, testCase, chromeFile);
     result.javaPages = renderInJava(classpath, options.fonts, testCase, javaFile);
     result.differences = await comparePdfPages(chromeFile, javaFile);
-    result.ok =
-      result.chromePages === result.javaPages &&
-      result.differences.every((percent) => percent <= options.threshold);
+    const { chromePages, javaPages, differences } = result;
+    result.ok = isMatched({ chromePages, javaPages, differences }, options.threshold);
   } catch (error) {
     result.ok = false;
     result.error = error instanceof Error ? error.message : String(error);
@@ -239,6 +249,50 @@ async function checkPrerequisites(options) {
 }
 
 /**
+ * @param {Options} options 読んだ引数
+ * @param {readonly CompareCase[]} cases 比べる組
+ * @param {string} classpath java コマンドのクラスパス
+ * @returns {Promise<Checked>} 結果と記録
+ */
+function checkCases(options, cases, classpath) {
+  // Chrome を起動できなかったときも、サーバーを閉じてプロセスを終わらせる（withAppInChrome）。
+  return withAppInChrome(APP_DIRECTORY, FORMS_MOUNTS, async (page, url) => {
+    /** @type {Checked} */
+    const checked = {
+      results: [],
+      durationsMs: {},
+      chrome: page.context().browser()?.version() ?? '不明',
+    };
+    for (const testCase of cases) {
+      const startedAt = performance.now();
+      checked.results.push(await checkCase(page, url, classpath, options, testCase));
+      checked.durationsMs[testCase.name] = Math.round(performance.now() - startedAt);
+    }
+    return checked;
+  });
+}
+
+/**
+ * 動かした環境と、かかった時間・メモリを書き出す。結果は承認していない候補なので、approved は常に false にする
+ * （人が確かめるまで、正しい結果として扱わないため）。
+ *
+ * @param {Options} options 読んだ引数
+ * @param {Checked} checked 結果と記録
+ */
+async function writeMeasurement(options, { results, durationsMs, chrome }) {
+  const measurement = {
+    approved: false,
+    threshold: options.threshold,
+    environment: await readEnvironment(chrome, options.fonts),
+    totalMs: Object.values(durationsMs).reduce((sum, duration) => sum + duration, 0),
+    peakMemoryMiB: peakMemoryMiB(),
+    cases: results.map((result) => ({ ...result, durationMs: durationsMs[result.name] })),
+  };
+  const file = join(options.out, 'measurement.json');
+  await writeFile(file, `${JSON.stringify(measurement, null, 2)}\n`);
+}
+
+/**
  * すべての組を比べる。
  *
  * @param {Options} options 読んだ引数
@@ -250,15 +304,10 @@ async function compareAll(options) {
   await checkPrerequisites(options);
   const classpath = await buildLibrary();
   await mkdir(options.out, { recursive: true });
-  // Chrome を起動できなかったときも、サーバーを閉じてプロセスを終わらせる（withAppInChrome）。
-  const results = await withAppInChrome(APP_DIRECTORY, FORMS_MOUNTS, async (page, url) => {
-    const checked = [];
-    for (const testCase of cases) {
-      checked.push(await checkCase(page, url, classpath, options, testCase));
-    }
-    return checked;
-  });
+  const checked = await checkCases(options, cases, classpath);
+  const { results } = checked;
   await writeFile(join(options.out, 'result.json'), `${JSON.stringify(results, null, 2)}\n`);
+  await writeMeasurement(options, checked);
   const failures = results.filter((result) => !result.ok).length;
   console.log(
     `\n${results.length} 件中 ${results.length - failures} 件が一致、${failures} 件が不一致`,

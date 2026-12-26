@@ -21,6 +21,7 @@
 | `npm run render-check -- <定義.json> <データ.json>`                                              | 1つの帳票定義を Chrome で描き、検証結果・描画の診断・PDF・ページの画像を出す（ビルド後。帳票定義を書いた後の確認に使う）                                                                                                                                                 |
 | `npm run print-check`                                                                            | 作例の一覧のすべての版と試し刷りのデータを Chrome で PDF にし、ページ数を確かめる。検証や描画の診断にエラーがあっても失敗にする（ビルド後。`CHROME_PATH` で Chrome の場所を指定）                                                                                        |
 | `npm run compare-renderers -- --fonts <フォルダ>`                                                | 作例の一覧の、試し刷りのデータがある帳票のすべての版を、ブラウザと Java の両方で PDF にし、ページ数と見た目を突き合わせる（ビルド後。Maven と pdftoppm を使う）                                                                                                          |
+| `npm run compare-renderers -- --representative`                                                  | 同じ突き合わせを、代表帳票6種類（`scripts/lib/compare-cases.mjs` の `REPRESENTATIVE_FORM_IDS`）だけで行う。どちらも、動かした環境・時間・メモリを出力先の `measurement.json` に残す                                                                                      |
 
 ## 2. Windows で作例をまとめて起動・停止する
 

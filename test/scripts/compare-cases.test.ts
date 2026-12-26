@@ -1,6 +1,12 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { listCompareCases, type CompareCase } from '../../scripts/lib/compare-cases.mjs';
+import sampleCatalog from '../../samples/catalog.json' with { type: 'json' };
+import {
+  isMatched,
+  listCompareCases,
+  REPRESENTATIVE_FORM_IDS,
+  type CompareCase,
+} from '../../scripts/lib/compare-cases.mjs';
 
 /**
  * compare-renderers がブラウザと Java で比べる組（帳票の版と試し刷りのデータ）。
@@ -77,5 +83,40 @@ describe('listCompareCases', () => {
     expect(() => listCompareCases({ forms: [catalog.forms[2]!] }, FORMS, [])).toThrow(
       '比べる組がありません',
     );
+  });
+});
+
+describe('REPRESENTATIVE_FORM_IDS', () => {
+  it('作例の一覧から、代表帳票のすべての版とデータの組を挙げる', () => {
+    const names = listCompareCases(sampleCatalog, FORMS, REPRESENTATIVE_FORM_IDS).map(
+      ({ name }) => name,
+    );
+    expect(names.toSorted()).toEqual([
+      'addressLabels-v1-standard',
+      'deliveryNote-v1-long',
+      'deliveryNote-v1-short',
+      'deliverySet-v1-standard',
+      'inspectionCertificateEn-v1-japaneseData',
+      'inspectionCertificateEn-v1-standard',
+      'itemLabel-v1-batch',
+      'itemLabel-v1-longText',
+      'itemLabel-v2-batch',
+      'itemLabel-v2-longText',
+      'salesLedger-v1-standard',
+    ]);
+  });
+});
+
+describe('isMatched', () => {
+  it.each([
+    ['違いが上限と同じ', { chromePages: 2, javaPages: 2, differences: [0, 1] }, true],
+    ['違いが上限を超える', { chromePages: 2, javaPages: 2, differences: [0, 1.01] }, false],
+    ['ページ数が違う', { chromePages: 2, javaPages: 1, differences: [0] }, false],
+    // 画像にならなかったページを、違いが0のページとして扱わない。
+    ['1ページも比べていない', { chromePages: 1, javaPages: 1, differences: [] }, false],
+    ['比べたページが足りない', { chromePages: 2, javaPages: 2, differences: [0] }, false],
+    ['0ページの PDF', { chromePages: 0, javaPages: 0, differences: [] }, false],
+  ])('%s', (_, compared, expected) => {
+    expect(isMatched(compared, 1)).toBe(expected);
   });
 });
