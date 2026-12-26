@@ -1,5 +1,6 @@
 import { formDefinitionSchema, type FormDefinition } from '../definition/form-definition.js';
 import { isVariantInput } from '../definition/form-variant.js';
+import { withComponentIds } from './component-ids.js';
 import { createError, hasErrors, type ValidationResult } from './issue.js';
 import { boundsRule } from './rules/bounds-rule.js';
 import type { DefinitionRule } from './rules/definition-rule.js';
@@ -48,6 +49,11 @@ const DEFINITION_RULES: readonly DefinitionRule[] = [
  * if (!result.ok) console.error(result.issues);
  */
 export function validateDefinition(input: unknown): ValidationResult<FormDefinition> {
+  const result = checkDefinition(input);
+  return { ...result, issues: withComponentIds(result.issues, input) };
+}
+
+function checkDefinition(input: unknown): ValidationResult<FormDefinition> {
   const tooDeep = findTooDeepNesting(input);
   if (tooDeep !== undefined) {
     return { ok: false, issues: [tooDeep] };

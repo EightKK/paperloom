@@ -36,9 +36,15 @@ function formatFile(report: FileIssues): string {
   const { errors, warnings } = countOf(report.issues);
   const lines = report.issues.map(
     (issue) =>
-      `  ${issue.severity === 'error' ? 'エラー' : '警告  '} ${issue.code}  ${issue.path || '/'}  ${issue.message}`,
+      `  ${issue.severity === 'error' ? 'エラー' : '警告  '} ${issue.code}  ${placeOf(issue)}  ${issue.message}`,
   );
   return [`${report.file}：エラー ${errors} 件、警告 ${warnings} 件`, ...lines].join('\n');
+}
+
+/** 場所。部品の id が分かれば添える（例：/body/children/3（itemName））。 */
+function placeOf(issue: Issue): string {
+  const path = issue.path || '/';
+  return issue.componentId === undefined ? path : `${path}（${issue.componentId}）`;
 }
 
 function summaryOf(reports: readonly FileIssues[], totalFiles: number): string {

@@ -163,7 +163,7 @@ function formatReport(report) {
   );
   for (const issue of report.issues) {
     lines.push(
-      `  ${issue.severity === 'error' ? 'エラー' : '警告  '} ${issue.code}  ${issue.path || '/'}  ${issue.message}`,
+      `  ${issue.severity === 'error' ? 'エラー' : '警告  '} ${issue.code}  ${issue.path || '/'}${issue.componentId ? `（${issue.componentId}）` : ''}  ${issue.message}`,
     );
   }
   return lines.join('\n');

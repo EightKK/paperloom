@@ -54,6 +54,7 @@ If this skill and the Paperloom repo disagree, the repo wins: `schema/form-defin
 3. Copy the matching template, or the closest existing definition in the repo's forms folder. Set `id` (identifier, unchanged across versions), `version: 1`, `title` and `description`.
 4. Write `inputs` first, then top-level `formats` and `texts`, then `body`.
    - Reference every date, number and code format, and every wording that may vary, by name (`"format": "date"`, `"field": "$text.honorific"`). See `references/components.md`.
+   - Give an `id` (letters, digits, `_`; unique in the form) to parts that must never go wrong: numbers, quantities, totals, barcodes. Issues then name the part in `componentId`, and reviews can follow it across versions.
    - Pick `font` for the tone of the document (formal: `oldmincho`/`mincho`; English: `pgothic`; friendly: `rounded`; default `gothic`), and tell the user which `@fontsource` package the app must load.
    - Size boxes with `references/layout.md` for the chosen font, not by guesswork.
    - Use `when` for parts that appear only in some cases, a column `barcode` for per-row codes, and `locale: "en"` date formats for English documents. See `references/components.md`.

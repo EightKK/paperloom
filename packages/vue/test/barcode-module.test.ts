@@ -41,4 +41,13 @@ describe('moduleMm', () => {
     expect(issues.map((issue) => issue.code)).toEqual(['render.barcode_invalid']);
     expect(issues[0]?.message).toContain('必要な幅 56.0mm');
   });
+
+  it('部品に id があれば、描画の診断にも添える', async () => {
+    wrapper = await renderForm(labelWith({ id: 'tagCode', moduleMm: 0.5 }), [
+      { values: { code: 'TAG-001' } },
+    ]);
+    expect(wrapper.emitted('rendered')?.at(-1)?.[0]).toMatchObject([
+      { code: 'render.barcode_invalid', path: '/body/children/1', componentId: 'tagCode' },
+    ]);
+  });
 });

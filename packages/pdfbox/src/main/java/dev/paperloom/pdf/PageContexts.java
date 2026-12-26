@@ -7,6 +7,7 @@ import dev.paperloom.pdf.draw.image.ImageStore;
 import dev.paperloom.pdf.pagination.Paginator;
 import dev.paperloom.pdf.text.FontSession;
 import dev.paperloom.pdf.text.Units;
+import dev.paperloom.pdf.validation.ComponentIds;
 import dev.paperloom.pdf.values.RenderScope;
 import org.apache.pdfbox.pdmodel.PDDocument;
 
@@ -59,7 +60,7 @@ final class PageContexts {
         definition.font(),
         rowsPerPage(definition),
         originOf(definition),
-        issue -> issues.report(issue, job, recordIndex, pageNumber));
+        issue -> issues.report(ComponentIds.addTo(issue, definition.json().asMap()), job, recordIndex, pageNumber));
   }
 
   /**

@@ -7,8 +7,14 @@ package dev.paperloom.pdf.validation;
  * @param code 問題の種類（schema.invalid・layout.out_of_bounds など）
  * @param path 問題のある場所（JSON Pointer。例：/body/children/2/fontPt）
  * @param message 人が読む説明
+ * @param componentId 問題のある部品の id。部品が特定できないとき、その部品に id がないときは null
  */
-public record Issue(Severity severity, String code, String path, String message) {
+public record Issue(Severity severity, String code, String path, String message, String componentId) {
+
+  /** 部品の id のない問題。 */
+  public Issue(Severity severity, String code, String path, String message) {
+    this(severity, code, path, message, null);
+  }
 
   /** 問題の重さ。 */
   public enum Severity {
@@ -32,6 +38,7 @@ public record Issue(Severity severity, String code, String path, String message)
 
   @Override
   public String toString() {
-    return (isError() ? "エラー " : "警告 ") + code + " " + (path.isEmpty() ? "/" : path) + " " + message;
+    String place = (path.isEmpty() ? "/" : path) + (componentId == null ? "" : "（" + componentId + "）");
+    return (isError() ? "エラー " : "警告 ") + code + " " + place + " " + message;
   }
 }

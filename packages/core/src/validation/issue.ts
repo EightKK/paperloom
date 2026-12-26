@@ -75,6 +75,8 @@ export interface Issue {
   /** 問題のある場所。JSON Pointer（例：/body/children/2/fontPt）。 */
   readonly path: string;
   readonly message: string;
+  /** 問題のある部品の id。部品が特定でき、その部品に id があるときだけ入る（component-ids.ts）。 */
+  readonly componentId?: string;
 }
 
 /** 検証の結果。エラーがなければ型の付いた値を返す。警告はどちらの場合も issues に入る。 */

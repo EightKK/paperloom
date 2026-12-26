@@ -61,6 +61,10 @@ public final class PaperloomValidator {
    * 形（スキーマ）、意味の規則。
    */
   public static List<Issue> validateDefinitionJson(Object definition) {
+    return ComponentIds.addTo(checkDefinition(definition), definition);
+  }
+
+  private static List<Issue> checkDefinition(Object definition) {
     Issue tooDeep = NestingDepth.findTooDeep(definition);
     if (tooDeep != null) {
       return List.of(tooDeep);

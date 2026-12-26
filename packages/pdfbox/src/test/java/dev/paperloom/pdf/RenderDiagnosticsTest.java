@@ -74,6 +74,15 @@ class RenderDiagnosticsTest {
   }
 
   @Test
+  void 部品にidがあれば_描く問題にも添える() {
+    String definition = QR_LABEL.replace("{\"type\":\"barcode\"", "{\"id\":\"lotQr\",\"type\":\"barcode\"");
+    List<RenderIssue> issues = new ArrayList<>();
+    renderer.render(definition(definition), records("lot", "LOT-123"), RenderOptions.builder().onRenderIssue(issues::add).build());
+    assertEquals(List.of("lotQr"), issues.stream().map(issue -> issue.issue().componentId()).toList());
+    assertTrue(issues.getFirst().toString().contains("/body/children/1（lotQr）"));
+  }
+
+  @Test
   void 描けない値のある件だけを知らせる() {
     List<RenderIssue> issues = new ArrayList<>();
     renderer.render(

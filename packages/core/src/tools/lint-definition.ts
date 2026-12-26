@@ -1,5 +1,6 @@
 import type { FormDefinition } from '../definition/form-definition.js';
 import { walkComponents } from '../definition/walk-components.js';
+import { withComponentIds } from '../validation/component-ids.js';
 import type { Issue } from '../validation/issue.js';
 import { checkBarcodes } from './lint-barcodes.js';
 import { checkColors } from './lint-colors.js';
@@ -37,9 +38,10 @@ export const DEFAULT_LINT_MIN_FONT_PT = 6;
 export function lintDefinition(definition: FormDefinition, options: LintOptions = {}): Issue[] {
   const visits = walkComponents(definition);
   const minFontPt = options.minFontPt ?? DEFAULT_LINT_MIN_FONT_PT;
-  return [
+  const issues = [
     ...checkFontSizes(definition, visits, minFontPt),
     ...checkBarcodes(definition, visits, options.dpi),
     ...(options.isMonochrome === true ? checkColors(definition, visits) : []),
   ];
+  return withComponentIds(issues, definition);
 }

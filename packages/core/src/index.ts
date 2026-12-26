@@ -37,6 +37,7 @@ export {
 } from './definition/table-columns.js';
 
 // 検証
+export { withComponentIds } from './validation/component-ids.js';
 export * from './validation/issue.js';
 export { validateDefinition } from './validation/validate-definition.js';
 export { resolveDefinition, type DefinitionLoader } from './validation/resolve-definition.js';

@@ -642,7 +642,7 @@
 
 AI に作業させるときは、[帳票定義を書くための SKILL](../.claude/skills/paperloom-form-authoring/SKILL.md) を使います。この文書の内容を英語で短くまとめ、手順・寸法の目安・テンプレートを加えたものです。
 
-検証結果は、`code`（種類）と `path`（JSON Pointer。例：`/body/children/6`）を持ちます。`path` が示す部品を直します。
+検証結果は、`code`（種類）と `path`（JSON Pointer。例：`/body/children/6`）を持ちます。`path` が示す部品を直します。部品に `id` があれば、`componentId` にその `id` も入ります。`path` の番号は手前に部品を足すと変わりますが、`id` は変わらないので、番号や数量・QRコードのように誤ると困る部品には `id` を付けておきます。
 
 ## 6. 互換性
 

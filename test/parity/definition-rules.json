@@ -1,5 +1,5 @@
 {
-  "description": "帳票定義の検証の結果を、core と Java で突き合わせる。各件の帳票定義は definition か、bases の base に with の項目を重ねたもの（最上位の項目ごとに置き換える）。files がなければ、core は validateDefinition、Java は PaperloomValidator.validateDefinitionJson で検証する。files があれば派生定義として、core は resolveDefinition、Java は DefinitionLoader.resolve で基の定義と重ねてから検証する（files は extends の参照ごとの基の定義で、書き方は各件と同じ。files にない参照は「ファイルがありません」で読み込めない）。issues は検証結果の並び（重さ・コード・場所・文）。形の誤り（schema.invalid）のうち JSON Schema で見つけるものは、core（zod）と Java（同梱の JSON Schema）が文を別々に作る。文の違うものは message を書かず、コードと場所だけを比べる。javaMessage は、使う関数の名前を案内する文のように、Java の文だけが違うときの Java の文",
+  "description": "帳票定義の検証の結果を、core と Java で突き合わせる。各件の帳票定義は definition か、bases の base に with の項目を重ねたもの（最上位の項目ごとに置き換える）。files がなければ、core は validateDefinition、Java は PaperloomValidator.validateDefinitionJson で検証する。files があれば派生定義として、core は resolveDefinition、Java は DefinitionLoader.resolve で基の定義と重ねてから検証する（files は extends の参照ごとの基の定義で、書き方は各件と同じ。files にない参照は「ファイルがありません」で読み込めない）。issues は検証結果の並び（重さ・コード・場所・文）。形の誤り（schema.invalid）のうち JSON Schema で見つけるものは、core（zod）と Java（同梱の JSON Schema）が文を別々に作る。文の違うものは message を書かず、コードと場所だけを比べる。componentId は問題のある部品の id で、書いていなければ結果にも付かないことを確かめる。javaMessage は、使う関数の名前を案内する文のように、Java の文だけが違うときの Java の文",
   "bases": {
     "single": {
       "formatVersion": 1,
@@ -911,6 +911,86 @@
       ]
     },
     {
+      "name": "部品の id を添える",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "id": "qty",
+              "type": "text",
+              "field": "missing",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 10,
+              "heightMm": 5
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_field",
+          "path": "/body/children/0/field",
+          "componentId": "qty",
+          "message": "項目「missing」が inputs.values にありません"
+        }
+      ]
+    },
+    {
+      "name": "手前に部品を足すと場所は変わるが、部品の id は変わらない",
+      "base": "single",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            { "type": "text", "text": "見出し", "xMm": 0, "yMm": 10, "widthMm": 10, "heightMm": 5 },
+            {
+              "id": "qty",
+              "type": "text",
+              "field": "missing",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 10,
+              "heightMm": 5
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_field",
+          "path": "/body/children/1/field",
+          "componentId": "qty",
+          "message": "項目「missing」が inputs.values にありません"
+        }
+      ]
+    },
+    {
+      "name": "id のない部品の問題に、親の部品の id を添えない",
+      "base": "single",
+      "with": {
+        "body": {
+          "id": "area",
+          "type": "box",
+          "children": [
+            { "type": "text", "field": "missing", "xMm": 0, "yMm": 0, "widthMm": 10, "heightMm": 5 }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_field",
+          "path": "/body/children/0/field",
+          "message": "項目「missing」が inputs.values にありません"
+        }
+      ]
+    },
+    {
       "name": "部の id の重なり",
       "base": "single",
       "with": {
@@ -1460,6 +1540,7 @@
           "severity": "error",
           "code": "reference.duplicate_id",
           "path": "/body/children/1/id",
+          "componentId": "a",
           "message": "id「a」が重複しています"
         }
       ]

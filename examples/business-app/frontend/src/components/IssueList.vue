@@ -22,11 +22,15 @@ defineProps({
         :data-severity="issue.severity"
         :data-code="issue.code"
         :data-path="issue.path"
+        :data-component-id="issue.componentId"
         :data-message="issue.message"
       >
         <span class="issue__badge">{{ issue.severity === 'error' ? 'エラー' : '警告' }}</span>
         <span class="issue__message">{{ issue.message }}</span>
-        <code class="issue__where">{{ issue.code }} {{ issue.path || '/' }}</code>
+        <code class="issue__where"
+          >{{ issue.code }} {{ issue.path || '/'
+          }}{{ issue.componentId ? `（${issue.componentId}）` : '' }}</code
+        >
       </li>
     </ul>
   </section>

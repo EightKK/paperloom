@@ -8,6 +8,7 @@ import { startStaticServer } from './static-server.mjs';
  * @property {string} code 検証結果のコード
  * @property {string} path 場所（JSON Pointer）
  * @property {string} message 説明
+ * @property {string} [componentId] 部品の id（部品に id があるときだけ）
  */
 
 /**
@@ -83,6 +84,7 @@ export function countPdfPages(bytes) {
 /**
  * サンプルアプリの画面から、検証結果と診断を読み取る。
  * 一覧の各項目は data-severity・data-code・data-path・data-message を持つ（画面がいつも付ける）。
+ * 部品の id が分かる項目だけ、data-component-id も持つ。
  *
  * @param {import('playwright-core').Page} page サンプルアプリを開いたページ
  * @returns {Promise<ScreenIssue[]>} 検証結果と診断
@@ -94,6 +96,7 @@ export function readIssues(page) {
       code: item.dataset.code ?? '',
       path: item.dataset.path ?? '',
       message: item.dataset.message ?? '',
+      ...(item.dataset.componentId ? { componentId: item.dataset.componentId } : {}),
     })),
   );
 }
