@@ -2,6 +2,7 @@ package dev.paperloom.pdf.draw.layout;
 
 import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.draw.ComponentDrawer;
+import dev.paperloom.pdf.draw.ComponentPaths;
 import dev.paperloom.pdf.draw.DrawContext;
 import dev.paperloom.pdf.draw.canvas.Canvas;
 import dev.paperloom.pdf.draw.canvas.Rect;
@@ -107,7 +108,7 @@ public final class FlowDrawer {
             : position.endsWith("center") ? (paperMm - widthMm) / 2 : paperMm - edgeMm - widthMm;
     double top = position.startsWith("top") ? 0 : paperHeightMm - marginMm;
     double y = top + (marginMm - Units.pxToMm(block.heightPx())) / 2;
-    TextPainter.paint(context, block, x, y, 0, pageNumber.string("color", Defaults.PAGE_NUMBER_COLOR));
+    TextPainter.paint(context, ComponentPaths.PAGE_NUMBER, block, x, y, 0, pageNumber.string("color", Defaults.PAGE_NUMBER_COLOR));
   }
 
   /** ページ番号の行の高さ（文字の大きさに対する倍率。CSS の line-height: normal に近い値）。 */

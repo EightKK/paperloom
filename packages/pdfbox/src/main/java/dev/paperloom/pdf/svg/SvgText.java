@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.w3c.dom.Element;
 
@@ -76,12 +77,14 @@ final class SvgText {
   private final SvgStyleSheet styleSheet;
   private final SvgPainter painter;
   private final SvgDrawBudget budget;
+  private final Set<String> missingCharacters;
 
-  SvgText(FontSession fonts, SvgStyleSheet styleSheet, SvgPainter painter, SvgDrawBudget budget) {
+  SvgText(FontSession fonts, SvgStyleSheet styleSheet, SvgPainter painter, SvgDrawBudget budget, Set<String> missingCharacters) {
     this.fonts = fonts;
     this.styleSheet = styleSheet;
     this.painter = painter;
     this.budget = budget;
+    this.missingCharacters = missingCharacters;
   }
 
   /** text 要素を描く。tspan の見た目と位置は {@link SvgTextLayout} が決める。 */
@@ -99,7 +102,11 @@ final class SvgText {
     }
     double[] box = boxOf(lines);
     for (Line line : lines) {
-      if (line.run().style().visible && line.hasDrawable()) {
+      if (!line.run().style().visible) {
+        continue;
+      }
+      missingCharacters.addAll(line.text().missingCharacters());
+      if (line.hasDrawable()) {
         painter.text(line.run().style(), box, line, out);
       }
     }

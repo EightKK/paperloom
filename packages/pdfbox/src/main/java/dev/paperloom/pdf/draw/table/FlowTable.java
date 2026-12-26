@@ -194,7 +194,9 @@ public final class FlowTable {
       double x = leftMm + Units.pxToMm(grid.columnXPx(index) + insetPx);
       double top = topMm + Units.pxToMm(placed.topPx());
       if (cell.text() != null) {
-        TextPainter.paint(page, cell.text(), x, top, 0, textColor(piece.row(), index, headerColor));
+        // 空の表の文言は列をまたぐので、列ではなく表の場所で知らせる。
+        String cellPath = piece.row().spanning() ? path : ComponentPaths.column(path, index);
+        TextPainter.paint(page, cellPath, cell.text(), x, top, 0, textColor(piece.row(), index, headerColor));
       } else if (cell.barcodeSpec() != null) {
         double width = Units.pxToMm(grid.contentWidthPx(index, linear));
         Rect area = new Rect(x, top, width, Units.pxToMm(cell.contentHeightPx()));

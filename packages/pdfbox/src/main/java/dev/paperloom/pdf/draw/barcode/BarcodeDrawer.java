@@ -95,7 +95,7 @@ public final class BarcodeDrawer {
       bars = rect.withHeight(Math.max(rect.height() - textHeight, 0));
       context.canvas().save();
       context.canvas().clip(rect);
-      TextPainter.paint(context, text, rect.x(), bars.bottom(), 0, DEFAULT_COLOR);
+      TextPainter.paint(context, path, text, rect.x(), bars.bottom(), 0, DEFAULT_COLOR);
       context.canvas().restore();
     }
     // 値の文字は枠の幅で中央に置き、バーは moduleMm の幅（指定がなければ枠の幅）で中央に置く。

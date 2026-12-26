@@ -183,6 +183,23 @@ class RenderCommandTest {
   }
 
   @Test
+  void strict_ではどの書体にもない文字があれば終了コード_1_でPDFを作らない() throws IOException {
+    Path fonts = fontsOrSkip();
+    write("definition.json", RenderDiagnosticsTest.CODE128_LABEL.replace("\"children\":[",
+        "\"children\":[{\"type\":\"text\",\"text\":\"😀\",\"xMm\":2,\"yMm\":15,\"widthMm\":20,\"heightMm\":6},"));
+    write("data.json", "[{\"values\":{\"code\":\"A-1\"}}]");
+    Result strict = run("definition.json", "data.json", "out.pdf", "--fonts", fonts.toString(), "--strict");
+    assertEquals(1, strict.exitCode(), strict.err());
+    assertTrue(strict.err().contains("render.missing_glyph"), strict.err());
+    assertEquals(List.of(), pdfFiles());
+    // 画面で確かめるための PDF（--strict なし）は、知らせたうえで作る。
+    Result preview = run("definition.json", "data.json", "out.pdf", "--fonts", fonts.toString());
+    assertEquals(0, preview.exitCode(), preview.err());
+    assertTrue(preview.err().contains("render.missing_glyph"), preview.err());
+    assertEquals(1, pageCount(directory.resolve("out.pdf")));
+  }
+
+  @Test
   void strict_と_split_ではどの件が描けなくてもファイルを1つも作らない() throws IOException {
     Path fonts = fontsOrSkip();
     write("definition.json", RenderDiagnosticsTest.CODE128_LABEL);

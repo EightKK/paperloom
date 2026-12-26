@@ -3,6 +3,7 @@ package dev.paperloom.pdf.draw.image;
 import dev.paperloom.pdf.definition.AssetPaths;
 import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.draw.DrawContext;
+import dev.paperloom.pdf.draw.MissingGlyphs;
 import dev.paperloom.pdf.draw.Placeholder;
 import dev.paperloom.pdf.draw.canvas.Canvas;
 import dev.paperloom.pdf.draw.canvas.Rect;
@@ -41,6 +42,7 @@ public final class ImageDrawer {
     Canvas canvas = context.canvas();
     canvas.save();
     canvas.clip(rect);
+    MissingGlyphs.report(context, path, picture.missingCharacters());
     picture.draw(canvas, placed);
     canvas.restore();
   }

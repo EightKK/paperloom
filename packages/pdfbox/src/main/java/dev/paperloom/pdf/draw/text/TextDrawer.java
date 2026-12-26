@@ -19,24 +19,25 @@ public final class TextDrawer {
 
   private TextDrawer() {}
 
-  public static void draw(JsonObject text, Rect rect, DrawContext context) {
+  /** @param path 部品の場所（描けない文字があるときに知らせる） */
+  public static void draw(JsonObject text, String path, Rect rect, DrawContext context) {
     Canvas canvas = context.canvas();
     if (text.has("backgroundColor")) {
       canvas.fillRect(rect, text.string("backgroundColor"));
     }
     if ("vertical".equals(text.string("writingMode", Defaults.WRITING_MODE))) {
-      VerticalTextDrawer.draw(text, rect, context);
+      VerticalTextDrawer.draw(text, path, rect, context);
       return;
     }
     if (text.has("cells")) {
-      CellsDrawer.draw(text, contentOf(text, context), styleOf(text, context), rect, context);
+      CellsDrawer.draw(text, path, contentOf(text, context), styleOf(text, context), rect, context);
       return;
     }
     TextBlock block = layout(text, rect, context);
     double offsetPx = verticalOffsetPx(text.string("verticalAlign", Defaults.VERTICAL_ALIGN), rect.height(), block);
     canvas.save();
     canvas.clip(rect);
-    TextPainter.paint(context, block, rect.x(), rect.y(), offsetPx, text.string("color", Defaults.TEXT_COLOR));
+    TextPainter.paint(context, path, block, rect.x(), rect.y(), offsetPx, text.string("color", Defaults.TEXT_COLOR));
     canvas.restore();
   }
 

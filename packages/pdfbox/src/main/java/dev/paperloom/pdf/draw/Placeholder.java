@@ -57,7 +57,7 @@ public final class Placeholder {
     double offsetPx = TextDrawer.verticalOffsetPx("middle", inner.height(), block);
     canvas.save();
     canvas.clip(rect);
-    TextPainter.paint(context, block, inner.x(), inner.y(), offsetPx, COLOR);
+    TextPainter.paintLabel(context, block, inner.x(), inner.y(), offsetPx, COLOR);
     canvas.restore();
   }
 }

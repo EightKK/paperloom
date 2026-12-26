@@ -3,8 +3,11 @@ package dev.paperloom.pdf.svg;
 import dev.paperloom.pdf.text.FontSession;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -65,6 +68,8 @@ public final class SvgRenderer {
   private final Map<String, Element> ids = new HashMap<>();
   private final SvgStyleSheet styleSheet = new SvgStyleSheet();
   private final SvgImages images;
+  /** 描いた文字のうち、どの書体にもなくて描けなかった文字（重複なし）。 */
+  private final Set<String> missingCharacters = new LinkedHashSet<>();
   private final double[] viewBox;
   /** viewBox の幅か高さが 0（SVG の仕様で、何も描かない）。 */
   private final boolean empty;
@@ -125,6 +130,11 @@ public final class SvgRenderer {
     return preserveAspectRatio;
   }
 
+  /** {@link #toForm} で描いた文字のうち、どの書体にもなくて描けなかった文字。 */
+  public Set<String> missingCharacters() {
+    return Collections.unmodifiableSet(missingCharacters);
+  }
+
   /**
    * フォーム XObject にする。座標は viewBox の大きさ（左下が原点、上が正）で、中で SVG の座標（左上が原点）に直す。
    *
@@ -145,7 +155,7 @@ public final class SvgRenderer {
       SvgStyle base = new SvgStyle();
       base.viewport = new double[] {viewBox[2], viewBox[3]};
       SvgStyle rootStyle = SvgStyle.of(root, base, styleSheet.declarationsOf(root));
-      new SvgDrawing(ids, styleSheet, viewBox, fonts, images, out).children(root, rootStyle);
+      new SvgDrawing(ids, styleSheet, viewBox, fonts, images, missingCharacters, out).children(root, rootStyle);
     }
     return form;
   }

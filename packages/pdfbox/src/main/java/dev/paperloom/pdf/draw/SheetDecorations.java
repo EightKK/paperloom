@@ -44,6 +44,7 @@ public final class SheetDecorations {
       canvas.opacity(opacity);
     }
     canvas.clip(paper);
+    MissingGlyphs.report(context, ComponentPaths.BACKGROUND, picture.missingCharacters());
     picture.draw(canvas, paper);
     canvas.restore();
   }
@@ -81,6 +82,7 @@ public final class SheetDecorations {
     canvas.rotate(centerX, centerY, -watermark.number("angleDeg", Defaults.WATERMARK_ANGLE_DEG));
     TextPainter.paint(
         context,
+        ComponentPaths.WATERMARK,
         block,
         centerX - widthMm / 2,
         centerY - heightMm / 2,

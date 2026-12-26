@@ -29,7 +29,7 @@ import java.util.logging.Logger;
  *     [--user-password 開くときのパスワード] [--owner-password 権限者のパスワード]
  *     [--no-print] [--no-copy] [--no-edit]
  *     [--preview-background] [--offset 右mm,下mm] [--check]
- *     [--strict]                                 … 描けない部品があれば PDF を作らない（終了コード 1）
+ *     [--strict]                                 … 描けない部品や文字があれば PDF を作らない（終了コード 1）
  *     [--printer-language sbpl|zpl --dpi 203 [--copies 部数]]
  *                                                … PDF の代わりにラベルプリンタの言語のデータを書き出す
  * </pre>

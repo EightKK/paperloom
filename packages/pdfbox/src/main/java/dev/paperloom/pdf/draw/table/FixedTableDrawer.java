@@ -41,7 +41,7 @@ public final class FixedTableDrawer {
 
   private FixedTableDrawer() {}
 
-  /** @param path 表の場所（列のバーコードが描けないときに、その列の場所を知らせる） */
+  /** @param path 表の場所（列の文字やバーコードが描けないときに、その列の場所を知らせる） */
   public static void draw(JsonObject table, String path, Rect parent, DrawContext context) {
     List<JsonObject> columns = table.objects("columns");
     double headerHeight = table.number("headerHeightMm", Defaults.FIXED_TABLE_HEADER_HEIGHT_MM);
@@ -62,7 +62,7 @@ public final class FixedTableDrawer {
     }
     double fontPt = table.number("fontPt", Defaults.TABLE_FONT_PT);
     if (headerHeight > 0) {
-      drawHeader(table, columns, columnXs, area, headerHeight, table.number("headerFontPt", fontPt), context);
+      drawHeader(table, path, columns, columnXs, area, headerHeight, table.number("headerFontPt", fontPt), context);
     }
     List<Map<String, Object>> rows =
         context.scope().page() == null ? List.of() : context.scope().page().rows();
@@ -109,18 +109,19 @@ public final class FixedTableDrawer {
       if (column.has("barcode")) {
         drawBarcode(column, ComponentPaths.column(path, columnIndex), texts.upper(), cell, context);
       } else {
-        drawCell(texts.upper(), style, column.string("align", Defaults.HORIZONTAL_ALIGN), column.string("fit", Defaults.FIXED_TABLE_CELL_FIT), cell, color, context);
+        drawCell(ComponentPaths.column(path, columnIndex), texts.upper(), style, column.string("align", Defaults.HORIZONTAL_ALIGN), column.string("fit", Defaults.FIXED_TABLE_CELL_FIT), cell, color, context);
       }
       if (column.has("lower")) {
         JsonObject lower = column.object("lower");
         Rect lowerCell = area.child(columnXs[columnIndex], top + upperHeight, width, rowHeight - upperHeight);
-        drawCell(texts.lower(), style, lower.string("align", Defaults.HORIZONTAL_ALIGN), lower.string("fit", Defaults.FIXED_TABLE_CELL_FIT), lowerCell, color, context);
+        drawCell(ComponentPaths.column(path, columnIndex), texts.lower(), style, lower.string("align", Defaults.HORIZONTAL_ALIGN), lower.string("fit", Defaults.FIXED_TABLE_CELL_FIT), lowerCell, color, context);
       }
     }
   }
 
   private static void drawHeader(
       JsonObject table,
+      String path,
       List<JsonObject> columns,
       double[] columnXs,
       Rect area,
@@ -134,11 +135,11 @@ public final class FixedTableDrawer {
       double width = column.number("widthMm");
       double upperHeight = upperHeight(column, headerHeight);
       String label = ValueResolver.resolveLabel(column.string("header"), context.texts());
-      drawCell(label, style, "center", "shrink", area.child(columnXs[index], 0, width, upperHeight), color, context);
+      drawCell(ComponentPaths.column(path, index), label, style, "center", "shrink", area.child(columnXs[index], 0, width, upperHeight), color, context);
       if (column.has("lower")) {
         String lowerLabel = ValueResolver.resolveLabel(column.object("lower").string("header"), context.texts());
         Rect lowerCell = area.child(columnXs[index], upperHeight, width, headerHeight - upperHeight);
-        drawCell(lowerLabel, style, "center", "shrink", lowerCell, color, context);
+        drawCell(ComponentPaths.column(path, index), lowerLabel, style, "center", "shrink", lowerCell, color, context);
       }
     }
   }
@@ -148,7 +149,7 @@ public final class FixedTableDrawer {
    * 折り返してから収まるまで縮める。
    */
   private static void drawCell(
-      String text, TextStyle style, String align, String fit, Rect cell, String color, DrawContext context) {
+      String path, String text, TextStyle style, String align, String fit, Rect cell, String color, DrawContext context) {
     if (text.isEmpty()) {
       return;
     }
@@ -166,7 +167,7 @@ public final class FixedTableDrawer {
     canvas.save();
     canvas.clip(cell);
     TextPainter.paint(
-        context, block, cell.x() + padding, cell.y(), offsetPx, color == null ? Defaults.TEXT_COLOR : color);
+        context, path, block, cell.x() + padding, cell.y(), offsetPx, color == null ? Defaults.TEXT_COLOR : color);
     canvas.restore();
   }
 

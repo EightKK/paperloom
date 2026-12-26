@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * strict（{@link RenderOptions.Builder#strict}）で描いたときに、描けない部品があったので PDF を作らなかった。
+ * strict（{@link RenderOptions.Builder#strict}）で描いたときに、描けない部品や文字があったので PDF を作らなかった。
  * issues に、描くときに見つけたすべての問題（警告を含む）を持つ。
  */
 public final class RenderException extends RuntimeException {
@@ -14,7 +14,7 @@ public final class RenderException extends RuntimeException {
 
   public RenderException(List<RenderIssue> issues) {
     super(
-        "描けない部品があるので PDF を作りません（エラー "
+        "描けない部品か文字があるので PDF を作りません（エラー "
             + issues.stream().filter(RenderIssue::isError).count()
             + " 件）\n"
             + issues.stream().map(RenderIssue::toString).collect(Collectors.joining("\n")));

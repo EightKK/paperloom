@@ -11,6 +11,11 @@ public final class ComponentPaths {
   /** 下地。 */
   public static final String BACKGROUND = "/background";
 
+  /** 透かし。 */
+  public static final String WATERMARK = "/watermark";
+  /** ページ番号。 */
+  public static final String PAGE_NUMBER = "/pagination/pageNumber";
+
   private ComponentPaths() {}
 
   /** box・stack・row の子。index は children の中の位置（表示の条件で描かない子も数える）。 */
@@ -18,7 +23,7 @@ public final class ComponentPaths {
     return parent + "/children/" + index;
   }
 
-  /** 表（table・fixedTable）の列。列のバーコードの場所に使う。 */
+  /** 表（table・fixedTable）の列。列の文字とバーコードの場所に使う。 */
   public static String column(String table, int index) {
     return table + "/columns/" + index;
   }

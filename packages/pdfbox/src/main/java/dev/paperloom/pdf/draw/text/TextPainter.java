@@ -1,6 +1,8 @@
 package dev.paperloom.pdf.draw.text;
 
+import dev.paperloom.pdf.draw.ComponentPaths;
 import dev.paperloom.pdf.draw.DrawContext;
+import dev.paperloom.pdf.draw.MissingGlyphs;
 import dev.paperloom.pdf.draw.canvas.Canvas;
 import dev.paperloom.pdf.text.FontFace;
 import dev.paperloom.pdf.text.FontSession;
@@ -23,11 +25,37 @@ public final class TextPainter {
    * 文字を描く。ベースラインは、描ける領域の上端から px の整数の位置にそろえる
    * （小さな文字でも行の位置が揃い、印刷で文字がにじまない）。
    *
+   * <p>どの書体にもなくて描けない文字があれば、必ず知らせる（{@link MissingGlyphs}）。部品ごとに知らせ忘れないよう、
+   * 場所を引数で求める。
+   *
+   * @param path 文字を描く部品の場所（{@link ComponentPaths}）
    * @param originX 文字の枠の左端（mm）
    * @param boxTop 文字の枠の上端（mm）
    * @param offsetPx 枠の上端から、行を並べ始める位置までの距離（px。縦の揃えで決まる）
    */
   public static void paint(
+      DrawContext context,
+      String path,
+      TextBlock block,
+      double originX,
+      double boxTop,
+      double offsetPx,
+      String color) {
+    reportMissing(context, path, block);
+    paintLabel(context, block, originX, boxTop, offsetPx, color);
+  }
+
+  /** 描けない文字があれば知らせる。自分で文字を描く縦書き（VerticalTextDrawer）からも使う。 */
+  static void reportMissing(DrawContext context, String path, TextBlock block) {
+    MissingGlyphs.report(
+        context, path, block.lines().stream().flatMap(line -> line.text().missingCharacters().stream()).toList());
+  }
+
+  /**
+   * 描けない文字を知らせずに描く。描けなかった部品の印（Placeholder）の文のためのもの。部品が描けないことは
+   * 知らせてあり、印の文に入った値の文字まで知らせると、直すところを取り違える。
+   */
+  public static void paintLabel(
       DrawContext context, TextBlock block, double originX, double boxTop, double offsetPx, String color) {
     Canvas canvas = context.canvas();
     FontSession fonts = context.fonts();

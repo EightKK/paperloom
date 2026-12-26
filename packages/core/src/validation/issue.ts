@@ -65,6 +65,7 @@ export const ISSUE_CODES = [
   'render.barcode_invalid',
   'render.asset_missing',
   'render.page_overflow',
+  'render.missing_glyph',
 ] as const;
 
 export type IssueCode = (typeof ISSUE_CODES)[number];

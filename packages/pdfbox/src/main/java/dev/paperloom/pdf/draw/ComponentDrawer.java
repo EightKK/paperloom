@@ -84,7 +84,7 @@ public final class ComponentDrawer {
       case "box" -> drawBox(component, path, rect, context);
       case "stack" -> drawPlaced(FlexLayout.stack(component, rect, context), path, context);
       case "row" -> drawPlaced(FlexLayout.row(component, rect, context), path, context);
-      case "text" -> TextDrawer.draw(component, rect, context);
+      case "text" -> TextDrawer.draw(component, path, rect, context);
       case "rect" -> ShapeDrawer.rect(component, rect, context.canvas());
       case "rule" -> ShapeDrawer.rule(component, rect, context.canvas());
       case "image" -> ImageDrawer.draw(component, path, rect, context);

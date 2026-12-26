@@ -37,6 +37,7 @@ final class SvgDrawing {
    * @param viewBox ルートの viewBox（userSpaceOnUse のグラデーションの百分率の基準）
    * @param fonts 文字を描く書体。null なら文字を描かない
    * @param images 埋め込みの画像（描くたびに読み直さないよう、SvgRenderer が持ち続ける）
+   * @param missingCharacters どの書体にもなくて描けなかった文字を足す先
    */
   SvgDrawing(
       Map<String, Element> ids,
@@ -44,12 +45,13 @@ final class SvgDrawing {
       double[] viewBox,
       FontSession fonts,
       SvgImages images,
+      Set<String> missingCharacters,
       PDPageContentStream out) {
     this.ids = ids;
     this.styleSheet = styleSheet;
     this.painter = new SvgPainter(new SvgGradients(ids, styleSheet, viewBox, budget::count), budget);
     this.clip = new SvgClip(ids, styleSheet, budget);
-    this.text = new SvgText(fonts, styleSheet, painter, budget);
+    this.text = new SvgText(fonts, styleSheet, painter, budget, missingCharacters);
     this.images = images;
     this.out = out;
   }

@@ -9,7 +9,8 @@ import java.util.Objects;
  * {@link RenderOptions.Builder#strict}。
  *
  * @param issue 問題。code・path・message はブラウザの診断（@paperloom/vue の collectDiagnostics）と同じ
- *     （render.barcode_invalid・render.asset_missing など）
+ *     （render.barcode_invalid・render.asset_missing など。
+ *     どの書体にもない文字の render.missing_glyph は Java だけが知らせる）
  * @param jobIndex 何番目の帳票か（0 から。renderAll に渡した FormJob の順。render・renderEach では 0）
  * @param recordIndex 何件目の印字データか（0 から。印字データの検証結果の場所 /件の番号 と同じ数え方。
  *     renderEach でも、分ける前の一覧での位置）
