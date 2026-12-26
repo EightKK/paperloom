@@ -272,6 +272,11 @@
       "publishedVersion": 1,
       "versions": [
         {
+          "version": 2,
+          "file": "definitions/work-order-v2.json",
+          "note": "安全の注意の印を、書体にある ▲ に替える（Java の PDF で ⚠ が欠けるため）"
+        },
+        {
           "version": 1,
           "file": "definitions/work-order-v1.json",
           "note": "A4 横・手書きの空欄・黄色の注意"

@@ -62,6 +62,7 @@ const EXPECTED_PAGES = {
   'waybill-v1-standard': 2,
   'payslip-v1-standard': 2,
   'workOrder-v1-standard': 2,
+  'workOrder-v2-standard': 2,
   'commercialInvoice-v1-standard': 1,
   'addressLabels-v1-standard': 2,
   'envelopeNaga3-v1-standard': 2,
