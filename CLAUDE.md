@@ -9,27 +9,28 @@ A library for issuing labels and business forms from line-of-business systems. F
 
 ## Commands
 
-| Purpose                               | Command                                                                                                   |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Definition of done (all TS checks)    | `npm run check` (format, lint, build, typecheck, test)                                                    |
-| Test a single file                    | `npx vitest run packages/core/test/format-value.test.ts`                                                  |
-| Test a single project                 | `npx vitest run --project core` (`core`, `vue`, `examples`, `form-preview`, `repo`)                       |
-| Format                                | `npm run format`                                                                                          |
-| Java build and test                   | `mvn install` (set `PAPERLOOM_FONTS` to a font folder to also run the PDF tests)                          |
-| Java library only                     | `mvn -pl packages/pdfbox test`                                                                            |
-| Network printing library only         | `mvn -pl packages/print test` (uses fake printers inside the tests; no real printer needed)               |
-| Validate a form definition            | `npm run validate -- <definition.json> [data.json]` (after building core)                                 |
-| Lint a definition for printing        | `npm run validate -- <definition.json> --lint [--dpi 203] [--min-font-pt 6] [--monochrome]`               |
-| Generate worst-case sample data       | `npm run sample-data -- <definition.json> [data.json] --out <out.json>` (then `render-check` it)          |
-| Generate data types from `inputs`     | `npm run generate-types -- <definition.json> --ts <out.ts> --java <out.java> --package <pkg>`             |
-| Preview definitions in the browser    | `npm run form-preview -- [folder]` (no build needed; redraws on save; see `tools/form-preview/README.md`) |
-| Render and inspect as images          | `npm run render-check -- <definition.json> <data.json>` (after `npm run build`)                           |
-| Check printed page counts             | `npm run print-check` (after `npm run build`)                                                             |
-| Compare browser and Java output       | `npm run compare-renderers -- --only <form id>` (after build; needs Maven and `pdftoppm`)                 |
-| Regenerate schema and field docs      | `npm run schema`                                                                                          |
-| Rebuild the SKILL's bundled validator | `npm run build:skill`                                                                                     |
-| Regenerate the GS1 AI table for Java  | `npm run gs1-syntax` (after upgrading bwip-js)                                                            |
-| Regenerate the font coverage table    | `npm run font-coverage` (after changing fonts; reads the TTFs in `fonts/` or `PAPERLOOM_FONTS`)           |
+| Purpose                               | Command                                                                                                                     |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Definition of done (all TS checks)    | `npm run check` (format, lint, build, typecheck, test)                                                                      |
+| Test a single file                    | `npx vitest run packages/core/test/format-value.test.ts`                                                                    |
+| Test a single project                 | `npx vitest run --project core` (`core`, `vue`, `examples`, `form-preview`, `repo`)                                         |
+| Format                                | `npm run format`                                                                                                            |
+| Java build and test                   | `mvn install` (set `PAPERLOOM_FONTS` to a font folder to also run the PDF tests)                                            |
+| Java library only                     | `mvn -pl packages/pdfbox test`                                                                                              |
+| Network printing library only         | `mvn -pl packages/print test` (uses fake printers inside the tests; no real printer needed)                                 |
+| Validate a form definition            | `npm run validate -- <definition.json> [data.json]` (after building core)                                                   |
+| Lint a definition for printing        | `npm run validate -- <definition.json> --lint [--dpi 203] [--min-font-pt 6] [--monochrome]`                                 |
+| Generate worst-case sample data       | `npm run sample-data -- <definition.json> [data.json] --out <out.json>` (then `render-check` it)                            |
+| Generate data types from `inputs`     | `npm run generate-types -- <definition.json> --ts <out.ts> --java <out.java> --package <pkg>`                               |
+| Preview definitions in the browser    | `npm run form-preview -- [folder]` (no build needed; redraws on save; see `tools/form-preview/README.md`)                   |
+| Render and inspect as images          | `npm run render-check -- <definition.json> <data.json>` (after `npm run build`)                                             |
+| Check printed page counts             | `npm run print-check` (after `npm run build`)                                                                               |
+| Compare browser and Java output       | `npm run compare-renderers -- --only <form id>` (after build; needs Maven and `pdftoppm`)                                   |
+| Compare two versions of a definition  | `npm run compare-definitions -- <before.json> <after.json> <data.json>` (Java only, exact match; exits 1 on any difference) |
+| Regenerate schema and field docs      | `npm run schema`                                                                                                            |
+| Rebuild the SKILL's bundled validator | `npm run build:skill`                                                                                                       |
+| Regenerate the GS1 AI table for Java  | `npm run gs1-syntax` (after upgrading bwip-js)                                                                              |
+| Regenerate the font coverage table    | `npm run font-coverage` (after changing fonts; reads the TTFs in `fonts/` or `PAPERLOOM_FONTS`)                             |
 
 - Tests run against unbuilt sources (aliases in `vitest.config.ts`). `validate`, `render-check`, `print-check` and `compare-renderers` use `dist`, so build first.
 - On Windows, `dev-start.cmd` / `dev-stop.cmd` (wrappers for `scripts\dev.ps1 start|stop|restart|status|logs`) start and stop the example app: frontend on 5173, backend on 8080, logs and PIDs in `output\dev`. They install or build only what is missing or outdated. Use `scripts\dev.ps1 status` to check whether it is already running before starting servers yourself. Keep `scripts\dev.ps1` compatible with Windows PowerShell 5.1 and saved as UTF-8 with BOM; keep `.cmd` files ASCII with CRLF line endings.

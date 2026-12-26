@@ -90,6 +90,21 @@ describe('compare-renderers の引数', () => {
   });
 });
 
+describe('compare-definitions の引数', () => {
+  it.each([
+    ['印字データなし', [DEFINITION, DEFINITION], '印字データ'],
+    ['多すぎるファイル', [DEFINITION, DEFINITION, DATA, DATA], DATA],
+    ['知らないオプション', [DEFINITION, DEFINITION, DATA, '--threshold', '1'], '--threshold'],
+    ['範囲の外の解像度', [DEFINITION, DEFINITION, DATA, '--dpi', '10'], '--dpi'],
+  ])('%s は使い方の誤りにする', (_, args, message) => {
+    const result = run('compare-definitions.mjs', ...args);
+    expect(result.error).toBeUndefined();
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain(message);
+    expect(result.stderr).toContain('使い方');
+  });
+});
+
 describe('print-check の引数', () => {
   // 帳票を選ぶオプションはない。compare-renderers のつもりで --only を付けると、以前は黙って全部を描いていた。
   it.each([

@@ -30,6 +30,7 @@
     "generate-types": "node packages/core/dist/cli/generate-types.js",
     "render-check": "node scripts/check/render-check.mjs",
     "print-check": "node scripts/check/print-check.mjs",
+    "compare-definitions": "node scripts/check/compare-definitions.mjs",
     "compare-renderers": "node scripts/check/compare-renderers.mjs",
     "form-preview": "node scripts/check/form-preview.mjs",
     "check": "npm run format:check && npm run lint && npm run build && npm run typecheck:sources && npm run test"

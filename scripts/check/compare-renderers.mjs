@@ -16,10 +16,9 @@
 // 対象：帳票の一覧（samples/catalog.json）の、試し刷りのデータがある帳票の、すべての版と
 //       データの組（業務で使う版だけでなく、SKILL の手順で作った新しい版も比べるため）
 // 終了コード：ページ数の違い・見た目の違いが上限を超えた・描けなかったもの・比べる組がないときは 1。
-//             引数の誤り（知らないオプションなど）は 2
-import { spawnSync } from 'node:child_process';
-import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { delimiter, join, resolve } from 'node:path';
+//             用紙の大きさの違い（許す差は lib/page-diff.mjs の RENDERER_COMPARISON）も 1。引数の誤り（知らないオプションなど）は 2
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   numberOption,
@@ -28,10 +27,20 @@ import {
   runCommand,
 } from '../lib/arguments.mjs';
 import { withAppInChrome } from '../lib/chrome.mjs';
-import { commandFailureOf } from '../lib/command-failure.mjs';
 import { isMatched, listCompareCases, REPRESENTATIVE_FORM_IDS } from '../lib/compare-cases.mjs';
+import {
+  buildJavaLibrary,
+  fontDirectoryOf,
+  renderInJava,
+  requireFonts,
+} from '../lib/java-renderer.mjs';
 import { peakMemoryMiB, readEnvironment } from '../lib/measurement.mjs';
-import { comparePdfPages, hasPdftoppm, pdfPageCount } from '../lib/page-diff.mjs';
+import {
+  comparePdfPages,
+  hasPdftoppm,
+  pdfPageCount,
+  RENDERER_COMPARISON,
+} from '../lib/page-diff.mjs';
 import {
   APP_DIRECTORY,
   APP_NOT_BUILT_MESSAGE,
@@ -42,19 +51,9 @@ import {
 } from '../lib/sample-app.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-const LIBRARY_DIRECTORY = join(ROOT, 'packages/pdfbox/');
 /** 引数の誤りのときに出す使い方。 */
 const USAGE =
   '使い方：npm run compare-renderers -- [--fonts <フォルダ>] [--only <帳票の id>]... [--representative] [--threshold <%>] [--out <フォルダ>]';
-/**
- * ライブラリを作り、クラスパスを書き出す Maven のコマンド。パスは引数に入れず、作業フォルダを packages/pdfbox にして
- * 出力先も相対パスにする（Maven はプロジェクトのフォルダから解決する）。Windows の mvn は mvn.cmd なのでシェル経由でしか
- * 起動できず、引数の配列をシェルに渡すと空白を含むパス（C:\Users\John Smith\...）が分かれ、Node.js 24 では DEP0190 の
- * 警告も出る。空白も記号もない1つの文字列にすれば、Windows と Mac・Linux のどちらのシェルでも同じに読まれる。
- */
-const MAVEN_COMMAND =
-  'mvn -q -B -DskipTests compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt';
-
 /** @typedef {import('../lib/compare-cases.mjs').CompareCase} CompareCase */
 
 /**
@@ -69,6 +68,8 @@ const MAVEN_COMMAND =
  * @typedef {object} CaseResult 1つの組の結果（result.json にこのまま書く）
  * @property {string} name 組の名前（<帳票の id>-v<版>-<データの id>）
  * @property {number[]} differences ページごとの違う画素の割合（%）
+ * @property {import('../lib/diff-areas.mjs').AreaMm[][]} [areas] ページごとの、違うところ
+ * @property {boolean} [isSamePageSize] すべてのページの用紙の大きさが同じか
  * @property {number} [chromePages] ブラウザの PDF のページ数
  * @property {number} [javaPages] Java の PDF のページ数
  * @property {boolean} [ok] 一致したか
@@ -100,10 +101,7 @@ function parseArguments(argv) {
     0,
   );
   return {
-    fonts:
-      values.fonts === undefined
-        ? resolve(process.env.PAPERLOOM_FONTS ?? join(ROOT, 'fonts'))
-        : resolveArgumentPath(values.fonts),
+    fonts: fontDirectoryOf(values.fonts),
     only: [...(values.only ?? []), ...(values.representative ? REPRESENTATIVE_FORM_IDS : [])],
     threshold: numberOption(values.threshold, '--threshold', { min: 0, max: 100 }) ?? 1,
     out:
@@ -111,23 +109,6 @@ function parseArguments(argv) {
         ? join(ROOT, 'output/compare-renderers')
         : resolveArgumentPath(values.out),
   };
-}
-
-/**
- * ライブラリを作り、java コマンドのクラスパスを返す。
- *
- * @returns {Promise<string>} クラスパス
- */
-async function buildLibrary() {
-  const classpathFile = join(LIBRARY_DIRECTORY, 'target/classpath.txt');
-  const result = spawnSync(MAVEN_COMMAND, {
-    cwd: LIBRARY_DIRECTORY,
-    stdio: 'inherit',
-    shell: true,
-  });
-  if (result.status !== 0) throw new Error('Java のライブラリを作れませんでした（mvn）');
-  const dependencies = (await readFile(classpathFile, 'utf8')).trim();
-  return [join(LIBRARY_DIRECTORY, 'target/classes'), dependencies].join(delimiter);
 }
 
 /**
@@ -160,39 +141,6 @@ async function renderInChrome(page, baseUrl, testCase, file) {
 }
 
 /**
- * @param {string} classpath java コマンドのクラスパス
- * @param {string} fonts 書体のフォルダ
- * @param {CompareCase} testCase 比べる組
- * @param {string} file PDF を書き出すファイル
- * @returns {number} ページ数
- */
-function renderInJava(classpath, fonts, testCase, file) {
-  const result = spawnSync(
-    'java',
-    [
-      '-Dfile.encoding=UTF-8',
-      '-cp',
-      classpath,
-      'dev.paperloom.pdf.RenderCommand',
-      testCase.definition,
-      testCase.data,
-      file,
-      '--fonts',
-      fonts,
-      '--assets',
-      FORMS_DIRECTORY,
-    ],
-    { encoding: 'utf8' },
-  );
-  const failure = commandFailureOf(result);
-  if (failure?.isMissing) {
-    throw new Error('java を起動できません。Java をインストールし、PATH を確かめてください');
-  }
-  if (failure !== undefined) throw new Error(`Java で描けません：${failure.reason}`);
-  return pdfPageCount(file);
-}
-
-/**
  * @param {CaseResult} result 1つの組の結果
  * @param {number} threshold 違う画素の割合の上限（%）
  */
@@ -201,7 +149,7 @@ function report(result, threshold) {
   const label = result.error ? 'NG  ' : result.ok ? 'OK  ' : 'NG  ';
   const detail = result.error
     ? result.error
-    : `ページ ブラウザ ${result.chromePages}・Java ${result.javaPages}、違う画素 最大 ${worst.toFixed(2)}%（上限 ${threshold}%）`;
+    : `ページ ブラウザ ${result.chromePages}・Java ${result.javaPages}、違う画素 最大 ${worst.toFixed(2)}%（上限 ${threshold}%）${result.isSamePageSize ? '' : '、用紙の大きさが違います'}`;
   console.log(`${label} ${result.name}：${detail}`);
 }
 
@@ -222,10 +170,21 @@ async function checkCase(page, url, classpath, options, testCase) {
   const result = { name: testCase.name, differences: [] };
   try {
     result.chromePages = await renderInChrome(page, url, testCase, chromeFile);
-    result.javaPages = renderInJava(classpath, options.fonts, testCase, javaFile);
-    result.differences = await comparePdfPages(chromeFile, javaFile);
+    result.javaPages = renderInJava(classpath, {
+      definition: testCase.definition,
+      data: testCase.data,
+      file: javaFile,
+      fonts: options.fonts,
+      assets: FORMS_DIRECTORY,
+    });
+    const pages = comparePdfPages(chromeFile, javaFile);
+    result.differences = pages.map((compared) => compared.percent);
+    result.areas = pages.map((compared) => compared.areas);
+    result.isSamePageSize = pages.every((compared) => compared.isSameSize);
     const { chromePages, javaPages, differences } = result;
-    result.ok = isMatched({ chromePages, javaPages, differences }, options.threshold);
+    result.ok =
+      result.isSamePageSize &&
+      isMatched({ chromePages, javaPages, differences }, options.threshold);
   } catch (error) {
     result.ok = false;
     result.error = error instanceof Error ? error.message : String(error);
@@ -240,11 +199,7 @@ async function checkCase(page, url, classpath, options, testCase) {
  */
 async function checkPrerequisites(options) {
   if (!(await isAppBuilt())) throw new Error(APP_NOT_BUILT_MESSAGE);
-  await access(options.fonts).catch(() => {
-    throw new Error(
-      `書体のフォルダがありません：${options.fonts}（packages/pdfbox/scripts/download-fonts.sh で取得）`,
-    );
-  });
+  await requireFonts(options.fonts);
   if (!hasPdftoppm()) throw new Error('pdftoppm（poppler）が見つかりません');
 }
 
@@ -282,7 +237,7 @@ function checkCases(options, cases, classpath) {
 async function writeMeasurement(options, { results, durationsMs, chrome }) {
   const measurement = {
     approved: false,
-    threshold: options.threshold,
+    conditions: { ...RENDERER_COMPARISON, thresholdPercent: options.threshold },
     environment: await readEnvironment(chrome, options.fonts),
     totalMs: Object.values(durationsMs).reduce((sum, duration) => sum + duration, 0),
     peakMemoryMiB: peakMemoryMiB(),
@@ -302,7 +257,7 @@ async function compareAll(options) {
   // --only の誤りは、時間のかかるライブラリの作成より前に知らせる。
   const cases = await listCases(options.only);
   await checkPrerequisites(options);
-  const classpath = await buildLibrary();
+  const classpath = await buildJavaLibrary();
   await mkdir(options.out, { recursive: true });
   const checked = await checkCases(options, cases, classpath);
   const { results } = checked;

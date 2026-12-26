@@ -79,7 +79,10 @@ If this skill and the Paperloom repo disagree, the repo wins: `schema/form-defin
 2. Copy the definition to the next version file and bump `version`.
 3. Make the minimal change. Keep `id`s and untouched coordinates as they are. A presentation-only change (date shape, grouping, wording) should touch only `formats`/`texts`.
 4. Run `node <skill>/scripts/validate.mjs --catalog <catalog.json> --quiet`. This checks every version and dataset, and that each file's `id` and `version` match the catalog. Then render-check with the existing datasets (regression) and any new data.
-5. Render the previous version with the same data and compare the images. Only the requested area may differ.
+5. Compare with the previous version using the same data. Only the requested areas may differ.
+   - Inside the Paperloom repo: `npm run compare-definitions -- <previous.json> <new.json> <data.json>` (add `--data-after <file>` when the new version needs new inputs). It allows no tolerance and exits 1 on any difference, including the requested one.
+   - Check every area it lists (mm from the top-left of the paper) and look at the `page-*-diff.png` images. Report any area the request does not explain, and fix it.
+   - Without the repo, tell the user that this comparison was not done.
 6. Add the catalog `versions` entry with a `note`. Leave `publishedVersion` unchanged unless the user asks.
 
 ## Workflow: variant (same body, different presentation)

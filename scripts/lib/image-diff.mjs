@@ -60,6 +60,19 @@ export function blur(image) {
 }
 
 /**
+ * 左上から数えた番号の画素を、違うとみなすか。
+ *
+ * @param {GrayImage} a 画像
+ * @param {GrayImage} b 同じ大きさの画像
+ * @param {number} index 画素の番号
+ * @returns {boolean} 濃さの差が許す範囲を超えれば true
+ * @example isDifferentAt(blur(a), blur(b), 0)
+ */
+export function isDifferentAt(a, b, index) {
+  return Math.abs((a.pixels[index] ?? 0) - (b.pixels[index] ?? 0)) > DIFFERENCE;
+}
+
+/**
  * 2つの画像の、違う画素の割合（%）。
  *
  * @param {GrayImage} a 画像
@@ -71,8 +84,8 @@ export function differencePercent(a, b) {
   if (a.width !== b.width || a.height !== b.height) return 100;
   let differing = 0;
   // 大きさが同じなら、画素の数も同じ（parsePgm が確かめている）。
-  for (const [index, value] of a.pixels.entries()) {
-    if (Math.abs(value - (b.pixels[index] ?? 0)) > DIFFERENCE) differing += 1;
+  for (const index of a.pixels.keys()) {
+    if (isDifferentAt(a, b, index)) differing += 1;
   }
   return (differing / a.pixels.length) * 100;
 }
