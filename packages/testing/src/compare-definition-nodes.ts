@@ -19,8 +19,8 @@ const ATTRIBUTE_OF: Readonly<Record<string, ChangeAttribute>> = {
     'emptyText',
     'alt',
   ]),
-  // 列のバーコードと下段は、参照元と見た目の指定を1つの項目に持つ。影響の大きい参照元として扱う。
-  ...attributes('source', ['field', 'source', 'src', 'barcode', 'lower']),
+  // 列のバーコード・画像・下段は、参照元と見た目の指定を1つの項目に持つ。影響の大きい参照元として扱う。
+  ...attributes('source', ['field', 'source', 'src', 'barcode', 'image', 'lower']),
   ...attributes('position', ['xMm', 'yMm', 'toXMm', 'toYMm', 'rotateDeg']),
   ...attributes('size', [
     ...['widthMm', 'heightMm', 'weight', 'gapMm', 'rowHeightMm', 'headerHeightMm', 'moduleMm'],
