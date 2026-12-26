@@ -1,0 +1,16 @@
+{
+  "planVersion": 1,
+  "name": "部品票に発注番号を追加する",
+  "description": "QRコードの下に発注番号を印字する。ほかは変えない。",
+  "form": "partTag",
+  "fromVersion": 1,
+  "toVersion": 2,
+  "dataset": "standard",
+  "allow": [
+    {
+      "description": "依頼された発注番号",
+      "operation": "add",
+      "id": "purchaseOrder"
+    }
+  ]
+}

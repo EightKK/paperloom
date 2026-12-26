@@ -1,5 +1,5 @@
 // 配布する CLI（packages/cli）の dist を作る。Paperloom 本体のないリポジトリで動かせるよう、core・testing と使っている
-// ライブラリを1つのファイルにまとめ、帳票を描く画面・プレビューの画面・JSON Schema・書体の取得用のファイルも入れる。
+// ライブラリを1つのファイルにまとめ、帳票を描く画面・プレビューの画面・JSON Schema・書体の取得用のファイル・帳票作成の手順書（SKILL）も入れる。
 // playwright-core だけは、まとめると動かない（自分のファイルを場所で探す）ので、利用側で npm の依存として入れる。
 //
 // Java のライブラリ（JAR）は Maven が必要なので、ここでは入れない。配布物を作る npm run pack:cli が入れる。
@@ -15,6 +15,7 @@ import { thirdPartyNotices } from '../lib/third-party-notices.mjs';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const CLI = join(ROOT, 'packages/cli');
 const DIST = join(CLI, 'dist');
+const SKILL = 'skills/paperloom-form-authoring';
 
 /** ビルドの順番に関係なく同じものができるよう、dist ではなくソースから作る。 */
 const alias = [
@@ -123,6 +124,8 @@ await mkdir(DIST, { recursive: true });
 await buildPages();
 await buildCommand();
 await cp(join(ROOT, 'schema'), join(DIST, 'schema'), { recursive: true });
+// 手順書と CLI の版をそろえるため、一緒に配布する。
+await cp(join(ROOT, '.claude', SKILL), join(DIST, SKILL), { recursive: true });
 await mkdir(join(DIST, 'fonts'));
 for (const name of ['download-fonts.sh', 'fonts.sha256']) {
   await cp(join(ROOT, 'packages/pdfbox/scripts', name), join(DIST, 'fonts', name));

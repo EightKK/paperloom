@@ -1,0 +1,6 @@
+{
+  "$schema": "./schema/cli-config.schema.json",
+  "catalog": "samples/catalog.json",
+  "tests": "samples/tests",
+  "baselines": "samples/baselines"
+}

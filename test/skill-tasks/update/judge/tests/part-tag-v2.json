@@ -1,0 +1,95 @@
+{
+  "testVersion": 1,
+  "name": "部品票 第2版",
+  "form": "partTag",
+  "version": 2,
+  "dataset": "standard",
+  "pageCount": 2,
+  "minFontPt": 6,
+  "assertions": [
+    {
+      "description": "品目コード（1枚目）",
+      "id": "itemCode",
+      "page": 1,
+      "text": "NTC-10K-3435",
+      "sourceField": "itemCode"
+    },
+    {
+      "description": "品名（1枚目）",
+      "id": "itemName",
+      "page": 1,
+      "text": "NTC サーミスタ 10 kΩ",
+      "sourceField": "itemName"
+    },
+    {
+      "description": "ロット（1枚目）",
+      "id": "lotNumber",
+      "page": 1,
+      "text": "LOT-JP-261204-A",
+      "sourceField": "lotNumber"
+    },
+    {
+      "description": "数量（1枚目）",
+      "id": "quantity",
+      "page": 1,
+      "text": "1,250 個",
+      "sourceField": "quantity"
+    },
+    {
+      "description": "QRコード（1枚目）",
+      "id": "tagQr",
+      "page": 1,
+      "value": "TAG-261204-017",
+      "sourceField": "tagNumber"
+    },
+    {
+      "description": "発注番号（1枚目）",
+      "id": "purchaseOrder",
+      "page": 1,
+      "value": "PO-4021",
+      "sourceField": "purchaseOrder"
+    },
+    {
+      "description": "品目コード（2枚目）",
+      "id": "itemCode",
+      "page": 2,
+      "text": "NTC-100K-0402-HT",
+      "sourceField": "itemCode"
+    },
+    {
+      "description": "品名（2枚目）",
+      "id": "itemName",
+      "page": 2,
+      "text": "表面実装型サーミスタ 100 kΩ 高温対応",
+      "sourceField": "itemName"
+    },
+    {
+      "description": "ロット（2枚目）",
+      "id": "lotNumber",
+      "page": 2,
+      "text": "LOT-JP-261204-B",
+      "sourceField": "lotNumber"
+    },
+    {
+      "description": "数量（2枚目）",
+      "id": "quantity",
+      "page": 2,
+      "text": "10,000 個",
+      "sourceField": "quantity"
+    },
+    {
+      "description": "QRコード（2枚目）",
+      "id": "tagQr",
+      "page": 2,
+      "value": "TAG-261204-018",
+      "sourceField": "tagNumber"
+    },
+    {
+      "description": "発注番号（2枚目）",
+      "id": "purchaseOrder",
+      "page": 2,
+      "value": "PO-4022",
+      "sourceField": "purchaseOrder"
+    }
+  ]
+}

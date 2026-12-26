@@ -1,0 +1,28 @@
+{
+  "forms": [
+    {
+      "id": "partTag",
+      "title": "部品票",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 2,
+          "file": "definitions/part-tag-v2.json",
+          "note": "発注番号を追加"
+        },
+        {
+          "version": 1,
+          "file": "definitions/part-tag-v1.json",
+          "note": "最初の版"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "2枚まとめて発行",
+          "file": "data/part-tag.json"
+        }
+      ]
+    }
+  ]
+}

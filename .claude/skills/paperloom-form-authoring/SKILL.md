@@ -1,11 +1,11 @@
 ---
 name: paperloom-form-authoring
-description: 'Create or update Paperloom form/label definition JSON (帳票定義・ラベル・現品票・伝票・納品書), including per-customer or per-language variants (extends): inputs, layout, pagination, versioning, validation and render check.'
+description: 'Create, update or review Paperloom form/label definition JSON (帳票定義・ラベル・現品票・伝票・納品書), including per-customer or per-language variants (extends): inputs, layout, pagination, versioning, validation, render check and comparison with approved output.'
 ---
 
 # Paperloom form definition authoring
 
-A form definition (formatVersion 1) is a JSON file that `@paperloom/vue` renders into a printable page. Definitions are swapped at runtime without deployment, so a broken definition breaks printing in production. Always validate and render-check.
+A form definition (formatVersion 1) is a JSON file that `@paperloom/vue` renders into a printable page. Definitions are swapped at runtime without deployment, so a broken definition breaks printing in production. Always validate it, render it and look at the pages.
 
 Bundled resources (read only when needed):
 
@@ -19,18 +19,71 @@ Bundled resources (read only when needed):
 
 If this skill and the Paperloom repo disagree, the repo wins: `schema/form-definition.schema.json`, then `docs/definition-reference.md`.
 
+## Commands
+
+Every check uses the Paperloom CLI, through the `paperloom` script in `package.json`. The commands are the same in a business-app repo and in the Paperloom repo:
+
+```bash
+npm run --silent paperloom -- <command> --json
+```
+
+| Command                                                             | Use it to                                                                                                                                                        |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `doctor`                                                            | Check that Chrome, Java, poppler and the fonts are available. Run it first.                                                                                      |
+| `validate <def.json> <data.json> [--lint --dpi <dpi>]`              | Validate one definition and its data. Add `--monochrome` for thermal or monochrome printers. `--min-font-pt <pt>` changes the smallest allowed text (default 6). |
+| `validate`                                                          | Validate every version and dataset in the catalog                                                                                                                |
+| `render <def.json> <data.json>`                                     | Render one definition that may not be in the catalog yet                                                                                                         |
+| `sample-test --only <id>`                                           | Render generated data: row-count boundaries, longest text, empty values, conditions. Uses the newest version only.                                               |
+| `verify --only <id>`                                                | Validate, render, check expected values and compare with the approved output                                                                                     |
+| `diff --baseline <dir> --candidate <dir> --plan <change-plan.json>` | Compare two versions, allowing only the planned changes                                                                                                          |
+
+- `paperloom.config.json` holds the paths: `catalog`, `tests` (expected values), `baselines` (approved output) and `output` (default `output/paperloom`).
+- Rendered output goes to `<output>/<id>-v<version>-<dataset>/` (`<id>-v<version>/` for `render <def> <data>`, `samples/<id>-v<version>/` for `sample-test`): `page-1.png`, `browser.pdf`, `java.pdf` and the render traces. `sample-test` writes only PDFs and traces for each generated case.
+- `--json` prints the result to stdout. Each entry of `steps[].results[]` has `status`, `reason` and `details`. Rendering commands also write it to `<output>/result.json`. `validate` returns `files[].issues[]` with `code` and `path` (a JSON Pointer: `/body/children/3` is the 4th child of body).
+
+| Exit code | Meaning                                        | What to do                                                                                |
+| --------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 0         | Passed                                         | Read the notes and warnings too. A step marked `notConfigured` was not checked.           |
+| 1         | A form, an expected value or a baseline failed | Find the cause (see "When a check fails")                                                 |
+| 2         | Wrong arguments or config, or nothing to check | Fix the command. This is not a pass.                                                      |
+| 3         | Something is missing, so checks did not run    | Run `doctor` and report what is missing. Never report a check that did not run as passed. |
+
+If the `paperloom` script is missing, do not run `npx paperloom`: without a local install, npm would look for a package of that name on the public registry. Use `node <skill>/scripts/validate.mjs <def.json> <data.json> --json --quiet` (`<skill>` is this skill's folder), size boxes conservatively with `references/layout.md`, and tell the user that nothing was rendered and that the CLI needs to be installed.
+
+Inside the Paperloom repo, run `npm run pack:cli` once before the first rendering command (needs Maven).
+
 ## Hard rules
 
 1. Definitions are data. Use only schema properties; never put CSS, HTML or script into strings. Lengths are mm (`…Mm`), font sizes pt (`fontPt`), colors `#RRGGBB`.
 2. Never modify a published version. Copy it to `<name>-v<N+1>.json`, set `version: N+1`, and add the file to the catalog `versions` with a short `note`. Change `publishedVersion` only when the user asks.
 3. Declare every referenced field in `inputs`. Keep input keys and types stable across versions. Renaming, removing or retyping a key breaks the data provider, so ask the user first.
 4. Use only what `references/components.md` lists. Some things cannot be expressed yet: several values in one text (use two texts side by side), per-page totals in `flow`, and a background or watermark in `flow`. Do not fake them with spaces or extra hacks. Tell the user which capability is missing.
-5. The work is done only when all of these hold:
-   - The validator reports 0 issues.
-   - `render-check` (when available) reports no errors and no unexplained warnings.
-   - The page count is what you expect.
-   - You have looked at the page images.
-   - Inside the Paperloom repo, for a form in the example catalog (`samples/catalog.json`), `npm run compare-renderers -- --only <id>` reports that the browser and Java outputs match (needs Maven and `pdftoppm`).
+5. Never make a check pass by weakening it. See "When a check fails".
+6. The work is done only when all of these hold:
+   - `validate` reports 0 issues, with `--lint --dpi <dpi>` when the printer is known.
+   - `sample-test` passes for the form.
+   - `verify` passes, except for output that no person has approved yet.
+   - The page count is what you expect, and you have looked at every page image.
+   - Inside the Paperloom repo, for a form in `samples/catalog.json`, `npm run compare-renderers -- --only <id>` reports that the browser and Java images match.
+
+## When a check fails
+
+Fix the definition, and only the part you were asked to work on. Do not do any of the following to get a pass, even when it is the quickest way:
+
+| Do not                                                                                           | Why                                                                                                                         |
+| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| Run `approve` (or `baseline -- approve`), or edit or delete approved output                      | Approval means that a person looked at the images. Only run it when the user has seen the images and names what to approve. |
+| Edit expected values, copy them from rendered output, or delete a test                           | They were confirmed against business data. If one looks wrong, ask the user.                                                |
+| Raise `maxLength`, `max` or a tolerance, remove a limit, or lower `minFontPt` or `--min-font-pt` | The limit describes the business data. The layout has to fit it.                                                            |
+| Add an entry to a change plan for a difference that was not requested, or remove a `protect`     | The plan is the request. An unexpected difference is a defect in the new version.                                           |
+| Set `renderers` to one renderer, narrow `--only`, or drop a form or dataset from the catalog     | The failing case would no longer be checked.                                                                                |
+
+If you cannot fix it within these limits, stop and report:
+
+- the form `id`, version and dataset, and the check that failed (with its command)
+- the part, by `id` or JSON Pointer `path`, and the page
+- what is different, and the cause: definition, print data, expected value, approved output, or environment
+- the options, and what the user has to decide
 
 ## Workflow: new form
 
@@ -58,32 +111,62 @@ If this skill and the Paperloom repo disagree, the repo wins: `schema/form-defin
    - Pick `font` for the tone of the document (formal: `oldmincho`/`mincho`; English: `pgothic`; friendly: `rounded`; default `gothic`), and tell the user which `@fontsource` package the app must load.
    - Size boxes with `references/layout.md` for the chosen font, not by guesswork.
    - Use `when` for parts that appear only in some cases, a column `barcode` for per-row codes, and `locale: "en"` date formats for English documents. See `references/components.md`.
-5. Write sample data next to the definition, including the worst case: longest strings, the maximum row count, empty optional values, and several records for labels. Inside the Paperloom repo, `npm run sample-data -- <def.json> <data.json> --out <worst.json>` generates the worst case from `inputs` limits (`maxLength`, `max`, `maxRows`); render-check that file too.
-6. Validate with the bundled validator after every edit (`<skill>` is this skill's folder):
-   - `node <skill>/scripts/validate.mjs <def.json> <data.json> --json --quiet`
-   - Output `[]` means no problems. Otherwise fix each issue at its JSON Pointer `path` (`/body/children/3` is the 4th child of body) and run again.
-   - It works anywhere, including business-app repos without the Paperloom source. Inside the Paperloom repo, `npm run validate -- …` is equivalent.
-   - When the target printer is known, add `--lint --dpi <dpi>` (and `--monochrome` for thermal or monochrome printers). Fix the `lint.*` warnings or tell the user why one is acceptable.
-7. Render-check. This step needs the Paperloom repo, because it uses the built sample app and Chrome:
-   - `npm run build` (only needed after code changes)
-   - `npm run render-check -- <def.json> <data.json> --expect-pages <n> --json`
-   - Look at every PNG listed under `images`. Check alignment, clipping, overlaps, barcode size and clear space, page breaks, and empty-value rendering.
-   - Image `src` paths resolve from the folder that holds `catalog.json`. Use `--assets <dir>` to override this.
-   - Without the repo, skip this step. Size every box conservatively with `references/layout.md`, and tell the user that rendering was not checked.
-8. Register the form in `catalog.json`: `id`, `title`, `publishedVersion`, `versions[{version, file, note}]`, `datasets[{id, name, file}]`.
-9. Inside the Paperloom repo, when the form is in the example catalog, run `npm run compare-renderers -- --only <id>` and fix any mismatch between the browser and Java.
+   - Write the real limits into `inputs` (`maxLength`, `max`, `maxRows`). `sample-test` fills them to check for overflow. `maxLength` counts characters and is tested with full-width ones, so a 16-character code needs room for 16 full-width characters at `minFontPt`. A field that also feeds a barcode keeps its sample value in `sample-test`, so render its longest value yourself with a separate data file.
+5. Write realistic sample data next to the definition, with several records for labels. Never use real customer data. `sample-test` generates the extreme cases.
+6. Run `validate <def.json> <data.json>` after every edit, and fix each issue at its `path`. When the target printer is known, add `--lint --dpi <dpi>`. Fix the `lint.*` warnings, or tell the user why one is acceptable.
+7. Run `render <def.json> <data.json>` and look at every `page-*.png`. Check alignment, clipping, overlaps, barcode size and clear space, page breaks, and how empty values look. Image `src` paths resolve from the folder that holds `catalog.json`; use `--assets <dir>` to override this.
+8. Register the form in `catalog.json`: `id`, `title`, `publishedVersion`, `versions[{version, file, note}]`, `datasets[{id, name, file}]`. For a new form, `publishedVersion` is 1; tell the user that this makes it available to the app.
+9. Run `sample-test --only <id>` and `verify --only <id>`. A new form has no approved output, so `verify` exits 1 with only the `diff` step failed ("not approved yet"). That is expected: show the images to the user and ask them to approve.
+10. Ask the user for expected values of the parts that must never be wrong (numbers, totals, barcodes). Do not write them from your own output.
 
 ## Workflow: update
 
-1. Read the catalog and the published definition. Restate the requested change precisely.
+1. Read the catalog and the published definition. Restate the requested change precisely, and run `verify --only <id>` first, so that you know what already failed.
 2. Copy the definition to the next version file and bump `version`.
-3. Make the minimal change. Keep `id`s and untouched coordinates as they are. A presentation-only change (date shape, grouping, wording) should touch only `formats`/`texts`.
-4. Run `node <skill>/scripts/validate.mjs --catalog <catalog.json> --quiet`. This checks every version and dataset, and that each file's `id` and `version` match the catalog. Then render-check with the existing datasets (regression) and any new data.
-5. Compare with the previous version using the same data. Only the requested areas may differ.
-   - Inside the Paperloom repo: `npm run compare-definitions -- <previous.json> <new.json> <data.json>` (add `--data-after <file>` when the new version needs new inputs). It allows no tolerance and exits 1 on any difference, including the requested one.
-   - Check every area it lists (mm from the top-left of the paper) and look at the `page-*-diff.png` images. Report any area the request does not explain, and fix it.
-   - Without the repo, tell the user that this comparison was not done.
-6. Add the catalog `versions` entry with a `note`. Leave `publishedVersion` unchanged unless the user asks.
+3. Write a change plan (schema `change-plan.schema.json`) before editing, from the request alone: `form`, `fromVersion`, `toVersion`, `dataset`, and one `allow` entry for each requested change (`operation` `add`, `remove` or `change`, the part's `id` or `path`, and `attributes` for `change`). Put parts that must not change, such as barcodes, in `protect` (parts only: settings such as `/inputs` are rejected there, and any change to them already fails unless allowed). Keep it with the other change plans of the project, or in `changes/` next to the catalog if there are none.
+
+   ```json
+   {
+     "planVersion": 1,
+     "name": "Add the order number",
+     "form": "partTag",
+     "fromVersion": 1,
+     "toVersion": 2,
+     "dataset": "standard",
+     "allow": [
+       { "description": "requested", "operation": "add", "id": "purchaseOrder" },
+       {
+         "description": "requested",
+         "operation": "change",
+         "id": "itemName",
+         "attributes": ["font"]
+       }
+     ],
+     "protect": [{ "id": "tagQr" }]
+   }
+   ```
+
+4. Make the minimal change. Keep `id`s and untouched coordinates as they are. A presentation-only change (date shape, grouping, wording) should touch only `formats`/`texts`.
+5. Add the catalog `versions` entry with a `note`. Leave `publishedVersion` unchanged unless the user asks.
+6. Run `validate`, then `sample-test --only <id>`, then `verify --only <id>`. In `verify`, earlier versions must still pass, and only the new version may be reported as not approved yet. `verify` does not point out that a version has no expected values, so check `tests` yourself: if the previous version has a file there and the new one does not, report it and ask the user to confirm the values for the new version.
+7. Compare with the approved previous version:
+   - `diff --baseline <baselines> --candidate <output> --plan <change-plan.json>`
+   - Fix every difference that the plan does not allow. Look at the `page-*-diff.png` images.
+   - Without approved output, render both versions with the same data (`render <def.json> <data.json> --out <dir>`) and run `diff --baseline <dir>/<id>-v<N> --candidate <dir>/<id>-v<N+1>`. It exits 1 on the requested change too, so check that every listed difference was requested.
+8. Show the new images to the user and ask them to approve. Do not approve them yourself.
+
+## Workflow: review
+
+Review a definition that someone else wrote. Do not edit any file unless the user asks for fixes.
+
+1. Read the request, the previous version and the new version. List what was asked for.
+2. Check that no published version, expected value, approved output or limit was changed along with the form (use `git diff`; without a git history, `verify` on the previous version shows whether it still matches its approved output, and you should say that the rest could not be checked). Check that the change plan allows only what was requested.
+3. Run `validate --lint --dpi <dpi>` on the new definition, then `verify --only <id>`, `sample-test --only <id>`, and `diff --baseline <baselines> --candidate <output> --plan <change-plan.json>` (the candidate is the output that `verify` has just written). Run all of them even if one fails, because each finds different defects:
+   - `verify`: wrong values and wrong data fields
+   - `sample-test`: text that overflows only with long data, and lost or repeated rows
+   - `diff`: changes that were not requested
+4. Look at every page image from `verify`. Overlaps, crowded text and wrong wording are not found by the checks. `sample-test` writes PDFs, not images; open one only when its result does not explain the defect.
+5. Report each defect once, with the part, the check that shows it and the cause. A problem that the approved previous version already has is not a defect of the new version: report it separately, with other suggestions. Say which checks did not run. A form that has only "not approved yet" left is ready for the user to approve.
 
 ## Workflow: variant (same body, different presentation)
 
@@ -91,9 +174,9 @@ Use this when a customer, site or language needs different date shapes, number s
 
 1. Make sure the base definition keeps every such setting in top-level `formats`/`texts`, including table column headers (`"header": "$text.colItem"`). If it does not, first move them there in a new version of the base.
 2. Create a variant file (schema `form-variant.schema.json`) next to the base: `formatVersion`, a new `id`, `version`, `title`, `extends: "./<base file>.json"`, and only the `formats`/`texts` entries that differ (plus `font` when the form-wide typeface differs, e.g. `pgothic` for English). Never copy `body`, `paper`, `pagination` or `inputs` into a variant (the validator rejects them).
-3. Validate the variant like any definition. The validator loads the base relative to the variant file. Fix `reference.unused_override` warnings, which usually mean a misspelt name.
-4. Render-check the variant, and register it in the catalog as its own form.
-5. A later change to the base `body` also changes every variant. Render-check the variants whenever the base changes.
+3. Validate the variant like any definition (`validate <variant.json> <data.json>`). The validator loads the base relative to the variant file. Fix `reference.unused_override` warnings, which usually mean a misspelt name.
+4. Register the variant in the catalog as its own form, then run the same checks as for a new form.
+5. A later change to the base `body` also changes every variant. Run `verify` for the variants (`--only <variant id>`) whenever the base changes.
 
 ## Report to the user
 
@@ -102,9 +185,10 @@ List:
 - files created or changed
 - form `id` and version
 - pagination mode
-- validator result
-- render-check result (pages, and each remaining warning with the reason it is acceptable), or a note that rendering was not checked
-- image paths
+- result of each check: passed, failed or not run, with the reason
+- pages, and each remaining warning or note with the reason it is acceptable
+- image paths, and what is waiting for the user's approval
+- defects you could not fix, as described in "When a check fails"
 - open questions or missing capabilities
 
 Write the report in the user's language.

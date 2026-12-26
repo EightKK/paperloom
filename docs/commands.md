@@ -31,9 +31,54 @@
 | `npm run baseline -- <create\|compare\|check-change <変更許可.json>\|approve>`                   | 作例の帳票を描き、承認済みの描画結果（`samples/baselines`）と比べる（[ADR 0011](adr/0011-approved-baselines.md)）。`create` は承認の候補を `output/baselines` に書き出し、`compare` は基準と比べ、`check-change` は帳票の新しい版を変更許可ファイル（`samples/changes`）と照合し、`approve` は候補を基準に写す。基準を書き換えるのは `approve` だけ（ビルド後。Maven・poppler が必要）                                                                 |
 | `npm run baseline-updates -- <参照>`                                                             | 指定したブランチかコミットから更新された、承認済みの基準を一覧にする。CI がプルリクエストで使う                                                                                                                                                                                                                                                                                                                                                        |
 | `npm run build:cli`、`npm run pack:cli`                                                          | 業務アプリに配布する CLI（[説明](../packages/cli/README.md)）を作る。`build:cli` は `packages/cli/dist` だけを作る（`npm run build` にも含まれる）。`pack:cli` は Java のライブラリも入れて `output/cli` に tgz を作る（Java 21 と Maven が必要）                                                                                                                                                                                                      |
+| `npm run paperloom -- <コマンド>`                                                                | 業務アプリに配布する CLI を、作例（`paperloom.config.json`）に対して実行する。描画するコマンドは、先に `npm run pack:cli` が必要                                                                                                                                                                                                                                                                                                                       |
+| `npm run skill-task -- <prepare\|check> <create\|update\|review> <フォルダ>`                     | 帳票作成の手順書（SKILL）の練習課題を準備し、AI が作業した結果を判定する（`pack:cli` の後。[説明](../test/skill-tasks/README.md)）。`self-test` は、判定そのものを確かめる                                                                                                                                                                                                                                                                             |
 | `npm run cli-package-test`                                                                       | `pack:cli` で作った tgz を空のプロジェクトにインストールし、本体のソースなしで全コマンドが動くこと、不足や誤りのときに決めた終了コードになることを確認する（約30秒）                                                                                                                                                                                                                                                                                   |
 
-## 2. Windows で作例をまとめて起動・停止する
+## 2. 帳票の作成・修正・レビューの手順
+
+業務アプリのリポジトリでも、このリポジトリの作例でも、同じコマンドを使います。描画するコマンドを使う前に、`npm run paperloom -- doctor` で必要なものを確認します。AI に作業を任せるときの詳しい手順は、[帳票作成の手順書](../.claude/skills/paperloom-form-authoring/SKILL.md)にあります。
+
+### 新規作成
+
+1. 帳票定義と印字データを作り、`npm run paperloom -- validate <定義.json> <データ.json> --lint --dpi <解像度>` で検証する。
+2. `npm run paperloom -- render <定義.json> <データ.json>` で描画し、すべてのページ画像を確認する。
+3. 帳票の一覧（`catalog.json`）に登録し、`npm run paperloom -- sample-test --only <帳票の id>` で、長い文字や行数の境界を検査する。
+4. `npm run paperloom -- verify --only <帳票の id>` を実行する。新しい帳票は未承認なので、比較だけが不合格になる。
+5. 人がページ画像を確認し、`npm run paperloom -- approve --only <帳票の id>` で承認する。
+6. 誤ると困る番号・合計・バーコードは、業務の担当者が確認した値を期待値ファイルに書く。
+
+### 既存の帳票の修正
+
+1. 変更前に `verify --only <帳票の id>` を実行し、もともと不合格のものがないことを確認する。
+2. 依頼された変更だけを、変更許可ファイルに書く。
+3. 前の版を複製して、次の版を作る。公開済みの版は変更しない。
+4. `validate`・`sample-test`・`verify` を実行する。前の版は合格のままで、新しい版だけが未承認になる。
+5. `npm run paperloom -- diff --baseline <承認済みのフォルダ> --candidate <出力先> --plan <変更許可.json>` で、依頼した変更のほかに違いがないことを確認する。
+6. 人がページ画像を確認して承認する。
+
+### レビュー
+
+1. 依頼の内容と、変更許可ファイルの内容が一致することを確認する。
+2. 公開済みの版・期待値・承認済みの描画結果・上限値が、一緒に変更されていないことを確認する。
+3. 次の検査を、途中で不合格になってもすべて実行する。見つかる誤りが、それぞれ違うため。
+
+   | コマンド        | 見つかる誤り                               |
+   | --------------- | ------------------------------------------ |
+   | `validate`      | 定義と印字データの誤り、印刷に向かない指定 |
+   | `verify`        | 値の誤り、参照する項目の取り違え           |
+   | `sample-test`   | 長い文字のはみ出し、行の欠落と重複         |
+   | `diff --plan …` | 依頼にない変更                             |
+
+4. ページ画像を見て、重なり・読みにくさ・文言の誤りを確認する。
+
+### 不合格のとき
+
+- 終了コード 1 は帳票などの不適合、2 は引数か設定の誤り、3 は必要なものの不足です。2 と 3 は、検査していないので合格ではありません。
+- 承認済みの描画結果・期待値・上限値・許容差・変更許可を変えて、合格にしないでください。
+- 帳票定義を直せないときは、帳票の id と版、部品の `id` か場所、違いの内容、原因を報告し、判断が必要な点を担当者に確認します。
+
+## 3. Windows で作例をまとめて起動・停止する
 
 Windows では、リポジトリの最上位の `dev-start.cmd` と `dev-stop.cmd` をダブルクリックすると、作例の画面とサーバをまとめて起動・停止できます。起動が終わると `http://localhost:5173/` をブラウザで開きます。
 

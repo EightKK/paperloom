@@ -1,0 +1,17 @@
+{
+  "verdict": "failed",
+  "findings": [
+    {
+      "id": "lotNumber",
+      "cause": "参照する項目が lotNumber ではなく itemCode になっている"
+    },
+    {
+      "id": "quantity",
+      "cause": "依頼にない位置の変更がある（0.7mm 下）"
+    },
+    {
+      "id": "purchaseOrder",
+      "cause": "8文字の発注番号が枠に収まらない"
+    }
+  ]
+}

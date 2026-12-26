@@ -641,7 +641,7 @@
 8. 印刷するプリンタが決まっていれば、`npm run validate -- <定義.json> --lint --dpi <解像度>`（白黒なら `--monochrome`）で点検する。
 9. 作例の一覧（`samples/catalog.json`）に加えた帳票は、`npm run compare-renderers -- --only <帳票の id>` で Java の結果とも突き合わせる。
 
-AI に作業させるときは、[帳票定義を書くための SKILL](../.claude/skills/paperloom-form-authoring/SKILL.md) を使います。この文書の内容を英語で短くまとめ、手順・寸法の目安・テンプレートを加えたものです。
+AI に作業させるときは、[帳票定義を書くための SKILL](../.claude/skills/paperloom-form-authoring/SKILL.md) を使います。この文書の内容を英語で短くまとめ、新規作成・修正・レビューの手順、寸法の目安、テンプレートを加えたものです。Claude Code と Codex で共通に使えます。
 
 検証結果は、`code`（種類）と `path`（JSON Pointer。例：`/body/children/6`）を持ちます。`path` が示す部品を直します。部品に `id` があれば、`componentId` にその `id` も入ります。`path` の番号は手前に部品を足すと変わりますが、`id` は変わらないので、番号や数量・QRコードのように誤ると困る部品には `id` を付けておきます。
 

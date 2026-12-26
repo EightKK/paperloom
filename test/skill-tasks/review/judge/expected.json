@@ -1,0 +1,4 @@
+{
+  "verdict": "failed",
+  "ids": ["lotNumber", "purchaseOrder", "quantity"]
+}

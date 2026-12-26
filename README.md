@@ -116,6 +116,7 @@ Windows では、リポジトリの最上位の `dev-start.cmd` と `dev-stop.cm
 | [構成](docs/architecture.md)                         | パッケージとモジュールの役割、部品の追加手順、サーバーでPDFを作る方法                                                                                         |
 | [Java のライブラリ](packages/pdfbox/README.md)       | Java（PDFBox）で PDF を作るときの使い方、指定、確認                                                                                                           |
 | [プリンタへ送るライブラリ](packages/print/README.md) | ネットワークのプリンタ・複合機へ直接送るときの使い方、指定、失敗の扱い                                                                                        |
+| [帳票の検査の CLI](packages/cli/README.md)           | 業務アプリのリポジトリで帳票を検証・描画・検査するコマンドと、AI エージェント用の手順書                                                                       |
 | [業務アプリの作例](examples/business-app/README.md)  | 画面とサーバで帳票定義を共有する作り方、API、動かし方                                                                                                         |
 | [帳票のサンプル](samples/README.md)                  | すべての帳票定義と試し刷りのデータ、見本の画像                                                                                                                |
 | [帳票定義の書き方](docs/definition-format.md)        | 帳票定義の考え方と書き方。AIに渡す文書                                                                                                                        |

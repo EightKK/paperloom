@@ -10,14 +10,13 @@ import { once } from 'node:events';
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseCommandArguments, runCommand } from '../../packages/cli/src/lib/arguments.mjs';
 import { launchChrome } from '../../packages/cli/src/lib/chrome.mjs';
+import { installCli } from '../lib/cli-install.mjs';
 import { fontDirectoryOf } from '../lib/java-library.mjs';
 import { FORMS_DIRECTORY } from '../lib/sample-app.mjs';
 
 const USAGE = '使い方：npm run cli-package-test -- [--fonts <フォルダ>]';
-const PACKAGES = fileURLToPath(new URL('../../output/cli/', import.meta.url));
 /** ラベルと、内容が流れる帳票（期待値ファイルのあるもの）。 */
 const FORM_IDS = ['itemLabel', 'salesLedger'];
 const DATA = 'forms/data/item-label-batch.json';
@@ -114,15 +113,6 @@ function jsonOf(text) {
   }
 }
 
-/** @returns {Promise<string>} 配布物の tgz */
-async function packageFile() {
-  const names = await readdir(PACKAGES).catch(() => []);
-  const name = names.find((item) => item.endsWith('.tgz'));
-  if (name === undefined)
-    throw new Error('配布物がありません。先に npm run pack:cli を実行してください');
-  return join(PACKAGES, name);
-}
-
 /**
  * 作例の一部を帳票に使う、空のプロジェクトを作って CLI をインストールする。
  *
@@ -132,11 +122,7 @@ async function packageFile() {
  */
 async function createProject(directory, fonts) {
   const project = new Project(directory, fonts);
-  await project.write('package.json', { name: 'cli-package-test', private: true });
-  // npm audit は、インストールしたパッケージの名前を npm のサーバに送る。確認のたびに送る必要はないので止める。
-  const install = ['install', '--no-audit', '--no-fund', `"${await packageFile()}"`].join(' ');
-  const installed = spawnSync(`npm ${install}`, { cwd: directory, shell: true, encoding: 'utf8' });
-  if (installed.status !== 0) throw new Error(`npm install が失敗しました：${installed.stderr}`);
+  await installCli(directory, 'cli-package-test');
   await mkdir(project.pathOf('forms'));
   for (const name of ['definitions', 'data', 'images', 'tests']) {
     await cp(join(FORMS_DIRECTORY, name), project.pathOf(`forms/${name}`), { recursive: true });
@@ -194,6 +180,28 @@ async function checkCommands(project) {
   project.expect('ブラウザだけの設定で描く', 0, [
     ...['render', '--config', 'browser.config.json', '--only', 'itemLabel'],
   ]);
+}
+
+/**
+ * 説明書のとおりに、npm のスクリプトと同梱の手順書を使えるか。
+ *
+ * @param {Project} project
+ */
+async function checkSkill(project) {
+  const script = spawnSync('npm run --silent paperloom -- validate --json', {
+    ...{ cwd: project.directory, env: project.environment, shell: true, encoding: 'utf8' },
+  });
+  const isOk = script.status === 0 && jsonOf(script.stdout)?.ok === true;
+  project.report('npm run paperloom で動かせる', isOk, `${script.stdout}\n${script.stderr}`);
+  const skill = project.pathOf('.agents/skills/paperloom-form-authoring');
+  await cp(join(project.cli, 'dist/skills/paperloom-form-authoring'), skill, { recursive: true });
+  const template = join(skill, 'templates/label-single.json');
+  const validator = spawnSync(process.execPath, [join(skill, 'scripts/validate.mjs'), template], {
+    encoding: 'utf8',
+  });
+  const text = await readFile(join(skill, 'SKILL.md'), 'utf8');
+  const isUsable = validator.status === 0 && text.includes('name: paperloom-form-authoring');
+  project.report('同梱の手順書を写して使える', isUsable, validator.stderr);
 }
 
 /** @param {Project} project 誤りのあるときの終了コード */
@@ -330,6 +338,7 @@ await runCommand(USAGE, async () => {
   try {
     const project = await createProject(directory, fontDirectoryOf(values.fonts));
     await checkCommands(project);
+    await checkSkill(project);
     await checkFailures(project);
     await checkPreview(project);
     // JAR を壊すので最後に行う。
