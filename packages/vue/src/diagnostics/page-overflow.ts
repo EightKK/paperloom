@@ -116,7 +116,7 @@ function isComponent(element: HTMLElement): boolean {
  * 拡大する前の長さ（offsetWidth。zoom も transform も含まない）との比で割って、用紙の上の mm に戻す。
  * 大きさを持たない環境（テストの happy-dom など）では、拡大しないとみなす。
  */
-function scaleOf(area: HTMLElement, areaRect: DOMRect): number {
+export function scaleOf(area: HTMLElement, areaRect: DOMRect): number {
   return area.offsetWidth > 0 && areaRect.width > 0 ? areaRect.width / area.offsetWidth : 1;
 }
 

@@ -3,7 +3,7 @@
 // 組は帳票の一覧（catalog.json）から作り（listCompareCases）、print-check は期待するページ数だけを持つ。
 // 組を手で書き写すと、帳票や試し刷りのデータを足したときに書き漏れ、確かめないまま成功と出るため。
 // 帳票の一覧のほかに、Java のテストと同じ帳票定義と印字データで確かめる組（test/rendering/print-pages）も描く。
-import { mountedFileUrl } from './static-server.mjs';
+import { mountedFileUrl } from '../../packages/cli/src/lib/static-server.mjs';
 
 /**
  * 帳票の一覧の組に、期待するページ数を付ける。期待するページ数のない組（書き漏れ）と、一覧にない組の期待

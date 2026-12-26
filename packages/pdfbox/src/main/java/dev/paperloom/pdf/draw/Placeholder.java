@@ -7,6 +7,7 @@ import dev.paperloom.pdf.draw.text.TextPainter;
 import dev.paperloom.pdf.text.TextBlock;
 import dev.paperloom.pdf.text.TextStyle;
 import dev.paperloom.pdf.text.Units;
+import dev.paperloom.pdf.trace.TraceEntry;
 import dev.paperloom.pdf.validation.Issue;
 
 /**
@@ -42,6 +43,7 @@ public final class Placeholder {
    */
   public static void draw(Rect rect, Issue issue, String label, DrawContext context) {
     context.report(issue);
+    context.trace().notDrawn(TraceEntry.HiddenReason.RENDER_ERROR);
     Canvas canvas = context.canvas();
     canvas.fillRect(rect, FILL);
     Rect border = rect.inset(BORDER_MM / 2);
@@ -57,7 +59,7 @@ public final class Placeholder {
     double offsetPx = TextDrawer.verticalOffsetPx("middle", inner.height(), block);
     canvas.save();
     canvas.clip(rect);
-    TextPainter.paint(context, block, inner.x(), inner.y(), offsetPx, COLOR);
+    TextPainter.paintLabel(context, block, inner.x(), inner.y(), offsetPx, COLOR);
     canvas.restore();
   }
 }

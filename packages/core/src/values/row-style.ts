@@ -9,9 +9,18 @@ import { evaluateRowCondition } from './row-condition.js';
  * @returns 使う書式。どれも満たさない・rowStyles がないときは undefined
  * @example findRowStyle(table.rowStyles, row)?.fill
  */
-export function findRowStyle(
-  rowStyles: readonly RowStyle[] | undefined,
+export function findRowStyle<Style extends RowStyle>(
+  rowStyles: readonly Style[] | undefined,
   row: Row,
-): RowStyle | undefined {
-  return rowStyles?.find((style) => evaluateRowCondition(style.when, row));
+): Style | undefined {
+  return rowStyles?.[rowStyleIndexOf(rowStyles, row)];
+}
+
+/**
+ * 表の行に使う書式の番号。どれも条件を満たさない・rowStyles がないときは -1。
+ *
+ * @example rowStyleIndexOf(table.rowStyles, row) // 0
+ */
+export function rowStyleIndexOf(rowStyles: readonly RowStyle[] | undefined, row: Row): number {
+  return (rowStyles ?? []).findIndex((style) => evaluateRowCondition(style.when, row));
 }

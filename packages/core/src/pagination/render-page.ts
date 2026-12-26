@@ -17,4 +17,6 @@ export interface RenderPage {
 export interface RenderLabel extends PositionMm {
   readonly key: string;
   readonly scope: RenderScope;
+  /** 用紙の何番目の面か（0から。使用済みの面も数える）。 */
+  readonly slotIndex: number;
 }

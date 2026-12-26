@@ -1,0 +1,726 @@
+{
+  "lists": {
+    "items": [
+      {
+        "kind": "detail",
+        "code": "A",
+        "name": "得意先A",
+        "mark": "ROW001"
+      },
+      {
+        "kind": "detail",
+        "code": "A",
+        "name": "得意先A",
+        "mark": "ROW002"
+      },
+      {
+        "kind": "detail",
+        "code": "A",
+        "name": "得意先A",
+        "mark": "ROW003"
+      },
+      {
+        "kind": "detail",
+        "code": "A",
+        "name": "得意先A",
+        "mark": "ROW004"
+      },
+      {
+        "kind": "detail",
+        "code": "A",
+        "name": "得意先A",
+        "mark": "ROW005"
+      },
+      {
+        "kind": "detail",
+        "code": "A",
+        "name": "得意先A",
+        "mark": "ROW006"
+      },
+      {
+        "kind": "detail",
+        "code": "A",
+        "name": "得意先A",
+        "mark": "ROW007"
+      },
+      {
+        "kind": "detail",
+        "code": "A",
+        "name": "得意先A",
+        "mark": "ROW008"
+      },
+      {
+        "kind": "detail",
+        "code": "A",
+        "name": "得意先A",
+        "mark": "ROW009"
+      },
+      {
+        "kind": "detail",
+        "code": "A",
+        "name": "得意先A",
+        "mark": "ROW010"
+      },
+      {
+        "kind": "detail",
+        "code": "A",
+        "name": "得意先A",
+        "mark": "ROW011"
+      },
+      {
+        "kind": "detail",
+        "code": "A",
+        "name": "得意先A",
+        "mark": "ROW012"
+      },
+      {
+        "kind": "detail",
+        "code": "A",
+        "name": "得意先A",
+        "mark": "ROW013"
+      },
+      {
+        "kind": "detail",
+        "code": "A",
+        "name": "得意先A",
+        "mark": "ROW014"
+      },
+      {
+        "kind": "detail",
+        "code": "A",
+        "name": "得意先A",
+        "mark": "ROW015"
+      },
+      {
+        "kind": "detail",
+        "code": "A",
+        "name": "得意先A",
+        "mark": "ROW016"
+      },
+      {
+        "kind": "subtotal",
+        "code": "A",
+        "name": "得意先A",
+        "mark": "ROW017"
+      },
+      {
+        "kind": "subtotal",
+        "code": "A",
+        "name": "得意先A",
+        "mark": "ROW018"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW019"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW020"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW021"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW022"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW023"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW024"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW025"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW026"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW027"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW028"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW029"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW030"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW031"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW032"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW033"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW034"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW035"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW036"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW037"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW038"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW039"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW040"
+      },
+      {
+        "kind": "detail",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW041"
+      },
+      {
+        "kind": "subtotal",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW042"
+      },
+      {
+        "kind": "subtotal",
+        "code": "B",
+        "name": "得意先B",
+        "mark": "ROW043"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW044"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW045"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW046"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW047"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW048"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW049"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW050"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW051"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW052"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW053"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW054"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW055"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW056"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW057"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW058"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW059"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW060"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW061"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW062"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW063"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW064"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW065"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW066"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW067"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW068"
+      },
+      {
+        "kind": "detail",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW069"
+      },
+      {
+        "kind": "subtotal",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW070"
+      },
+      {
+        "kind": "subtotal",
+        "code": "C",
+        "name": "得意先C",
+        "mark": "ROW071"
+      },
+      {
+        "kind": "detail",
+        "code": "D",
+        "name": "得意先D",
+        "mark": "ROW072"
+      },
+      {
+        "kind": "detail",
+        "code": "D",
+        "name": "得意先D",
+        "mark": "ROW073"
+      },
+      {
+        "kind": "detail",
+        "code": "D",
+        "name": "得意先D",
+        "mark": "ROW074"
+      },
+      {
+        "kind": "subtotal",
+        "code": "D",
+        "name": "得意先D",
+        "mark": "ROW075"
+      },
+      {
+        "kind": "subtotal",
+        "code": "D",
+        "name": "得意先D",
+        "mark": "ROW076"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW077"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW078"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW079"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW080"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW081"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW082"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW083"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW084"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW085"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW086"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW087"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW088"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW089"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW090"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW091"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW092"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW093"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW094"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW095"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW096"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW097"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW098"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW099"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW100"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW101"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW102"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW103"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW104"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW105"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW106"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW107"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW108"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW109"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW110"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW111"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW112"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW113"
+      },
+      {
+        "kind": "detail",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW114"
+      },
+      {
+        "kind": "subtotal",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW115"
+      },
+      {
+        "kind": "subtotal",
+        "code": "E",
+        "name": "得意先E",
+        "mark": "ROW116"
+      },
+      {
+        "kind": "detail",
+        "code": "F",
+        "name": "得意先F",
+        "mark": "ROW117"
+      },
+      {
+        "kind": "detail",
+        "code": "F",
+        "name": "得意先F",
+        "mark": "ROW118"
+      },
+      {
+        "kind": "subtotal",
+        "code": "F",
+        "name": "得意先F",
+        "mark": "ROW119"
+      },
+      {
+        "kind": "subtotal",
+        "code": "F",
+        "name": "得意先F",
+        "mark": "ROW120"
+      }
+    ]
+  }
+}

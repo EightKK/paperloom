@@ -40,8 +40,10 @@ export function labelSheetPages(
       ...baseScopeOf(shared, data, record, copy),
       page: pageWithoutRowsOf(sheetIndex + 1, sheetCount),
     };
-    const position = labelPositionOf(pagination, slot % perSheet);
-    sheets[sheetIndex]?.push({ key: `${copyKeyOf(copy)}${recordIndex + 1}`, scope, ...position });
+    const slotIndex = slot % perSheet;
+    const position = labelPositionOf(pagination, slotIndex);
+    const key = `${copyKeyOf(copy)}${recordIndex + 1}`;
+    sheets[sheetIndex]?.push({ key, scope, slotIndex, ...position });
   });
   return sheets.flatMap((labels, sheetIndex) => {
     const [first] = labels;

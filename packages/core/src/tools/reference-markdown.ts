@@ -48,6 +48,7 @@ export function buildDefinitionReference(): string {
     '',
     ...sections.flatMap((section) => renderSection(section, resolve)),
     ...renderSection(variantSection(), resolve),
+    ...partSections().flatMap((section) => renderSection(section, resolve)),
   ].join('\n');
 }
 
@@ -55,6 +56,17 @@ export function buildDefinitionReference(): string {
 function variantSection(): Section {
   const schema = buildJsonSchemas()['form-variant.schema.json'] as JsonSchema;
   return { heading: '派生定義（extends）', path: '', schema };
+}
+
+/** 共通部品のファイルの項目。中の部品（body）は、帳票定義と同じなので載せない。 */
+function partSections(): Section[] {
+  const schema = buildJsonSchemas()['form-part.schema.json'] as JsonSchema;
+  const field = schema.properties?.fields?.additionalProperties;
+  const heading = '共通部品のファイル';
+  const file = { heading, path: '', schema };
+  return typeof field === 'object'
+    ? [file, { heading: `${heading}の fields`, path: 'fields', schema: field }]
+    : [file];
 }
 
 /** 表にするオブジェクトを、浅い順に集める。同じ形のものは最初の1つだけにする。 */

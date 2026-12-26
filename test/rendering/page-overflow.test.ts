@@ -1,9 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { countPdfPages, launchChrome, withAppInChrome } from '../../scripts/lib/chrome.mjs';
-import { APP_DIRECTORY, isAppBuilt, renderAppPage } from '../../scripts/lib/sample-app.mjs';
-import { mountedFileUrl } from '../../scripts/lib/static-server.mjs';
+import {
+  countPdfPages,
+  launchChrome,
+  withAppInChrome,
+} from '../../packages/cli/src/lib/chrome.mjs';
+import { APP_DIRECTORY, isAppBuilt } from '../../scripts/lib/sample-app.mjs';
+import { renderFormPage } from '../../packages/cli/src/lib/form-page.mjs';
+import { mountedFileUrl } from '../../packages/cli/src/lib/static-server.mjs';
 
 /**
  * 大きさの決まった帳票で、描ける領域（ラベル用紙では1面）からはみ出した部品を、ブラウザの描画の診断が
@@ -56,7 +61,7 @@ describe.skipIf(!(await isAppBuilt()))('描ける領域からはみ出した部�
     const { issues, loadError, pdf } = await withAppInChrome(
       APP_DIRECTORY,
       { [PREFIX]: DIRECTORY },
-      (page, url) => renderAppPage(page, `${url}?${query.toString()}`),
+      (page, url) => renderFormPage(page, `${url}?${query.toString()}`),
     );
     expect(loadError).toBe('');
     expect(issues).toEqual(testCase.issues);

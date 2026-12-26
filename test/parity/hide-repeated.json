@@ -1,5 +1,5 @@
 {
-  "description": "fixedTable の列の hideRepeated（前の行と同じ値を表示しない）で隠すセルを、core（findRepeatedCells）と Java（RepeatedCells.find）で突き合わせる。rows は1ページ分のセルの表示の文字（下段のある列は [上段, 下段]）、hidden は隠すセル",
+  "description": "fixedTable の列の hideRepeated（前の行と同じ値を表示しない）で隠すセルを、core（findRepeatedCells）と Java（RepeatedCells.find）で突き合わせる。rows は1ページ分のセルの表示の文字（下段のある列は [上段, 下段]、横に結合したセルの範囲に入る列は null）、hidden は隠すセル",
   "cases": [
     {
       "name": "同じ値を隠し、左の hideRepeated の列の値が変わった行では表示する",
@@ -79,6 +79,38 @@
         [true, true],
         [false, false],
         [false, false]
+      ]
+    },
+    {
+      "name": "横に結合したセルの範囲に入る列（null）の次の行では、同じ値でも表示する",
+      "hideRepeated": [true, true, false],
+      "rows": [
+        ["東和", "12/01", "部品A"],
+        ["東和", "12/01", "部品B"],
+        [null, null, "注記"],
+        ["東和", "12/01", "部品C"],
+        ["東和", "12/01", "部品D"]
+      ],
+      "hidden": [
+        [false, false, false],
+        [true, true, false],
+        [false, false, false],
+        [false, false, false],
+        [true, true, false]
+      ]
+    },
+    {
+      "name": "結合した行でも、範囲の外の hideRepeated の列は、左の列が結合されていれば表示する",
+      "hideRepeated": [true, false, true],
+      "rows": [
+        ["東和", "A", "12/01"],
+        [null, null, "12/01"],
+        ["東和", "B", "12/01"]
+      ],
+      "hidden": [
+        [false, false, false],
+        [false, false, false],
+        [false, false, false]
       ]
     }
   ]

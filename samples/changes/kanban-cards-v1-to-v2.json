@@ -1,0 +1,36 @@
+{
+  "$schema": "../../schema/change-plan.schema.json",
+  "planVersion": 1,
+  "name": "かんばんの長い番地と名称を枠に収める",
+  "description": "第1版は、maxLength どおりの長さの文字が枠に収まらなかった。第2版で直す。",
+  "form": "kanbanCards",
+  "fromVersion": 1,
+  "toVersion": 2,
+  "dataset": "standard",
+  "allow": [
+    {
+      "description": "長いときに2行に折り返す。2行が収まるように、位置と高さを変える",
+      "operation": "change",
+      "path": "/body/children/18",
+      "attributes": ["position", "size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す。2行が収まるように、位置と高さを変える",
+      "operation": "change",
+      "path": "/body/children/24",
+      "attributes": ["position", "size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す。2行が収まるように、位置と高さを変える",
+      "operation": "change",
+      "path": "/body/children/19",
+      "attributes": ["position", "size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す。2行が収まるように、位置と高さを変える",
+      "operation": "change",
+      "path": "/body/children/25",
+      "attributes": ["position", "size", "style"]
+    }
+  ]
+}

@@ -1,0 +1,590 @@
+{
+ "$schema": "../../schema/form-definition.schema.json",
+ "formatVersion": 1,
+ "id": "customerBDeliveryNote",
+ "version": 1,
+ "title": "納品書（B社向け）",
+ "description": "A5 横・固定行の納品書。住所欄の共通部品を、納品先と請求先の2か所で使う。B社の指定で、明細に製造ロットを載せ、受領印の欄を置く",
+ "paper": {
+  "widthMm": 210,
+  "heightMm": 148,
+  "marginMm": 8
+ },
+ "pagination": {
+  "mode": "fixedRows",
+  "list": "lines",
+  "rowsPerPage": 6
+ },
+ "inputs": {
+  "values": {
+   "deliveryNo": {
+    "type": "string",
+    "label": "納品番号",
+    "required": true,
+    "maxLength": 16
+   },
+   "deliveryDate": {
+    "type": "date",
+    "label": "納品日",
+    "required": true
+   },
+   "department": {
+    "type": "string",
+    "label": "担当部署",
+    "maxLength": 20
+   },
+   "shipToPostalCode": {
+    "type": "string",
+    "label": "納品先の郵便番号",
+    "maxLength": 8
+   },
+   "shipToAddress1": {
+    "type": "string",
+    "label": "納品先の住所1",
+    "required": true,
+    "maxLength": 30
+   },
+   "shipToAddress2": {
+    "type": "string",
+    "label": "納品先の住所2",
+    "maxLength": 30
+   },
+   "shipToName": {
+    "type": "string",
+    "label": "納品先",
+    "required": true,
+    "maxLength": 30
+   },
+   "shipToContact": {
+    "type": "string",
+    "label": "納品先の担当者",
+    "maxLength": 20
+   },
+   "billToPostalCode": {
+    "type": "string",
+    "label": "請求先の郵便番号",
+    "maxLength": 8
+   },
+   "billToAddress1": {
+    "type": "string",
+    "label": "請求先の住所1",
+    "required": true,
+    "maxLength": 30
+   },
+   "billToAddress2": {
+    "type": "string",
+    "label": "請求先の住所2",
+    "maxLength": 30
+   },
+   "billToName": {
+    "type": "string",
+    "label": "請求先",
+    "required": true,
+    "maxLength": 30
+   },
+   "billToContact": {
+    "type": "string",
+    "label": "請求先の担当者",
+    "maxLength": 20
+   },
+   "note": {
+    "type": "string",
+    "label": "備考",
+    "maxLength": 60
+   }
+  },
+  "lists": {
+   "lines": {
+    "label": "明細",
+    "fields": {
+     "line": {
+      "type": "number",
+      "label": "行",
+      "max": 999
+     },
+     "itemCode": {
+      "type": "string",
+      "label": "品番",
+      "required": true,
+      "maxLength": 20
+     },
+     "itemName": {
+      "type": "string",
+      "label": "品名",
+      "maxLength": 30
+     },
+     "lotNumber": {
+      "type": "string",
+      "label": "製造ロット",
+      "maxLength": 16
+     },
+     "quantity": {
+      "type": "number",
+      "label": "数量",
+      "required": true,
+      "max": 999999
+     },
+     "unit": {
+      "type": "string",
+      "label": "単位",
+      "maxLength": 3
+     }
+    },
+    "maxRows": 60
+   }
+  }
+ },
+ "formats": {
+  "date": {
+   "type": "date",
+   "pattern": "yyyy年M月d日"
+  },
+  "count": {
+   "type": "number"
+  }
+ },
+ "texts": {
+  "issuer_name": "青葉電子部品株式会社",
+  "issuer_address": "〒980-0811 宮城県仙台市青葉区一番町 9-9",
+  "issuer_phone": "TEL 022-000-0001　FAX 022-000-0002"
+ },
+ "body": {
+  "type": "box",
+  "children": [
+   {
+    "type": "text",
+    "xMm": 0,
+    "yMm": 0,
+    "widthMm": 60,
+    "heightMm": 9,
+    "text": "納品書",
+    "fontPt": 18,
+    "bold": true,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 120,
+    "yMm": 0,
+    "widthMm": 18,
+    "heightMm": 5,
+    "text": "納品番号",
+    "fontPt": 8,
+    "verticalAlign": "middle",
+    "color": "#3d4a52"
+   },
+   {
+    "type": "text",
+    "id": "deliveryNo",
+    "xMm": 138,
+    "yMm": 0,
+    "widthMm": 40,
+    "heightMm": 5,
+    "field": "deliveryNo",
+    "fontPt": 9.5,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 120,
+    "yMm": 5,
+    "widthMm": 18,
+    "heightMm": 5,
+    "text": "納品日",
+    "fontPt": 8,
+    "verticalAlign": "middle",
+    "color": "#3d4a52"
+   },
+   {
+    "type": "text",
+    "xMm": 138,
+    "yMm": 5,
+    "widthMm": 40,
+    "heightMm": 5,
+    "format": "date",
+    "field": "deliveryDate",
+    "fontPt": 9.5,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 178,
+    "yMm": 0,
+    "widthMm": 9,
+    "heightMm": 5,
+    "suffix": " /",
+    "field": "$page.number",
+    "fontPt": 8,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 187,
+    "yMm": 0,
+    "widthMm": 7,
+    "heightMm": 5,
+    "prefix": " ",
+    "field": "$page.count",
+    "fontPt": 8,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 0,
+    "yMm": 12,
+    "widthMm": 90,
+    "heightMm": 5,
+    "text": "納品先",
+    "fontPt": 8,
+    "verticalAlign": "middle",
+    "color": "#3d4a52"
+   },
+   {
+    "type": "box",
+    "id": "shipTo",
+    "description": "納品先の住所欄",
+    "xMm": 0,
+    "yMm": 17,
+    "widthMm": 90,
+    "heightMm": 28,
+    "children": [
+     {
+      "type": "text",
+      "id": "shipTo_postalCode",
+      "xMm": 0,
+      "yMm": 0,
+      "widthMm": 90,
+      "heightMm": 4.5,
+      "prefix": "〒",
+      "field": "shipToPostalCode",
+      "fontPt": 9,
+      "verticalAlign": "middle"
+     },
+     {
+      "type": "text",
+      "xMm": 0,
+      "yMm": 4.5,
+      "widthMm": 90,
+      "heightMm": 4.5,
+      "field": "shipToAddress1",
+      "fontPt": 9,
+      "minFontPt": 6,
+      "verticalAlign": "middle",
+      "fit": "shrink"
+     },
+     {
+      "type": "text",
+      "xMm": 0,
+      "yMm": 9,
+      "widthMm": 90,
+      "heightMm": 4.5,
+      "field": "shipToAddress2",
+      "fontPt": 9,
+      "minFontPt": 6,
+      "verticalAlign": "middle",
+      "fit": "shrink"
+     },
+     {
+      "type": "text",
+      "id": "shipTo_name",
+      "xMm": 0,
+      "yMm": 14.5,
+      "widthMm": 90,
+      "heightMm": 7,
+      "suffix": " 御中",
+      "field": "shipToName",
+      "fontPt": 12,
+      "minFontPt": 6,
+      "bold": true,
+      "verticalAlign": "middle",
+      "fit": "shrink"
+     },
+     {
+      "type": "text",
+      "when": {
+       "field": "shipToContact",
+       "isEmpty": false
+      },
+      "xMm": 0,
+      "yMm": 22,
+      "widthMm": 90,
+      "heightMm": 5.5,
+      "suffix": " 様",
+      "field": "shipToContact",
+      "fontPt": 9.5,
+      "minFontPt": 6,
+      "verticalAlign": "middle",
+      "fit": "shrink"
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "xMm": 104,
+    "yMm": 12,
+    "widthMm": 90,
+    "heightMm": 5,
+    "text": "請求先",
+    "fontPt": 8,
+    "verticalAlign": "middle",
+    "color": "#3d4a52"
+   },
+   {
+    "type": "box",
+    "id": "billTo",
+    "description": "請求先の住所欄",
+    "xMm": 104,
+    "yMm": 17,
+    "widthMm": 90,
+    "heightMm": 28,
+    "children": [
+     {
+      "type": "text",
+      "id": "billTo_postalCode",
+      "xMm": 0,
+      "yMm": 0,
+      "widthMm": 90,
+      "heightMm": 4.5,
+      "prefix": "〒",
+      "field": "billToPostalCode",
+      "fontPt": 9,
+      "verticalAlign": "middle"
+     },
+     {
+      "type": "text",
+      "xMm": 0,
+      "yMm": 4.5,
+      "widthMm": 90,
+      "heightMm": 4.5,
+      "field": "billToAddress1",
+      "fontPt": 9,
+      "minFontPt": 6,
+      "verticalAlign": "middle",
+      "fit": "shrink"
+     },
+     {
+      "type": "text",
+      "xMm": 0,
+      "yMm": 9,
+      "widthMm": 90,
+      "heightMm": 4.5,
+      "field": "billToAddress2",
+      "fontPt": 9,
+      "minFontPt": 6,
+      "verticalAlign": "middle",
+      "fit": "shrink"
+     },
+     {
+      "type": "text",
+      "id": "billTo_name",
+      "xMm": 0,
+      "yMm": 14.5,
+      "widthMm": 90,
+      "heightMm": 7,
+      "suffix": " 御中",
+      "field": "billToName",
+      "fontPt": 12,
+      "minFontPt": 6,
+      "bold": true,
+      "verticalAlign": "middle",
+      "fit": "shrink"
+     },
+     {
+      "type": "text",
+      "when": {
+       "field": "billToContact",
+       "isEmpty": false
+      },
+      "xMm": 0,
+      "yMm": 22,
+      "widthMm": 90,
+      "heightMm": 5.5,
+      "suffix": " 様",
+      "field": "billToContact",
+      "fontPt": 9.5,
+      "minFontPt": 6,
+      "verticalAlign": "middle",
+      "fit": "shrink"
+     }
+    ]
+   },
+   {
+    "type": "fixedTable",
+    "id": "lineTable",
+    "xMm": 0,
+    "yMm": 48,
+    "source": "lines",
+    "columns": [
+     {
+      "header": "行",
+      "field": "line",
+      "widthMm": 10,
+      "align": "center",
+      "format": "count"
+     },
+     {
+      "header": "品番",
+      "field": "itemCode",
+      "widthMm": 44,
+      "fit": "shrink"
+     },
+     {
+      "header": "品名",
+      "field": "itemName",
+      "widthMm": 62,
+      "fit": "shrink"
+     },
+     {
+      "header": "製造ロット",
+      "field": "lotNumber",
+      "widthMm": 38,
+      "fit": "shrink"
+     },
+     {
+      "header": "数量",
+      "field": "quantity",
+      "widthMm": 24,
+      "align": "right",
+      "format": "count"
+     },
+     {
+      "header": "単位",
+      "field": "unit",
+      "widthMm": 16,
+      "align": "center"
+     }
+    ],
+    "rowHeightMm": 8,
+    "headerHeightMm": 7,
+    "fontPt": 9,
+    "headerFontPt": 8,
+    "lineColor": "#3d4a52",
+    "lineMm": 0.2,
+    "headerFill": "#e9eff1"
+   },
+   {
+    "type": "text",
+    "xMm": 0,
+    "yMm": 107,
+    "widthMm": 22,
+    "heightMm": 5,
+    "text": "受領印",
+    "fontPt": 8,
+    "align": "center",
+    "verticalAlign": "middle",
+    "backgroundColor": "#e9eff1"
+   },
+   {
+    "type": "rect",
+    "xMm": 0,
+    "yMm": 107,
+    "widthMm": 22,
+    "heightMm": 23,
+    "stroke": "#3d4a52",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 26,
+    "yMm": 107,
+    "widthMm": 14,
+    "heightMm": 5,
+    "text": "備考",
+    "fontPt": 8,
+    "verticalAlign": "middle",
+    "color": "#3d4a52"
+   },
+   {
+    "type": "text",
+    "xMm": 26,
+    "yMm": 112,
+    "widthMm": 88,
+    "heightMm": 18,
+    "field": "note",
+    "fontPt": 8.5,
+    "minFontPt": 6,
+    "verticalAlign": "top",
+    "fit": "wrapShrink"
+   },
+   {
+    "type": "box",
+    "id": "issuer",
+    "description": "発行元の自社情報",
+    "xMm": 120,
+    "yMm": 107,
+    "widthMm": 74,
+    "heightMm": 24,
+    "children": [
+     {
+      "type": "image",
+      "xMm": 0,
+      "yMm": 0,
+      "widthMm": 20,
+      "heightMm": 7.5,
+      "src": "images/aoba-logo.png",
+      "alt": "AOBAのロゴ"
+     },
+     {
+      "type": "text",
+      "id": "issuer_name",
+      "xMm": 22,
+      "yMm": 0,
+      "widthMm": 52,
+      "heightMm": 7.5,
+      "field": "$text.issuer_name",
+      "fontPt": 11,
+      "minFontPt": 6,
+      "bold": true,
+      "verticalAlign": "middle",
+      "fit": "shrink"
+     },
+     {
+      "type": "text",
+      "xMm": 0,
+      "yMm": 9,
+      "widthMm": 74,
+      "heightMm": 4.5,
+      "field": "$text.issuer_address",
+      "fontPt": 8,
+      "minFontPt": 6,
+      "verticalAlign": "middle",
+      "fit": "shrink"
+     },
+     {
+      "type": "text",
+      "xMm": 0,
+      "yMm": 13.5,
+      "widthMm": 74,
+      "heightMm": 4.5,
+      "field": "$text.issuer_phone",
+      "fontPt": 8,
+      "minFontPt": 6,
+      "verticalAlign": "middle",
+      "fit": "shrink"
+     },
+     {
+      "type": "text",
+      "when": {
+       "field": "department",
+       "isEmpty": false
+      },
+      "xMm": 0,
+      "yMm": 18.5,
+      "widthMm": 74,
+      "heightMm": 4.5,
+      "prefix": "担当 ",
+      "field": "department",
+      "fontPt": 8,
+      "minFontPt": 6,
+      "verticalAlign": "middle",
+      "fit": "shrink"
+     }
+    ]
+   }
+  ]
+ }
+}

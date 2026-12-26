@@ -19,18 +19,14 @@ import {
   resolveArgumentPath,
   runCommand,
   UsageError,
-} from '../lib/arguments.mjs';
-import { findCatalogDirectory } from '../lib/catalog-directory.mjs';
-import { countPdfPages, withAppInChrome } from '../lib/chrome.mjs';
-import { commandFailureOf } from '../lib/command-failure.mjs';
-import { outputDirectoryOf } from '../lib/output-directory.mjs';
-import {
-  APP_DIRECTORY,
-  APP_NOT_BUILT_MESSAGE,
-  isAppBuilt,
-  renderAppPage,
-} from '../lib/sample-app.mjs';
-import { mountedFileUrl } from '../lib/static-server.mjs';
+} from '../../packages/cli/src/lib/arguments.mjs';
+import { findCatalogDirectory } from '../../packages/cli/src/lib/catalog-directory.mjs';
+import { countPdfPages, withAppInChrome } from '../../packages/cli/src/lib/chrome.mjs';
+import { commandFailureOf } from '../../packages/cli/src/lib/command-failure.mjs';
+import { outputDirectoryOf } from '../../packages/cli/src/lib/output-directory.mjs';
+import { APP_DIRECTORY, APP_NOT_BUILT_MESSAGE, isAppBuilt } from '../lib/sample-app.mjs';
+import { renderFormPage } from '../../packages/cli/src/lib/form-page.mjs';
+import { mountedFileUrl } from '../../packages/cli/src/lib/static-server.mjs';
 
 const DEFAULT_OUTPUT = fileURLToPath(new URL('../../output/render-check/', import.meta.url));
 /** 画像にするページの上限。長い一覧で画像が増えすぎないようにする。 */
@@ -54,7 +50,7 @@ const USAGE =
  * @typedef {object} Report 結果（--json ではこのまま出す）
  * @property {string} definition 帳票定義のファイル
  * @property {string | undefined} data 印字データのファイル
- * @property {import('../lib/chrome.mjs').ScreenIssue[]} issues 検証結果と描画の診断
+ * @property {import('../../packages/cli/src/lib/chrome.mjs').ScreenIssue[]} issues 検証結果と描画の診断
  * @property {string} loadError 読み込みの失敗の説明（なければ空）
  * @property {string[]} images ページの画像
  * @property {string} [pdf] PDF（描けたときだけ）
@@ -112,7 +108,7 @@ async function renderInChrome(definitionFile, dataFile, assetDirectory) {
     params.set('data', mountedFileUrl('/__check/data/', basename(dataFile)));
   }
   return withAppInChrome(APP_DIRECTORY, mounts, (page, url) =>
-    renderAppPage(page, `${url}?${params}`),
+    renderFormPage(page, `${url}?${params}`),
   );
 }
 
@@ -161,9 +157,11 @@ function formatReport(report) {
       ? '検証結果・診断：問題はありません'
       : `検証結果・診断：${report.issues.length} 件`,
   );
-  for (const issue of report.issues) {
+  for (const { severity, code, path, message, componentId, source } of report.issues) {
+    const id = componentId ? `（${componentId}）` : '';
+    const from = source ? `［共通部品 ${source.file} の ${source.path}］` : '';
     lines.push(
-      `  ${issue.severity === 'error' ? 'エラー' : '警告  '} ${issue.code}  ${issue.path || '/'}  ${issue.message}`,
+      `  ${severity === 'error' ? 'エラー' : '警告  '} ${code}  ${path || '/'}${id}${from}  ${message}`,
     );
   }
   return lines.join('\n');

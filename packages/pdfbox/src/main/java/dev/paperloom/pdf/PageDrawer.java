@@ -11,17 +11,22 @@ import dev.paperloom.pdf.draw.canvas.Canvas;
 import dev.paperloom.pdf.draw.canvas.Rect;
 import dev.paperloom.pdf.draw.image.ImageStore;
 import dev.paperloom.pdf.draw.layout.FlowDrawer;
+import dev.paperloom.pdf.draw.layout.FlowLayout;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.pagination.LabelGrid;
 import dev.paperloom.pdf.pagination.Paginator;
 import dev.paperloom.pdf.pagination.RenderPage;
 import dev.paperloom.pdf.text.FontSession;
 import dev.paperloom.pdf.text.Units;
+import dev.paperloom.pdf.trace.TraceEntry;
+import dev.paperloom.pdf.trace.TracePageBreak;
+import dev.paperloom.pdf.trace.TraceRecorder;
 import dev.paperloom.pdf.values.Conditions;
 import dev.paperloom.pdf.values.RenderScope;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -38,12 +43,23 @@ final class PageDrawer {
   private final PDDocument document;
   private final RenderOptions options;
   private final PageContexts contexts;
+  private final TraceRecorder traces;
 
-  /** @param issues 部品が知らせた問題を集める先 */
-  PageDrawer(PDDocument document, FontSession session, ImageStore images, RenderOptions options, RenderIssues issues) {
+  /**
+   * @param issues 部品が知らせた問題を集める先
+   * @param traces 描いたものを記録する先
+   */
+  PageDrawer(
+      PDDocument document,
+      FontSession session,
+      ImageStore images,
+      RenderOptions options,
+      RenderIssues issues,
+      TraceRecorder traces) {
     this.document = document;
     this.options = options;
-    this.contexts = new PageContexts(document, session, images, issues);
+    this.contexts = new PageContexts(document, session, images, issues, traces);
+    this.traces = traces;
   }
 
   /**
@@ -54,20 +70,48 @@ final class PageDrawer {
    */
   List<List<Integer>> drawJob(FormJob job, int jobIndex) throws IOException {
     contexts.startJob(jobIndex);
+    int pagesBefore = document.getNumberOfPages();
+    List<List<Integer>> pageRecords = drawPages(job);
+    traces.finishJob(job.definition(), jobIndex, document.getNumberOfPages() - pagesBefore);
+    return pageRecords;
+  }
+
+  private List<List<Integer>> drawPages(FormJob job) throws IOException {
     FormDefinition definition = job.definition();
     List<RenderPage> pages = Paginator.paginate(definition, job.records(), job.labelSkip());
     if ("flow".equals(definition.mode())) {
       return drawFlow(definition, pages).stream().map(scope -> List.of(scope.record().number())).toList();
     }
     List<List<Integer>> pageRecords = new ArrayList<>();
+    RenderPage previous = null;
     for (RenderPage page : pages) {
       drawPage(definition, page);
+      if (previous != null) {
+        traces.pageBreak(page.scope(), document.getNumberOfPages(), breakReason(previous, page));
+      }
+      previous = page;
       pageRecords.add(
           page.isLabelSheet()
               ? page.labels().stream().map(label -> label.scope().record().number()).toList()
               : List.of(page.scope().record().number()));
     }
     return pageRecords;
+  }
+
+  /** 件・部・行の数・ラベル用紙の面で決まる改ページの理由。 */
+  private static TracePageBreak.Reason breakReason(RenderPage previous, RenderPage page) {
+    if (page.isLabelSheet()) {
+      return TracePageBreak.Reason.SHEET_FULL;
+    }
+    boolean isSameBody =
+        previous.scope().record().equals(page.scope().record())
+            && Objects.equals(previous.scope().copy(), page.scope().copy());
+    return isSameBody ? TracePageBreak.Reason.ROWS_PER_PAGE : newBodyReason(page.scope(), previous.scope());
+  }
+
+  /** 本体を新しく描き始めるページの、改ページの理由（次の件か、同じ件の次の部）。 */
+  private static TracePageBreak.Reason newBodyReason(RenderScope scope, RenderScope previous) {
+    return previous.record().equals(scope.record()) ? TracePageBreak.Reason.COPY : TracePageBreak.Reason.RECORD;
   }
 
   /** ページの大きさが決まっている帳票（single・fixedRows・labelSheet）の1ページ（ラベル用紙では1枚）。 */
@@ -87,11 +131,11 @@ final class PageDrawer {
                   LabelGrid grid = LabelGrid.of(definition.pagination());
                   for (RenderPage.RenderLabel label : page.labels()) {
                     Rect area = new Rect(margin + label.xMm(), margin + label.yMm(), grid.labelWidthMm(), grid.labelHeightMm());
-                    drawBody(definition, label.scope(), new PageBounds(area, true, physicalPage), canvas);
+                    drawBody(definition, label.scope(), new PageBounds(area, true, physicalPage), canvas, label.slotIndex());
                   }
                 } else {
                   Rect area = new Rect(margin, margin, paper.contentWidthMm(), paper.contentHeightMm());
-                  drawBody(definition, page.scope(), new PageBounds(area, false, physicalPage), canvas);
+                  drawBody(definition, page.scope(), new PageBounds(area, false, physicalPage), canvas, null);
                 }
               });
         });
@@ -110,7 +154,7 @@ final class PageDrawer {
     // 描ける領域がない用紙（検証では layout.out_of_bounds）を検証を止めて描いても、ページ分けが終わるよう下限を設ける。
     double areaHeightPx =
         Math.max(
-            Math.round(Units.mmToPx(paper.heightMm())) - Math.round(Units.mmToPx(paper.marginMm())) * 2,
+            FlowDrawer.pageAreaHeightPx(paper.heightMm(), paper.marginMm()),
             FlowDrawer.MIN_PAGE_HEIGHT_PX);
     List<RenderScope> scopes = new ArrayList<>();
     List<FlowDrawer.Page> flowPages = new ArrayList<>();
@@ -130,7 +174,10 @@ final class PageDrawer {
       addPage(
           paper,
           canvas -> {
-            DrawContext context = contexts.page(definition, scope, canvas);
+            DrawContext context = contexts.page(definition, scope, canvas, null);
+            if (number > 1) {
+              traceFlowBreak(page, scope, scopes.get(number - 2));
+            }
             withPrintOffset(
                 canvas,
                 () -> {
@@ -143,6 +190,17 @@ final class PageDrawer {
           });
     }
     return scopes;
+  }
+
+  /** flow の帳票の改ページを記録する。1件（1部）の最初のページは、次の件か次の部へ移ったもの。 */
+  private void traceFlowBreak(FlowDrawer.Page page, RenderScope scope, RenderScope previous) {
+    FlowLayout.Break cause = page.cause();
+    int pageNumber = document.getNumberOfPages();
+    if (cause == null) {
+      traces.pageBreak(scope, pageNumber, newBodyReason(scope, previous));
+    } else {
+      traces.pageBreak(scope, pageNumber, cause.reason(), cause.path(), cause.rowIndex(), cause.relaxedRules());
+    }
   }
 
   /** 用紙1枚のページを足して、中身を描く。 */
@@ -170,10 +228,16 @@ final class PageDrawer {
   private void drawBackground(FormDefinition definition, RenderScope scope, Canvas canvas) {
     JsonObject background = definition.background();
     if (background == null || (!background.bool("print", Defaults.BACKGROUND_PRINT) && !options.previewBackground())) {
+      if (background != null) {
+        contexts
+            .page(definition, scope, canvas, null)
+            .trace()
+            .hiddenPart("background", ComponentPaths.BACKGROUND, background, TraceEntry.HiddenReason.NOT_PRINTED);
+      }
       return;
     }
     FormDefinition.Paper paper = definition.paper();
-    DrawContext context = contexts.page(definition, scope, canvas);
+    DrawContext context = contexts.page(definition, scope, canvas, null);
     SheetDecorations.background(background, new Rect(0, 0, paper.widthMm(), paper.heightMm()), context);
   }
 
@@ -182,11 +246,13 @@ final class PageDrawer {
    * （render.page_overflow）。透かしは本体の上に重ねる。
    *
    * @param bounds 描ける領域（ラベルなら1枚分）
+   * @param slotIndex ラベル用紙の何番目の面か（0 から）。ラベル用紙でなければ null
    */
-  private void drawBody(FormDefinition definition, RenderScope scope, PageBounds bounds, Canvas canvas) {
+  private void drawBody(
+      FormDefinition definition, RenderScope scope, PageBounds bounds, Canvas canvas, Integer slotIndex) {
     JsonObject body = definition.body();
     Rect area = bounds.area();
-    DrawContext context = contexts.page(definition, scope, canvas);
+    DrawContext context = contexts.page(definition, scope, canvas, slotIndex);
     if (Conditions.isVisible(body, scope)) {
       DrawContext bodyContext = context.withPageBounds(bounds);
       canvas.save();
@@ -194,6 +260,8 @@ final class PageDrawer {
       ComponentDrawer.draw(body, ComponentPaths.BODY, area, bodyContext);
       canvas.restore();
       bounds.report(bodyContext);
+    } else {
+      context.trace().hidden(body, ComponentPaths.BODY);
     }
     JsonObject watermark = definition.watermark();
     if (watermark != null) {

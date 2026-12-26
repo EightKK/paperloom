@@ -109,6 +109,15 @@ public final class JsonObject {
     return result;
   }
 
+  /** オブジェクトの配列の配列。ないときは空のリスト。 */
+  public List<List<JsonObject>> objectLists(String key) {
+    List<List<JsonObject>> result = new ArrayList<>();
+    for (Object items : list(key)) {
+      result.add(((List<?>) items).stream().map(JsonObject::of).toList());
+    }
+    return result;
+  }
+
   /** 配列。ないときは空のリスト。 */
   public List<Object> list(String key) {
     Object value = map.get(key);

@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { resolveArgumentPath } from '../../scripts/lib/arguments.mjs';
+import { resolveArgumentPath } from '../../packages/cli/src/lib/arguments.mjs';
 import { isAppBuilt } from '../../scripts/lib/sample-app.mjs';
 
 /**

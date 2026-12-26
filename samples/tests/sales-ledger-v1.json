@@ -1,0 +1,186 @@
+{
+  "$schema": "../../schema/form-test.schema.json",
+  "testVersion": 1,
+  "name": "得意先別 売上明細表",
+  "description": "印字データから Paperloom を使わずに計算し、2026-12-26 に業務の担当者が確かめた値（ページ数・行数・小計・頁計・前頁繰越・総合計）。金額の書式、定型文、得意先名の省略は、帳票定義の指定から書いた。",
+  "form": "salesLedger",
+  "version": 1,
+  "dataset": "standard",
+  "pageCount": 2,
+  "assertions": [
+    {
+      "description": "1ページ目の行数",
+      "path": "/body/children/7/columns/5",
+      "page": 1,
+      "count": 20
+    },
+    {
+      "description": "2ページ目の行数",
+      "path": "/body/children/7/columns/5",
+      "page": 2,
+      "count": 8
+    },
+    {
+      "description": "1ページ目の明細の行数（伝票番号のある行）",
+      "path": "/body/children/7/columns/2",
+      "page": 1,
+      "isEmpty": false,
+      "count": 18
+    },
+    {
+      "description": "2ページ目の明細の行数（伝票番号のある行）",
+      "path": "/body/children/7/columns/2",
+      "page": 2,
+      "isEmpty": false,
+      "count": 6
+    },
+    {
+      "description": "1ページ目の小計の行数（伝票番号のない行）",
+      "path": "/body/children/7/columns/2",
+      "page": 1,
+      "isEmpty": true,
+      "count": 2
+    },
+    {
+      "description": "2ページ目の小計の行数（伝票番号のない行）",
+      "path": "/body/children/7/columns/2",
+      "page": 2,
+      "isEmpty": true,
+      "count": 2
+    },
+    {
+      "description": "小計の行の名前",
+      "path": "/body/children/7/columns/3",
+      "rowIndex": 6,
+      "text": "東和自動車工業 計"
+    },
+    {
+      "description": "東和自動車工業の小計",
+      "path": "/body/children/7/columns/5",
+      "rowIndex": 6,
+      "value": 4952000,
+      "text": "¥4,952,000",
+      "sourceField": "amount"
+    },
+    {
+      "description": "小計の行の名前",
+      "path": "/body/children/7/columns/3",
+      "rowIndex": 16,
+      "text": "北斗精機 計"
+    },
+    {
+      "description": "北斗精機の小計",
+      "path": "/body/children/7/columns/5",
+      "rowIndex": 16,
+      "value": 3133000,
+      "text": "¥3,133,000",
+      "sourceField": "amount"
+    },
+    {
+      "description": "小計の行の名前",
+      "path": "/body/children/7/columns/3",
+      "rowIndex": 23,
+      "text": "みなと産業機器 計"
+    },
+    {
+      "description": "みなと産業機器の小計",
+      "path": "/body/children/7/columns/5",
+      "rowIndex": 23,
+      "value": 1333200,
+      "text": "¥1,333,200",
+      "sourceField": "amount"
+    },
+    {
+      "description": "小計の行の名前",
+      "path": "/body/children/7/columns/3",
+      "rowIndex": 27,
+      "text": "三和ポンプ製作所 計"
+    },
+    {
+      "description": "三和ポンプ製作所の小計",
+      "path": "/body/children/7/columns/5",
+      "rowIndex": 27,
+      "value": 1087000,
+      "text": "¥1,087,000",
+      "sourceField": "amount"
+    },
+    {
+      "description": "同じ得意先は2行目から省く",
+      "path": "/body/children/7/columns/0",
+      "rowIndex": 19,
+      "visible": false
+    },
+    {
+      "description": "ページの先頭では、前の行と同じ得意先も表示する",
+      "path": "/body/children/7/columns/0",
+      "rowIndex": 20,
+      "page": 2,
+      "text": "みなと産業機器"
+    },
+    {
+      "description": "頁計（1ページ目）",
+      "path": "/body/children/10",
+      "page": 1,
+      "value": 8780200,
+      "text": "¥8,780,200",
+      "sourceField": "$page.sum.amount"
+    },
+    {
+      "description": "頁計（2ページ目）",
+      "path": "/body/children/10",
+      "page": 2,
+      "value": 1725000,
+      "text": "¥1,725,000",
+      "sourceField": "$page.sum.amount"
+    },
+    {
+      "description": "前頁繰越（1ページ目）",
+      "path": "/body/children/12",
+      "page": 1,
+      "value": 0,
+      "text": "¥0",
+      "sourceField": "$page.carriedSum.amount"
+    },
+    {
+      "description": "前頁繰越（2ページ目）",
+      "path": "/body/children/12",
+      "page": 2,
+      "value": 8780200,
+      "text": "¥8,780,200",
+      "sourceField": "$page.carriedSum.amount"
+    },
+    {
+      "description": "総合計の明細の件数",
+      "path": "/body/children/13/children/0",
+      "page": 2,
+      "value": 24,
+      "text": "総合計（明細 24 件）"
+    },
+    {
+      "description": "総合計は1ページ目に出さない",
+      "path": "/body/children/13/children/1",
+      "page": 1,
+      "visible": false
+    },
+    {
+      "description": "総合計（2ページ目だけ）",
+      "path": "/body/children/13/children/1",
+      "page": 2,
+      "value": 10505200,
+      "text": "¥10,505,200",
+      "sourceField": "$list.lines.sum.amount"
+    },
+    {
+      "description": "次頁へ続く（1ページ目だけ）",
+      "path": "/body/children/14",
+      "page": 1,
+      "text": "次頁へ続く"
+    },
+    {
+      "description": "次頁へ続くは最後のページに出さない",
+      "path": "/body/children/14",
+      "page": 2,
+      "visible": false
+    }
+  ]
+}

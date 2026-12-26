@@ -166,6 +166,10 @@ Every component accepts `when?` (see "Conditional display" below).
   - `borders?: all | horizontal | outer | none = all`, `lineColor? = #808080`, `lineMm? = 0.2`
   - `headerFill?`, `headerColor?`, `stripeFill?`
   - `rowStyles?` (below)
+  - `headerAlign?` left/center/right for the column headers (default: each column's `align`; header groups are always centred)
+  - `verticalAlign?` top (default)/middle/bottom for text and barcodes in every header and body cell; use `middle` with `headerGroups` or `minRowHeightMm`. A row taller than a page stays top-aligned. `fixedTable` has neither property (it centres vertically)
+  - `headerGroups?`, `minRowHeightMm?` (see "Column spans and row height" below)
+  - `group?`, `rowBreaks?` (see "Groups and page breaks" below)
   - `emptyText?`: shown when the list has no rows
 - The header repeats on every printed page, and rows never split across pages.
 - Borders print in about 0.265mm steps, unlike `line`, `rule`, `rect` and `fixedTable`, which print at the exact thickness.
@@ -181,7 +185,7 @@ Every component accepts `when?` (see "Conditional display" below).
   - `fontPt? = 9`, `headerFontPt?`
   - `borders? = all`, `lineColor? = #808080`, `lineMm? = 0.2`
   - `headerFill?`, `headerColor?`
-  - `rowStyles?` (below)
+  - `rowStyles?` (below), `headerGroups?` (see "Column spans and row height" below)
 - Size: width = sum of column `widthMm`; height = `headerHeightMm + rowsPerPage × rowHeightMm`. Unused rows are drawn as empty ruled lines.
 
 **Two-tier rows** (`lower` on `table` and `fixedTable` columns): one record printed on two lines, such as item code above item name and quantity above unit.
@@ -195,7 +199,38 @@ Every component accepts `when?` (see "Conditional display" below).
 - Errors point at the lower cell, e.g. `/body/children/3/columns/1/lower/field`.
 - Examples: `purchase-slip-v1.json` (fixedRows) and `parts-quotation-v1.json` (flow).
 
-**Row styles** (`rowStyles` on `table` and `fixedTable`): 1–20 entries of `{ when, fill?, color?, bold? }`.
+**Groups and page breaks** (`group` and `rowBreaks` on `table` only, not `fixedTable`):
+
+- `group: { by, header, keepTogether?, pageBreak? }` starts a new group wherever the value of row key `by` changes. Rows are never sorted, so the data producer must order them.
+  - `header: { field, format?, prefix?, suffix?, emptyText?, fill?, color?, bold? = true }` draws a full-width heading row from the group's first row. It repeats under the column header on each continued page and never stays alone at the bottom of a page. Do not put heading rows in the data. Keep it to one line.
+  - `keepTogether: true` moves a group that does not fit the rest of the page to the next page. Only a group taller than a page is split.
+  - `pageBreak: true` starts every group after the first on a new page.
+  - Rows whose `by` value is empty get no heading. Use this for a grand total row.
+- `rowBreaks`: 1–20 entries of `{ when, rule }`. Unlike `rowStyles`, every matching entry applies.
+  - `keepWithPrevious`: for subtotal and total rows, so they never start a page alone. An empty-`by` row with this rule continues the previous group.
+  - `keepWithNext`: for heading rows that are in the data.
+  - `pageBreakBefore`: always break before the row (ignored on the first row).
+  - The keep rules work between rows of one group.
+- When rules conflict: paper height, then forced breaks, then the keep rules, then `keepTogether`. No row is ever lost. `sample-test` prints a note for each rule it could not keep; this is normal when a group is longer than a page.
+- `keepTogether`, `pageBreak` and `rowBreaks` work only on a table placed directly in the body of a `flow` form, or in stacks without `heightMm` inside it. Elsewhere: `layout.page_break_not_available`. A `group` with only a `header` works wherever a `table` does.
+- With `group` or `rowBreaks`, a single row taller than a page is the error `render.row_too_tall`. Limit the text with `maxLength`.
+- Example: `customer-sales-list-v1.json`.
+
+**Column spans and row height** (`headerGroups` on both tables, `mergedCells` in a row style, `minRowHeightMm` on `table` only). Columns are numbered from 1 and `toColumn` is included.
+
+- `headerGroups: [[{ fromColumn, toColumn, header }, …], …]`: 1–2 tiers of grouped headings above the column headers, top tier first. `header` may be `$text.name` and is centred. A column without a group in a tier gets a header cell stretched up over it.
+  - A lower-tier group must fit inside one upper-tier group, or cover only columns with no upper-tier group.
+  - `fixedTable` divides `headerHeightMm` equally between all tiers (groups + column header, +1 with `lower`): allow about 4.5mm per tier for 9pt.
+  - In `table` all tiers repeat on every page. Chrome stops repeating a header taller than about a quarter of the page, so keep it short on small paper.
+- `rowStyles[].mergedCells: [{ fromColumn, toColumn, field, align?, format?, prefix?, suffix?, emptyText?, fit? }]` merges two or more columns into one cell, only on rows that use that row style. Typical: the label of a subtotal row, or a note across the whole table. `fit` is for `fixedTable` only.
+  - Values, barcodes and `lower` of the covered columns are not drawn. Colours come from the row style, else from the first covered column. Alignment and format are not inherited from the column.
+  - With two-tier rows the merged cell spans both tiers. After a merged row, `hideRepeated` columns it covered are shown again.
+- `minRowHeightMm` is the minimum height of every detail row; `minHeightMm` in a row style overrides it for matching rows. Longer text still makes the row taller. `fixedTable` rows always use `rowHeightMm`.
+- Vertical merging is not supported. Use `hideRepeated` in a `fixedTable`, or tell the user.
+- Errors: `layout.invalid_column_range`, `layout.column_range_overlap`.
+- Examples: `monthly-stock-list-v1.json` (flow) and `dimension-inspection-report-v1.json` (fixedRows).
+
+**Row styles** (`rowStyles` on `table` and `fixedTable`): 1–20 entries of `{ when, fill?, color?, bold?, mergedCells?, minHeightMm? }` (the last two: see above; `minHeightMm` on `table` only).
 
 - Each row uses the first entry whose `when` is true; entries never combine, so put combined conditions (`all`) first.
 - `when` takes the same operators as "Conditional display" below, but `field` is a row key of the table's list (no `$` references: `reference.invalid_syntax`; unknown keys: `reference.unknown_list_field`).
@@ -219,7 +254,7 @@ Every component accepts `when?` (see "Conditional display" below).
 
 Sums require `F` to be a `number` field. For format type checks, `$text.name`, `$copy.label` and `$copy.id` are strings, `$page.isLast` is a boolean, and the other `$` references are numbers. Table and fixedTable columns take plain row keys only. `$copy.*` without `copies` gives `reference.copy_value_not_available`.
 
-Grouped reports (subtotals per customer and so on): the data producer computes the groups and inserts subtotal rows with a kind field; the library never groups or sums by key. In the form, use `detailWhen` on the list so totals skip those rows, `rowStyles` to make them bold or shaded, `hideRepeated` on the grouping columns, and `{ "field": "$page.isLast", "equals": true }` to show the grand total only on the last page (with `not` for a 「次頁へ続く」 note on the other pages). Example: `samples/definitions/sales-ledger-v1.json`.
+Grouped reports (subtotals per customer and so on): the data producer computes the groups and inserts subtotal rows with a kind field; the library never sorts or sums by key. In a `flow` table, use `group` for the headings and `rowBreaks` to keep subtotals with their rows (above). In the form, use `detailWhen` on the list so totals skip those rows, `rowStyles` to make them bold or shaded, `hideRepeated` on the grouping columns, and `{ "field": "$page.isLast", "equals": true }` to show the grand total only on the last page (with `not` for a 「次頁へ続く」 note on the other pages). Example: `samples/definitions/sales-ledger-v1.json`.
 
 ## Conditional display (`when`)
 
@@ -270,12 +305,52 @@ Notes:
 
 A separate file (schema `form-variant.schema.json`) that reuses a base definition's body and overrides presentation only.
 
-| Key                                                       | Rule                                                                                                                                                                      |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `formatVersion`, `id`, `version`, `title`, `description?` | As in a normal definition. `id` must differ from the base. These win over the base.                                                                                       |
-| `extends`                                                 | Path of the base definition relative to the variant file, e.g. `./inspection-certificate-v1.json`. No `..`, no URL. The base must not itself use `extends`.               |
-| `formats?`, `texts?`                                      | Only the names that differ. Merged per name over the base; unspecified names keep the base value. A name not in the base is unused (warning `reference.unused_override`). |
-| `font?`                                                   | Form-wide typeface (e.g. `pgothic` for an English variant). Replaces the base `font`; component-level `font`s stay as in the base.                                        |
-| anything else                                             | Not allowed (`paper`, `pagination`, `inputs`, `body` come from the base).                                                                                                 |
+```json
+"overrides": { "issuer_logo": { "src": "images/logo-mono.png" }, "shipTo_name": { "fontPt": 14 } }
+```
 
-Issue paths for a variant point into the merged definition, so `/body/...` refers to the base file.
+| Key                                                       | Rule                                                                                                                                                                                                                                                                                                                                                                                                        |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `formatVersion`, `id`, `version`, `title`, `description?` | As in a normal definition. `id` must differ from the base. These win over the base.                                                                                                                                                                                                                                                                                                                         |
+| `extends`                                                 | Path of the base definition relative to the variant file, e.g. `./inspection-certificate-v1.json`. No `..`, no URL. The base must not itself use `extends`.                                                                                                                                                                                                                                                 |
+| `formats?`, `texts?`                                      | Only the names that differ. Merged per name over the base; unspecified names keep the base value. A name not in the base is unused (warning `reference.unused_override`).                                                                                                                                                                                                                                   |
+| `font?`                                                   | Form-wide typeface (e.g. `pgothic` for an English variant). Replaces the base `font`; component-level `font`s stay as in the base.                                                                                                                                                                                                                                                                          |
+| `overrides?`                                              | Per component `id`: only the attributes to change. Allowed: `xMm`, `yMm`, `widthMm`, `heightMm`, `weight`, `toXMm`, `toYMm` (line), `fontPt` (text, tables), `minFontPt` (text), `headerFontPt` (tables), `textFontPt` (barcode), `src`, `alt` (image with `src`, not `field`). The attribute must exist on that component type. A component inside a shared part is `<place id>_<id>`, e.g. `issuer_logo`. |
+| anything else                                             | Not allowed (`paper`, `pagination`, `inputs`, `body` come from the base).                                                                                                                                                                                                                                                                                                                                   |
+
+Issue paths for a variant point into the merged definition, so `/body/...` refers to the base file. When the issue's `componentId` is in `overrides`, fix the override. `/overrides/...` paths refer to the variant file.
+
+## Shared parts (`type: "part"`)
+
+A block that several forms use, kept in its own file and pinned by version. The loader replaces the place of use with the part's body before validation and rendering.
+
+Part file (schema `form-part.schema.json`):
+
+| Key                                                                          | Notes                                                                                                                                                                                               |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `formatVersion: 1`, `kind: "part"`, `id`, `version`, `title`, `description?` | `id` stays the same across versions.                                                                                                                                                                |
+| `fields?`                                                                    | Values the part receives: `{ "<name>": { "type": "string"\|"number"\|"date"\|"datetime"\|"time", "label?", "description?" } }`. Components inside refer to these names, not to the form's `inputs`. |
+| `formats?`, `texts?`                                                         | Names used inside the part only.                                                                                                                                                                    |
+| `body`                                                                       | A `box`, `stack` or `row`. Give a box `widthMm` and `heightMm`. Do not write `id`, `xMm`, `yMm`, `weight` or `when` on it: they belong to the place of use.                                         |
+
+Place of use in a form (or in another part):
+
+```json
+{
+  "id": "shipTo",
+  "type": "part",
+  "file": "./parts/address-v1.json",
+  "version": 1,
+  "fields": { "postalCode": "shipToPostalCode", "name": "shipToName" },
+  "xMm": 0,
+  "yMm": 13
+}
+```
+
+- `id`, `file` and `version` are required. `file` is relative to the file it is written in (no `..`, no URL). `version` must equal the version in that file.
+- `fields` maps every field of the part to an `inputs.values` name or `$text.<name>` of the form. Types must be the same (`$text` counts as `string`).
+- `when`, `xMm`, `yMm`, `widthMm`, `heightMm`, `weight` and `description` work as on any component. `widthMm` and `heightMm` replace the part's own size.
+- Names inside the part get the place's `id` as a prefix: `shipTo_name`, or `header_shipTo_name` for a part inside a part. Use these names in change plans, expected values, and in the `formats`/`texts` of a variant.
+- Not allowed inside a part: `table`, `fixedTable`, `$list.*`, `$page.sum.*`, `$page.carriedSum.*`. `$page.number`, `$page.count`, `$record.*` and `$copy.*` work.
+- Parts can use other parts, without cycles, up to 200 per form.
+- Image `src` paths are relative to the folder of `catalog.json`, as in a form.

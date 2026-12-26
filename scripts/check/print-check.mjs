@@ -13,9 +13,9 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseCommandArguments, runCommand } from '../lib/arguments.mjs';
-import { countPdfPages, withAppInChrome } from '../lib/chrome.mjs';
-import { listCompareCases } from '../lib/compare-cases.mjs';
+import { parseCommandArguments, runCommand } from '../../packages/cli/src/lib/arguments.mjs';
+import { countPdfPages, withAppInChrome } from '../../packages/cli/src/lib/chrome.mjs';
+import { listCompareCases } from '../../packages/cli/src/lib/form-cases.mjs';
 import { printCheckCases, printPagesCases } from '../lib/print-cases.mjs';
 import {
   APP_DIRECTORY,
@@ -23,8 +23,8 @@ import {
   FORMS_DIRECTORY,
   FORMS_MOUNTS,
   isAppBuilt,
-  renderAppPage,
 } from '../lib/sample-app.mjs';
+import { renderFormPage } from '../../packages/cli/src/lib/form-page.mjs';
 
 const USAGE =
   '使い方：npm run build && npm run print-check（引数はない。いつもすべての組を確かめる）';
@@ -62,6 +62,7 @@ const EXPECTED_PAGES = {
   'waybill-v1-standard': 2,
   'payslip-v1-standard': 2,
   'workOrder-v1-standard': 2,
+  'workOrder-v2-standard': 2,
   'commercialInvoice-v1-standard': 1,
   'addressLabels-v1-standard': 2,
   'envelopeNaga3-v1-standard': 2,
@@ -70,17 +71,30 @@ const EXPECTED_PAGES = {
   'cartonLabel-v1-standard': 3,
   'binLabels-v1-standard': 1,
   'passCertificate-v1-standard': 2,
+  'passCertificate-v2-standard': 2,
   'bomList-v1-standard': 3,
   'outsourcingOrder-v1-standard': 2,
   'processTraveler-v1-running': 2,
   'processTraveler-v2-running': 2,
   'workInstruction-v1-allOperations': 12,
+  'workInstruction-v2-allOperations': 12,
   'salesLedger-v1-standard': 2,
+  'customerADeliveryNote-v1-standard': 1,
+  'customerADeliveryNote-v2-standard': 1,
+  'customerAPlant2DeliveryNote-v1-standard': 1,
+  'customerBDeliveryNote-v1-standard': 2,
+  'customerSalesList-v1-standard': 3,
+  'monthlyStockList-v1-standard': 2,
+  'dimensionInspectionReport-v1-standard': 1,
   'nonconformanceReport-v1-standard': 2,
   'packingList-v1-standard': 4,
+  'packingList-v2-standard': 4,
   'exportCaseMark-v1-standard': 5,
+  'exportCaseMark-v2-standard': 5,
   'kanbanCards-v1-standard': 2,
+  'kanbanCards-v2-standard': 2,
   'shiftProductionReport-v1-standard': 3,
+  'shiftProductionReport-v2-standard': 3,
   'purchaseSlip-v1-standard': 3,
   'partsQuotation-v1-standard': 2,
 };
@@ -103,7 +117,7 @@ const EXTRA_CASES = [
  * @returns {Promise<boolean>} 期待どおりなら true
  */
 async function checkCase(page, baseUrl, testCase) {
-  const { issues, loadError, pdf } = await renderAppPage(page, `${baseUrl}?${testCase.query}`);
+  const { issues, loadError, pdf } = await renderFormPage(page, `${baseUrl}?${testCase.query}`);
   if (pdf === undefined) {
     console.log(`NG   ${testCase.name}：描けませんでした ${loadError}`);
     printIssues(issues);
@@ -122,7 +136,7 @@ async function checkCase(page, baseUrl, testCase) {
   return ok;
 }
 
-/** @param {readonly import('../lib/chrome.mjs').ScreenIssue[]} issues 検証結果と描画の診断 */
+/** @param {readonly import('../../packages/cli/src/lib/chrome.mjs').ScreenIssue[]} issues 検証結果と描画の診断 */
 function printIssues(issues) {
   for (const issue of issues) {
     console.log(`       ${issue.severity} ${issue.code} ${issue.path} ${issue.message}`);

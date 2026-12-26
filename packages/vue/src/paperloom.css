@@ -11,6 +11,9 @@
   /* fi・ffi などを合字の1字にしない。Java の PDF は1文字ずつ描く（合字にすると文字を抽出できない）ので、
      合字にすると字の幅が変わり、折り返しや右揃えの位置が合わなくなる。 */
   font-variant-ligatures: none;
+  /* 「AV」などの字の間を、書体の情報で詰めない（カーニングしない）。Java の PDF は1文字ずつの幅で並べるので、
+     詰めると合字と同じ理由で位置が合わず、枠に合わせて縮める大きさも変わる。 */
+  font-kerning: none;
   /* 塗りや背景色を、印刷設定の「背景のグラフィック」に関係なく印刷する。 */
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
@@ -347,9 +350,11 @@
 /*
  * 値の文字は、置き場所（表の列の書体・色・行の太字）に関係なく、帳票全体の書体の黒・標準の太さで描く
  * （Java の描画と同じ）。空白と改行文字は書いたとおりに残し、折り返さない。
+ * 行の高さだけでは、書体によって文字がバーに接するので、間を空ける（Java の BarcodeDrawer と同じ値）。
  */
 .pl-barcode__text {
   flex: 0 0 auto;
+  margin-top: 0.5mm;
   font-family: var(--pl-font-family);
   font-weight: 400;
   color: #000;
@@ -387,7 +392,7 @@
 .pl-table th,
 .pl-table td {
   padding: var(--pl-table-cell-padding);
-  vertical-align: top;
+  vertical-align: var(--pl-table-vertical-align);
 }
 
 /* 1次元バーコードの列は、隣の列の文字が読み取りの邪魔をしないよう左右を広く空ける。 */
@@ -408,6 +413,29 @@
   background-color: var(--pl-table-stripe-fill, transparent);
 }
 
+/*
+ * グループのある表（TableNode.vue）。外側の表は、列の見出しとグループごとの表を縦に並べるだけで、罫線と余白を持たない。
+ * グループごとの表は、上の罫線を前の表の下の罫線に任せて、二重に引かない。
+ */
+.pl-table-groups {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.pl-table-groups > * > tr > td {
+  padding: 0;
+}
+
+.pl-table-groups > thead {
+  display: table-header-group;
+}
+
+.pl-table-groups__keep-together {
+  break-inside: avoid;
+}
+
 /* 見出しをページごとに繰り返し、行の途中で改ページしない。 */
 .pl-table thead {
   display: table-header-group;
@@ -415,6 +443,15 @@
 
 .pl-table tr {
   break-inside: avoid;
+}
+
+/* 行ごとの改ページの指定（rowBreaks）と、グループごとの改ページ（group の pageBreak）。 */
+.pl-table__page-break {
+  break-before: page;
+}
+
+.pl-table__keep-with-previous {
+  break-before: avoid;
 }
 
 /*
@@ -443,10 +480,18 @@
   border: var(--pl-table-line);
 }
 
-/* 見出しの下の線。2段の見出しでは、下段の行と、上下2段をつないだセルの下にだけ引く。 */
-.pl-table--outer thead tr:last-child th,
-.pl-table--outer thead th[rowspan] {
+/* 見出しの下の線。何段かの見出しでは、いちばん下の段まで届くセルの下にだけ引く。 */
+.pl-table--outer thead th.pl-table__header-bottom {
   border-bottom: var(--pl-table-line);
+}
+
+/* グループごとの表の上の罫線。規則の強さを罫線の引き方の規則にそろえるため、その後に置く。 */
+.pl-table--joined > colgroup + * > tr:first-child > td {
+  border-top: none;
+}
+
+.pl-table--joined.pl-table--outer {
+  border-top: none;
 }
 
 /* ---- 固定行数の表 ---- */

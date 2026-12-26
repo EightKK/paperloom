@@ -1,6 +1,8 @@
 # 変更ごとに、TypeScript の検査（npm run check）と Java のビルドとテスト（mvn verify）を回す。
 # 書体と JDK が揃わないと一部のテストはスキップされて合格に見えるため、書体を取得し、スキップが0件であることも確かめる。
-# 手動で実行したとき（workflow_dispatch）だけ、リリース前の確認としてブラウザと Java の全帳票の比較と印刷のページ数も確かめる。
+# プルリクエストでは、作例の全帳票を描き、承認済みの基準（samples/baselines）・期待値（samples/tests）とも比べる。
+# 手動で実行したとき（workflow_dispatch）は、リリース前の確認として、ブラウザと Java の画像の比較・印刷のページ数・
+# 検査が誤りを見つけること・配布する CLI が動くこと・自動で作った試験データで崩れないことも確かめる。実行時間を抑えるため、プルリクエストでは省く。
 name: CI
 
 on:
@@ -35,9 +37,10 @@ jobs:
         run: sh packages/pdfbox/scripts/download-fonts.sh fonts
       - run: npm ci
       - run: npm run check
+        env:
+          PAPERLOOM_TEST_REPORT: ${{ github.workspace }}/vitest-report.json
       - name: スキップされたテストがないことを確かめる
         run: |
-          npx vitest run --reporter=json --outputFile=vitest-report.json > /dev/null
           node -e '
             const report = JSON.parse(require("fs").readFileSync("vitest-report.json", "utf8"));
             const skipped = report.numPendingTests + report.numTodoTests;
@@ -67,12 +70,15 @@ jobs:
           echo "スキップ ${skipped} 件"
           test "$skipped" -eq 0
 
-  # リリース前の確認。全帳票をブラウザと Java で PDF にして比べ、印刷したときのページ数を確かめる（時間がかかるので手動のときだけ）。
+  # main への push では省く。プルリクエストで、取り込んだ後の状態（マージした結果）を調べてあるため。
   renderers:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          # プルリクエストのコミットは、取り込む先に変更をマージしたもの。1つ前（取り込む先）と比べるために2つ取り出す。
+          fetch-depth: 2
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -82,12 +88,40 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
-      # compare-renderers は PDF を画像にするのに pdftoppm を使う。
+      - name: 基準の更新を一覧にする
+        if: github.event_name == 'pull_request'
+        run: npm run baseline-updates -- HEAD^1
+      # 基準との比較は PDF を画像にするのに pdftoppm を使う。
       - name: pdftoppm を入れる
-        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
       - name: 書体を取得する
         run: sh packages/pdfbox/scripts/download-fonts.sh fonts
       - run: npm ci
       - run: npm run build
+      - run: npm run baseline -- compare
+      # 基準と違っても、値まで違うかが分かるように、期待値の検査は続ける。
+      - run: npm run form-test
+        if: ${{ !cancelled() }}
+      - run: npm run form-test-mutations
+        if: github.event_name == 'workflow_dispatch'
+      - run: npm run scan-test
+        if: github.event_name == 'workflow_dispatch'
       - run: npm run print-check
+        if: github.event_name == 'workflow_dispatch'
       - run: npm run compare-renderers
+        if: github.event_name == 'workflow_dispatch'
+      # 業務アプリに配布する CLI が、本体のソースなしで動くことを確かめる。
+      - run: npm run pack:cli && npm run cli-package-test
+        if: github.event_name == 'workflow_dispatch'
+      # 上で作った CLI の配布物（描画の画面と JAR）を使う。
+      - run: npm run sample-test
+        if: github.event_name == 'workflow_dispatch'
+      # 作例は架空のデータなので、描いた結果をそのまま保存する。
+      - name: 失敗したときの描画結果を保存する
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: renderers-output
+          path: output/
+          retention-days: 14
+          if-no-files-found: ignore

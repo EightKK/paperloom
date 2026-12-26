@@ -31,9 +31,10 @@ const variant = {
 describe('resolveDefinition', () => {
   it('extends がなければ validateDefinition と同じ結果を返す', async () => {
     const loader = () => Promise.reject(new Error('呼ばれないはず'));
-    expect(await resolveDefinition(labelDefinition, loader)).toEqual(
-      validateDefinition(labelDefinition),
-    );
+    expect(await resolveDefinition(labelDefinition, loader)).toEqual({
+      ...validateDefinition(labelDefinition),
+      ...{ parts: [], overrides: [] },
+    });
   });
 
   it('基の定義に書式と文言を名前ごとに重ね、id・版・名前は派生定義のものにする', async () => {

@@ -1,0 +1,36 @@
+{
+  "baselineVersion": 1,
+  "form": "exportCaseMark",
+  "version": 1,
+  "dataset": "standard",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 148,
+    "marginMm": 6
+  },
+  "pages": 5,
+  "conditions": {
+    "data": "b696d8e57863dc1ddb2e62af4f121bda939b6fb4be3685e5b80f9c1ae400e036",
+    "images": {
+      "images/handling/do-not-stack.svg": "ea3dda089ebf396429bd1c8e789727564bf261ca9198ec84a287eb0f8148116a",
+      "images/handling/fragile.svg": "938b58484cf70ded47c0a7515264af0764e34788aa5a6e86b911426555a1937c",
+      "images/handling/keep-dry.svg": "160f93b3d3dce0869c0aed8f9bba939599bf581f5b186c588205fd32bf3f2f1d",
+      "images/handling/this-way-up.svg": "180fb70cce671118f9ff2ce4e2d47630c5e4e1441f4327dcc0184b20814541fb"
+    },
+    "fonts": "2d68b97cd849061097622963061ef2efee6d54d0249fcadcb5c69b113fd80370",
+    "dpi": 150
+  },
+  "environment": {
+    "chrome": "159.0.8154.112",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "poppler": "pdftoppm version 24.02.0"
+  },
+  "renderers": {
+    "traces": [
+      "browser",
+      "java"
+    ],
+    "images": "java"
+  },
+  "definition": "c38282c109e44c0563c21807dae82c9616e71903f4e7b3c4f23f1bd52ec9f19d"
+}

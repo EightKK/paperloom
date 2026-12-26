@@ -11,6 +11,7 @@ import dev.paperloom.pdf.text.FontLibrary;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Named;
@@ -34,6 +35,14 @@ class SampleRenderIssuesTest {
     assumeTrue(fonts != null, "書体のフォルダ（PAPERLOOM_FONTS）がないので飛ばす");
     renderer = PaperloomPdf.builder().fonts(FontLibrary.fromDirectory(fonts)).assetDirectory(TestPaths.samples()).build();
   }
+
+  /**
+   * 公開済みの版に残る、分かっている問題（ファイル名と、code・場所）。公開済みの版は書き換えないので、直した次の版を作ったうえで
+   * ここに書く。書いた問題がちょうどそのとおりに出ることを確かめるので、ほかの問題は見逃さない。
+   */
+  private static final Map<String, List<String>> KNOWN_ISSUES =
+      // 「⚠ 安全・品質の注意」の ⚠ は、どの書体にもない。work-order-v2 で ▲ に替えた。
+      Map.of("work-order-v1.json", List.of("render.missing_glyph /body/children/36"));
 
   static Stream<Arguments> samples() {
     Path forms = TestPaths.samples();
@@ -60,6 +69,9 @@ class SampleRenderIssuesTest {
         DefinitionLoader.load(definition),
         FormData.listFromFile(data),
         RenderOptions.builder().onRenderIssue(issues::add).build());
-    assertEquals(List.of(), issues);
+    assertEquals(
+        KNOWN_ISSUES.getOrDefault(definition.getFileName().toString(), List.of()),
+        issues.stream().map(issue -> issue.issue().code() + " " + issue.issue().path()).toList(),
+        issues.toString());
   }
 }

@@ -3,7 +3,7 @@ import { readFileIndex, type FileIndex } from './forms/file-index.js';
 import { createLatestRunner } from './latest-runner.js';
 import type { FileSource } from './sources/file-source.js';
 import { createLocalSource } from './sources/local-source.js';
-import { PREVIEW_CHANGE_EVENT } from './sources/preview-protocol.js';
+import { PREVIEW_EVENTS_URL } from './sources/preview-protocol.js';
 import { connectServerSource } from './sources/server-source.js';
 
 /** エディタは1回の保存で何度も書き込むことがあるので、続けて来た知らせは1回にまとめる。 */
@@ -91,16 +91,21 @@ function createSourceSwitcher(state: SourceState): (next: FileSource) => Promise
   };
 }
 
-/** 開発サーバから、置き場のファイルが変わった知らせを受ける。続けて来た知らせは1回にまとめる。 */
+/** サーバから、置き場のファイルが変わった知らせを受ける。続けて来た知らせは1回にまとめる。 */
 function onPreviewChange(callback: () => void): void {
+  // Vite の開発サーバでも CLI のサーバでも動くように、Vite の仕組み（import.meta.hot）は使わない。
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const onChange = (): void => {
-    clearTimeout(timer);
-    timer = setTimeout(callback, CHANGE_DEBOUNCE_MS);
-  };
-  import.meta.hot?.on(PREVIEW_CHANGE_EVENT, onChange);
+  let events: EventSource | undefined;
+  onMounted(() => {
+    if (typeof EventSource === 'undefined') return;
+    events = new EventSource(PREVIEW_EVENTS_URL);
+    events.addEventListener('message', () => {
+      clearTimeout(timer);
+      timer = setTimeout(callback, CHANGE_DEBOUNCE_MS);
+    });
+  });
   onBeforeUnmount(() => {
     clearTimeout(timer);
-    import.meta.hot?.off(PREVIEW_CHANGE_EVENT, onChange);
+    events?.close();
   });
 }

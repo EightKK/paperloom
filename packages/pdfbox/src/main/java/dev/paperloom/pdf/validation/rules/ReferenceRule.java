@@ -39,6 +39,7 @@ public final class ReferenceRule {
       case "table", "fixedTable" -> {
         issues.addAll(tableColumns(definition, component, path));
         issues.addAll(columnHeaders(definition, component, path));
+        issues.addAll(group(definition, component, path));
       }
       default -> {
         // 参照を持たない部品。
@@ -65,23 +66,40 @@ public final class ReferenceRule {
     return ReferenceChecks.scopeReference(definition, field, path + "/field");
   }
 
-  /** 表の一覧（source）があり、列の段の field がその一覧の項目であるか。 */
+  /** 表の一覧（source）があり、列の段と横に結合したセルの field がその一覧の項目であるか。 */
   private static List<Issue> tableColumns(JsonObject definition, JsonObject table, String path) {
     String source = table.string("source");
     if (!InputSpecs.listsOf(definition).has(source)) {
       return ReferenceChecks.listExists(definition, source, path + "/source");
     }
     List<Issue> issues = new ArrayList<>();
-    for (ColumnCell cell : ColumnCell.allOf(table, path)) {
+    List<ColumnCell> cells = ColumnCell.allOf(table, path);
+    cells.addAll(ColumnCell.mergedOf(table, path));
+    for (ColumnCell cell : cells) {
       issues.addAll(ReferenceChecks.rowField(definition, source, cell.cell().string("field"), cell.path() + "/field"));
     }
     return issues;
   }
 
-  /** 列の見出し（下段の見出しも）に「$text.名前」と書いたとき、その文言が texts にあるか。 */
+  /** グループを分ける項目と見出しの項目が、表の一覧の行の項目か。 */
+  private static List<Issue> group(JsonObject definition, JsonObject table, String path) {
+    if (!table.has("group")) {
+      return List.of();
+    }
+    JsonObject group = table.object("group");
+    String source = table.string("source");
+    List<Issue> issues = new ArrayList<>(ReferenceChecks.rowField(definition, source, group.string("by"), path + "/group/by"));
+    String field = group.object("header").string("field");
+    issues.addAll(ReferenceChecks.rowField(definition, source, field, path + "/group/header/field"));
+    return issues;
+  }
+
+  /** 列の見出し（下段の見出しと、まとめの見出しも）に「$text.名前」と書いたとき、その文言が texts にあるか。 */
   private static List<Issue> columnHeaders(JsonObject definition, JsonObject table, String path) {
     List<Issue> issues = new ArrayList<>();
-    for (ColumnCell cell : ColumnCell.allOf(table, path)) {
+    List<ColumnCell> headers = ColumnCell.allOf(table, path);
+    ColumnCell.headerGroupsOf(table, path).forEach(headers::addAll);
+    for (ColumnCell cell : headers) {
       String name = FieldReference.textNameOf(cell.cell().string("header"));
       if (name != null) {
         issues.addAll(ReferenceChecks.textExists(definition, name, cell.path() + "/header"));

@@ -1,0 +1,86 @@
+{
+  "values": {
+    "deliveryNo": "DN-261204-007",
+    "deliveryDate": "2026-12-04",
+    "department": "製造管理部 出荷担当",
+    "shipToPostalCode": "243-0018",
+    "shipToAddress1": "神奈川県厚木市中町二丁目3番4号",
+    "shipToAddress2": "",
+    "shipToName": "東和精機株式会社 厚木工場",
+    "shipToContact": "受入検査係 高橋",
+    "billToPostalCode": "140-0002",
+    "billToAddress1": "東京都品川区東品川四丁目1番2号",
+    "billToAddress2": "東和ビル 5F",
+    "billToName": "東和精機株式会社",
+    "billToContact": "",
+    "note": "受領印を押して、控えをご返送ください。"
+  },
+  "lists": {
+    "lines": [
+      {
+        "line": 1,
+        "itemCode": "NTC-10K-3435",
+        "itemName": "NTC サーミスタ 10 kΩ",
+        "lotNumber": "JP-261204-001",
+        "quantity": 1250,
+        "unit": "個"
+      },
+      {
+        "line": 2,
+        "itemCode": "NTC-47K-3950",
+        "itemName": "NTC サーミスタ 47 kΩ",
+        "lotNumber": "JP-261204-002",
+        "quantity": 800,
+        "unit": "個"
+      },
+      {
+        "line": 3,
+        "itemCode": "NTC-100K-SMD",
+        "itemName": "表面実装型サーミスタ",
+        "lotNumber": "JP-261204-003",
+        "quantity": 2400,
+        "unit": "個"
+      },
+      {
+        "line": 4,
+        "itemCode": "SA-0603-12V",
+        "itemName": "チップサージアブソーバ 12 V",
+        "lotNumber": "JP-261204-004",
+        "quantity": 1500,
+        "unit": "個"
+      },
+      {
+        "line": 5,
+        "itemCode": "NTC-5K-3470",
+        "itemName": "ラジアル型サーミスタ",
+        "lotNumber": "JP-261204-005",
+        "quantity": 600,
+        "unit": "個"
+      },
+      {
+        "line": 6,
+        "itemCode": "SA-0805-24V",
+        "itemName": "チップサージアブソーバ 24 V",
+        "lotNumber": "JP-261204-006",
+        "quantity": 2000,
+        "unit": "個"
+      },
+      {
+        "line": 7,
+        "itemCode": "CAP-1206-10U",
+        "itemName": "積層セラミックコンデンサ 10 µF 25 V",
+        "lotNumber": "JP-261204-007",
+        "quantity": 3000,
+        "unit": "個"
+      },
+      {
+        "line": 8,
+        "itemCode": "RES-0603-4K7",
+        "itemName": "チップ抵抗 4.7 kΩ 0603",
+        "lotNumber": "JP-261204-008",
+        "quantity": 10000,
+        "unit": "個"
+      }
+    ]
+  }
+}

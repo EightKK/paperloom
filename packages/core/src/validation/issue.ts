@@ -15,6 +15,7 @@ export const ISSUE_CODES = [
   'layout.weight_outside_row',
   'layout.out_of_bounds',
   'layout.body_must_be_box',
+  'layout.page_break_not_available',
   'layout.fixed_table_count',
   'layout.fixed_table_source_mismatch',
   'layout.page_number_margin',
@@ -23,6 +24,8 @@ export const ISSUE_CODES = [
   'layout.background_margin',
   'layout.vertical_text_cells',
   'layout.module_not_supported',
+  'layout.invalid_column_range',
+  'layout.column_range_overlap',
   'reference.invalid_syntax',
   'reference.unknown_field',
   'reference.unknown_list',
@@ -39,6 +42,19 @@ export const ISSUE_CODES = [
   'reference.extends_chain',
   'reference.extends_base_invalid',
   'reference.unused_override',
+  'reference.unknown_component',
+  'reference.override_not_allowed',
+  'part.unresolved',
+  'part.not_found',
+  'part.invalid',
+  'part.version_mismatch',
+  'part.cycle',
+  'part.too_many',
+  'part.missing_field',
+  'part.unknown_field',
+  'part.field_type_mismatch',
+  'part.duplicate_name',
+  'part.not_supported',
   'data.invalid',
   'data.missing_required',
   'data.type_mismatch',
@@ -65,6 +81,8 @@ export const ISSUE_CODES = [
   'render.barcode_invalid',
   'render.asset_missing',
   'render.page_overflow',
+  'render.row_too_tall',
+  'render.missing_glyph',
 ] as const;
 
 export type IssueCode = (typeof ISSUE_CODES)[number];
@@ -75,6 +93,16 @@ export interface Issue {
   /** 問題のある場所。JSON Pointer（例：/body/children/2/fontPt）。 */
   readonly path: string;
   readonly message: string;
+  /** 問題のある部品の id。部品が特定でき、その部品に id があるときだけ入る（component-ids.ts）。 */
+  readonly componentId?: string;
+  /** 共通部品の中の問題のときの、直すファイルとその中の場所（part-sources.ts）。 */
+  readonly source?: IssueSource;
+}
+
+/** 共通部品のファイル（帳票定義のファイルからの相対パス）と、その中の場所（JSON Pointer）。 */
+export interface IssueSource {
+  readonly file: string;
+  readonly path: string;
 }
 
 /** 検証の結果。エラーがなければ型の付いた値を返す。警告はどちらの場合も issues に入る。 */

@@ -11,6 +11,7 @@ import java.util.List;
  *   <li>左にある hideRepeated の列のどれかを表示した行では、同じ文字でも表示する
  *   <li>空のセルは隠さない。空のセルは「表示した」ものとして扱い、続く列は表示する
  *   <li>下段のある列は、上段と下段の両方が前の行と同じときに隠し、両方が空のときに空のセルとして扱う
+ *   <li>横に結合したセルの範囲に入る列（null）は、別の値を「表示した」ものとして扱う
  * </ul>
  */
 final class RepeatedCells {
@@ -20,7 +21,7 @@ final class RepeatedCells {
   /**
    * @param hideRepeated 列ごとの hideRepeated
    * @param rows 1ページ分の、行ごと・列ごとの表示する文字（バーコードの列は値）。セルは段の文字の並びで、
-   *     下段のない列は [上段]、下段のある列は [上段, 下段]
+   *     下段のない列は [上段]、下段のある列は [上段, 下段]。横に結合したセルの範囲に入る列は null
    * @return 行ごと・列ごとの、隠すかどうか（下段のある列は上段と下段をまとめて隠す）
    */
   static boolean[][] find(boolean[] hideRepeated, List<List<List<String>>> rows) {
@@ -35,6 +36,10 @@ final class RepeatedCells {
           continue;
         }
         List<String> parts = cells.get(column);
+        if (parts == null) {
+          groupContinued = false;
+          continue;
+        }
         boolean isEmpty = parts.stream().allMatch(String::isEmpty);
         boolean isHidden = groupContinued && !isEmpty && parts.equals(previous.get(column));
         groupContinued = isHidden;

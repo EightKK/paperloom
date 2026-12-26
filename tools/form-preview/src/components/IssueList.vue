@@ -31,6 +31,9 @@ const emit = defineEmits<{ selectPath: [path: string] }>();
         >
           {{ issue.path }}
         </button>
+        <span v-if="issue.source" class="issues__source">
+          共通部品 <code>{{ issue.source.file }}</code> の <code>{{ issue.source.path }}</code>
+        </span>
         <span class="issues__message">{{ issue.message }}</span>
       </li>
     </ul>

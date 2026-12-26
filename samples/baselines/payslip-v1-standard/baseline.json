@@ -1,0 +1,31 @@
+{
+  "baselineVersion": 1,
+  "form": "payslip",
+  "version": 1,
+  "dataset": "standard",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 148,
+    "marginMm": 7
+  },
+  "pages": 2,
+  "conditions": {
+    "data": "2f79c1d8699f546a22c30689790e7796808a1c63012933ea460a9cc04fed23be",
+    "images": {},
+    "fonts": "2d68b97cd849061097622963061ef2efee6d54d0249fcadcb5c69b113fd80370",
+    "dpi": 150
+  },
+  "environment": {
+    "chrome": "159.0.8154.112",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "poppler": "pdftoppm version 24.02.0"
+  },
+  "renderers": {
+    "traces": [
+      "browser",
+      "java"
+    ],
+    "images": "java"
+  },
+  "definition": "c07b347c3c53b33f438cebf8e2877e27522768da65798f5ee82d95bb23d9d6c6"
+}

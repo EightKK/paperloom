@@ -1,0 +1,748 @@
+{
+  "values": {
+    "periodFrom": "2026-11-01",
+    "periodTo": "2026-11-30",
+    "issuedOn": "2026-12-01",
+    "companyName": "株式会社 三ツ星精工"
+  },
+  "lists": {
+    "lines": [
+      {
+        "kind": "detail",
+        "customerCode": "C001",
+        "customerName": "東和自動車工業 株式会社",
+        "salesDate": "2026-11-02",
+        "slipNo": "S-261102-01",
+        "itemName": "取付ブラケット BK-7",
+        "quantity": 30,
+        "amount": 25800
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C001",
+        "customerName": "東和自動車工業 株式会社",
+        "salesDate": "2026-11-05",
+        "slipNo": "S-261105-02",
+        "itemName": "ギヤケース GC-105",
+        "quantity": 110,
+        "amount": 2695000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C001",
+        "customerName": "東和自動車工業 株式会社",
+        "salesDate": "2026-11-08",
+        "slipNo": "S-261108-03",
+        "itemName": "ドライブシャフト SH-4410",
+        "quantity": 20,
+        "amount": 264000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C001",
+        "customerName": "東和自動車工業 株式会社",
+        "salesDate": "2026-11-11",
+        "slipNo": "S-261111-01",
+        "itemName": "カップリング CP-220",
+        "quantity": 60,
+        "amount": 252000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C001",
+        "customerName": "東和自動車工業 株式会社",
+        "salesDate": "2026-11-14",
+        "slipNo": "S-261114-02",
+        "itemName": "ドライブシャフト SH-4410",
+        "quantity": 90,
+        "amount": 1188000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C001",
+        "customerName": "東和自動車工業 株式会社",
+        "salesDate": "2026-11-17",
+        "slipNo": "S-261117-03",
+        "itemName": "スペーサ SP-12",
+        "quantity": 10,
+        "amount": 2400
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C001",
+        "customerName": "東和自動車工業 株式会社",
+        "salesDate": "2026-11-20",
+        "slipNo": "S-261120-01",
+        "itemName": "カップリング CP-220",
+        "quantity": 70,
+        "amount": 294000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C001",
+        "customerName": "東和自動車工業 株式会社",
+        "salesDate": "2026-11-23",
+        "slipNo": "S-261123-02",
+        "itemName": "ギヤケース GC-105",
+        "quantity": 20,
+        "amount": 490000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C001",
+        "customerName": "東和自動車工業 株式会社",
+        "salesDate": "2026-11-26",
+        "slipNo": "S-261126-03",
+        "itemName": "スペーサ SP-12",
+        "quantity": 20,
+        "amount": 4800
+      },
+      {
+        "kind": "subtotal",
+        "customerCode": "C001",
+        "customerName": "東和自動車工業 株式会社",
+        "itemName": "小計",
+        "quantity": 430,
+        "amount": 5216000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C002",
+        "customerName": "北陸精機 株式会社",
+        "salesDate": "2026-11-02",
+        "slipNo": "S-261102-01",
+        "itemName": "ギヤケース GC-105",
+        "quantity": 10,
+        "amount": 245000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C002",
+        "customerName": "北陸精機 株式会社",
+        "salesDate": "2026-11-04",
+        "slipNo": "S-261104-02",
+        "itemName": "カップリング CP-220",
+        "quantity": 40,
+        "amount": 168000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C002",
+        "customerName": "北陸精機 株式会社",
+        "salesDate": "2026-11-07",
+        "slipNo": "S-261107-03",
+        "itemName": "ドライブシャフト SH-4410",
+        "quantity": 100,
+        "amount": 1320000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C002",
+        "customerName": "北陸精機 株式会社",
+        "salesDate": "2026-11-09",
+        "slipNo": "S-261109-01",
+        "itemName": "ギヤケース GC-105",
+        "quantity": 10,
+        "amount": 245000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C002",
+        "customerName": "北陸精機 株式会社",
+        "salesDate": "2026-11-12",
+        "slipNo": "S-261112-02",
+        "itemName": "スペーサ SP-12",
+        "quantity": 10,
+        "amount": 2400
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C002",
+        "customerName": "北陸精機 株式会社",
+        "salesDate": "2026-11-14",
+        "slipNo": "S-261114-03",
+        "itemName": "ベアリングホルダ BH-32",
+        "quantity": 50,
+        "amount": 95000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C002",
+        "customerName": "北陸精機 株式会社",
+        "salesDate": "2026-11-17",
+        "slipNo": "S-261117-01",
+        "itemName": "ギヤケース GC-105",
+        "quantity": 30,
+        "amount": 735000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C002",
+        "customerName": "北陸精機 株式会社",
+        "salesDate": "2026-11-19",
+        "slipNo": "S-261119-02",
+        "itemName": "カップリング CP-220",
+        "quantity": 100,
+        "amount": 420000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C002",
+        "customerName": "北陸精機 株式会社",
+        "salesDate": "2026-11-22",
+        "slipNo": "S-261122-03",
+        "itemName": "制御盤カバー SC-03",
+        "quantity": 90,
+        "amount": 1674000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C002",
+        "customerName": "北陸精機 株式会社",
+        "salesDate": "2026-11-24",
+        "slipNo": "S-261124-01",
+        "itemName": "ベアリングホルダ BH-32",
+        "quantity": 20,
+        "amount": 38000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C002",
+        "customerName": "北陸精機 株式会社",
+        "salesDate": "2026-11-27",
+        "slipNo": "S-261127-02",
+        "itemName": "スペーサ SP-12",
+        "quantity": 60,
+        "amount": 14400
+      },
+      {
+        "kind": "subtotal",
+        "customerCode": "C002",
+        "customerName": "北陸精機 株式会社",
+        "itemName": "小計",
+        "quantity": 520,
+        "amount": 4956800
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-02",
+        "slipNo": "S-261102-01",
+        "itemName": "カップリング CP-220",
+        "quantity": 90,
+        "amount": 378000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-02",
+        "slipNo": "S-261102-02",
+        "itemName": "カップリング CP-220",
+        "quantity": 100,
+        "amount": 420000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-03",
+        "slipNo": "S-261103-03",
+        "itemName": "ドライブシャフト SH-4410",
+        "quantity": 100,
+        "amount": 1320000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-04",
+        "slipNo": "S-261104-01",
+        "itemName": "スペーサ SP-12",
+        "quantity": 80,
+        "amount": 19200
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-05",
+        "slipNo": "S-261105-02",
+        "itemName": "ギヤケース GC-105",
+        "quantity": 60,
+        "amount": 1470000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-05",
+        "slipNo": "S-261105-03",
+        "itemName": "位置決めピン LP-8",
+        "quantity": 100,
+        "amount": 9500
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-06",
+        "slipNo": "S-261106-01",
+        "itemName": "位置決めピン LP-8",
+        "quantity": 60,
+        "amount": 5700
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-07",
+        "slipNo": "S-261107-02",
+        "itemName": "制御盤カバー SC-03",
+        "quantity": 40,
+        "amount": 744000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-08",
+        "slipNo": "S-261108-03",
+        "itemName": "ベアリングホルダ BH-32",
+        "quantity": 120,
+        "amount": 228000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-09",
+        "slipNo": "S-261109-01",
+        "itemName": "スペーサ SP-12",
+        "quantity": 20,
+        "amount": 4800
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-09",
+        "slipNo": "S-261109-02",
+        "itemName": "制御盤カバー SC-03",
+        "quantity": 90,
+        "amount": 1674000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-10",
+        "slipNo": "S-261110-03",
+        "itemName": "位置決めピン LP-8",
+        "quantity": 60,
+        "amount": 5700
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-11",
+        "slipNo": "S-261111-01",
+        "itemName": "位置決めピン LP-8",
+        "quantity": 50,
+        "amount": 4750
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-12",
+        "slipNo": "S-261112-02",
+        "itemName": "カップリング CP-220",
+        "quantity": 20,
+        "amount": 84000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-12",
+        "slipNo": "S-261112-03",
+        "itemName": "ギヤケース GC-105",
+        "quantity": 30,
+        "amount": 735000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-13",
+        "slipNo": "S-261113-01",
+        "itemName": "取付ブラケット BK-7",
+        "quantity": 30,
+        "amount": 25800
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-14",
+        "slipNo": "S-261114-02",
+        "itemName": "位置決めピン LP-8",
+        "quantity": 70,
+        "amount": 6650
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-15",
+        "slipNo": "S-261115-03",
+        "itemName": "ドライブシャフト SH-4410",
+        "quantity": 110,
+        "amount": 1452000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-16",
+        "slipNo": "S-261116-01",
+        "itemName": "カップリング CP-220",
+        "quantity": 90,
+        "amount": 378000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-16",
+        "slipNo": "S-261116-02",
+        "itemName": "取付ブラケット BK-7",
+        "quantity": 60,
+        "amount": 51600
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-17",
+        "slipNo": "S-261117-03",
+        "itemName": "取付ブラケット BK-7",
+        "quantity": 100,
+        "amount": 86000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-18",
+        "slipNo": "S-261118-01",
+        "itemName": "位置決めピン LP-8",
+        "quantity": 100,
+        "amount": 9500
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-19",
+        "slipNo": "S-261119-02",
+        "itemName": "位置決めピン LP-8",
+        "quantity": 20,
+        "amount": 1900
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-19",
+        "slipNo": "S-261119-03",
+        "itemName": "カップリング CP-220",
+        "quantity": 50,
+        "amount": 210000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-20",
+        "slipNo": "S-261120-01",
+        "itemName": "位置決めピン LP-8",
+        "quantity": 120,
+        "amount": 11400
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-21",
+        "slipNo": "S-261121-02",
+        "itemName": "カップリング CP-220",
+        "quantity": 10,
+        "amount": 42000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-22",
+        "slipNo": "S-261122-03",
+        "itemName": "制御盤カバー SC-03",
+        "quantity": 110,
+        "amount": 2046000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-23",
+        "slipNo": "S-261123-01",
+        "itemName": "位置決めピン LP-8",
+        "quantity": 50,
+        "amount": 4750
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-23",
+        "slipNo": "S-261123-02",
+        "itemName": "ギヤケース GC-105",
+        "quantity": 110,
+        "amount": 2695000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-24",
+        "slipNo": "S-261124-03",
+        "itemName": "取付ブラケット BK-7",
+        "quantity": 10,
+        "amount": 8600
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-25",
+        "slipNo": "S-261125-01",
+        "itemName": "位置決めピン LP-8",
+        "quantity": 60,
+        "amount": 5700
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-26",
+        "slipNo": "S-261126-02",
+        "itemName": "ベアリングホルダ BH-32",
+        "quantity": 100,
+        "amount": 190000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-26",
+        "slipNo": "S-261126-03",
+        "itemName": "カップリング CP-220",
+        "quantity": 80,
+        "amount": 336000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-27",
+        "slipNo": "S-261127-01",
+        "itemName": "ドライブシャフト SH-4410",
+        "quantity": 40,
+        "amount": 528000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-28",
+        "slipNo": "S-261128-02",
+        "itemName": "制御盤カバー SC-03",
+        "quantity": 30,
+        "amount": 558000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "salesDate": "2026-11-29",
+        "slipNo": "S-261129-03",
+        "itemName": "スペーサ SP-12",
+        "quantity": 70,
+        "amount": 16800
+      },
+      {
+        "kind": "subtotal",
+        "customerCode": "C003",
+        "customerName": "関東産業機械 株式会社",
+        "itemName": "小計",
+        "quantity": 2440,
+        "amount": 15766350
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C004",
+        "customerName": "株式会社 みなと電装",
+        "salesDate": "2026-11-02",
+        "slipNo": "S-261102-01",
+        "itemName": "ギヤケース GC-105",
+        "quantity": 80,
+        "amount": 1960000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C004",
+        "customerName": "株式会社 みなと電装",
+        "salesDate": "2026-11-11",
+        "slipNo": "S-261111-02",
+        "itemName": "カップリング CP-220",
+        "quantity": 30,
+        "amount": 126000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C004",
+        "customerName": "株式会社 みなと電装",
+        "salesDate": "2026-11-20",
+        "slipNo": "S-261120-03",
+        "itemName": "位置決めピン LP-8",
+        "quantity": 70,
+        "amount": 6650
+      },
+      {
+        "kind": "subtotal",
+        "customerCode": "C004",
+        "customerName": "株式会社 みなと電装",
+        "itemName": "小計",
+        "quantity": 180,
+        "amount": 2092650
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C005",
+        "customerName": "中部搬送システム 株式会社",
+        "salesDate": "2026-11-02",
+        "slipNo": "S-261102-01",
+        "itemName": "制御盤カバー SC-03",
+        "quantity": 30,
+        "amount": 558000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C005",
+        "customerName": "中部搬送システム 株式会社",
+        "salesDate": "2026-11-04",
+        "slipNo": "S-261104-02",
+        "itemName": "ギヤケース GC-105",
+        "quantity": 90,
+        "amount": 2205000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C005",
+        "customerName": "中部搬送システム 株式会社",
+        "salesDate": "2026-11-07",
+        "slipNo": "S-261107-03",
+        "itemName": "制御盤カバー SC-03",
+        "quantity": 120,
+        "amount": 2232000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C005",
+        "customerName": "中部搬送システム 株式会社",
+        "salesDate": "2026-11-10",
+        "slipNo": "S-261110-01",
+        "itemName": "ギヤケース GC-105",
+        "quantity": 60,
+        "amount": 1470000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C005",
+        "customerName": "中部搬送システム 株式会社",
+        "salesDate": "2026-11-13",
+        "slipNo": "S-261113-02",
+        "itemName": "ギヤケース GC-105",
+        "quantity": 40,
+        "amount": 980000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C005",
+        "customerName": "中部搬送システム 株式会社",
+        "salesDate": "2026-11-16",
+        "slipNo": "S-261116-03",
+        "itemName": "ベアリングホルダ BH-32",
+        "quantity": 20,
+        "amount": 38000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C005",
+        "customerName": "中部搬送システム 株式会社",
+        "salesDate": "2026-11-18",
+        "slipNo": "S-261118-01",
+        "itemName": "ベアリングホルダ BH-32",
+        "quantity": 30,
+        "amount": 57000
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C005",
+        "customerName": "中部搬送システム 株式会社",
+        "salesDate": "2026-11-21",
+        "slipNo": "S-261121-02",
+        "itemName": "スペーサ SP-12",
+        "quantity": 110,
+        "amount": 26400
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C005",
+        "customerName": "中部搬送システム 株式会社",
+        "salesDate": "2026-11-24",
+        "slipNo": "S-261124-03",
+        "itemName": "スペーサ SP-12",
+        "quantity": 10,
+        "amount": 2400
+      },
+      {
+        "kind": "detail",
+        "customerCode": "C005",
+        "customerName": "中部搬送システム 株式会社",
+        "salesDate": "2026-11-27",
+        "slipNo": "S-261127-01",
+        "itemName": "位置決めピン LP-8",
+        "quantity": 100,
+        "amount": 9500
+      },
+      {
+        "kind": "subtotal",
+        "customerCode": "C005",
+        "customerName": "中部搬送システム 株式会社",
+        "itemName": "小計",
+        "quantity": 610,
+        "amount": 7578300
+      },
+      {
+        "kind": "total",
+        "itemName": "総合計",
+        "quantity": 4180,
+        "amount": 35610100
+      }
+    ]
+  }
+}

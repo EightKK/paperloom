@@ -7,6 +7,9 @@ import dev.paperloom.pdf.draw.image.ImageStore;
 import dev.paperloom.pdf.pagination.Paginator;
 import dev.paperloom.pdf.text.FontSession;
 import dev.paperloom.pdf.text.Units;
+import dev.paperloom.pdf.trace.TraceRecorder;
+import dev.paperloom.pdf.validation.ComponentIds;
+import dev.paperloom.pdf.validation.IssueSource;
 import dev.paperloom.pdf.values.RenderScope;
 import org.apache.pdfbox.pdmodel.PDDocument;
 
@@ -20,14 +23,16 @@ final class PageContexts {
   private final FontSession session;
   private final ImageStore images;
   private final RenderIssues issues;
+  private final TraceRecorder traces;
   /** いま描いている帳票が、PDF にまとめる帳票の何番目か（0 から）。 */
   private int jobIndex;
 
-  PageContexts(PDDocument document, FontSession session, ImageStore images, RenderIssues issues) {
+  PageContexts(PDDocument document, FontSession session, ImageStore images, RenderIssues issues, TraceRecorder traces) {
     this.document = document;
     this.session = session;
     this.images = images;
     this.issues = issues;
+    this.traces = traces;
   }
 
   /** これから描く帳票が、PDF にまとめる帳票の何番目か（0 から）。 */
@@ -45,8 +50,9 @@ final class PageContexts {
    * PDF の最後のページ（いま描いているページ）に描く context。
    *
    * @param scope 描く件の値。問題には、この件の番号を付ける
+   * @param slotIndex ラベル用紙の何番目の面か（0 から）。ラベル用紙の面でなければ null
    */
-  DrawContext page(FormDefinition definition, RenderScope scope, Canvas canvas) {
+  DrawContext page(FormDefinition definition, RenderScope scope, Canvas canvas, Integer slotIndex) {
     int job = jobIndex;
     int recordIndex = scope.record().number() - 1;
     int pageNumber = document.getNumberOfPages();
@@ -59,7 +65,8 @@ final class PageContexts {
         definition.font(),
         rowsPerPage(definition),
         originOf(definition),
-        issue -> issues.report(issue, job, recordIndex, pageNumber));
+        issue -> issues.report(IssueSource.addTo(ComponentIds.addTo(issue, definition.json().asMap()), definition), job, recordIndex, pageNumber))
+        .withTrace(traces.page(scope, pageNumber, slotIndex));
   }
 
   /**

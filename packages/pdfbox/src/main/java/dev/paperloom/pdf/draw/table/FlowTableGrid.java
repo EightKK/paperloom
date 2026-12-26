@@ -3,6 +3,9 @@ package dev.paperloom.pdf.draw.table;
 import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.draw.canvas.Canvas;
 import dev.paperloom.pdf.draw.canvas.Rect;
+import dev.paperloom.pdf.draw.table.FlowTableHeader.TierLine;
+import dev.paperloom.pdf.draw.table.FlowTableHeader.VerticalGap;
+import dev.paperloom.pdf.draw.text.TextDrawer;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.LineMetrics;
 import dev.paperloom.pdf.text.Units;
@@ -20,6 +23,7 @@ final class FlowTableGrid {
   private final List<JsonObject> columns;
   private final double widthPx;
   private final String borders;
+  private final String verticalAlign;
   private final double paddingPx;
   private final double borderPx;
   private final double[] columnXs;
@@ -29,6 +33,7 @@ final class FlowTableGrid {
     this.columns = columns;
     this.widthPx = widthPx;
     this.borders = table.string("borders", Defaults.TABLE_BORDERS);
+    this.verticalAlign = table.string("verticalAlign", Defaults.VERTICAL_ALIGN);
     this.paddingPx = LineMetrics.mmToLayoutUnit(table.number("cellPaddingMm", Defaults.TABLE_CELL_PADDING_MM));
     this.borderPx = "none".equals(borders) ? 0 : snapBorder(Units.mmToPx(table.number("lineMm", Defaults.LINE_MM)));
     this.columnXs = columnPositions();
@@ -78,6 +83,16 @@ final class FlowTableGrid {
     return paddingPx;
   }
 
+  /**
+   * セルの中身の上端の位置（verticalAlign）。
+   *
+   * @param topPx セルの、余白を除いた範囲の上端
+   * @param bottomPx セルの、余白を除いた範囲の下端
+   */
+  double contentTopPx(double topPx, double bottomPx, double contentHeightPx) {
+    return topPx + TextDrawer.verticalOffsetPx(verticalAlign, Math.max(bottomPx - topPx - contentHeightPx, 0));
+  }
+
   /** 列の左端の位置（px）。index が列の数なら表の右端。 */
   double columnXPx(int index) {
     return columnXs[index];
@@ -88,14 +103,22 @@ final class FlowTableGrid {
     return "none".equals(borders) ? 0 : borderPx;
   }
 
-  /** 列の中で文字を置ける幅（px）。罫線の半分と左右の余白を除く。 */
-  double contentWidthPx(int columnIndex, boolean linearBarcode) {
-    double width = columnXs[columnIndex + 1] - columnXs[columnIndex];
-    double inset = paddingPx * 2 + verticalBorderInsetPx(columnIndex, true) + verticalBorderInsetPx(columnIndex, false);
+  /** 列 column から endColumn の前までの中で、文字を置ける幅（px）。罫線の半分と左右の余白を除く。 */
+  double contentWidthPx(int column, int endColumn, boolean linearBarcode) {
+    double width = columnXs[endColumn] - columnXs[column];
+    double inset = paddingPx * 2 + verticalBorderInsetPx(column, true) + verticalBorderInsetPx(endColumn - 1, false);
     if (linearBarcode) {
       inset += LineMetrics.mmToLayoutUnit(LINEAR_BARCODE_EXTRA_MM) * 2;
     }
     return Math.max(width - inset, 0);
+  }
+
+  /** 表の幅いっぱいのセル（emptyText とグループの見出し）で、文字を置ける幅（px）。 */
+  double spanningContentWidthPx() {
+    return widthPx
+        - paddingPx * 2
+        - verticalBorderInsetPx(0, true)
+        - verticalBorderInsetPx(columns.size() - 1, false);
   }
 
   /** セルの左（left）か右の縦の罫線のうち、セルの中に入る幅（罫線の半分）。 */
@@ -124,10 +147,19 @@ final class FlowTableGrid {
   /**
    * 横の罫線（上端と太さ）と、all なら縦の罫線を描く。
    *
-   * @param lines 横の罫線の上端（mm）と太さ（px）。outer では2つ目が見出しの下の線
+   * @param lines 横の罫線の上端（mm）と太さ（px）。outer では、1つ目が外枠の上の線、2つ目が見出しの下の線、その後が
+   *     グループごとの下の線
+   * @param gaps 列をまたぐセルの、列の間の縦の罫線を引かない範囲（位置は表の上端から）
    * @param closed 行の境で終わるか。outer で、行の途中で分けたページ（false）には外枠の下の線を引かない
    */
-  void drawBorders(Canvas canvas, List<double[]> lines, double leftMm, double topMm, double bottomMm, boolean closed) {
+  void drawBorders(
+      Canvas canvas,
+      List<double[]> lines,
+      List<VerticalGap> gaps,
+      double leftMm,
+      double topMm,
+      double bottomMm,
+      boolean closed) {
     if ("none".equals(borders)) {
       return;
     }
@@ -141,38 +173,56 @@ final class FlowTableGrid {
       }
       canvas.fillRect(new Rect(leftMm - border / 2, topMm, border, bottomMm - topMm), lineColor);
       canvas.fillRect(new Rect(leftMm + widthMm - border / 2, topMm, border, bottomMm - topMm), lineColor);
-      double[] headerLine = lines.get(1);
-      canvas.fillRect(new Rect(leftMm, headerLine[0], widthMm, Units.pxToMm(headerLine[1])), lineColor);
+      for (double[] line : lines.subList(1, lines.size())) {
+        // 最後のグループの下の線は、外枠の下の線として引いてある。重ねて引くと、角の色が濃くなる。
+        if (closed && line != lines.get(1) && line[0] + border * 1.5 > bottomMm) {
+          continue;
+        }
+        canvas.fillRect(new Rect(leftMm, line[0], widthMm, Units.pxToMm(line[1])), lineColor);
+      }
       return;
     }
     for (double[] line : lines) {
       canvas.fillRect(new Rect(leftMm, line[0], widthMm, Units.pxToMm(line[1])), lineColor);
     }
     if ("all".equals(borders)) {
-      double border = Units.pxToMm(borderPx);
-      for (double x : columnXs) {
-        canvas.fillRect(new Rect(leftMm + Units.pxToMm(x) - border / 2, topMm, border, bottomMm - topMm), lineColor);
+      for (int index = 0; index < columnXs.length; index++) {
+        int boundary = index;
+        List<VerticalGap> crossing =
+            gaps.stream().filter(gap -> gap.column() < boundary && boundary < gap.endColumn()).toList();
+        drawVertical(canvas, leftMm + Units.pxToMm(columnXs[index]), topMm, bottomMm, crossing);
       }
     }
   }
 
-  /**
-   * 上段と下段の間の罫線。下段のある列が続く範囲ごとに引く。縦の罫線がある（all）ときは、その半分まで延ばして継ぎ目を埋める。
-   *
-   * @param tierLines 線の上端（mm）
-   */
-  void drawTierLines(Canvas canvas, List<Double> tierLines, double leftMm) {
-    if (tierLines.isEmpty()) {
-      return;
+  /** 縦の罫線を、gaps（上から順）の範囲を除いて引く。 */
+  private void drawVertical(Canvas canvas, double centerMm, double topMm, double bottomMm, List<VerticalGap> gaps) {
+    double border = Units.pxToMm(borderPx);
+    double top = topMm;
+    for (VerticalGap gap : gaps) {
+      double gapTop = topMm + Units.pxToMm(gap.topPx());
+      if (gapTop > top) {
+        canvas.fillRect(new Rect(centerMm - border / 2, top, border, gapTop - top), lineColor);
+      }
+      top = topMm + Units.pxToMm(gap.bottomPx());
     }
+    if (bottomMm > top) {
+      canvas.fillRect(new Rect(centerMm - border / 2, top, border, bottomMm - top), lineColor);
+    }
+  }
+
+  /**
+   * 段の間の罫線。縦の罫線がある（all）ときは、その半分まで延ばして継ぎ目を埋める。
+   *
+   * @param tierLines 線の範囲と、表の上端からの位置
+   */
+  void drawTierLines(Canvas canvas, List<TierLine> tierLines, double leftMm, double topMm) {
     double border = Units.pxToMm(borderPx);
     double extend = "all".equals(borders) ? border / 2 : 0;
-    for (LowerColumnRun run : LowerColumnRun.of(columns)) {
-      double from = leftMm + Units.pxToMm(columnXs[run.first()]) - extend;
-      double width = Units.pxToMm(columnXs[run.end()] - columnXs[run.first()]) + extend * 2;
-      for (double top : tierLines) {
-        canvas.fillRect(new Rect(from, top, width, border), lineColor);
-      }
+    for (TierLine line : tierLines) {
+      double from = leftMm + Units.pxToMm(columnXs[line.run().first()]) - extend;
+      double width = Units.pxToMm(columnXs[line.run().end()] - columnXs[line.run().first()]) + extend * 2;
+      canvas.fillRect(new Rect(from, topMm + Units.pxToMm(line.topPx()), width, border), lineColor);
     }
   }
 }

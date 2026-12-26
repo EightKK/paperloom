@@ -63,6 +63,8 @@ export const DEFAULTS = {
   textOrientation: 'mixed',
   /** 表の罫線の引き方。 */
   tableBorders: 'all',
+  /** 表のグループの見出しを太字にするか。 */
+  tableGroupHeaderBold: true,
   /** line・rule の線の種類。 */
   lineStyle: 'solid',
   /** image の枠への収め方。 */

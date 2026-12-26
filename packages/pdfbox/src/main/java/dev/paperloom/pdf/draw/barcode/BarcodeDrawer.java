@@ -28,6 +28,8 @@ public final class BarcodeDrawer {
   /** 値の文字（showText）の行の高さと、文字の間に足す間隔（文字の大きさに対する倍率）。 */
   private static final double TEXT_LINE_HEIGHT = 1.1;
   private static final double TEXT_LETTER_SPACING_EM = 0.05;
+  /** バーと値の文字の間（mm）。行の高さだけでは、書体によって文字がバーに接する（paperloom.css と同じ値）。 */
+  private static final double TEXT_GAP_MM = 0.5;
   private static final String DEFAULT_COLOR = "#000000";
   /** 描けないときに知らせる code（ブラウザの BarcodeNode.vue と同じ）。 */
   private static final String INVALID = "render.barcode_invalid";
@@ -61,6 +63,7 @@ public final class BarcodeDrawer {
         return;
       }
     }
+    context.trace().encodedValue(value);
     // ラベルプリンタ向けに描くときは、図柄の位置をドットの格子に揃える（Canvas#alignToDots）。
     symbol = context.canvas().alignToDots(symbol);
     switch (barcode.kind()) {
@@ -92,10 +95,11 @@ public final class BarcodeDrawer {
       TextBlock text =
           TextBlock.layout(value, style, context.fonts(), Units.mmToPx(rect.width()), false, "center");
       double textHeight = Units.pxToMm(text.heightPx());
-      bars = rect.withHeight(Math.max(rect.height() - textHeight, 0));
+      double textTop = Math.max(rect.height() - textHeight, 0);
+      bars = rect.withHeight(Math.max(textTop - TEXT_GAP_MM, 0));
       context.canvas().save();
       context.canvas().clip(rect);
-      TextPainter.paint(context, text, rect.x(), bars.bottom(), 0, DEFAULT_COLOR);
+      TextPainter.paint(context, path, text, rect.x(), rect.y() + textTop, 0, DEFAULT_COLOR);
       context.canvas().restore();
     }
     // 値の文字は枠の幅で中央に置き、バーは moduleMm の幅（指定がなければ枠の幅）で中央に置く。

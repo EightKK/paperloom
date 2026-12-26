@@ -1,0 +1,57 @@
+{
+  "values": {
+    "deliveryNo": "DN-261204-006",
+    "deliveryDate": "2026-12-04",
+    "department": "製造管理部 出荷担当",
+    "shipToPostalCode": "105-0011",
+    "shipToAddress1": "東京都港区芝公園三丁目5番8号",
+    "shipToAddress2": "芝公園スクエア 9F",
+    "shipToName": "東都計測機器株式会社",
+    "shipToContact": "資材課 佐藤",
+    "note": "梱包ごとの製造ロット番号は、現品票でも確認できます。"
+  },
+  "lists": {
+    "lines": [
+      {
+        "line": 1,
+        "orderNo": "PO-2611-0118",
+        "itemCode": "NTC-10K-3435",
+        "itemName": "NTC サーミスタ 10 kΩ",
+        "quantity": 1250,
+        "unit": "個"
+      },
+      {
+        "line": 2,
+        "orderNo": "PO-2611-0118",
+        "itemCode": "NTC-47K-3950",
+        "itemName": "NTC サーミスタ 47 kΩ",
+        "quantity": 800,
+        "unit": "個"
+      },
+      {
+        "line": 3,
+        "orderNo": "PO-2611-0119",
+        "itemCode": "NTC-100K-SMD",
+        "itemName": "表面実装型サーミスタ",
+        "quantity": 2400,
+        "unit": "個"
+      },
+      {
+        "line": 4,
+        "orderNo": "PO-2611-0119",
+        "itemCode": "SA-0603-12V",
+        "itemName": "チップサージアブソーバ 12 V",
+        "quantity": 1500,
+        "unit": "個"
+      },
+      {
+        "line": 5,
+        "orderNo": "PO-2611-0120",
+        "itemCode": "NTC-5K-3470",
+        "itemName": "ラジアル型サーミスタ",
+        "quantity": 600,
+        "unit": "個"
+      }
+    ]
+  }
+}

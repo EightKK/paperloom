@@ -2083,6 +2083,44 @@
               "minimum": 0.05,
               "maximum": 5
             },
+            "headerGroups": {
+              "description": "まとめの見出し（多段見出し）。上の段から順に、段ごとの見出しの一覧を書く（2 段まで）。どの見出しにも入らない列は、上の段から列の見出しまでをつないだ1つのセルになる。下の段の見出しは、上の段の1つの見出しの範囲に収めるか、上の段の見出しがない列だけに付ける",
+              "minItems": 1,
+              "maxItems": 2,
+              "type": "array",
+              "items": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "fromColumn": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "範囲の最初の列の番号（左から 1、2、3… と数える）"
+                    },
+                    "toColumn": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "範囲の最後の列の番号。この列も範囲に含む"
+                    },
+                    "header": {
+                      "type": "string",
+                      "description": "列の見出し。$text.名前 と書くと、帳票定義の texts の文言を使う（派生定義で言語を変えるとき）"
+                    }
+                  },
+                  "required": [
+                    "fromColumn",
+                    "toColumn",
+                    "header"
+                  ],
+                  "additionalProperties": false,
+                  "description": "まとめの見出し。続いた列の見出しの上に、1つの見出しを付ける"
+                }
+              }
+            },
             "headerFill": {
               "description": "見出し行の背景の色",
               "type": "string",
@@ -2092,6 +2130,31 @@
               "description": "見出し行の文字の色",
               "type": "string",
               "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "headerAlign": {
+              "description": "列の見出しの横の揃え。省略すると、列（2段の明細の下段では lower）の align に合わせる。まとめの見出し（headerGroups）は、いつも範囲の中央に置く",
+              "type": "string",
+              "enum": [
+                "left",
+                "center",
+                "right",
+                "distribute"
+              ]
+            },
+            "verticalAlign": {
+              "description": "見出しと行のセルの中での、文字とバーコードの縦の揃え。1ページより高く、途中で改ページする行では、上に揃える。省略すると top",
+              "type": "string",
+              "enum": [
+                "top",
+                "middle",
+                "bottom"
+              ]
+            },
+            "minRowHeightMm": {
+              "description": "明細の行の最低の高さ（mm）。文字が収まらない行は、これより高くなる。2段の明細では、上段と下段のそれぞれを、少なくともこの半分の高さにする。列の見出し・グループの見出し・emptyText の行には使わない",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450
             },
             "stripeFill": {
               "description": "偶数行の背景の色",
@@ -2123,13 +2186,196 @@
                   "bold": {
                     "description": "行の文字を太字にするか",
                     "type": "boolean"
+                  },
+                  "mergedCells": {
+                    "description": "横に結合するセル。左から順でなくてもよいが、範囲は重ねられない（例：小計の行で「得意先計」を3列分の幅に描く）",
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "fromColumn": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "範囲の最初の列の番号（左から 1、2、3… と数える）"
+                        },
+                        "toColumn": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "範囲の最後の列の番号。この列も範囲に含む"
+                        },
+                        "field": {
+                          "type": "string",
+                          "pattern": "^\\$?[A-Za-z][A-Za-z0-9_.]*$",
+                          "description": "結合したセルに描く、一覧の行の項目名"
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right",
+                            "distribute"
+                          ],
+                          "description": "横方向の揃え。distribute は均等割付"
+                        },
+                        "format": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/$defs/PaperloomValueFormat"
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                              "description": "帳票定義の formats に置いた書式の名前"
+                            }
+                          ],
+                          "description": "値の書式。書式を直接書くか、帳票定義の formats に置いた書式の名前を書く"
+                        },
+                        "prefix": {
+                          "description": "値の前に付ける文言",
+                          "type": "string"
+                        },
+                        "suffix": {
+                          "description": "値の後に付ける文言。例：\" 個\"",
+                          "type": "string"
+                        },
+                        "emptyText": {
+                          "description": "値が空のときに表示する文言。省略すると何も表示しない",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "fromColumn",
+                        "toColumn",
+                        "field"
+                      ],
+                      "additionalProperties": false,
+                      "description": "横に結合したセル。2列以上の続いた列を1つのセルにする。範囲の列の値・バーコード・下段は描かない。文字と背景の色は、行の書式になければ範囲の最初の列のものを使う。2段の明細では、上下2段をつないだセルになる"
+                    }
+                  },
+                  "minHeightMm": {
+                    "description": "行の最低の高さ（mm）。表の minRowHeightMm の代わりに使う",
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 450
                   }
                 },
                 "required": [
                   "when"
                 ],
                 "additionalProperties": false,
-                "description": "行の書式。when を満たす行の背景・文字の色・太さを変える"
+                "description": "行の書式。when を満たす行の背景・文字の色・太さ・結合・最低の高さを変える"
+              }
+            },
+            "group": {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string",
+                  "pattern": "^\\$?[A-Za-z][A-Za-z0-9_.]*$",
+                  "description": "グループを分ける、一覧の行の項目名。前の行と値が変わったところで区切る（並べ替えない）。値が空の行（総合計の行など）はどのグループにも入れず、見出しを付けない"
+                },
+                "header": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "pattern": "^\\$?[A-Za-z][A-Za-z0-9_.]*$",
+                      "description": "見出しに描く、一覧の行の項目名。まとまりの最初の行の値を使う"
+                    },
+                    "format": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/PaperloomValueFormat"
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                          "description": "帳票定義の formats に置いた書式の名前"
+                        }
+                      ],
+                      "description": "値の書式。書式を直接書くか、帳票定義の formats に置いた書式の名前を書く"
+                    },
+                    "prefix": {
+                      "description": "値の前に付ける文言",
+                      "type": "string"
+                    },
+                    "suffix": {
+                      "description": "値の後に付ける文言。例：\" 個\"",
+                      "type": "string"
+                    },
+                    "emptyText": {
+                      "description": "値が空のときに表示する文言。省略すると何も表示しない",
+                      "type": "string"
+                    },
+                    "fill": {
+                      "description": "見出しの背景の色",
+                      "type": "string",
+                      "pattern": "^#[0-9A-Fa-f]{6}$"
+                    },
+                    "color": {
+                      "description": "見出しの文字の色",
+                      "type": "string",
+                      "pattern": "^#[0-9A-Fa-f]{6}$"
+                    },
+                    "bold": {
+                      "description": "見出しを太字にするか。省略すると true",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "field"
+                  ],
+                  "additionalProperties": false,
+                  "description": "グループの見出し。グループの最初の行の上に、表の幅いっぱいの1行として描く。グループが次のページに続くときは、列の見出しの下にもう一度描く"
+                },
+                "keepTogether": {
+                  "description": "グループを1つのページにまとめるか。ページの残りに入らなければ、次のページから始める。1ページに入らないグループは分ける。flow の帳票の、途中で改ページできる場所でだけ使える。省略すると false",
+                  "type": "boolean"
+                },
+                "pageBreak": {
+                  "description": "グループごとに改ページするか。flow の帳票の、途中で改ページできる場所でだけ使える。省略すると false",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "by",
+                "header"
+              ],
+              "additionalProperties": false,
+              "description": "行のまとまり（得意先ごとなど）。一覧は、変換の側でまとまりの順に並べておく"
+            },
+            "rowBreaks": {
+              "description": "行の値による改ページの指定（例：小計の行を前の明細と同じページに置く）。rowStyles と違い、条件を満たしたものをすべて使う。flow の帳票の、途中で改ページできる場所でだけ使える",
+              "minItems": 1,
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": {
+                    "description": "この指定を使う行の条件。field には一覧の行の項目名だけを書く（$ で始まる参照は使えない）",
+                    "$ref": "#/$defs/PaperloomCondition"
+                  },
+                  "rule": {
+                    "type": "string",
+                    "enum": [
+                      "pageBreakBefore",
+                      "keepWithPrevious",
+                      "keepWithNext"
+                    ],
+                    "description": "pageBreakBefore は行の前で必ず改ページする。keepWithPrevious は前の行と、keepWithNext は次の行と同じページに置く（1ページに入らないときは分ける）。同じグループの中の行にだけ効く。どのグループにも入らない行の keepWithPrevious は、前のグループの最後の行と同じページに置く"
+                  }
+                },
+                "required": [
+                  "when",
+                  "rule"
+                ],
+                "additionalProperties": false,
+                "description": "行ごとの改ページの指定"
               }
             },
             "emptyText": {
@@ -2235,7 +2481,7 @@
                     ]
                   },
                   "hideRepeated": {
-                    "description": "前の行と同じ表示なら空欄にする（得意先や日付の繰り返しを消す）。ページの最初の行と、左にある hideRepeated の列の値が変わった行では表示する。lower を書いた列は、上段と下段の両方が前の行と同じときに両方を空欄にする。省略すると false",
+                    "description": "前の行と同じ表示なら空欄にする（得意先や日付の繰り返しを消す）。横に結合したセル（rowStyles の mergedCells）の範囲に入る列は、次の行で値をもう一度表示する。ページの最初の行と、左にある hideRepeated の列の値が変わった行では表示する。lower を書いた列は、上段と下段の両方が前の行と同じときに両方を空欄にする。省略すると false",
                     "type": "boolean"
                   },
                   "format": {
@@ -2380,7 +2626,7 @@
                       "field"
                     ],
                     "additionalProperties": false,
-                    "description": "固定行数の表の列の下段（2段の明細）。lower を書いた列は上下2段に分かれ、列の header・field などを上段に、lower を下段に描く。表の中に lower を書いた列が1つでもあると、lower のない列は上下2段をつないだ1つのセルになる。各段の高さは、行は rowHeightMm、見出しは headerHeightMm の半分"
+                    "description": "固定行数の表の列の下段（2段の明細）。lower を書いた列は上下2段に分かれ、列の header・field などを上段に、lower を下段に描く。表の中に lower を書いた列が1つでもあると、lower のない列は上下2段をつないだ1つのセルになる。各段の高さは、行は rowHeightMm、見出しは headerHeightMm を見出しの段の数で等しく分けた高さ"
                   }
                 },
                 "required": [
@@ -2400,7 +2646,7 @@
               "description": "1行の高さ（mm）"
             },
             "headerHeightMm": {
-              "description": "見出し行の高さ（mm）。0 にすると見出しを出さない。省略すると 6",
+              "description": "見出し行の高さ（mm）。0 にすると見出しを出さない。まとめの見出し（headerGroups）や下段（lower）があるときは、全部の段の高さで、段の数で等しく分ける。省略すると 6",
               "type": "number",
               "minimum": 0,
               "maximum": 450
@@ -2416,6 +2662,44 @@
               "type": "number",
               "minimum": 4,
               "maximum": 96
+            },
+            "headerGroups": {
+              "description": "まとめの見出し（多段見出し）。上の段から順に、段ごとの見出しの一覧を書く（2 段まで）。どの見出しにも入らない列は、上の段から列の見出しまでをつないだ1つのセルになる。下の段の見出しは、上の段の1つの見出しの範囲に収めるか、上の段の見出しがない列だけに付ける",
+              "minItems": 1,
+              "maxItems": 2,
+              "type": "array",
+              "items": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "fromColumn": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "範囲の最初の列の番号（左から 1、2、3… と数える）"
+                    },
+                    "toColumn": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "範囲の最後の列の番号。この列も範囲に含む"
+                    },
+                    "header": {
+                      "type": "string",
+                      "description": "列の見出し。$text.名前 と書くと、帳票定義の texts の文言を使う（派生定義で言語を変えるとき）"
+                    }
+                  },
+                  "required": [
+                    "fromColumn",
+                    "toColumn",
+                    "header"
+                  ],
+                  "additionalProperties": false,
+                  "description": "まとめの見出し。続いた列の見出しの上に、1つの見出しを付ける"
+                }
+              }
             },
             "borders": {
               "description": "罫線の引き方。省略すると all",
@@ -2473,13 +2757,91 @@
                   "bold": {
                     "description": "行の文字を太字にするか",
                     "type": "boolean"
+                  },
+                  "mergedCells": {
+                    "description": "横に結合するセル。左から順でなくてもよいが、範囲は重ねられない（例：小計の行で「得意先計」を3列分の幅に描く）",
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "fromColumn": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "範囲の最初の列の番号（左から 1、2、3… と数える）"
+                        },
+                        "toColumn": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "範囲の最後の列の番号。この列も範囲に含む"
+                        },
+                        "field": {
+                          "type": "string",
+                          "pattern": "^\\$?[A-Za-z][A-Za-z0-9_.]*$",
+                          "description": "結合したセルに描く、一覧の行の項目名"
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right",
+                            "distribute"
+                          ],
+                          "description": "横方向の揃え。distribute は均等割付"
+                        },
+                        "format": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/$defs/PaperloomValueFormat"
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                              "description": "帳票定義の formats に置いた書式の名前"
+                            }
+                          ],
+                          "description": "値の書式。書式を直接書くか、帳票定義の formats に置いた書式の名前を書く"
+                        },
+                        "prefix": {
+                          "description": "値の前に付ける文言",
+                          "type": "string"
+                        },
+                        "suffix": {
+                          "description": "値の後に付ける文言。例：\" 個\"",
+                          "type": "string"
+                        },
+                        "emptyText": {
+                          "description": "値が空のときに表示する文言。省略すると何も表示しない",
+                          "type": "string"
+                        },
+                        "fit": {
+                          "description": "セルに収まらないときの扱い。clip は1行で切る、shrink は1行のまま縮小する、wrapShrink は折り返しても収まらないときに縮小する（下限は 5pt）。省略すると shrink",
+                          "type": "string",
+                          "enum": [
+                            "clip",
+                            "shrink",
+                            "wrapShrink"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "fromColumn",
+                        "toColumn",
+                        "field"
+                      ],
+                      "additionalProperties": false,
+                      "description": "固定行数の表の、横に結合したセル。2列以上の続いた列を1つのセルにする。範囲の列の値・バーコード・下段は描かない。文字と背景の色は、行の書式になければ範囲の最初の列のものを使う。2段の明細では、上下2段をつないだセルになる"
+                    }
                   }
                 },
                 "required": [
                   "when"
                 ],
                 "additionalProperties": false,
-                "description": "行の書式。when を満たす行の背景・文字の色・太さを変える"
+                "description": "固定行数の表の行の書式。when を満たす行の背景・文字の色・太さ・結合を変える"
               }
             }
           },
@@ -2493,6 +2855,91 @@
           ],
           "additionalProperties": false,
           "description": "固定行数の表。1ページの行数は pagination.rowsPerPage で決まり、余った行は空欄で描く。fixedRows の帳票の box の中にだけ置ける"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "part"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "description": "共通部品を使う場所の名前（必須）。共通部品の中の id・書式・文言の名前は、前に「この名前_」を付けて帳票に入る"
+            },
+            "description": {
+              "description": "人やAIのための説明。描画には使わない",
+              "type": "string"
+            },
+            "when": {
+              "description": "表示する条件。満たさないときは描かない。stack・row の中では、その部品の場所も詰める",
+              "$ref": "#/$defs/PaperloomCondition"
+            },
+            "file": {
+              "type": "string",
+              "pattern": "^(?:\\.\\/)?(?![.\\/])(?!.*\\/[.\\/])[A-Za-z0-9_.\\/-]*[A-Za-z0-9_.-]\\.json$",
+              "description": "共通部品のファイル。このファイルからの相対パス（例：./parts/address-v1.json）"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647,
+              "description": "使う共通部品の版。ファイルの中の version と違うとエラーになる"
+            },
+            "fields": {
+              "description": "共通部品の項目（共通部品の fields）に渡す値。キーは共通部品の項目名、値はこの帳票の inputs.values の項目名か $text.名前。共通部品のすべての項目に書く",
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                "description": "英字で始まり、英数字と _ だけを使う名前"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(?:\\$text\\.)?[A-Za-z][A-Za-z0-9_]*$",
+                "description": "共通部品の項目に渡す値。inputs.values の項目名か、$text.名前"
+              }
+            },
+            "xMm": {
+              "description": "box の中での左端の位置（mm）。box の中に置くときは必須",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450
+            },
+            "yMm": {
+              "description": "box の中での上端の位置（mm）。box の中に置くときは必須",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450
+            },
+            "widthMm": {
+              "description": "幅（mm）",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450
+            },
+            "heightMm": {
+              "description": "高さ（mm）",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450
+            },
+            "weight": {
+              "description": "row の中での幅の比率。widthMm を指定しない子に使う",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "type",
+            "id",
+            "file",
+            "version"
+          ],
+          "additionalProperties": false,
+          "description": "共通部品を使う場所。位置・大きさ・表示の条件はここに書き、中身は共通部品のファイルから取り込む"
         }
       ],
       "description": "帳票の部品"

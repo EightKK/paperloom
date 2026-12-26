@@ -18,11 +18,14 @@ final class CellsDrawer {
 
   private CellsDrawer() {}
 
-  static void draw(JsonObject text, String content, TextStyle style, Rect rect, DrawContext context) {
+  static void draw(JsonObject text, String path, String content, TextStyle style, Rect rect, DrawContext context) {
     JsonObject cells = text.object("cells");
     int count = cells.integer("count", 1);
     double cellWidth = rect.width() / count;
     List<String> characters = cellCharacters(content, count, cells.string("align", Defaults.HORIZONTAL_ALIGN));
+    TextBlock whole = TextBlock.layout(content, style, context.fonts(), Units.mmToPx(rect.width()), false, "left");
+    context.trace().text(content, whole);
+    context.trace().cellsOverflow(Units.mmToPx(cellWidth * characters.size()), whole, rect);
     String color = text.string("color", Defaults.TEXT_COLOR);
     Canvas canvas = context.canvas();
     canvas.save();
@@ -35,7 +38,7 @@ final class CellsDrawer {
       TextBlock block =
           TextBlock.layout(character, style, context.fonts(), Units.mmToPx(cellWidth), false, "center");
       double offsetPx = TextDrawer.verticalOffsetPx(text.string("verticalAlign", Defaults.VERTICAL_ALIGN), rect.height(), block);
-      TextPainter.paint(context, block, rect.x() + cellWidth * index, rect.y(), offsetPx, color);
+      TextPainter.paint(context, path, block, rect.x() + cellWidth * index, rect.y(), offsetPx, color);
     }
     canvas.restore();
     if (cells.has("lineMm")) {

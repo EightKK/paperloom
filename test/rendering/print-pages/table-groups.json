@@ -1,0 +1,81 @@
+{
+  "$schema": "../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "tableGroups",
+  "version": 1,
+  "title": "グループのある表の改ページ",
+  "description": "得意先ごとのグループを1ページにまとめ、小計の2行を前の行と離さない表。1ページより長いグループ（C と E）は、見出しを繰り返して次のページに続ける。ブラウザと Java が同じ行で改ページするかを確かめる",
+  "paper": {
+    "widthMm": 100,
+    "heightMm": 200,
+    "marginMm": 4
+  },
+  "pagination": {
+    "mode": "flow"
+  },
+  "inputs": {
+    "lists": {
+      "items": {
+        "label": "明細",
+        "fields": {
+          "kind": {
+            "type": "string",
+            "label": "行の種類"
+          },
+          "code": {
+            "type": "string",
+            "label": "得意先コード"
+          },
+          "name": {
+            "type": "string",
+            "label": "得意先名"
+          },
+          "mark": {
+            "type": "string",
+            "label": "印"
+          }
+        }
+      }
+    }
+  },
+  "body": {
+    "type": "stack",
+    "children": [
+      {
+        "type": "table",
+        "source": "items",
+        "group": {
+          "by": "code",
+          "header": {
+            "field": "name",
+            "fill": "#eeeeee"
+          },
+          "keepTogether": true
+        },
+        "rowBreaks": [
+          {
+            "when": {
+              "field": "kind",
+              "equals": "subtotal"
+            },
+            "rule": "keepWithPrevious"
+          },
+          {
+            "when": {
+              "field": "code",
+              "equals": "F"
+            },
+            "rule": "keepWithNext"
+          }
+        ],
+        "columns": [
+          {
+            "header": "印",
+            "field": "mark",
+            "weight": 1
+          }
+        ]
+      }
+    ]
+  }
+}

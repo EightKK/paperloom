@@ -61,6 +61,8 @@ public final class Defaults {
   public static final String TEXT_ORIENTATION = "mixed";
   /** 表の罫線の引き方。 */
   public static final String TABLE_BORDERS = "all";
+  /** 表のグループの見出しを太字にするか。 */
+  public static final boolean TABLE_GROUP_HEADER_BOLD = true;
   /** line・rule の線の種類。 */
   public static final String LINE_STYLE = "solid";
   /** image の枠への収め方。 */

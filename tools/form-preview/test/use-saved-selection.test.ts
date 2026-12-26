@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick, shallowRef, type EffectScope } from 'vue';
 import type { FileIndex } from '../src/forms/file-index.js';
+import { NO_PART_USAGES } from '../src/forms/part-usages.js';
 import { useSavedSelection } from '../src/use-saved-selection.js';
 
 /** 並べて表示する帳票の選択。置き場ごとに覚え、ほかの置き場の選択と混ぜないことを確かめる。 */
@@ -29,7 +30,10 @@ function indexOf(...paths: string[]): FileIndex {
     title: path,
     isVariant: false,
   }));
-  return { definitions, dataFiles: [], catalogs: [], unreadable: [] };
+  return {
+    ...{ definitions, parts: [], partUsages: NO_PART_USAGES },
+    ...{ dataFiles: [], catalogs: [], unreadable: [] },
+  };
 }
 
 function setup() {

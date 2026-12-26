@@ -1,0 +1,1371 @@
+{
+  "description": "派生定義の部品の上書き（overrides）を、core と Java で突き合わせる。files は、派生定義からの相対パスごとの JSON。issues は問題の並び（codesOnly が true の事例では、形の検証の文言が core と Java で違うので、コードと場所だけを比べる）、overrides は変えた属性、body は重ねた後の本体。",
+  "cases": [
+    {
+      "name": "共通部品の中のロゴだけを変え、ほかの部品は基のまま",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slipA",
+        "version": 1,
+        "title": "A社向け",
+        "extends": "./slip-v1.json",
+        "overrides": {
+          "issuer_logo": {
+            "src": "images/b.png",
+            "alt": "B"
+          }
+        }
+      },
+      "files": {
+        "./slip-v1.json": {
+          "formatVersion": 1,
+          "id": "slip",
+          "version": 1,
+          "title": "伝票",
+          "paper": {
+            "widthMm": 100,
+            "heightMm": 80,
+            "marginMm": 0
+          },
+          "pagination": {
+            "mode": "single"
+          },
+          "inputs": {
+            "values": {
+              "photo": {
+                "type": "string"
+              }
+            }
+          },
+          "body": {
+            "type": "box",
+            "children": [
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "title",
+                "text": "納品書",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "fontPt": 14
+              },
+              {
+                "type": "part",
+                "id": "issuer",
+                "file": "./parts/company-v1.json",
+                "version": 1,
+                "xMm": 50,
+                "yMm": 5
+              },
+              {
+                "type": "line",
+                "id": "under",
+                "xMm": 0,
+                "yMm": 30,
+                "toXMm": 60,
+                "toYMm": 30
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "text": "idのない部品",
+                "xMm": 0,
+                "yMm": 50,
+                "widthMm": 30
+              },
+              {
+                "type": "image",
+                "id": "photo",
+                "field": "photo",
+                "xMm": 80,
+                "yMm": 0,
+                "widthMm": 10,
+                "heightMm": 10
+              }
+            ]
+          }
+        },
+        "parts/company-v1.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "company",
+          "version": 1,
+          "title": "自社情報",
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 20,
+            "children": [
+              {
+                "type": "image",
+                "id": "logo",
+                "src": "images/a.png",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 20,
+                "heightMm": 8
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "name",
+                "text": "青葉電子",
+                "xMm": 0,
+                "yMm": 10,
+                "widthMm": 40
+              }
+            ]
+          }
+        }
+      },
+      "issues": [],
+      "overrides": [
+        {
+          "componentId": "issuer_logo",
+          "path": "/body/children/1/children/0",
+          "attribute": "src",
+          "before": "images/a.png",
+          "after": "images/b.png"
+        },
+        {
+          "componentId": "issuer_logo",
+          "path": "/body/children/1/children/0",
+          "attribute": "alt",
+          "after": "B"
+        }
+      ],
+      "body": {
+        "type": "box",
+        "children": [
+          {
+            "type": "text",
+            "heightMm": 5,
+            "id": "title",
+            "text": "納品書",
+            "xMm": 0,
+            "yMm": 0,
+            "widthMm": 30,
+            "fontPt": 14
+          },
+          {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 20,
+            "children": [
+              {
+                "type": "image",
+                "id": "issuer_logo",
+                "src": "images/b.png",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 20,
+                "heightMm": 8,
+                "alt": "B"
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "issuer_name",
+                "text": "青葉電子",
+                "xMm": 0,
+                "yMm": 10,
+                "widthMm": 40
+              }
+            ],
+            "id": "issuer",
+            "xMm": 50,
+            "yMm": 5
+          },
+          {
+            "type": "line",
+            "id": "under",
+            "xMm": 0,
+            "yMm": 30,
+            "toXMm": 60,
+            "toYMm": 30
+          },
+          {
+            "type": "text",
+            "heightMm": 5,
+            "text": "idのない部品",
+            "xMm": 0,
+            "yMm": 50,
+            "widthMm": 30
+          },
+          {
+            "type": "image",
+            "id": "photo",
+            "field": "photo",
+            "xMm": 80,
+            "yMm": 0,
+            "widthMm": 10,
+            "heightMm": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "文字の大きさ・位置・大きさ・線の終点と、共通部品を使う場所を変える",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slipA",
+        "version": 1,
+        "title": "A社向け",
+        "extends": "./slip-v1.json",
+        "overrides": {
+          "title": {
+            "fontPt": 12,
+            "xMm": 5,
+            "widthMm": 40,
+            "minFontPt": 6
+          },
+          "issuer": {
+            "yMm": 8
+          },
+          "under": {
+            "toXMm": 90,
+            "yMm": 32,
+            "toYMm": 32
+          },
+          "photo": {
+            "yMm": 40
+          }
+        }
+      },
+      "files": {
+        "./slip-v1.json": {
+          "formatVersion": 1,
+          "id": "slip",
+          "version": 1,
+          "title": "伝票",
+          "paper": {
+            "widthMm": 100,
+            "heightMm": 80,
+            "marginMm": 0
+          },
+          "pagination": {
+            "mode": "single"
+          },
+          "inputs": {
+            "values": {
+              "photo": {
+                "type": "string"
+              }
+            }
+          },
+          "body": {
+            "type": "box",
+            "children": [
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "title",
+                "text": "納品書",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "fontPt": 14
+              },
+              {
+                "type": "part",
+                "id": "issuer",
+                "file": "./parts/company-v1.json",
+                "version": 1,
+                "xMm": 50,
+                "yMm": 5
+              },
+              {
+                "type": "line",
+                "id": "under",
+                "xMm": 0,
+                "yMm": 30,
+                "toXMm": 60,
+                "toYMm": 30
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "text": "idのない部品",
+                "xMm": 0,
+                "yMm": 50,
+                "widthMm": 30
+              },
+              {
+                "type": "image",
+                "id": "photo",
+                "field": "photo",
+                "xMm": 80,
+                "yMm": 0,
+                "widthMm": 10,
+                "heightMm": 10
+              }
+            ]
+          }
+        },
+        "parts/company-v1.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "company",
+          "version": 1,
+          "title": "自社情報",
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 20,
+            "children": [
+              {
+                "type": "image",
+                "id": "logo",
+                "src": "images/a.png",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 20,
+                "heightMm": 8
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "name",
+                "text": "青葉電子",
+                "xMm": 0,
+                "yMm": 10,
+                "widthMm": 40
+              }
+            ]
+          }
+        }
+      },
+      "issues": [],
+      "overrides": [
+        {
+          "componentId": "title",
+          "path": "/body/children/0",
+          "attribute": "xMm",
+          "before": 0,
+          "after": 5
+        },
+        {
+          "componentId": "title",
+          "path": "/body/children/0",
+          "attribute": "widthMm",
+          "before": 30,
+          "after": 40
+        },
+        {
+          "componentId": "title",
+          "path": "/body/children/0",
+          "attribute": "fontPt",
+          "before": 14,
+          "after": 12
+        },
+        {
+          "componentId": "title",
+          "path": "/body/children/0",
+          "attribute": "minFontPt",
+          "after": 6
+        },
+        {
+          "componentId": "issuer",
+          "path": "/body/children/1",
+          "attribute": "yMm",
+          "before": 5,
+          "after": 8
+        },
+        {
+          "componentId": "under",
+          "path": "/body/children/2",
+          "attribute": "yMm",
+          "before": 30,
+          "after": 32
+        },
+        {
+          "componentId": "under",
+          "path": "/body/children/2",
+          "attribute": "toXMm",
+          "before": 60,
+          "after": 90
+        },
+        {
+          "componentId": "under",
+          "path": "/body/children/2",
+          "attribute": "toYMm",
+          "before": 30,
+          "after": 32
+        },
+        {
+          "componentId": "photo",
+          "path": "/body/children/4",
+          "attribute": "yMm",
+          "before": 0,
+          "after": 40
+        }
+      ],
+      "body": {
+        "type": "box",
+        "children": [
+          {
+            "type": "text",
+            "heightMm": 5,
+            "id": "title",
+            "text": "納品書",
+            "xMm": 5,
+            "yMm": 0,
+            "widthMm": 40,
+            "fontPt": 12,
+            "minFontPt": 6
+          },
+          {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 20,
+            "children": [
+              {
+                "type": "image",
+                "id": "issuer_logo",
+                "src": "images/a.png",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 20,
+                "heightMm": 8
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "issuer_name",
+                "text": "青葉電子",
+                "xMm": 0,
+                "yMm": 10,
+                "widthMm": 40
+              }
+            ],
+            "id": "issuer",
+            "xMm": 50,
+            "yMm": 8
+          },
+          {
+            "type": "line",
+            "id": "under",
+            "xMm": 0,
+            "yMm": 32,
+            "toXMm": 90,
+            "toYMm": 32
+          },
+          {
+            "type": "text",
+            "heightMm": 5,
+            "text": "idのない部品",
+            "xMm": 0,
+            "yMm": 50,
+            "widthMm": 30
+          },
+          {
+            "type": "image",
+            "id": "photo",
+            "field": "photo",
+            "xMm": 80,
+            "yMm": 40,
+            "widthMm": 10,
+            "heightMm": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "上書きを書かないか空なら、基の本体のまま",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slipA",
+        "version": 1,
+        "title": "A社向け",
+        "extends": "./slip-v1.json",
+        "overrides": {
+          "title": {}
+        }
+      },
+      "files": {
+        "./slip-v1.json": {
+          "formatVersion": 1,
+          "id": "slip",
+          "version": 1,
+          "title": "伝票",
+          "paper": {
+            "widthMm": 100,
+            "heightMm": 80,
+            "marginMm": 0
+          },
+          "pagination": {
+            "mode": "single"
+          },
+          "inputs": {
+            "values": {
+              "photo": {
+                "type": "string"
+              }
+            }
+          },
+          "body": {
+            "type": "box",
+            "children": [
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "title",
+                "text": "納品書",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "fontPt": 14
+              },
+              {
+                "type": "part",
+                "id": "issuer",
+                "file": "./parts/company-v1.json",
+                "version": 1,
+                "xMm": 50,
+                "yMm": 5
+              },
+              {
+                "type": "line",
+                "id": "under",
+                "xMm": 0,
+                "yMm": 30,
+                "toXMm": 60,
+                "toYMm": 30
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "text": "idのない部品",
+                "xMm": 0,
+                "yMm": 50,
+                "widthMm": 30
+              },
+              {
+                "type": "image",
+                "id": "photo",
+                "field": "photo",
+                "xMm": 80,
+                "yMm": 0,
+                "widthMm": 10,
+                "heightMm": 10
+              }
+            ]
+          }
+        },
+        "parts/company-v1.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "company",
+          "version": 1,
+          "title": "自社情報",
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 20,
+            "children": [
+              {
+                "type": "image",
+                "id": "logo",
+                "src": "images/a.png",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 20,
+                "heightMm": 8
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "name",
+                "text": "青葉電子",
+                "xMm": 0,
+                "yMm": 10,
+                "widthMm": 40
+              }
+            ]
+          }
+        }
+      },
+      "issues": [],
+      "overrides": [],
+      "body": {
+        "type": "box",
+        "children": [
+          {
+            "type": "text",
+            "heightMm": 5,
+            "id": "title",
+            "text": "納品書",
+            "xMm": 0,
+            "yMm": 0,
+            "widthMm": 30,
+            "fontPt": 14
+          },
+          {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 20,
+            "children": [
+              {
+                "type": "image",
+                "id": "issuer_logo",
+                "src": "images/a.png",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 20,
+                "heightMm": 8
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "issuer_name",
+                "text": "青葉電子",
+                "xMm": 0,
+                "yMm": 10,
+                "widthMm": 40
+              }
+            ],
+            "id": "issuer",
+            "xMm": 50,
+            "yMm": 5
+          },
+          {
+            "type": "line",
+            "id": "under",
+            "xMm": 0,
+            "yMm": 30,
+            "toXMm": 60,
+            "toYMm": 30
+          },
+          {
+            "type": "text",
+            "heightMm": 5,
+            "text": "idのない部品",
+            "xMm": 0,
+            "yMm": 50,
+            "widthMm": 30
+          },
+          {
+            "type": "image",
+            "id": "photo",
+            "field": "photo",
+            "xMm": 80,
+            "yMm": 0,
+            "widthMm": 10,
+            "heightMm": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "基にない部品と、共通部品の中だけの id は、エラーにする（toString も部品の id として扱う）",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slipA",
+        "version": 1,
+        "title": "A社向け",
+        "extends": "./slip-v1.json",
+        "overrides": {
+          "logo": {
+            "xMm": 1
+          },
+          "toString": {
+            "xMm": 1
+          },
+          "title": {
+            "fontPt": 9
+          }
+        }
+      },
+      "files": {
+        "./slip-v1.json": {
+          "formatVersion": 1,
+          "id": "slip",
+          "version": 1,
+          "title": "伝票",
+          "paper": {
+            "widthMm": 100,
+            "heightMm": 80,
+            "marginMm": 0
+          },
+          "pagination": {
+            "mode": "single"
+          },
+          "inputs": {
+            "values": {
+              "photo": {
+                "type": "string"
+              }
+            }
+          },
+          "body": {
+            "type": "box",
+            "children": [
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "title",
+                "text": "納品書",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "fontPt": 14
+              },
+              {
+                "type": "part",
+                "id": "issuer",
+                "file": "./parts/company-v1.json",
+                "version": 1,
+                "xMm": 50,
+                "yMm": 5
+              },
+              {
+                "type": "line",
+                "id": "under",
+                "xMm": 0,
+                "yMm": 30,
+                "toXMm": 60,
+                "toYMm": 30
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "text": "idのない部品",
+                "xMm": 0,
+                "yMm": 50,
+                "widthMm": 30
+              },
+              {
+                "type": "image",
+                "id": "photo",
+                "field": "photo",
+                "xMm": 80,
+                "yMm": 0,
+                "widthMm": 10,
+                "heightMm": 10
+              }
+            ]
+          }
+        },
+        "parts/company-v1.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "company",
+          "version": 1,
+          "title": "自社情報",
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 20,
+            "children": [
+              {
+                "type": "image",
+                "id": "logo",
+                "src": "images/a.png",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 20,
+                "heightMm": 8
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "name",
+                "text": "青葉電子",
+                "xMm": 0,
+                "yMm": 10,
+                "widthMm": 40
+              }
+            ]
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_component",
+          "path": "/overrides/logo",
+          "message": "id が「logo」の部品は、基の帳票定義にありません。共通部品の中の部品は「使う場所の id_部品の id」と書いてください"
+        },
+        {
+          "severity": "error",
+          "code": "reference.unknown_component",
+          "path": "/overrides/toString",
+          "message": "id が「toString」の部品は、基の帳票定義にありません。共通部品の中の部品は「使う場所の id_部品の id」と書いてください"
+        }
+      ]
+    },
+    {
+      "name": "部品の種類にない項目と、印字データの値で選ぶ画像の src は変えられない",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slipA",
+        "version": 1,
+        "title": "A社向け",
+        "extends": "./slip-v1.json",
+        "texts": {
+          "none": "x"
+        },
+        "overrides": {
+          "title": {
+            "src": "images/b.png",
+            "toXMm": 3
+          },
+          "issuer_logo": {
+            "fontPt": 9
+          },
+          "photo": {
+            "src": "images/b.png"
+          }
+        }
+      },
+      "files": {
+        "./slip-v1.json": {
+          "formatVersion": 1,
+          "id": "slip",
+          "version": 1,
+          "title": "伝票",
+          "paper": {
+            "widthMm": 100,
+            "heightMm": 80,
+            "marginMm": 0
+          },
+          "pagination": {
+            "mode": "single"
+          },
+          "inputs": {
+            "values": {
+              "photo": {
+                "type": "string"
+              }
+            }
+          },
+          "body": {
+            "type": "box",
+            "children": [
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "title",
+                "text": "納品書",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "fontPt": 14
+              },
+              {
+                "type": "part",
+                "id": "issuer",
+                "file": "./parts/company-v1.json",
+                "version": 1,
+                "xMm": 50,
+                "yMm": 5
+              },
+              {
+                "type": "line",
+                "id": "under",
+                "xMm": 0,
+                "yMm": 30,
+                "toXMm": 60,
+                "toYMm": 30
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "text": "idのない部品",
+                "xMm": 0,
+                "yMm": 50,
+                "widthMm": 30
+              },
+              {
+                "type": "image",
+                "id": "photo",
+                "field": "photo",
+                "xMm": 80,
+                "yMm": 0,
+                "widthMm": 10,
+                "heightMm": 10
+              }
+            ]
+          }
+        },
+        "parts/company-v1.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "company",
+          "version": 1,
+          "title": "自社情報",
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 20,
+            "children": [
+              {
+                "type": "image",
+                "id": "logo",
+                "src": "images/a.png",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 20,
+                "heightMm": 8
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "name",
+                "text": "青葉電子",
+                "xMm": 0,
+                "yMm": 10,
+                "widthMm": 40
+              }
+            ]
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "reference.unused_override",
+          "path": "/texts/none",
+          "message": "文言「none」は基の帳票定義の texts にないため、使われません"
+        },
+        {
+          "severity": "error",
+          "code": "reference.override_not_allowed",
+          "path": "/overrides/title/toXMm",
+          "message": "部品「title」の toXMm は変えられません（text にはない項目です）",
+          "componentId": "title"
+        },
+        {
+          "severity": "error",
+          "code": "reference.override_not_allowed",
+          "path": "/overrides/title/src",
+          "message": "部品「title」の src は変えられません（text にはない項目です）",
+          "componentId": "title"
+        },
+        {
+          "severity": "error",
+          "code": "reference.override_not_allowed",
+          "path": "/overrides/issuer_logo/fontPt",
+          "message": "部品「issuer_logo」の fontPt は変えられません（image にはない項目です）",
+          "componentId": "issuer_logo"
+        },
+        {
+          "severity": "error",
+          "code": "reference.override_not_allowed",
+          "path": "/overrides/photo/src",
+          "message": "部品「photo」の src は変えられません（印字データの値で選ぶ画像です）",
+          "componentId": "photo"
+        }
+      ]
+    },
+    {
+      "name": "型の違う値と、変えられない属性は、形の誤りにする",
+      "codesOnly": true,
+      "definition": {
+        "formatVersion": 1,
+        "id": "slipA",
+        "version": 1,
+        "title": "A社向け",
+        "extends": "./slip-v1.json",
+        "overrides": {
+          "title": {
+            "fontPt": "12",
+            "field": "photo"
+          },
+          "issuer_logo": {
+            "widthMm": 0,
+            "src": "https://example.com/a.png"
+          },
+          "1a": {
+            "xMm": 1
+          }
+        }
+      },
+      "files": {
+        "./slip-v1.json": {
+          "formatVersion": 1,
+          "id": "slip",
+          "version": 1,
+          "title": "伝票",
+          "paper": {
+            "widthMm": 100,
+            "heightMm": 80,
+            "marginMm": 0
+          },
+          "pagination": {
+            "mode": "single"
+          },
+          "inputs": {
+            "values": {
+              "photo": {
+                "type": "string"
+              }
+            }
+          },
+          "body": {
+            "type": "box",
+            "children": [
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "title",
+                "text": "納品書",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "fontPt": 14
+              },
+              {
+                "type": "part",
+                "id": "issuer",
+                "file": "./parts/company-v1.json",
+                "version": 1,
+                "xMm": 50,
+                "yMm": 5
+              },
+              {
+                "type": "line",
+                "id": "under",
+                "xMm": 0,
+                "yMm": 30,
+                "toXMm": 60,
+                "toYMm": 30
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "text": "idのない部品",
+                "xMm": 0,
+                "yMm": 50,
+                "widthMm": 30
+              },
+              {
+                "type": "image",
+                "id": "photo",
+                "field": "photo",
+                "xMm": 80,
+                "yMm": 0,
+                "widthMm": 10,
+                "heightMm": 10
+              }
+            ]
+          }
+        },
+        "parts/company-v1.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "company",
+          "version": 1,
+          "title": "自社情報",
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 20,
+            "children": [
+              {
+                "type": "image",
+                "id": "logo",
+                "src": "images/a.png",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 20,
+                "heightMm": 8
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "name",
+                "text": "青葉電子",
+                "xMm": 0,
+                "yMm": 10,
+                "widthMm": 40
+              }
+            ]
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/overrides/title/fontPt"
+        },
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/overrides/title"
+        },
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/overrides/issuer_logo/widthMm"
+        },
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/overrides/issuer_logo/src"
+        },
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/overrides/1a"
+        }
+      ]
+    },
+    {
+      "name": "上書きした部品と、大きさを変えた部品の中の部品の問題には、共通部品のファイルを添えない",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slipA",
+        "version": 1,
+        "title": "A社向け",
+        "extends": "./slip-v1.json",
+        "overrides": {
+          "issuer_logo": {
+            "widthMm": 45
+          }
+        }
+      },
+      "files": {
+        "./slip-v1.json": {
+          "formatVersion": 1,
+          "id": "slip",
+          "version": 1,
+          "title": "伝票",
+          "paper": {
+            "widthMm": 100,
+            "heightMm": 80,
+            "marginMm": 0
+          },
+          "pagination": {
+            "mode": "single"
+          },
+          "inputs": {
+            "values": {
+              "photo": {
+                "type": "string"
+              }
+            }
+          },
+          "body": {
+            "type": "box",
+            "children": [
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "title",
+                "text": "納品書",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "fontPt": 14
+              },
+              {
+                "type": "part",
+                "id": "issuer",
+                "file": "./parts/company-v1.json",
+                "version": 1,
+                "xMm": 50,
+                "yMm": 5
+              },
+              {
+                "type": "line",
+                "id": "under",
+                "xMm": 0,
+                "yMm": 30,
+                "toXMm": 60,
+                "toYMm": 30
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "text": "idのない部品",
+                "xMm": 0,
+                "yMm": 50,
+                "widthMm": 30
+              },
+              {
+                "type": "image",
+                "id": "photo",
+                "field": "photo",
+                "xMm": 80,
+                "yMm": 0,
+                "widthMm": 10,
+                "heightMm": 10
+              }
+            ]
+          }
+        },
+        "parts/company-v1.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "company",
+          "version": 1,
+          "title": "自社情報",
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 20,
+            "children": [
+              {
+                "type": "image",
+                "id": "logo",
+                "src": "images/a.png",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 20,
+                "heightMm": 8
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "name",
+                "text": "青葉電子",
+                "xMm": 0,
+                "yMm": 10,
+                "widthMm": 40
+              }
+            ]
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.out_of_bounds",
+          "path": "/body/children/1/children/0",
+          "message": "box からはみ出しています。右端 45mm が幅 40mm を超えています",
+          "componentId": "issuer_logo"
+        }
+      ]
+    },
+    {
+      "name": "共通部品を使う場所を小さくして、中の部品がはみ出す",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slipA",
+        "version": 1,
+        "title": "A社向け",
+        "extends": "./slip-v1.json",
+        "overrides": {
+          "issuer": {
+            "widthMm": 30
+          }
+        }
+      },
+      "files": {
+        "./slip-v1.json": {
+          "formatVersion": 1,
+          "id": "slip",
+          "version": 1,
+          "title": "伝票",
+          "paper": {
+            "widthMm": 100,
+            "heightMm": 80,
+            "marginMm": 0
+          },
+          "pagination": {
+            "mode": "single"
+          },
+          "inputs": {
+            "values": {
+              "photo": {
+                "type": "string"
+              }
+            }
+          },
+          "body": {
+            "type": "box",
+            "children": [
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "title",
+                "text": "納品書",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "fontPt": 14
+              },
+              {
+                "type": "part",
+                "id": "issuer",
+                "file": "./parts/company-v1.json",
+                "version": 1,
+                "xMm": 50,
+                "yMm": 5
+              },
+              {
+                "type": "line",
+                "id": "under",
+                "xMm": 0,
+                "yMm": 30,
+                "toXMm": 60,
+                "toYMm": 30
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "text": "idのない部品",
+                "xMm": 0,
+                "yMm": 50,
+                "widthMm": 30
+              },
+              {
+                "type": "image",
+                "id": "photo",
+                "field": "photo",
+                "xMm": 80,
+                "yMm": 0,
+                "widthMm": 10,
+                "heightMm": 10
+              }
+            ]
+          }
+        },
+        "parts/company-v1.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "company",
+          "version": 1,
+          "title": "自社情報",
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 20,
+            "children": [
+              {
+                "type": "image",
+                "id": "logo",
+                "src": "images/a.png",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 20,
+                "heightMm": 8
+              },
+              {
+                "type": "text",
+                "heightMm": 5,
+                "id": "name",
+                "text": "青葉電子",
+                "xMm": 0,
+                "yMm": 10,
+                "widthMm": 40
+              }
+            ]
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.out_of_bounds",
+          "path": "/body/children/1/children/1",
+          "message": "box からはみ出しています。右端 40mm が幅 30mm を超えています",
+          "componentId": "issuer_name"
+        }
+      ]
+    }
+  ]
+}

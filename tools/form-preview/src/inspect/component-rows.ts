@@ -24,7 +24,9 @@ export interface ComponentRow {
 export function componentRowsOf(items: readonly OverlayItem[]): ComponentRow[] {
   const groups = new Map<string, OverlayItem[]>();
   for (const item of items) {
-    if (isStructural(overlayKindOf(item.summary))) continue;
+    // 表のセルは、表の行の「入る目安」に列ごとにまとめて出す。
+    const kind = overlayKindOf(item.summary);
+    if (isStructural(kind) || kind === 'cell') continue;
     const group = groups.get(item.path);
     if (group === undefined) groups.set(item.path, [item]);
     else group.push(item);

@@ -4,6 +4,7 @@ import dev.paperloom.pdf.draw.canvas.Canvas;
 import dev.paperloom.pdf.draw.canvas.Rect;
 import dev.paperloom.pdf.svg.SvgPlacement;
 import dev.paperloom.pdf.svg.SvgRenderer;
+import java.util.Collection;
 import org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject;
 
 /**
@@ -31,6 +32,11 @@ final class SvgPicture implements Picture {
   @Override
   public double height() {
     return svg.height();
+  }
+
+  @Override
+  public Collection<String> missingCharacters() {
+    return svg.missingCharacters();
   }
 
   @Override

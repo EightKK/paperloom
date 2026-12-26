@@ -1,7 +1,7 @@
 import type { FormData, Row, ScalarValue } from '../definition/form-data.js';
 import type { FormDefinition } from '../definition/form-definition.js';
 import type { FieldSpec, ListSpec } from '../definition/inputs.js';
-import { tableCellsOf } from '../definition/table-columns.js';
+import { rowTextPartsOf } from '../definition/table-columns.js';
 import type { DateFormat, FormatSpec } from '../definition/value-format.js';
 import { walkComponents } from '../definition/walk-components.js';
 import { parseFieldReference } from '../values/field-reference.js';
@@ -129,7 +129,7 @@ function dateFormatsByFieldOf(definition: FormDefinition): DateFormatsByField {
         add(sourceKeyOf({ kind: 'value', key: reference.key }), component.format);
       }
     } else if (component.type === 'table' || component.type === 'fixedTable') {
-      tableCellsOf(component).forEach(({ cell }) =>
+      rowTextPartsOf(component).forEach(({ cell }) =>
         add(sourceKeyOf({ kind: 'list', list: component.source, field: cell.field }), cell.format),
       );
     }

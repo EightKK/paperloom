@@ -1,0 +1,3082 @@
+{
+  "description": "共通部品（part）の展開と検証を、core と Java で突き合わせる。cases は、definition（帳票定義か派生定義）を、files（帳票定義からの相対パスごとの JSON）から読み込んで組み込み、検証した結果。files にないファイルは「ファイルがありません」で読み込めない。issues は問題の並び、parts は組み込んだ共通部品、expanded は組み込んだ後の帳票定義の、比べる項目。partCases は、共通部品のファイルだけを検証した結果。",
+  "cases": [
+    {
+      "name": "同じ共通部品を2か所で使うと、id・書式・文言の前に使う場所の id が付き、項目は渡した値になる",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slip",
+        "version": 1,
+        "title": "伝票",
+        "paper": {
+          "widthMm": 100,
+          "heightMm": 80,
+          "marginMm": 0
+        },
+        "pagination": {
+          "mode": "single"
+        },
+        "inputs": {
+          "values": {
+            "shipZip": {
+              "type": "string"
+            },
+            "shipName": {
+              "type": "string"
+            },
+            "billZip": {
+              "type": "string"
+            }
+          }
+        },
+        "texts": {
+          "same": "納品先に同じ"
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "part",
+              "id": "shipTo",
+              "file": "./parts/address-v1.json",
+              "version": 1,
+              "xMm": 5,
+              "yMm": 5,
+              "fields": {
+                "postalCode": "shipZip",
+                "name": "shipName"
+              }
+            },
+            {
+              "type": "part",
+              "id": "billTo",
+              "file": "parts/address-v1.json",
+              "version": 1,
+              "xMm": 50,
+              "yMm": 5,
+              "widthMm": 45,
+              "when": {
+                "field": "billZip",
+                "isEmpty": false
+              },
+              "description": "請求先",
+              "fields": {
+                "postalCode": "billZip",
+                "name": "$text.same"
+              }
+            }
+          ]
+        }
+      },
+      "files": {
+        "parts/address-v1.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "address",
+          "version": 1,
+          "title": "address",
+          "fields": {
+            "postalCode": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "formats": {
+            "zip": {
+              "type": "text",
+              "padStart": {
+                "length": 7
+              }
+            }
+          },
+          "texts": {
+            "honorific": "様",
+            "hidden": "0"
+          },
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 24,
+            "fill": "#ffffff",
+            "children": [
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "heightMm": 5,
+                "id": "postal",
+                "field": "postalCode",
+                "format": "zip",
+                "prefix": "〒"
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 6,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "name",
+                "when": {
+                  "all": [
+                    {
+                      "field": "name",
+                      "isEmpty": false
+                    },
+                    {
+                      "not": {
+                        "field": "$text.hidden",
+                        "equals": "1"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 12,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "$text.honorific"
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 18,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "$record.number",
+                "format": {
+                  "type": "number"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "issues": [],
+      "parts": [
+        {
+          "id": "shipTo",
+          "partId": "address",
+          "version": 1,
+          "title": "address",
+          "file": "parts/address-v1.json",
+          "path": "/body/children/0"
+        },
+        {
+          "id": "billTo",
+          "partId": "address",
+          "version": 1,
+          "title": "address",
+          "file": "parts/address-v1.json",
+          "path": "/body/children/1"
+        }
+      ],
+      "expanded": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "box",
+              "widthMm": 40,
+              "heightMm": 24,
+              "fill": "#ffffff",
+              "children": [
+                {
+                  "type": "text",
+                  "xMm": 0,
+                  "yMm": 0,
+                  "widthMm": 30,
+                  "heightMm": 5,
+                  "id": "shipTo_postal",
+                  "field": "shipZip",
+                  "format": "shipTo_zip",
+                  "prefix": "〒"
+                },
+                {
+                  "type": "text",
+                  "xMm": 0,
+                  "yMm": 6,
+                  "widthMm": 30,
+                  "heightMm": 5,
+                  "field": "shipName",
+                  "when": {
+                    "all": [
+                      {
+                        "field": "shipName",
+                        "isEmpty": false
+                      },
+                      {
+                        "not": {
+                          "field": "$text.shipTo_hidden",
+                          "equals": "1"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "xMm": 0,
+                  "yMm": 12,
+                  "widthMm": 30,
+                  "heightMm": 5,
+                  "field": "$text.shipTo_honorific"
+                },
+                {
+                  "type": "text",
+                  "xMm": 0,
+                  "yMm": 18,
+                  "widthMm": 30,
+                  "heightMm": 5,
+                  "field": "$record.number",
+                  "format": {
+                    "type": "number"
+                  }
+                }
+              ],
+              "id": "shipTo",
+              "xMm": 5,
+              "yMm": 5
+            },
+            {
+              "type": "box",
+              "widthMm": 45,
+              "heightMm": 24,
+              "fill": "#ffffff",
+              "children": [
+                {
+                  "type": "text",
+                  "xMm": 0,
+                  "yMm": 0,
+                  "widthMm": 30,
+                  "heightMm": 5,
+                  "id": "billTo_postal",
+                  "field": "billZip",
+                  "format": "billTo_zip",
+                  "prefix": "〒"
+                },
+                {
+                  "type": "text",
+                  "xMm": 0,
+                  "yMm": 6,
+                  "widthMm": 30,
+                  "heightMm": 5,
+                  "field": "$text.same",
+                  "when": {
+                    "all": [
+                      {
+                        "field": "$text.same",
+                        "isEmpty": false
+                      },
+                      {
+                        "not": {
+                          "field": "$text.billTo_hidden",
+                          "equals": "1"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "xMm": 0,
+                  "yMm": 12,
+                  "widthMm": 30,
+                  "heightMm": 5,
+                  "field": "$text.billTo_honorific"
+                },
+                {
+                  "type": "text",
+                  "xMm": 0,
+                  "yMm": 18,
+                  "widthMm": 30,
+                  "heightMm": 5,
+                  "field": "$record.number",
+                  "format": {
+                    "type": "number"
+                  }
+                }
+              ],
+              "id": "billTo",
+              "xMm": 50,
+              "yMm": 5,
+              "when": {
+                "field": "billZip",
+                "isEmpty": false
+              },
+              "description": "請求先"
+            }
+          ]
+        },
+        "formats": {
+          "shipTo_zip": {
+            "type": "text",
+            "padStart": {
+              "length": 7
+            }
+          },
+          "billTo_zip": {
+            "type": "text",
+            "padStart": {
+              "length": 7
+            }
+          }
+        },
+        "texts": {
+          "same": "納品先に同じ",
+          "shipTo_honorific": "様",
+          "shipTo_hidden": "0",
+          "billTo_honorific": "様",
+          "billTo_hidden": "0"
+        }
+      }
+    },
+    {
+      "name": "共通部品の中の共通部品は、そのファイルからの相対パスで読み、名前は外側から順につながる",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slip",
+        "version": 1,
+        "title": "伝票",
+        "paper": {
+          "widthMm": 100,
+          "heightMm": 80,
+          "marginMm": 0
+        },
+        "pagination": {
+          "mode": "single"
+        },
+        "inputs": {
+          "values": {
+            "shipZip": {
+              "type": "string"
+            },
+            "shipName": {
+              "type": "string"
+            },
+            "billZip": {
+              "type": "string"
+            }
+          }
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "part",
+              "id": "head",
+              "file": "parts/header-v2.json",
+              "version": 2,
+              "xMm": 5,
+              "yMm": 5,
+              "fields": {
+                "title": "shipName",
+                "zip": "shipZip"
+              }
+            }
+          ]
+        }
+      },
+      "files": {
+        "parts/header-v2.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "header",
+          "version": 2,
+          "title": "header",
+          "fields": {
+            "title": {
+              "type": "string"
+            },
+            "zip": {
+              "type": "string"
+            }
+          },
+          "texts": {
+            "fallback": "担当者"
+          },
+          "body": {
+            "type": "box",
+            "widthMm": 90,
+            "heightMm": 40,
+            "children": [
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "title"
+              },
+              {
+                "type": "part",
+                "id": "to",
+                "file": "./address-v1.json",
+                "version": 1,
+                "xMm": 0,
+                "yMm": 8,
+                "fields": {
+                  "postalCode": "zip",
+                  "name": "$text.fallback"
+                }
+              }
+            ]
+          }
+        },
+        "parts/address-v1.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "address",
+          "version": 1,
+          "title": "address",
+          "fields": {
+            "postalCode": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "formats": {
+            "zip": {
+              "type": "text",
+              "padStart": {
+                "length": 7
+              }
+            }
+          },
+          "texts": {
+            "honorific": "様",
+            "hidden": "0"
+          },
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 24,
+            "fill": "#ffffff",
+            "children": [
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "heightMm": 5,
+                "id": "postal",
+                "field": "postalCode",
+                "format": "zip",
+                "prefix": "〒"
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 6,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "name",
+                "when": {
+                  "all": [
+                    {
+                      "field": "name",
+                      "isEmpty": false
+                    },
+                    {
+                      "not": {
+                        "field": "$text.hidden",
+                        "equals": "1"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 12,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "$text.honorific"
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 18,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "$record.number",
+                "format": {
+                  "type": "number"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "issues": [],
+      "parts": [
+        {
+          "id": "head",
+          "partId": "header",
+          "version": 2,
+          "title": "header",
+          "file": "parts/header-v2.json",
+          "path": "/body/children/0"
+        },
+        {
+          "id": "head_to",
+          "partId": "address",
+          "version": 1,
+          "title": "address",
+          "file": "parts/address-v1.json",
+          "path": "/body/children/0/children/1",
+          "parentId": "head"
+        }
+      ],
+      "expanded": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "box",
+              "widthMm": 90,
+              "heightMm": 40,
+              "children": [
+                {
+                  "type": "text",
+                  "xMm": 0,
+                  "yMm": 0,
+                  "widthMm": 30,
+                  "heightMm": 5,
+                  "field": "shipName"
+                },
+                {
+                  "type": "box",
+                  "widthMm": 40,
+                  "heightMm": 24,
+                  "fill": "#ffffff",
+                  "children": [
+                    {
+                      "type": "text",
+                      "xMm": 0,
+                      "yMm": 0,
+                      "widthMm": 30,
+                      "heightMm": 5,
+                      "id": "head_to_postal",
+                      "field": "shipZip",
+                      "format": "head_to_zip",
+                      "prefix": "〒"
+                    },
+                    {
+                      "type": "text",
+                      "xMm": 0,
+                      "yMm": 6,
+                      "widthMm": 30,
+                      "heightMm": 5,
+                      "field": "$text.head_fallback",
+                      "when": {
+                        "all": [
+                          {
+                            "field": "$text.head_fallback",
+                            "isEmpty": false
+                          },
+                          {
+                            "not": {
+                              "field": "$text.head_to_hidden",
+                              "equals": "1"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "xMm": 0,
+                      "yMm": 12,
+                      "widthMm": 30,
+                      "heightMm": 5,
+                      "field": "$text.head_to_honorific"
+                    },
+                    {
+                      "type": "text",
+                      "xMm": 0,
+                      "yMm": 18,
+                      "widthMm": 30,
+                      "heightMm": 5,
+                      "field": "$record.number",
+                      "format": {
+                        "type": "number"
+                      }
+                    }
+                  ],
+                  "id": "head_to",
+                  "xMm": 0,
+                  "yMm": 8
+                }
+              ],
+              "id": "head",
+              "xMm": 5,
+              "yMm": 5
+            }
+          ]
+        },
+        "formats": {
+          "head_to_zip": {
+            "type": "text",
+            "padStart": {
+              "length": 7
+            }
+          }
+        },
+        "texts": {
+          "head_fallback": "担当者",
+          "head_to_honorific": "様",
+          "head_to_hidden": "0"
+        }
+      }
+    },
+    {
+      "name": "読み込めない共通部品",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slip",
+        "version": 1,
+        "title": "伝票",
+        "paper": {
+          "widthMm": 100,
+          "heightMm": 80,
+          "marginMm": 0
+        },
+        "pagination": {
+          "mode": "single"
+        },
+        "inputs": {
+          "values": {
+            "shipZip": {
+              "type": "string"
+            },
+            "shipName": {
+              "type": "string"
+            },
+            "billZip": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            }
+          }
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "part",
+              "id": "shipTo",
+              "file": "parts/address-v1.json",
+              "version": 1,
+              "xMm": 5,
+              "yMm": 5,
+              "fields": {
+                "postalCode": "shipZip",
+                "name": "shipName"
+              }
+            }
+          ]
+        }
+      },
+      "files": {},
+      "issues": [
+        {
+          "severity": "error",
+          "code": "part.not_found",
+          "path": "/body/children/0/file",
+          "message": "共通部品「parts/address-v1.json」を読み込めません：ファイルがありません",
+          "componentId": "shipTo"
+        }
+      ]
+    },
+    {
+      "name": "共通部品ではないファイル",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slip",
+        "version": 1,
+        "title": "伝票",
+        "paper": {
+          "widthMm": 100,
+          "heightMm": 80,
+          "marginMm": 0
+        },
+        "pagination": {
+          "mode": "single"
+        },
+        "inputs": {
+          "values": {
+            "shipZip": {
+              "type": "string"
+            },
+            "shipName": {
+              "type": "string"
+            },
+            "billZip": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            }
+          }
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "part",
+              "id": "shipTo",
+              "file": "parts/address-v1.json",
+              "version": 1,
+              "xMm": 5,
+              "yMm": 5,
+              "fields": {
+                "postalCode": "shipZip",
+                "name": "shipName"
+              }
+            }
+          ]
+        }
+      },
+      "files": {
+        "parts/address-v1.json": {
+          "formatVersion": 1,
+          "id": "slip",
+          "version": 1,
+          "title": "伝票",
+          "paper": {
+            "widthMm": 100,
+            "heightMm": 80,
+            "marginMm": 0
+          },
+          "pagination": {
+            "mode": "single"
+          },
+          "inputs": {
+            "values": {}
+          },
+          "body": {
+            "type": "box",
+            "children": []
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "part.invalid",
+          "path": "/body/children/0/file",
+          "message": "「parts/address-v1.json」は共通部品のファイル（kind が part）ではありません",
+          "componentId": "shipTo"
+        }
+      ]
+    },
+    {
+      "name": "誤りのある共通部品は、最初の誤りの場所を示す",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slip",
+        "version": 1,
+        "title": "伝票",
+        "paper": {
+          "widthMm": 100,
+          "heightMm": 80,
+          "marginMm": 0
+        },
+        "pagination": {
+          "mode": "single"
+        },
+        "inputs": {
+          "values": {
+            "shipZip": {
+              "type": "string"
+            },
+            "shipName": {
+              "type": "string"
+            },
+            "billZip": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            }
+          }
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "part",
+              "id": "shipTo",
+              "file": "parts/address-v1.json",
+              "version": 1,
+              "xMm": 5,
+              "yMm": 5,
+              "fields": {
+                "postalCode": "shipZip",
+                "name": "shipName"
+              }
+            }
+          ]
+        }
+      },
+      "files": {
+        "parts/address-v1.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "address",
+          "version": 1,
+          "title": "address",
+          "fields": {
+            "postalCode": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "formats": {
+            "zip": {
+              "type": "text",
+              "padStart": {
+                "length": 7
+              }
+            }
+          },
+          "texts": {
+            "honorific": "様",
+            "hidden": "0"
+          },
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 24,
+            "fill": "#ffffff",
+            "children": [
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "heightMm": 5,
+                "id": "postal",
+                "field": "postalCode",
+                "format": "zip",
+                "prefix": "〒"
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 6,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "nome",
+                "when": {
+                  "all": [
+                    {
+                      "field": "name",
+                      "isEmpty": false
+                    },
+                    {
+                      "not": {
+                        "field": "$text.hidden",
+                        "equals": "1"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 12,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "$text.honorific"
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 18,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "$record.number",
+                "format": {
+                  "type": "number"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "part.invalid",
+          "path": "/body/children/0/file",
+          "message": "共通部品「parts/address-v1.json」にエラーが 1 件あります（最初のエラー：reference.unknown_field /body/children/1/field）。先に共通部品を直してください",
+          "componentId": "shipTo"
+        }
+      ]
+    },
+    {
+      "name": "指定した版と違う共通部品",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slip",
+        "version": 1,
+        "title": "伝票",
+        "paper": {
+          "widthMm": 100,
+          "heightMm": 80,
+          "marginMm": 0
+        },
+        "pagination": {
+          "mode": "single"
+        },
+        "inputs": {
+          "values": {
+            "shipZip": {
+              "type": "string"
+            },
+            "shipName": {
+              "type": "string"
+            },
+            "billZip": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            }
+          }
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "part",
+              "id": "shipTo",
+              "file": "parts/address-v1.json",
+              "version": 2,
+              "xMm": 5,
+              "yMm": 5,
+              "fields": {
+                "postalCode": "shipZip",
+                "name": "shipName"
+              }
+            }
+          ]
+        }
+      },
+      "files": {
+        "parts/address-v1.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "address",
+          "version": 1,
+          "title": "address",
+          "fields": {
+            "postalCode": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "formats": {
+            "zip": {
+              "type": "text",
+              "padStart": {
+                "length": 7
+              }
+            }
+          },
+          "texts": {
+            "honorific": "様",
+            "hidden": "0"
+          },
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 24,
+            "fill": "#ffffff",
+            "children": [
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "heightMm": 5,
+                "id": "postal",
+                "field": "postalCode",
+                "format": "zip",
+                "prefix": "〒"
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 6,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "name",
+                "when": {
+                  "all": [
+                    {
+                      "field": "name",
+                      "isEmpty": false
+                    },
+                    {
+                      "not": {
+                        "field": "$text.hidden",
+                        "equals": "1"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 12,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "$text.honorific"
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 18,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "$record.number",
+                "format": {
+                  "type": "number"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "part.version_mismatch",
+          "path": "/body/children/0/version",
+          "message": "共通部品「parts/address-v1.json」の版は 1 で、指定した版 2 と違います",
+          "componentId": "shipTo"
+        }
+      ]
+    },
+    {
+      "name": "渡す項目の不足・余分・種類の違い・使う側にない項目と文言",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slip",
+        "version": 1,
+        "title": "伝票",
+        "paper": {
+          "widthMm": 100,
+          "heightMm": 80,
+          "marginMm": 0
+        },
+        "pagination": {
+          "mode": "single"
+        },
+        "inputs": {
+          "values": {
+            "shipZip": {
+              "type": "string"
+            },
+            "shipName": {
+              "type": "string"
+            },
+            "billZip": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            }
+          }
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "part",
+              "id": "shipTo",
+              "file": "parts/address-v1.json",
+              "version": 1,
+              "xMm": 5,
+              "yMm": 5,
+              "fields": {
+                "name": "amount",
+                "nickname": "shipName"
+              }
+            }
+          ]
+        }
+      },
+      "files": {
+        "parts/address-v1.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "address",
+          "version": 1,
+          "title": "address",
+          "fields": {
+            "postalCode": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "formats": {
+            "zip": {
+              "type": "text",
+              "padStart": {
+                "length": 7
+              }
+            }
+          },
+          "texts": {
+            "honorific": "様",
+            "hidden": "0"
+          },
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 24,
+            "fill": "#ffffff",
+            "children": [
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "heightMm": 5,
+                "id": "postal",
+                "field": "postalCode",
+                "format": "zip",
+                "prefix": "〒"
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 6,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "name",
+                "when": {
+                  "all": [
+                    {
+                      "field": "name",
+                      "isEmpty": false
+                    },
+                    {
+                      "not": {
+                        "field": "$text.hidden",
+                        "equals": "1"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 12,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "$text.honorific"
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 18,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "$record.number",
+                "format": {
+                  "type": "number"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "part.missing_field",
+          "path": "/body/children/0/fields",
+          "message": "共通部品の項目「postalCode」に渡す値がありません",
+          "componentId": "shipTo"
+        },
+        {
+          "severity": "error",
+          "code": "part.field_type_mismatch",
+          "path": "/body/children/0/fields/name",
+          "message": "共通部品の項目「name」は string ですが、渡す「amount」は number です",
+          "componentId": "shipTo"
+        },
+        {
+          "severity": "error",
+          "code": "part.unknown_field",
+          "path": "/body/children/0/fields/nickname",
+          "message": "項目「nickname」は共通部品の fields にありません",
+          "componentId": "shipTo"
+        }
+      ]
+    },
+    {
+      "name": "使う側にない項目と文言",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slip",
+        "version": 1,
+        "title": "伝票",
+        "paper": {
+          "widthMm": 100,
+          "heightMm": 80,
+          "marginMm": 0
+        },
+        "pagination": {
+          "mode": "single"
+        },
+        "inputs": {
+          "values": {
+            "shipZip": {
+              "type": "string"
+            },
+            "shipName": {
+              "type": "string"
+            },
+            "billZip": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            }
+          }
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "part",
+              "id": "shipTo",
+              "file": "parts/address-v1.json",
+              "version": 1,
+              "xMm": 5,
+              "yMm": 5,
+              "fields": {
+                "postalCode": "missing",
+                "name": "$text.missing"
+              }
+            }
+          ]
+        }
+      },
+      "files": {
+        "parts/address-v1.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "address",
+          "version": 1,
+          "title": "address",
+          "fields": {
+            "postalCode": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "formats": {
+            "zip": {
+              "type": "text",
+              "padStart": {
+                "length": 7
+              }
+            }
+          },
+          "texts": {
+            "honorific": "様",
+            "hidden": "0"
+          },
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 24,
+            "fill": "#ffffff",
+            "children": [
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "heightMm": 5,
+                "id": "postal",
+                "field": "postalCode",
+                "format": "zip",
+                "prefix": "〒"
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 6,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "name",
+                "when": {
+                  "all": [
+                    {
+                      "field": "name",
+                      "isEmpty": false
+                    },
+                    {
+                      "not": {
+                        "field": "$text.hidden",
+                        "equals": "1"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 12,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "$text.honorific"
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 18,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "$record.number",
+                "format": {
+                  "type": "number"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_field",
+          "path": "/body/children/0/fields/postalCode",
+          "message": "項目「missing」は使う側の項目にありません",
+          "componentId": "shipTo"
+        },
+        {
+          "severity": "error",
+          "code": "reference.unknown_text",
+          "path": "/body/children/0/fields/name",
+          "message": "文言「missing」は texts にありません",
+          "componentId": "shipTo"
+        }
+      ]
+    },
+    {
+      "name": "循環する共通部品は、循環の経路を示す",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slip",
+        "version": 1,
+        "title": "伝票",
+        "paper": {
+          "widthMm": 100,
+          "heightMm": 80,
+          "marginMm": 0
+        },
+        "pagination": {
+          "mode": "single"
+        },
+        "inputs": {
+          "values": {}
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "part",
+              "id": "x",
+              "file": "parts/a.json",
+              "version": 1,
+              "xMm": 0,
+              "yMm": 0
+            }
+          ]
+        }
+      },
+      "files": {
+        "parts/a.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "a",
+          "version": 1,
+          "title": "a",
+          "body": {
+            "type": "box",
+            "heightMm": 10,
+            "children": [
+              {
+                "type": "part",
+                "id": "b",
+                "file": "b.json",
+                "version": 1,
+                "xMm": 0,
+                "yMm": 0
+              }
+            ]
+          }
+        },
+        "parts/b.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "b",
+          "version": 1,
+          "title": "b",
+          "body": {
+            "type": "box",
+            "heightMm": 10,
+            "children": [
+              {
+                "type": "part",
+                "id": "a",
+                "file": "a.json",
+                "version": 1,
+                "xMm": 0,
+                "yMm": 0
+              }
+            ]
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "part.cycle",
+          "path": "/body/children/0/children/0/children/0/file",
+          "message": "共通部品が循環しています：parts/a.json → parts/b.json → parts/a.json",
+          "componentId": "x_b_a",
+          "source": {
+            "file": "parts/b.json",
+            "path": "/body/children/0/file"
+          }
+        }
+      ]
+    },
+    {
+      "name": "自分自身を使う共通部品",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slip",
+        "version": 1,
+        "title": "伝票",
+        "paper": {
+          "widthMm": 100,
+          "heightMm": 80,
+          "marginMm": 0
+        },
+        "pagination": {
+          "mode": "single"
+        },
+        "inputs": {
+          "values": {}
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "part",
+              "id": "x",
+              "file": "a.json",
+              "version": 1,
+              "xMm": 0,
+              "yMm": 0
+            }
+          ]
+        }
+      },
+      "files": {
+        "a.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "a",
+          "version": 1,
+          "title": "a",
+          "body": {
+            "type": "box",
+            "heightMm": 10,
+            "children": [
+              {
+                "type": "part",
+                "id": "again",
+                "file": "./a.json",
+                "version": 1,
+                "xMm": 0,
+                "yMm": 0
+              }
+            ]
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "part.cycle",
+          "path": "/body/children/0/children/0/file",
+          "message": "共通部品が循環しています：a.json → a.json",
+          "componentId": "x_again",
+          "source": {
+            "file": "a.json",
+            "path": "/body/children/0/file"
+          }
+        }
+      ]
+    },
+    {
+      "name": "共通部品の中の問題は、使う側の名前と、直すファイルを示す",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slip",
+        "version": 1,
+        "title": "伝票",
+        "paper": {
+          "widthMm": 100,
+          "heightMm": 80,
+          "marginMm": 0
+        },
+        "pagination": {
+          "mode": "single"
+        },
+        "inputs": {
+          "values": {
+            "shipZip": {
+              "type": "string"
+            },
+            "shipName": {
+              "type": "string"
+            },
+            "billZip": {
+              "type": "string"
+            }
+          }
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "part",
+              "id": "head",
+              "file": "parts/header-v2.json",
+              "version": 2,
+              "xMm": 5,
+              "yMm": 5,
+              "fields": {
+                "title": "shipName",
+                "zip": "shipZip"
+              }
+            }
+          ]
+        }
+      },
+      "files": {
+        "parts/header-v2.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "header",
+          "version": 2,
+          "title": "header",
+          "fields": {
+            "title": {
+              "type": "string"
+            },
+            "zip": {
+              "type": "string"
+            }
+          },
+          "texts": {
+            "fallback": "担当者"
+          },
+          "body": {
+            "type": "box",
+            "widthMm": 90,
+            "heightMm": 40,
+            "children": [
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "title"
+              },
+              {
+                "type": "part",
+                "id": "to",
+                "file": "./address-v1.json",
+                "version": 1,
+                "xMm": 0,
+                "yMm": 8,
+                "fields": {
+                  "postalCode": "zip",
+                  "name": "$text.fallback"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "part.not_found",
+          "path": "/body/children/0/children/1/file",
+          "message": "共通部品「parts/address-v1.json」を読み込めません：ファイルがありません",
+          "componentId": "head_to",
+          "source": {
+            "file": "parts/header-v2.json",
+            "path": "/body/children/1/file"
+          }
+        }
+      ]
+    },
+    {
+      "name": "組み込んだ後の文言の名前の重複",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slip",
+        "version": 1,
+        "title": "伝票",
+        "paper": {
+          "widthMm": 100,
+          "heightMm": 80,
+          "marginMm": 0
+        },
+        "pagination": {
+          "mode": "single"
+        },
+        "inputs": {
+          "values": {
+            "shipZip": {
+              "type": "string"
+            },
+            "shipName": {
+              "type": "string"
+            },
+            "billZip": {
+              "type": "string"
+            }
+          }
+        },
+        "texts": {
+          "shipTo_honorific": "御中"
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "part",
+              "id": "shipTo",
+              "file": "parts/address-v1.json",
+              "version": 1,
+              "xMm": 5,
+              "yMm": 5,
+              "fields": {
+                "postalCode": "shipZip",
+                "name": "shipName"
+              }
+            }
+          ]
+        }
+      },
+      "files": {
+        "parts/address-v1.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "address",
+          "version": 1,
+          "title": "address",
+          "fields": {
+            "postalCode": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "formats": {
+            "zip": {
+              "type": "text",
+              "padStart": {
+                "length": 7
+              }
+            }
+          },
+          "texts": {
+            "honorific": "様",
+            "hidden": "0"
+          },
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 24,
+            "fill": "#ffffff",
+            "children": [
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "heightMm": 5,
+                "id": "postal",
+                "field": "postalCode",
+                "format": "zip",
+                "prefix": "〒"
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 6,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "name",
+                "when": {
+                  "all": [
+                    {
+                      "field": "name",
+                      "isEmpty": false
+                    },
+                    {
+                      "not": {
+                        "field": "$text.hidden",
+                        "equals": "1"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 12,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "$text.honorific"
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 18,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "$record.number",
+                "format": {
+                  "type": "number"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "part.duplicate_name",
+          "path": "/body/children/0/id",
+          "message": "共通部品の文言「shipTo_honorific」が、ほかの名前と重複しています。id か名前を変えてください",
+          "componentId": "shipTo"
+        }
+      ]
+    },
+    {
+      "name": "組み込んだ後の id の重複",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slip",
+        "version": 1,
+        "title": "伝票",
+        "paper": {
+          "widthMm": 100,
+          "heightMm": 80,
+          "marginMm": 0
+        },
+        "pagination": {
+          "mode": "single"
+        },
+        "inputs": {
+          "values": {
+            "shipZip": {
+              "type": "string"
+            },
+            "shipName": {
+              "type": "string"
+            },
+            "billZip": {
+              "type": "string"
+            }
+          }
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "part",
+              "id": "shipTo",
+              "file": "parts/address-v1.json",
+              "version": 1,
+              "xMm": 5,
+              "yMm": 5,
+              "fields": {
+                "postalCode": "shipZip",
+                "name": "shipName"
+              }
+            },
+            {
+              "type": "text",
+              "xMm": 50,
+              "yMm": 50,
+              "widthMm": 30,
+              "heightMm": 5,
+              "id": "shipTo_postal",
+              "text": "x"
+            }
+          ]
+        }
+      },
+      "files": {
+        "parts/address-v1.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "address",
+          "version": 1,
+          "title": "address",
+          "fields": {
+            "postalCode": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "formats": {
+            "zip": {
+              "type": "text",
+              "padStart": {
+                "length": 7
+              }
+            }
+          },
+          "texts": {
+            "honorific": "様",
+            "hidden": "0"
+          },
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 24,
+            "fill": "#ffffff",
+            "children": [
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "heightMm": 5,
+                "id": "postal",
+                "field": "postalCode",
+                "format": "zip",
+                "prefix": "〒"
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 6,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "name",
+                "when": {
+                  "all": [
+                    {
+                      "field": "name",
+                      "isEmpty": false
+                    },
+                    {
+                      "not": {
+                        "field": "$text.hidden",
+                        "equals": "1"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 12,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "$text.honorific"
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 18,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "$record.number",
+                "format": {
+                  "type": "number"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.duplicate_id",
+          "path": "/body/children/1/id",
+          "message": "id「shipTo_postal」が重複しています",
+          "componentId": "shipTo_postal"
+        }
+      ]
+    },
+    {
+      "name": "組み込んだ後の検証の問題には、共通部品のファイルの中の場所も付く",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slip",
+        "version": 1,
+        "title": "伝票",
+        "paper": {
+          "widthMm": 100,
+          "heightMm": 80,
+          "marginMm": 0
+        },
+        "pagination": {
+          "mode": "single"
+        },
+        "inputs": {
+          "values": {}
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "part",
+              "id": "w",
+              "file": "wide.json",
+              "version": 1,
+              "xMm": 5,
+              "yMm": 5
+            }
+          ]
+        }
+      },
+      "files": {
+        "wide.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "wide",
+          "version": 1,
+          "title": "wide",
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 10,
+            "children": [
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "heightMm": 5,
+                "text": "a"
+              },
+              {
+                "type": "text",
+                "xMm": 20,
+                "yMm": 0,
+                "widthMm": 30,
+                "heightMm": 5,
+                "text": "b"
+              }
+            ]
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.out_of_bounds",
+          "path": "/body/children/0/children/1",
+          "message": "box からはみ出しています。右端 50mm が幅 40mm を超えています",
+          "source": {
+            "file": "wide.json",
+            "path": "/body/children/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "使う場所に書いた位置の問題は、使う側の問題として知らせる",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slip",
+        "version": 1,
+        "title": "伝票",
+        "paper": {
+          "widthMm": 100,
+          "heightMm": 80,
+          "marginMm": 0
+        },
+        "pagination": {
+          "mode": "single"
+        },
+        "inputs": {
+          "values": {}
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "part",
+              "id": "w",
+              "file": "wide.json",
+              "version": 1,
+              "xMm": 70,
+              "yMm": 5,
+              "widthMm": 50
+            }
+          ]
+        }
+      },
+      "files": {
+        "wide.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "wide",
+          "version": 1,
+          "title": "wide",
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 10,
+            "children": [
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "heightMm": 5,
+                "text": "a"
+              },
+              {
+                "type": "text",
+                "xMm": 20,
+                "yMm": 0,
+                "widthMm": 30,
+                "heightMm": 5,
+                "text": "b"
+              }
+            ]
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.out_of_bounds",
+          "path": "/body/children/0",
+          "message": "box からはみ出しています。右端 120mm が幅 100mm を超えています",
+          "componentId": "w"
+        }
+      ]
+    },
+    {
+      "name": "box の中で使う場所に位置がない",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slip",
+        "version": 1,
+        "title": "伝票",
+        "paper": {
+          "widthMm": 100,
+          "heightMm": 80,
+          "marginMm": 0
+        },
+        "pagination": {
+          "mode": "single"
+        },
+        "inputs": {
+          "values": {}
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "part",
+              "id": "w",
+              "file": "ok.json",
+              "version": 1,
+              "yMm": 0
+            }
+          ]
+        }
+      },
+      "files": {
+        "ok.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "ok",
+          "version": 1,
+          "title": "ok",
+          "body": {
+            "type": "box",
+            "widthMm": 10,
+            "heightMm": 10,
+            "children": []
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.position_required",
+          "path": "/body/children/0",
+          "message": "box の中では xMm と yMm が必要です",
+          "componentId": "w"
+        }
+      ]
+    },
+    {
+      "name": "倍に増える共通部品は、上限で止める",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slip",
+        "version": 1,
+        "title": "伝票",
+        "paper": {
+          "widthMm": 100,
+          "heightMm": 80,
+          "marginMm": 0
+        },
+        "pagination": {
+          "mode": "single"
+        },
+        "inputs": {
+          "values": {}
+        },
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "part",
+              "id": "x",
+              "file": "p0.json",
+              "version": 1,
+              "xMm": 0,
+              "yMm": 0
+            }
+          ]
+        }
+      },
+      "files": {
+        "p0.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "p0",
+          "version": 1,
+          "title": "p0",
+          "body": {
+            "type": "stack",
+            "children": [
+              {
+                "type": "part",
+                "id": "a",
+                "file": "p1.json",
+                "version": 1
+              },
+              {
+                "type": "part",
+                "id": "b",
+                "file": "p1.json",
+                "version": 1
+              }
+            ]
+          }
+        },
+        "p1.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "p1",
+          "version": 1,
+          "title": "p1",
+          "body": {
+            "type": "stack",
+            "children": [
+              {
+                "type": "part",
+                "id": "a",
+                "file": "p2.json",
+                "version": 1
+              },
+              {
+                "type": "part",
+                "id": "b",
+                "file": "p2.json",
+                "version": 1
+              }
+            ]
+          }
+        },
+        "p2.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "p2",
+          "version": 1,
+          "title": "p2",
+          "body": {
+            "type": "stack",
+            "children": [
+              {
+                "type": "part",
+                "id": "a",
+                "file": "p3.json",
+                "version": 1
+              },
+              {
+                "type": "part",
+                "id": "b",
+                "file": "p3.json",
+                "version": 1
+              }
+            ]
+          }
+        },
+        "p3.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "p3",
+          "version": 1,
+          "title": "p3",
+          "body": {
+            "type": "stack",
+            "children": [
+              {
+                "type": "part",
+                "id": "a",
+                "file": "p4.json",
+                "version": 1
+              },
+              {
+                "type": "part",
+                "id": "b",
+                "file": "p4.json",
+                "version": 1
+              }
+            ]
+          }
+        },
+        "p4.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "p4",
+          "version": 1,
+          "title": "p4",
+          "body": {
+            "type": "stack",
+            "children": [
+              {
+                "type": "part",
+                "id": "a",
+                "file": "p5.json",
+                "version": 1
+              },
+              {
+                "type": "part",
+                "id": "b",
+                "file": "p5.json",
+                "version": 1
+              }
+            ]
+          }
+        },
+        "p5.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "p5",
+          "version": 1,
+          "title": "p5",
+          "body": {
+            "type": "stack",
+            "children": [
+              {
+                "type": "part",
+                "id": "a",
+                "file": "p6.json",
+                "version": 1
+              },
+              {
+                "type": "part",
+                "id": "b",
+                "file": "p6.json",
+                "version": 1
+              }
+            ]
+          }
+        },
+        "p6.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "p6",
+          "version": 1,
+          "title": "p6",
+          "body": {
+            "type": "stack",
+            "children": [
+              {
+                "type": "part",
+                "id": "a",
+                "file": "p7.json",
+                "version": 1
+              },
+              {
+                "type": "part",
+                "id": "b",
+                "file": "p7.json",
+                "version": 1
+              }
+            ]
+          }
+        },
+        "p7.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "p7",
+          "version": 1,
+          "title": "p7",
+          "body": {
+            "type": "stack",
+            "children": [
+              {
+                "type": "part",
+                "id": "a",
+                "file": "p8.json",
+                "version": 1
+              },
+              {
+                "type": "part",
+                "id": "b",
+                "file": "p8.json",
+                "version": 1
+              }
+            ]
+          }
+        },
+        "p8.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "p8",
+          "version": 1,
+          "title": "p8",
+          "body": {
+            "type": "stack",
+            "children": []
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "part.too_many",
+          "path": "/body/children/0/children/0/children/1/children/1/children/0/children/0/children/0/children/1/file",
+          "message": "共通部品が多すぎます（1つの帳票に 200 個まで）",
+          "componentId": "x_a_b_b_a_a_a_b",
+          "source": {
+            "file": "p6.json",
+            "path": "/body/children/1/file"
+          }
+        }
+      ]
+    },
+    {
+      "name": "派生定義の基の定義が使う共通部品は、基の定義のファイルから読み、文言は組み込んだ後の名前で変えられる",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slipEn",
+        "version": 3,
+        "title": "Slip",
+        "extends": "./base/slip-v1.json",
+        "texts": {
+          "shipTo_honorific": "Esq."
+        }
+      },
+      "files": {
+        "./base/slip-v1.json": {
+          "formatVersion": 1,
+          "id": "slip",
+          "version": 1,
+          "title": "伝票",
+          "paper": {
+            "widthMm": 100,
+            "heightMm": 80,
+            "marginMm": 0
+          },
+          "pagination": {
+            "mode": "single"
+          },
+          "inputs": {
+            "values": {
+              "shipZip": {
+                "type": "string"
+              },
+              "shipName": {
+                "type": "string"
+              },
+              "billZip": {
+                "type": "string"
+              }
+            }
+          },
+          "body": {
+            "type": "box",
+            "children": [
+              {
+                "type": "part",
+                "id": "shipTo",
+                "file": "parts/address-v1.json",
+                "version": 1,
+                "xMm": 5,
+                "yMm": 5,
+                "fields": {
+                  "postalCode": "shipZip",
+                  "name": "shipName"
+                }
+              }
+            ]
+          }
+        },
+        "base/parts/address-v1.json": {
+          "formatVersion": 1,
+          "kind": "part",
+          "id": "address",
+          "version": 1,
+          "title": "address",
+          "fields": {
+            "postalCode": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "formats": {
+            "zip": {
+              "type": "text",
+              "padStart": {
+                "length": 7
+              }
+            }
+          },
+          "texts": {
+            "honorific": "様",
+            "hidden": "0"
+          },
+          "body": {
+            "type": "box",
+            "widthMm": 40,
+            "heightMm": 24,
+            "fill": "#ffffff",
+            "children": [
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 0,
+                "widthMm": 30,
+                "heightMm": 5,
+                "id": "postal",
+                "field": "postalCode",
+                "format": "zip",
+                "prefix": "〒"
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 6,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "name",
+                "when": {
+                  "all": [
+                    {
+                      "field": "name",
+                      "isEmpty": false
+                    },
+                    {
+                      "not": {
+                        "field": "$text.hidden",
+                        "equals": "1"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 12,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "$text.honorific"
+              },
+              {
+                "type": "text",
+                "xMm": 0,
+                "yMm": 18,
+                "widthMm": 30,
+                "heightMm": 5,
+                "field": "$record.number",
+                "format": {
+                  "type": "number"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "issues": [],
+      "parts": [
+        {
+          "id": "shipTo",
+          "partId": "address",
+          "version": 1,
+          "title": "address",
+          "file": "base/parts/address-v1.json",
+          "path": "/body/children/0"
+        }
+      ],
+      "expanded": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "box",
+              "widthMm": 40,
+              "heightMm": 24,
+              "fill": "#ffffff",
+              "children": [
+                {
+                  "type": "text",
+                  "xMm": 0,
+                  "yMm": 0,
+                  "widthMm": 30,
+                  "heightMm": 5,
+                  "id": "shipTo_postal",
+                  "field": "shipZip",
+                  "format": "shipTo_zip",
+                  "prefix": "〒"
+                },
+                {
+                  "type": "text",
+                  "xMm": 0,
+                  "yMm": 6,
+                  "widthMm": 30,
+                  "heightMm": 5,
+                  "field": "shipName",
+                  "when": {
+                    "all": [
+                      {
+                        "field": "shipName",
+                        "isEmpty": false
+                      },
+                      {
+                        "not": {
+                          "field": "$text.shipTo_hidden",
+                          "equals": "1"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "xMm": 0,
+                  "yMm": 12,
+                  "widthMm": 30,
+                  "heightMm": 5,
+                  "field": "$text.shipTo_honorific"
+                },
+                {
+                  "type": "text",
+                  "xMm": 0,
+                  "yMm": 18,
+                  "widthMm": 30,
+                  "heightMm": 5,
+                  "field": "$record.number",
+                  "format": {
+                    "type": "number"
+                  }
+                }
+              ],
+              "id": "shipTo",
+              "xMm": 5,
+              "yMm": 5
+            }
+          ]
+        },
+        "formats": {
+          "shipTo_zip": {
+            "type": "text",
+            "padStart": {
+              "length": 7
+            }
+          }
+        },
+        "texts": {
+          "shipTo_honorific": "Esq.",
+          "shipTo_hidden": "0"
+        }
+      }
+    },
+    {
+      "name": "基の定義の共通部品を読み込めないときは、基の定義の誤りにする",
+      "definition": {
+        "formatVersion": 1,
+        "id": "slipEn",
+        "version": 3,
+        "title": "Slip",
+        "extends": "./base/slip-v1.json",
+        "texts": {
+          "shipTo_honorific": "Esq."
+        }
+      },
+      "files": {
+        "./base/slip-v1.json": {
+          "formatVersion": 1,
+          "id": "slip",
+          "version": 1,
+          "title": "伝票",
+          "paper": {
+            "widthMm": 100,
+            "heightMm": 80,
+            "marginMm": 0
+          },
+          "pagination": {
+            "mode": "single"
+          },
+          "inputs": {
+            "values": {
+              "shipZip": {
+                "type": "string"
+              },
+              "shipName": {
+                "type": "string"
+              },
+              "billZip": {
+                "type": "string"
+              }
+            }
+          },
+          "body": {
+            "type": "box",
+            "children": [
+              {
+                "type": "part",
+                "id": "shipTo",
+                "file": "parts/address-v1.json",
+                "version": 1,
+                "xMm": 5,
+                "yMm": 5,
+                "fields": {
+                  "postalCode": "shipZip",
+                  "name": "shipName"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.extends_base_invalid",
+          "path": "/extends",
+          "message": "基の帳票定義「./base/slip-v1.json」にエラーが 1 件あります。先に基の定義を直してください"
+        }
+      ]
+    }
+  ],
+  "partCases": [
+    {
+      "name": "正しい共通部品",
+      "part": {
+        "formatVersion": 1,
+        "kind": "part",
+        "id": "address",
+        "version": 1,
+        "title": "address",
+        "fields": {
+          "postalCode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "formats": {
+          "zip": {
+            "type": "text",
+            "padStart": {
+              "length": 7
+            }
+          }
+        },
+        "texts": {
+          "honorific": "様",
+          "hidden": "0"
+        },
+        "body": {
+          "type": "box",
+          "widthMm": 40,
+          "heightMm": 24,
+          "fill": "#ffffff",
+          "children": [
+            {
+              "type": "text",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 30,
+              "heightMm": 5,
+              "id": "postal",
+              "field": "postalCode",
+              "format": "zip",
+              "prefix": "〒"
+            },
+            {
+              "type": "text",
+              "xMm": 0,
+              "yMm": 6,
+              "widthMm": 30,
+              "heightMm": 5,
+              "field": "name",
+              "when": {
+                "all": [
+                  {
+                    "field": "name",
+                    "isEmpty": false
+                  },
+                  {
+                    "not": {
+                      "field": "$text.hidden",
+                      "equals": "1"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "xMm": 0,
+              "yMm": 12,
+              "widthMm": 30,
+              "heightMm": 5,
+              "field": "$text.honorific"
+            },
+            {
+              "type": "text",
+              "xMm": 0,
+              "yMm": 18,
+              "widthMm": 30,
+              "heightMm": 5,
+              "field": "$record.number",
+              "format": {
+                "type": "number"
+              }
+            }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "中の共通部品を使う場所の参照も確かめる",
+      "part": {
+        "formatVersion": 1,
+        "kind": "part",
+        "id": "header",
+        "version": 2,
+        "title": "header",
+        "fields": {
+          "title": {
+            "type": "string"
+          },
+          "zip": {
+            "type": "string"
+          }
+        },
+        "texts": {
+          "fallback": "担当者"
+        },
+        "body": {
+          "type": "box",
+          "widthMm": 90,
+          "heightMm": 40,
+          "children": [
+            {
+              "type": "text",
+              "xMm": 0,
+              "yMm": 0,
+              "widthMm": 30,
+              "heightMm": 5,
+              "field": "title"
+            },
+            {
+              "type": "part",
+              "id": "to",
+              "file": "./address-v1.json",
+              "version": 1,
+              "xMm": 0,
+              "yMm": 8,
+              "fields": {
+                "postalCode": "zip",
+                "name": "$text.fallback"
+              }
+            }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "body に使う場所の項目は書けない",
+      "part": {
+        "formatVersion": 1,
+        "kind": "part",
+        "id": "p",
+        "version": 1,
+        "title": "p",
+        "body": {
+          "type": "box",
+          "id": "x",
+          "xMm": 1,
+          "yMm": 2,
+          "when": {
+            "field": "$record.number",
+            "equals": 1
+          },
+          "heightMm": 5,
+          "children": []
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "part.not_supported",
+          "path": "/body/id",
+          "message": "共通部品の body に id は書けません。使う場所（type が part の部品）に書いてください",
+          "componentId": "x"
+        },
+        {
+          "severity": "error",
+          "code": "part.not_supported",
+          "path": "/body/xMm",
+          "message": "共通部品の body に xMm は書けません。使う場所（type が part の部品）に書いてください",
+          "componentId": "x"
+        },
+        {
+          "severity": "error",
+          "code": "part.not_supported",
+          "path": "/body/yMm",
+          "message": "共通部品の body に yMm は書けません。使う場所（type が part の部品）に書いてください",
+          "componentId": "x"
+        },
+        {
+          "severity": "error",
+          "code": "part.not_supported",
+          "path": "/body/when",
+          "message": "共通部品の body に when は書けません。使う場所（type が part の部品）に書いてください",
+          "componentId": "x"
+        }
+      ]
+    },
+    {
+      "name": "body は box・stack・row だけ",
+      "part": {
+        "formatVersion": 1,
+        "kind": "part",
+        "id": "p",
+        "version": 1,
+        "title": "p",
+        "body": {
+          "type": "text",
+          "text": "a"
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "part.not_supported",
+          "path": "/body/type",
+          "message": "共通部品の body は box・stack・row のどれかにしてください"
+        }
+      ]
+    },
+    {
+      "name": "表と一覧の合計は使えない",
+      "part": {
+        "formatVersion": 1,
+        "kind": "part",
+        "id": "p",
+        "version": 1,
+        "title": "p",
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "a",
+                  "field": "a",
+                  "weight": 1
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "field": "$list.lines.sum.amount"
+            },
+            {
+              "type": "text",
+              "field": "$page.sum.amount"
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "part.not_supported",
+          "path": "/body/children/0",
+          "message": "共通部品に表（table・fixedTable）は置けません"
+        },
+        {
+          "severity": "error",
+          "code": "part.not_supported",
+          "path": "/body/children/1/field",
+          "message": "共通部品では、一覧の件数と合計（$list.lines.sum.amount）を使えません"
+        },
+        {
+          "severity": "error",
+          "code": "part.not_supported",
+          "path": "/body/children/2/field",
+          "message": "共通部品では、一覧の件数と合計（$page.sum.amount）を使えません"
+        }
+      ]
+    },
+    {
+      "name": "ない項目・文言・書式と、重複した id",
+      "part": {
+        "formatVersion": 1,
+        "kind": "part",
+        "id": "p",
+        "version": 1,
+        "title": "p",
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "text",
+              "id": "a",
+              "field": "x",
+              "format": "f"
+            },
+            {
+              "type": "text",
+              "id": "a",
+              "field": "$text.t"
+            },
+            {
+              "type": "text",
+              "field": "$page.x"
+            },
+            {
+              "type": "part",
+              "id": "q",
+              "file": "q.json",
+              "version": 1,
+              "fields": {
+                "y": "x"
+              }
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_field",
+          "path": "/body/children/0/field",
+          "message": "項目「x」は共通部品の fields にありません",
+          "componentId": "a"
+        },
+        {
+          "severity": "error",
+          "code": "reference.unknown_format",
+          "path": "/body/children/0/format",
+          "message": "書式「f」は共通部品の formats にありません",
+          "componentId": "a"
+        },
+        {
+          "severity": "error",
+          "code": "reference.unknown_text",
+          "path": "/body/children/1/field",
+          "message": "文言「t」は共通部品の texts にありません",
+          "componentId": "a"
+        },
+        {
+          "severity": "error",
+          "code": "reference.invalid_syntax",
+          "path": "/body/children/2/field",
+          "message": "参照「$page.x」の書き方が正しくありません"
+        },
+        {
+          "severity": "error",
+          "code": "reference.unknown_field",
+          "path": "/body/children/3/fields/y",
+          "message": "項目「x」は共通部品の fields にありません",
+          "componentId": "q"
+        },
+        {
+          "severity": "error",
+          "code": "reference.duplicate_id",
+          "path": "/body/children/1/id",
+          "message": "id「a」が重複しています",
+          "componentId": "a"
+        }
+      ]
+    }
+  ]
+}

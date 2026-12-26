@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schema/change-plan.schema.json",
+  "planVersion": 1,
+  "name": "作業指示書の QR コードを、値があるときだけ出す",
+  "description": "第1版は、工程のコードが空のとき、QR コードの場所にエラーが出た。第2版で直す。",
+  "form": "workInstruction",
+  "fromVersion": 1,
+  "toVersion": 2,
+  "dataset": "allOperations",
+  "allow": [
+    {
+      "description": "コードが空のとき、QR コードを出さない",
+      "operation": "change",
+      "path": "/body/children/0/children/42",
+      "attributes": ["visibility"]
+    }
+  ]
+}

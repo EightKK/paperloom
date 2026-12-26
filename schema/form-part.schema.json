@@ -1,0 +1,2462 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Paperloom 共通部品",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "エディタ用の JSON Schema の場所。描画には使わない",
+      "type": "string"
+    },
+    "formatVersion": {
+      "type": "number",
+      "const": 1,
+      "description": "帳票定義の形式の版"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+      "description": "共通部品の識別子。版をまたいで同じにする"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647,
+      "description": "共通部品の版。使っている帳票がある版は変更せず、修正は新しいファイルと版にする"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "共通部品の名前"
+    },
+    "description": {
+      "description": "人やAIのための説明",
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "const": "part",
+      "description": "共通部品のファイルであることを示す"
+    },
+    "fields": {
+      "description": "使う帳票から受け取る項目。中の部品の field には、この名前を書く",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+        "description": "英字で始まり、英数字と _ だけを使う名前"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "string",
+              "number",
+              "date",
+              "datetime",
+              "time"
+            ],
+            "description": "値の種類。渡す帳票の項目（inputs.values）と同じ種類にする"
+          },
+          "label": {
+            "description": "項目の日本語名",
+            "type": "string"
+          },
+          "description": {
+            "description": "人やAIのための説明",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false,
+        "description": "共通部品が受け取る値の仕様"
+      }
+    },
+    "formats": {
+      "description": "共通部品の中で使う、名前を付けた書式",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+        "description": "英字で始まり、英数字と _ だけを使う名前"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/PaperloomValueFormat"
+      }
+    },
+    "texts": {
+      "description": "共通部品の中で使う、名前を付けた文言",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+        "description": "英字で始まり、英数字と _ だけを使う名前"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "body": {
+      "description": "共通部品の中身。box・stack・row のどれか。id・xMm・yMm・weight・when は、使う場所に書くのでここには書けない。表（table・fixedTable）は置けない",
+      "$ref": "#/$defs/PaperloomComponent"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "id",
+    "version",
+    "title",
+    "kind",
+    "body"
+  ],
+  "additionalProperties": false,
+  "description": "共通部品。複数の帳票で使う部品のまとまり",
+  "$defs": {
+    "PaperloomValueFormat": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "number"
+            },
+            "fractionDigits": {
+              "description": "小数の桁数。省略すると値のまま",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "grouping": {
+              "description": "3桁ごとの区切りを入れるか。省略すると true",
+              "type": "boolean"
+            },
+            "minIntegerDigits": {
+              "description": "整数部の最小桁数。足りない桁を 0 で埋める（123 を 5 桁で 00123）",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 21
+            },
+            "negative": {
+              "description": "負の数の表し方。minus は -100、triangle は △100、blackTriangle は ▲100、parentheses は (100)。省略すると minus",
+              "type": "string",
+              "enum": [
+                "minus",
+                "triangle",
+                "blackTriangle",
+                "parentheses"
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "数値の書式"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "date"
+            },
+            "pattern": {
+              "type": "string",
+              "minLength": 1,
+              "description": "日付の形。yyyy・yy（年）、MMMM・MMM（月の名前）、MM・M（月）、dd・d（日）、EEEE・EEE（曜日）を置き換える。datetime の値では、HH・H（時。24時間）、hh・h（時。12時間）、mm・m（分）、ss（秒）、a（午前・午後、AM・PM）も置き換える。time の値では時刻の記号だけを置き換える。例：yyyy/MM/dd、yyyy年M月d日（EEE）、MMM d, yyyy、yyyy/MM/dd HH:mm、H時m分"
+            },
+            "locale": {
+              "description": "月の名前と曜日の言語。ja は「12月」「金」、en は「Dec」「Fri」。省略すると ja",
+              "type": "string",
+              "enum": [
+                "ja",
+                "en"
+              ]
+            },
+            "calendar": {
+              "description": "暦。japanese にすると yyyy が「令和8」のような元号と年になる（最初の年は「令和元」。1873-01-01 より前は西暦）。省略すると gregorian",
+              "type": "string",
+              "enum": [
+                "gregorian",
+                "japanese"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "pattern"
+          ],
+          "additionalProperties": false,
+          "description": "日付と日時の書式。入力は YYYY-MM-DD（date）、YYYY-MM-DDTHH:mm[:ss]（datetime）か HH:mm[:ss]（time）の文字列"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "text"
+            },
+            "padStart": {
+              "description": "左側を埋めて桁をそろえる（123 を 8 桁で 00000123）。桁数より長い値はそのまま",
+              "type": "object",
+              "properties": {
+                "length": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 50,
+                  "description": "そろえる桁数"
+                },
+                "char": {
+                  "description": "埋める文字。1文字で、𠮷 や絵文字のような4バイトの文字（サロゲートペア）は使えない。省略すると 0",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1,
+                  "pattern": "^[\\u0000-\\uD7FF\\uE000-\\uFFFF]$"
+                }
+              },
+              "required": [
+                "length"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "文字の書式。品番などの桁そろえに使う"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "map"
+            },
+            "entries": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "値と表示する文字の対応表。値は文字にしてから照らす（数値の 1 は \"1\"）"
+            },
+            "fallback": {
+              "description": "対応表にない値のときに表示する文字。省略すると値をそのまま表示する",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "entries"
+          ],
+          "additionalProperties": false,
+          "description": "コード値を表示名に変える書式（\"1\" を「出荷済」に、など）"
+        }
+      ],
+      "description": "値の書式"
+    },
+    "PaperloomBox": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "box"
+        },
+        "id": {
+          "description": "診断結果やレビューで部品を指すための名前。帳票の中で重複できない",
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "description": {
+          "description": "人やAIのための説明。描画には使わない",
+          "type": "string"
+        },
+        "when": {
+          "description": "表示する条件。満たさないときは描かない。stack・row の中では、その部品の場所も詰める",
+          "$ref": "#/$defs/PaperloomCondition"
+        },
+        "xMm": {
+          "description": "box の中での左端の位置（mm）。box の中に置くときは必須",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 450
+        },
+        "yMm": {
+          "description": "box の中での上端の位置（mm）。box の中に置くときは必須",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 450
+        },
+        "widthMm": {
+          "description": "幅（mm）",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 450
+        },
+        "heightMm": {
+          "description": "高さ（mm）",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 450
+        },
+        "weight": {
+          "description": "row の中での幅の比率。widthMm を指定しない子に使う",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000
+        },
+        "fill": {
+          "description": "塗りの色",
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "stroke": {
+          "description": "枠線の色",
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "strokeWidthMm": {
+          "description": "枠線の太さ（mm）",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 5
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PaperloomComponent"
+          },
+          "description": "中に置く部品。すべて xMm・yMm で位置を指定する"
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false,
+      "description": "座標で部品を配置する領域。ラベル全体や伝票の枠に使う"
+    },
+    "PaperloomCondition": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "description": "比べる値の参照（text の field と同じ書き方）",
+          "type": "string",
+          "pattern": "^\\$?[A-Za-z][A-Za-z0-9_.]*$"
+        },
+        "equals": {
+          "description": "値がこれと等しい（文字として比べる。1 と \"1\" は等しい）",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "notEquals": {
+          "description": "値がこれと等しくない",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "in": {
+          "description": "値がこの中のどれかと等しい",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "notIn": {
+          "description": "値がこの中のどれとも等しくない",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "isEmpty": {
+          "description": "true なら値が空（未入力・空文字）、false なら値がある",
+          "type": "boolean"
+        },
+        "greaterThan": {
+          "description": "値がこれより大きい。数値は数として、日付（YYYY-MM-DD）は文字として比べる",
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "greaterOrEqual": {
+          "description": "値がこれ以上",
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "lessThan": {
+          "description": "値がこれより小さい",
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "lessOrEqual": {
+          "description": "値がこれ以下",
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "all": {
+          "description": "すべての条件を満たす",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PaperloomCondition"
+          }
+        },
+        "any": {
+          "description": "どれかの条件を満たす",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PaperloomCondition"
+          }
+        },
+        "not": {
+          "description": "条件を満たさない",
+          "$ref": "#/$defs/PaperloomCondition"
+        }
+      },
+      "additionalProperties": false,
+      "description": "表示する条件。{ \"field\": \"参照\", 演算: 値 } を1つ書くか、all・any・not で組み合わせる。例：{ \"field\": \"coolType\", \"equals\": \"chilled\" }"
+    },
+    "PaperloomComponent": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/PaperloomBox"
+        },
+        {
+          "$ref": "#/$defs/PaperloomStack"
+        },
+        {
+          "$ref": "#/$defs/PaperloomRow"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "text"
+            },
+            "id": {
+              "description": "診断結果やレビューで部品を指すための名前。帳票の中で重複できない",
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "description": {
+              "description": "人やAIのための説明。描画には使わない",
+              "type": "string"
+            },
+            "when": {
+              "description": "表示する条件。満たさないときは描かない。stack・row の中では、その部品の場所も詰める",
+              "$ref": "#/$defs/PaperloomCondition"
+            },
+            "xMm": {
+              "description": "box の中での左端の位置（mm）。box の中に置くときは必須",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450
+            },
+            "yMm": {
+              "description": "box の中での上端の位置（mm）。box の中に置くときは必須",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450
+            },
+            "widthMm": {
+              "description": "幅（mm）",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450
+            },
+            "heightMm": {
+              "description": "高さ（mm）",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450
+            },
+            "weight": {
+              "description": "row の中での幅の比率。widthMm を指定しない子に使う",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000
+            },
+            "format": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PaperloomValueFormat"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                  "description": "帳票定義の formats に置いた書式の名前"
+                }
+              ],
+              "description": "値の書式。書式を直接書くか、帳票定義の formats に置いた書式の名前を書く"
+            },
+            "prefix": {
+              "description": "値の前に付ける文言",
+              "type": "string"
+            },
+            "suffix": {
+              "description": "値の後に付ける文言。例：\" 個\"",
+              "type": "string"
+            },
+            "emptyText": {
+              "description": "値が空のときに表示する文言。省略すると何も表示しない",
+              "type": "string"
+            },
+            "font": {
+              "description": "この部品の書体。省略すると帳票全体の書体（帳票定義の font）",
+              "type": "string",
+              "enum": [
+                "gothic",
+                "mincho",
+                "pgothic",
+                "pmincho",
+                "oldmincho",
+                "rounded"
+              ]
+            },
+            "text": {
+              "description": "固定の文言。field と同時には指定できない",
+              "type": "string"
+            },
+            "field": {
+              "description": "差し込む値の参照。text と同時には指定できない",
+              "type": "string",
+              "pattern": "^\\$?[A-Za-z][A-Za-z0-9_.]*$"
+            },
+            "fontPt": {
+              "description": "文字の大きさ（pt）。省略すると 10",
+              "type": "number",
+              "minimum": 4,
+              "maximum": 96
+            },
+            "minFontPt": {
+              "description": "fit が shrink・wrapShrink のときの下限（pt）。省略すると 5",
+              "type": "number",
+              "minimum": 4,
+              "maximum": 96
+            },
+            "bold": {
+              "description": "太字にするか",
+              "type": "boolean"
+            },
+            "align": {
+              "type": "string",
+              "enum": [
+                "left",
+                "center",
+                "right",
+                "distribute"
+              ],
+              "description": "横方向の揃え。distribute は均等割付"
+            },
+            "verticalAlign": {
+              "type": "string",
+              "enum": [
+                "top",
+                "middle",
+                "bottom"
+              ],
+              "description": "縦方向の揃え"
+            },
+            "lineHeight": {
+              "description": "行の高さ（文字の大きさに対する倍率）",
+              "type": "number",
+              "minimum": 0.8,
+              "maximum": 3
+            },
+            "color": {
+              "description": "文字の色",
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "backgroundColor": {
+              "description": "背景の色",
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "cells": {
+              "type": "object",
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 40,
+                  "description": "枠の数"
+                },
+                "align": {
+                  "description": "left は左の枠から、right は右の枠から詰める（金額など）。省略すると left",
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right"
+                  ]
+                },
+                "lineMm": {
+                  "description": "枠線の太さ（mm）。省略すると枠線を描かない（枠を別に描く場合）",
+                  "type": "number",
+                  "minimum": 0.05,
+                  "maximum": 5
+                },
+                "lineColor": {
+                  "description": "枠線の色。省略すると #000000",
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                }
+              },
+              "required": [
+                "count"
+              ],
+              "additionalProperties": false,
+              "description": "1文字ずつ同じ幅の枠に入れる。郵便番号や金額の桁枠に使う。枠の幅は widthMm を count で等分し、文字は枠の中央に置く。枠より文字が多いと render.text_overflow になる。fit は使わない"
+            },
+            "fit": {
+              "description": "枠に収まらないときの扱い。wrap は折り返してはみ出しを診断で知らせる、clip は1行で切る、shrink は1行のまま縮小する、wrapShrink は折り返しても収まらないときに minFontPt まで縮小する（住所・品名など長さの違う文）。省略すると wrap",
+              "type": "string",
+              "enum": [
+                "wrap",
+                "clip",
+                "shrink",
+                "wrapShrink"
+              ]
+            },
+            "writingMode": {
+              "description": "書く向き。vertical は縦書きで、行は右から左へ並ぶ。縦書きでは align が行の中の上下の揃え（left は上、right は下）、verticalAlign が行の並びの左右の揃え（top は右、bottom は左）になる。widthMm・heightMm が必要で、cells は使えない。省略すると horizontal",
+              "type": "string",
+              "enum": [
+                "horizontal",
+                "vertical"
+              ]
+            },
+            "textOrientation": {
+              "description": "縦書きでの英数字の向き。mixed は英数字を横に倒す、upright はすべての文字を立てる（住所の番地など）。省略すると mixed",
+              "type": "string",
+              "enum": [
+                "mixed",
+                "upright"
+              ]
+            },
+            "rotateDeg": {
+              "description": "時計回りに回す角度（0・90・180・270）。widthMm・heightMm は回した後の用紙の上での枠で、90・270 では中身の幅と高さが入れ替わる。省略すると 0",
+              "anyOf": [
+                {
+                  "type": "number",
+                  "const": 0
+                },
+                {
+                  "type": "number",
+                  "const": 90
+                },
+                {
+                  "type": "number",
+                  "const": 180
+                },
+                {
+                  "type": "number",
+                  "const": 270
+                }
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "文字。固定の文言か、差し込む値を表示する"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "line"
+            },
+            "id": {
+              "description": "診断結果やレビューで部品を指すための名前。帳票の中で重複できない",
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "description": {
+              "description": "人やAIのための説明。描画には使わない",
+              "type": "string"
+            },
+            "when": {
+              "description": "表示する条件。満たさないときは描かない。stack・row の中では、その部品の場所も詰める",
+              "$ref": "#/$defs/PaperloomCondition"
+            },
+            "xMm": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450,
+              "description": "始点の左からの位置（mm）"
+            },
+            "yMm": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450,
+              "description": "始点の上からの位置（mm）"
+            },
+            "toXMm": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450,
+              "description": "終点の左からの位置（mm）"
+            },
+            "toYMm": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450,
+              "description": "終点の上からの位置（mm）"
+            },
+            "thicknessMm": {
+              "description": "線の太さ（mm）。省略すると 0.2",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "color": {
+              "description": "線の色",
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "style": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "dashed",
+                "dotted"
+              ],
+              "description": "線の種類"
+            }
+          },
+          "required": [
+            "type",
+            "xMm",
+            "yMm",
+            "toXMm",
+            "toYMm"
+          ],
+          "additionalProperties": false,
+          "description": "2点を結ぶ線。box の中にだけ置ける"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "rect"
+            },
+            "id": {
+              "description": "診断結果やレビューで部品を指すための名前。帳票の中で重複できない",
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "description": {
+              "description": "人やAIのための説明。描画には使わない",
+              "type": "string"
+            },
+            "when": {
+              "description": "表示する条件。満たさないときは描かない。stack・row の中では、その部品の場所も詰める",
+              "$ref": "#/$defs/PaperloomCondition"
+            },
+            "xMm": {
+              "description": "box の中での左端の位置（mm）。box の中に置くときは必須",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450
+            },
+            "yMm": {
+              "description": "box の中での上端の位置（mm）。box の中に置くときは必須",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450
+            },
+            "widthMm": {
+              "description": "幅（mm）",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450
+            },
+            "heightMm": {
+              "description": "高さ（mm）",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450
+            },
+            "weight": {
+              "description": "row の中での幅の比率。widthMm を指定しない子に使う",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000
+            },
+            "fill": {
+              "description": "塗りの色",
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "stroke": {
+              "description": "枠線の色",
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "strokeWidthMm": {
+              "description": "枠線の太さ（mm）",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "radiusMm": {
+              "description": "角の丸み（mm）",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "四角形。塗りや枠に使う。box の中にだけ置ける"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "rule"
+            },
+            "id": {
+              "description": "診断結果やレビューで部品を指すための名前。帳票の中で重複できない",
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "description": {
+              "description": "人やAIのための説明。描画には使わない",
+              "type": "string"
+            },
+            "when": {
+              "description": "表示する条件。満たさないときは描かない。stack・row の中では、その部品の場所も詰める",
+              "$ref": "#/$defs/PaperloomCondition"
+            },
+            "thicknessMm": {
+              "description": "線の太さ（mm）。省略すると 0.2",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "color": {
+              "description": "線の色",
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "style": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "dashed",
+                "dotted"
+              ],
+              "description": "線の種類"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "横幅いっぱいの横線。stack の中にだけ置ける"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "spacer"
+            },
+            "id": {
+              "description": "診断結果やレビューで部品を指すための名前。帳票の中で重複できない",
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "description": {
+              "description": "人やAIのための説明。描画には使わない",
+              "type": "string"
+            },
+            "when": {
+              "description": "表示する条件。満たさないときは描かない。stack・row の中では、その部品の場所も詰める",
+              "$ref": "#/$defs/PaperloomCondition"
+            },
+            "heightMm": {
+              "description": "空ける高さ（mm）",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450
+            },
+            "weight": {
+              "description": "row の中での幅の比率。widthMm を指定しない子に使う",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000
+            },
+            "widthMm": {
+              "description": "幅（mm）",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "空白。stack では高さ、row では幅を空ける"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "image"
+            },
+            "id": {
+              "description": "診断結果やレビューで部品を指すための名前。帳票の中で重複できない",
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "description": {
+              "description": "人やAIのための説明。描画には使わない",
+              "type": "string"
+            },
+            "when": {
+              "description": "表示する条件。満たさないときは描かない。stack・row の中では、その部品の場所も詰める",
+              "$ref": "#/$defs/PaperloomCondition"
+            },
+            "xMm": {
+              "description": "box の中での左端の位置（mm）。box の中に置くときは必須",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450
+            },
+            "yMm": {
+              "description": "box の中での上端の位置（mm）。box の中に置くときは必須",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450
+            },
+            "widthMm": {
+              "description": "幅（mm）",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450
+            },
+            "heightMm": {
+              "description": "高さ（mm）",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450
+            },
+            "weight": {
+              "description": "row の中での幅の比率。widthMm を指定しない子に使う",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000
+            },
+            "src": {
+              "description": "画像の相対パス（png・jpg・webp・svg）。帳票定義に決めた画像を描く。field と同時には指定できない",
+              "type": "string",
+              "pattern": "^(?![.\\/])(?!.*\\/[.\\/])[A-Za-z0-9_.\\/-]*[A-Za-z0-9_.-]\\.(?:[Pp][Nn][Gg]|[Jj][Pp][Ee]?[Gg]|[Ww][Ee][Bb][Pp]|[Ss][Vv][Gg])$"
+            },
+            "field": {
+              "description": "画像の相対パスを持つ値の参照（inputs.values の項目名）。印字データの値で画像を選ぶ（写真・署名・図面など）。値は src と同じ形でなければならず、空なら描かない。src と同時には指定できない",
+              "type": "string",
+              "pattern": "^\\$?[A-Za-z][A-Za-z0-9_.]*$"
+            },
+            "fit": {
+              "description": "枠への収め方。contain は全体を収める、cover は枠を埋める。省略すると contain",
+              "type": "string",
+              "enum": [
+                "contain",
+                "cover"
+              ]
+            },
+            "alt": {
+              "description": "画像の説明",
+              "type": "string"
+            },
+            "rotateDeg": {
+              "description": "時計回りに回す角度（0・90・180・270）。widthMm・heightMm は回した後の用紙の上での枠で、90・270 では中身の幅と高さが入れ替わる。省略すると 0",
+              "anyOf": [
+                {
+                  "type": "number",
+                  "const": 0
+                },
+                {
+                  "type": "number",
+                  "const": 90
+                },
+                {
+                  "type": "number",
+                  "const": 180
+                },
+                {
+                  "type": "number",
+                  "const": 270
+                }
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "画像。src（帳票定義の画像）か field（印字データの値で選ぶ画像）のどちらか1つと、widthMm・heightMm が必須"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "barcode"
+            },
+            "id": {
+              "description": "診断結果やレビューで部品を指すための名前。帳票の中で重複できない",
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "description": {
+              "description": "人やAIのための説明。描画には使わない",
+              "type": "string"
+            },
+            "when": {
+              "description": "表示する条件。満たさないときは描かない。stack・row の中では、その部品の場所も詰める",
+              "$ref": "#/$defs/PaperloomCondition"
+            },
+            "xMm": {
+              "description": "box の中での左端の位置（mm）。box の中に置くときは必須",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450
+            },
+            "yMm": {
+              "description": "box の中での上端の位置（mm）。box の中に置くときは必須",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450
+            },
+            "widthMm": {
+              "description": "幅（mm）",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450
+            },
+            "heightMm": {
+              "description": "高さ（mm）",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450
+            },
+            "weight": {
+              "description": "row の中での幅の比率。widthMm を指定しない子に使う",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000
+            },
+            "symbology": {
+              "type": "string",
+              "enum": [
+                "qrcode",
+                "datamatrix",
+                "gs1-datamatrix",
+                "pdf417",
+                "code128",
+                "gs1-128",
+                "code39",
+                "codabar",
+                "ean13",
+                "ean8",
+                "upca",
+                "itf14",
+                "japanpost"
+              ],
+              "description": "バーコードの種類。ean13 は JAN コード（標準）、ean8 は JAN コード（短縮）にも使う。codabar は NW-7 で、値の前後にスタート・ストップ文字（A〜D）を付ける（例：A123456A）。itf14 は段ボールの集合包装用（13桁か14桁）。gs1-datamatrix は gs1-128 と同じく (01)04912345678904 の形で書く。japanpost は郵便のカスタマバーコードで、郵便番号7桁と住所表示番号（例：1050011-3-2-1）"
+            },
+            "text": {
+              "description": "固定の値。field と同時には指定できない",
+              "type": "string"
+            },
+            "field": {
+              "description": "バーコードにする値の参照",
+              "type": "string",
+              "pattern": "^\\$?[A-Za-z][A-Za-z0-9_.]*$"
+            },
+            "showText": {
+              "description": "1次元バーコードの下に値を文字で表示するか",
+              "type": "boolean"
+            },
+            "textFontPt": {
+              "description": "showText の文字の大きさ（pt）。省略すると 7",
+              "type": "number",
+              "minimum": 4,
+              "maximum": 96
+            },
+            "errorCorrection": {
+              "description": "QRコードの誤り訂正レベル。省略すると M",
+              "type": "string",
+              "enum": [
+                "L",
+                "M",
+                "Q",
+                "H"
+              ]
+            },
+            "color": {
+              "description": "バーの色",
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "moduleMm": {
+              "description": "1モジュール（最も細いバー、2次元バーコードでは1つのセル）の幅（mm）。書くと枠いっぱいに引き伸ばさず、この幅で枠の中央に描く。ラベルプリンタのドットの整数倍にすると読み取りやすい（203dpi は 0.125mm、305dpi は 0.0833mm の倍数）。1次元バーコードの高さは枠に合わせる。枠に収まらないと render.barcode_invalid。japanpost には使えない",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "rotateDeg": {
+              "description": "時計回りに回す角度（0・90・180・270）。widthMm・heightMm は回した後の用紙の上での枠で、90・270 では中身の幅と高さが入れ替わる。省略すると 0",
+              "anyOf": [
+                {
+                  "type": "number",
+                  "const": 0
+                },
+                {
+                  "type": "number",
+                  "const": 90
+                },
+                {
+                  "type": "number",
+                  "const": 180
+                },
+                {
+                  "type": "number",
+                  "const": 270
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "symbology"
+          ],
+          "additionalProperties": false,
+          "description": "バーコード。widthMm と heightMm が必須"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "table"
+            },
+            "id": {
+              "description": "診断結果やレビューで部品を指すための名前。帳票の中で重複できない",
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "description": {
+              "description": "人やAIのための説明。描画には使わない",
+              "type": "string"
+            },
+            "when": {
+              "description": "表示する条件。満たさないときは描かない。stack・row の中では、その部品の場所も詰める",
+              "$ref": "#/$defs/PaperloomCondition"
+            },
+            "font": {
+              "description": "この部品の書体。省略すると帳票全体の書体（帳票定義の font）",
+              "type": "string",
+              "enum": [
+                "gothic",
+                "mincho",
+                "pgothic",
+                "pmincho",
+                "oldmincho",
+                "rounded"
+              ]
+            },
+            "source": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "description": "行として繰り返す一覧の名前（inputs.lists のキー）"
+            },
+            "columns": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "header": {
+                    "type": "string",
+                    "description": "列の見出し。$text.名前 と書くと、帳票定義の texts の文言を使う（派生定義で言語を変えるとき）"
+                  },
+                  "field": {
+                    "type": "string",
+                    "pattern": "^\\$?[A-Za-z][A-Za-z0-9_.]*$",
+                    "description": "一覧の行の項目名"
+                  },
+                  "weight": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000,
+                    "description": "列の幅の比率"
+                  },
+                  "align": {
+                    "type": "string",
+                    "enum": [
+                      "left",
+                      "center",
+                      "right",
+                      "distribute"
+                    ],
+                    "description": "横方向の揃え。distribute は均等割付"
+                  },
+                  "color": {
+                    "description": "文字の色",
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  },
+                  "backgroundColor": {
+                    "description": "背景の色",
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  },
+                  "format": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/PaperloomValueFormat"
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                        "description": "帳票定義の formats に置いた書式の名前"
+                      }
+                    ],
+                    "description": "値の書式。書式を直接書くか、帳票定義の formats に置いた書式の名前を書く"
+                  },
+                  "prefix": {
+                    "description": "値の前に付ける文言",
+                    "type": "string"
+                  },
+                  "suffix": {
+                    "description": "値の後に付ける文言。例：\" 個\"",
+                    "type": "string"
+                  },
+                  "emptyText": {
+                    "description": "値が空のときに表示する文言。省略すると何も表示しない",
+                    "type": "string"
+                  },
+                  "barcode": {
+                    "type": "object",
+                    "properties": {
+                      "symbology": {
+                        "type": "string",
+                        "enum": [
+                          "qrcode",
+                          "datamatrix",
+                          "gs1-datamatrix",
+                          "pdf417",
+                          "code128",
+                          "gs1-128",
+                          "code39",
+                          "codabar",
+                          "ean13",
+                          "ean8",
+                          "upca",
+                          "itf14",
+                          "japanpost"
+                        ],
+                        "description": "バーコードの種類。ean13 は JAN コード（標準）、ean8 は JAN コード（短縮）にも使う。codabar は NW-7 で、値の前後にスタート・ストップ文字（A〜D）を付ける（例：A123456A）。itf14 は段ボールの集合包装用（13桁か14桁）。gs1-datamatrix は gs1-128 と同じく (01)04912345678904 の形で書く。japanpost は郵便のカスタマバーコードで、郵便番号7桁と住所表示番号（例：1050011-3-2-1）"
+                      },
+                      "heightMm": {
+                        "description": "バーコードの高さ（mm）。table で使い、省略すると 8。fixedTable では行の高さに合わせる",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 450
+                      },
+                      "showText": {
+                        "description": "1次元バーコードの下に値を文字で表示するか",
+                        "type": "boolean"
+                      },
+                      "textFontPt": {
+                        "description": "showText の文字の大きさ（pt）。省略すると 7",
+                        "type": "number",
+                        "minimum": 4,
+                        "maximum": 96
+                      },
+                      "errorCorrection": {
+                        "description": "QRコードの誤り訂正レベル。省略すると M",
+                        "type": "string",
+                        "enum": [
+                          "L",
+                          "M",
+                          "Q",
+                          "H"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "symbology"
+                    ],
+                    "additionalProperties": false,
+                    "description": "列の値を、文字の代わりにバーコードで描く。値には format だけを当てる（prefix・suffix は付けない）。値が空の行には描かない"
+                  },
+                  "lower": {
+                    "type": "object",
+                    "properties": {
+                      "header": {
+                        "type": "string",
+                        "description": "下段の見出し。$text.名前 と書くと、帳票定義の texts の文言を使う（派生定義で言語を変えるとき）"
+                      },
+                      "field": {
+                        "type": "string",
+                        "pattern": "^\\$?[A-Za-z][A-Za-z0-9_.]*$",
+                        "description": "下段に描く、一覧の行の項目名"
+                      },
+                      "align": {
+                        "type": "string",
+                        "enum": [
+                          "left",
+                          "center",
+                          "right",
+                          "distribute"
+                        ],
+                        "description": "横方向の揃え。distribute は均等割付"
+                      },
+                      "format": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/PaperloomValueFormat"
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                            "description": "帳票定義の formats に置いた書式の名前"
+                          }
+                        ],
+                        "description": "値の書式。書式を直接書くか、帳票定義の formats に置いた書式の名前を書く"
+                      },
+                      "prefix": {
+                        "description": "値の前に付ける文言",
+                        "type": "string"
+                      },
+                      "suffix": {
+                        "description": "値の後に付ける文言。例：\" 個\"",
+                        "type": "string"
+                      },
+                      "emptyText": {
+                        "description": "値が空のときに表示する文言。省略すると何も表示しない",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "header",
+                      "field"
+                    ],
+                    "additionalProperties": false,
+                    "description": "表の列の下段（2段の明細）。lower を書いた列は上下2段に分かれ、列の header・field などを上段に、lower を下段に描く。表の中に lower を書いた列が1つでもあると、lower のない列は上下2段をつないだ1つのセルになる。各段の高さは、その段の中でいちばん高いセルに合わせる。文字の色と背景の色は列のものを使う"
+                  }
+                },
+                "required": [
+                  "header",
+                  "field",
+                  "weight"
+                ],
+                "additionalProperties": false,
+                "description": "表の列"
+              },
+              "description": "列の定義。左から順に並ぶ"
+            },
+            "fontPt": {
+              "description": "文字の大きさ（pt）。省略すると 9",
+              "type": "number",
+              "minimum": 4,
+              "maximum": 96
+            },
+            "headerFontPt": {
+              "description": "見出しの文字の大きさ（pt）",
+              "type": "number",
+              "minimum": 4,
+              "maximum": 96
+            },
+            "cellPaddingMm": {
+              "description": "セルの内側の余白（mm）。省略すると 1.2",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450
+            },
+            "borders": {
+              "description": "罫線の引き方。省略すると all",
+              "type": "string",
+              "enum": [
+                "all",
+                "horizontal",
+                "outer",
+                "none"
+              ]
+            },
+            "lineColor": {
+              "description": "罫線の色",
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "lineMm": {
+              "description": "罫線の太さ（mm）。印刷では約 0.265mm 単位に丸められる（ブラウザの表の罫線の制約）",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "headerGroups": {
+              "description": "まとめの見出し（多段見出し）。上の段から順に、段ごとの見出しの一覧を書く（2 段まで）。どの見出しにも入らない列は、上の段から列の見出しまでをつないだ1つのセルになる。下の段の見出しは、上の段の1つの見出しの範囲に収めるか、上の段の見出しがない列だけに付ける",
+              "minItems": 1,
+              "maxItems": 2,
+              "type": "array",
+              "items": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "fromColumn": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "範囲の最初の列の番号（左から 1、2、3… と数える）"
+                    },
+                    "toColumn": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "範囲の最後の列の番号。この列も範囲に含む"
+                    },
+                    "header": {
+                      "type": "string",
+                      "description": "列の見出し。$text.名前 と書くと、帳票定義の texts の文言を使う（派生定義で言語を変えるとき）"
+                    }
+                  },
+                  "required": [
+                    "fromColumn",
+                    "toColumn",
+                    "header"
+                  ],
+                  "additionalProperties": false,
+                  "description": "まとめの見出し。続いた列の見出しの上に、1つの見出しを付ける"
+                }
+              }
+            },
+            "headerFill": {
+              "description": "見出し行の背景の色",
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "headerColor": {
+              "description": "見出し行の文字の色",
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "headerAlign": {
+              "description": "列の見出しの横の揃え。省略すると、列（2段の明細の下段では lower）の align に合わせる。まとめの見出し（headerGroups）は、いつも範囲の中央に置く",
+              "type": "string",
+              "enum": [
+                "left",
+                "center",
+                "right",
+                "distribute"
+              ]
+            },
+            "verticalAlign": {
+              "description": "見出しと行のセルの中での、文字とバーコードの縦の揃え。1ページより高く、途中で改ページする行では、上に揃える。省略すると top",
+              "type": "string",
+              "enum": [
+                "top",
+                "middle",
+                "bottom"
+              ]
+            },
+            "minRowHeightMm": {
+              "description": "明細の行の最低の高さ（mm）。文字が収まらない行は、これより高くなる。2段の明細では、上段と下段のそれぞれを、少なくともこの半分の高さにする。列の見出し・グループの見出し・emptyText の行には使わない",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450
+            },
+            "stripeFill": {
+              "description": "偶数行の背景の色",
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "rowStyles": {
+              "description": "行の値による行の書式。上から順に条件を確かめ、最初に満たしたものだけを使う（例：状態が作業中の行を黄色に、変換の側で入れた小計の行を太字に）",
+              "minItems": 1,
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": {
+                    "description": "この書式を使う条件。field には一覧の行の項目名だけを書く（$ で始まる参照は使えない）",
+                    "$ref": "#/$defs/PaperloomCondition"
+                  },
+                  "fill": {
+                    "description": "行の背景の色。列の backgroundColor と stripeFill より優先する",
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  },
+                  "color": {
+                    "description": "行の文字の色。列の color より優先する",
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  },
+                  "bold": {
+                    "description": "行の文字を太字にするか",
+                    "type": "boolean"
+                  },
+                  "mergedCells": {
+                    "description": "横に結合するセル。左から順でなくてもよいが、範囲は重ねられない（例：小計の行で「得意先計」を3列分の幅に描く）",
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "fromColumn": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "範囲の最初の列の番号（左から 1、2、3… と数える）"
+                        },
+                        "toColumn": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "範囲の最後の列の番号。この列も範囲に含む"
+                        },
+                        "field": {
+                          "type": "string",
+                          "pattern": "^\\$?[A-Za-z][A-Za-z0-9_.]*$",
+                          "description": "結合したセルに描く、一覧の行の項目名"
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right",
+                            "distribute"
+                          ],
+                          "description": "横方向の揃え。distribute は均等割付"
+                        },
+                        "format": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/$defs/PaperloomValueFormat"
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                              "description": "帳票定義の formats に置いた書式の名前"
+                            }
+                          ],
+                          "description": "値の書式。書式を直接書くか、帳票定義の formats に置いた書式の名前を書く"
+                        },
+                        "prefix": {
+                          "description": "値の前に付ける文言",
+                          "type": "string"
+                        },
+                        "suffix": {
+                          "description": "値の後に付ける文言。例：\" 個\"",
+                          "type": "string"
+                        },
+                        "emptyText": {
+                          "description": "値が空のときに表示する文言。省略すると何も表示しない",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "fromColumn",
+                        "toColumn",
+                        "field"
+                      ],
+                      "additionalProperties": false,
+                      "description": "横に結合したセル。2列以上の続いた列を1つのセルにする。範囲の列の値・バーコード・下段は描かない。文字と背景の色は、行の書式になければ範囲の最初の列のものを使う。2段の明細では、上下2段をつないだセルになる"
+                    }
+                  },
+                  "minHeightMm": {
+                    "description": "行の最低の高さ（mm）。表の minRowHeightMm の代わりに使う",
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 450
+                  }
+                },
+                "required": [
+                  "when"
+                ],
+                "additionalProperties": false,
+                "description": "行の書式。when を満たす行の背景・文字の色・太さ・結合・最低の高さを変える"
+              }
+            },
+            "group": {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string",
+                  "pattern": "^\\$?[A-Za-z][A-Za-z0-9_.]*$",
+                  "description": "グループを分ける、一覧の行の項目名。前の行と値が変わったところで区切る（並べ替えない）。値が空の行（総合計の行など）はどのグループにも入れず、見出しを付けない"
+                },
+                "header": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "pattern": "^\\$?[A-Za-z][A-Za-z0-9_.]*$",
+                      "description": "見出しに描く、一覧の行の項目名。まとまりの最初の行の値を使う"
+                    },
+                    "format": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/PaperloomValueFormat"
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                          "description": "帳票定義の formats に置いた書式の名前"
+                        }
+                      ],
+                      "description": "値の書式。書式を直接書くか、帳票定義の formats に置いた書式の名前を書く"
+                    },
+                    "prefix": {
+                      "description": "値の前に付ける文言",
+                      "type": "string"
+                    },
+                    "suffix": {
+                      "description": "値の後に付ける文言。例：\" 個\"",
+                      "type": "string"
+                    },
+                    "emptyText": {
+                      "description": "値が空のときに表示する文言。省略すると何も表示しない",
+                      "type": "string"
+                    },
+                    "fill": {
+                      "description": "見出しの背景の色",
+                      "type": "string",
+                      "pattern": "^#[0-9A-Fa-f]{6}$"
+                    },
+                    "color": {
+                      "description": "見出しの文字の色",
+                      "type": "string",
+                      "pattern": "^#[0-9A-Fa-f]{6}$"
+                    },
+                    "bold": {
+                      "description": "見出しを太字にするか。省略すると true",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "field"
+                  ],
+                  "additionalProperties": false,
+                  "description": "グループの見出し。グループの最初の行の上に、表の幅いっぱいの1行として描く。グループが次のページに続くときは、列の見出しの下にもう一度描く"
+                },
+                "keepTogether": {
+                  "description": "グループを1つのページにまとめるか。ページの残りに入らなければ、次のページから始める。1ページに入らないグループは分ける。flow の帳票の、途中で改ページできる場所でだけ使える。省略すると false",
+                  "type": "boolean"
+                },
+                "pageBreak": {
+                  "description": "グループごとに改ページするか。flow の帳票の、途中で改ページできる場所でだけ使える。省略すると false",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "by",
+                "header"
+              ],
+              "additionalProperties": false,
+              "description": "行のまとまり（得意先ごとなど）。一覧は、変換の側でまとまりの順に並べておく"
+            },
+            "rowBreaks": {
+              "description": "行の値による改ページの指定（例：小計の行を前の明細と同じページに置く）。rowStyles と違い、条件を満たしたものをすべて使う。flow の帳票の、途中で改ページできる場所でだけ使える",
+              "minItems": 1,
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": {
+                    "description": "この指定を使う行の条件。field には一覧の行の項目名だけを書く（$ で始まる参照は使えない）",
+                    "$ref": "#/$defs/PaperloomCondition"
+                  },
+                  "rule": {
+                    "type": "string",
+                    "enum": [
+                      "pageBreakBefore",
+                      "keepWithPrevious",
+                      "keepWithNext"
+                    ],
+                    "description": "pageBreakBefore は行の前で必ず改ページする。keepWithPrevious は前の行と、keepWithNext は次の行と同じページに置く（1ページに入らないときは分ける）。同じグループの中の行にだけ効く。どのグループにも入らない行の keepWithPrevious は、前のグループの最後の行と同じページに置く"
+                  }
+                },
+                "required": [
+                  "when",
+                  "rule"
+                ],
+                "additionalProperties": false,
+                "description": "行ごとの改ページの指定"
+              }
+            },
+            "emptyText": {
+              "description": "行がないときに表示する文言",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "source",
+            "columns"
+          ],
+          "additionalProperties": false,
+          "description": "流し込み型の表。ページをまたぐと見出しを繰り返す。stack の中にだけ置ける"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "fixedTable"
+            },
+            "id": {
+              "description": "診断結果やレビューで部品を指すための名前。帳票の中で重複できない",
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "description": {
+              "description": "人やAIのための説明。描画には使わない",
+              "type": "string"
+            },
+            "when": {
+              "description": "表示する条件。満たさないときは描かない。stack・row の中では、その部品の場所も詰める",
+              "$ref": "#/$defs/PaperloomCondition"
+            },
+            "xMm": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450,
+              "description": "左端の位置（mm）"
+            },
+            "yMm": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450,
+              "description": "上端の位置（mm）"
+            },
+            "font": {
+              "description": "この部品の書体。省略すると帳票全体の書体（帳票定義の font）",
+              "type": "string",
+              "enum": [
+                "gothic",
+                "mincho",
+                "pgothic",
+                "pmincho",
+                "oldmincho",
+                "rounded"
+              ]
+            },
+            "source": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "description": "行として使う一覧の名前。pagination.list と同じにする"
+            },
+            "columns": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "header": {
+                    "type": "string",
+                    "description": "列の見出し。$text.名前 と書くと、帳票定義の texts の文言を使う（派生定義で言語を変えるとき）"
+                  },
+                  "field": {
+                    "type": "string",
+                    "pattern": "^\\$?[A-Za-z][A-Za-z0-9_.]*$",
+                    "description": "一覧の行の項目名"
+                  },
+                  "widthMm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 450,
+                    "description": "列の幅（mm）"
+                  },
+                  "align": {
+                    "type": "string",
+                    "enum": [
+                      "left",
+                      "center",
+                      "right",
+                      "distribute"
+                    ],
+                    "description": "横方向の揃え。distribute は均等割付"
+                  },
+                  "fit": {
+                    "description": "セルに収まらないときの扱い。clip は1行で切る、shrink は1行のまま縮小する、wrapShrink は折り返しても収まらないときに縮小する（下限は 5pt）。省略すると shrink",
+                    "type": "string",
+                    "enum": [
+                      "clip",
+                      "shrink",
+                      "wrapShrink"
+                    ]
+                  },
+                  "hideRepeated": {
+                    "description": "前の行と同じ表示なら空欄にする（得意先や日付の繰り返しを消す）。横に結合したセル（rowStyles の mergedCells）の範囲に入る列は、次の行で値をもう一度表示する。ページの最初の行と、左にある hideRepeated の列の値が変わった行では表示する。lower を書いた列は、上段と下段の両方が前の行と同じときに両方を空欄にする。省略すると false",
+                    "type": "boolean"
+                  },
+                  "format": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/PaperloomValueFormat"
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                        "description": "帳票定義の formats に置いた書式の名前"
+                      }
+                    ],
+                    "description": "値の書式。書式を直接書くか、帳票定義の formats に置いた書式の名前を書く"
+                  },
+                  "prefix": {
+                    "description": "値の前に付ける文言",
+                    "type": "string"
+                  },
+                  "suffix": {
+                    "description": "値の後に付ける文言。例：\" 個\"",
+                    "type": "string"
+                  },
+                  "emptyText": {
+                    "description": "値が空のときに表示する文言。省略すると何も表示しない",
+                    "type": "string"
+                  },
+                  "barcode": {
+                    "type": "object",
+                    "properties": {
+                      "symbology": {
+                        "type": "string",
+                        "enum": [
+                          "qrcode",
+                          "datamatrix",
+                          "gs1-datamatrix",
+                          "pdf417",
+                          "code128",
+                          "gs1-128",
+                          "code39",
+                          "codabar",
+                          "ean13",
+                          "ean8",
+                          "upca",
+                          "itf14",
+                          "japanpost"
+                        ],
+                        "description": "バーコードの種類。ean13 は JAN コード（標準）、ean8 は JAN コード（短縮）にも使う。codabar は NW-7 で、値の前後にスタート・ストップ文字（A〜D）を付ける（例：A123456A）。itf14 は段ボールの集合包装用（13桁か14桁）。gs1-datamatrix は gs1-128 と同じく (01)04912345678904 の形で書く。japanpost は郵便のカスタマバーコードで、郵便番号7桁と住所表示番号（例：1050011-3-2-1）"
+                      },
+                      "heightMm": {
+                        "description": "バーコードの高さ（mm）。table で使い、省略すると 8。fixedTable では行の高さに合わせる",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 450
+                      },
+                      "showText": {
+                        "description": "1次元バーコードの下に値を文字で表示するか",
+                        "type": "boolean"
+                      },
+                      "textFontPt": {
+                        "description": "showText の文字の大きさ（pt）。省略すると 7",
+                        "type": "number",
+                        "minimum": 4,
+                        "maximum": 96
+                      },
+                      "errorCorrection": {
+                        "description": "QRコードの誤り訂正レベル。省略すると M",
+                        "type": "string",
+                        "enum": [
+                          "L",
+                          "M",
+                          "Q",
+                          "H"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "symbology"
+                    ],
+                    "additionalProperties": false,
+                    "description": "列の値を、文字の代わりにバーコードで描く。値には format だけを当てる（prefix・suffix は付けない）。値が空の行には描かない"
+                  },
+                  "lower": {
+                    "type": "object",
+                    "properties": {
+                      "header": {
+                        "type": "string",
+                        "description": "下段の見出し。$text.名前 と書くと、帳票定義の texts の文言を使う（派生定義で言語を変えるとき）"
+                      },
+                      "field": {
+                        "type": "string",
+                        "pattern": "^\\$?[A-Za-z][A-Za-z0-9_.]*$",
+                        "description": "下段に描く、一覧の行の項目名"
+                      },
+                      "align": {
+                        "type": "string",
+                        "enum": [
+                          "left",
+                          "center",
+                          "right",
+                          "distribute"
+                        ],
+                        "description": "横方向の揃え。distribute は均等割付"
+                      },
+                      "format": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/PaperloomValueFormat"
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                            "description": "帳票定義の formats に置いた書式の名前"
+                          }
+                        ],
+                        "description": "値の書式。書式を直接書くか、帳票定義の formats に置いた書式の名前を書く"
+                      },
+                      "prefix": {
+                        "description": "値の前に付ける文言",
+                        "type": "string"
+                      },
+                      "suffix": {
+                        "description": "値の後に付ける文言。例：\" 個\"",
+                        "type": "string"
+                      },
+                      "emptyText": {
+                        "description": "値が空のときに表示する文言。省略すると何も表示しない",
+                        "type": "string"
+                      },
+                      "fit": {
+                        "description": "セルに収まらないときの扱い。clip は1行で切る、shrink は1行のまま縮小する、wrapShrink は折り返しても収まらないときに縮小する（下限は 5pt）。省略すると shrink",
+                        "type": "string",
+                        "enum": [
+                          "clip",
+                          "shrink",
+                          "wrapShrink"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "header",
+                      "field"
+                    ],
+                    "additionalProperties": false,
+                    "description": "固定行数の表の列の下段（2段の明細）。lower を書いた列は上下2段に分かれ、列の header・field などを上段に、lower を下段に描く。表の中に lower を書いた列が1つでもあると、lower のない列は上下2段をつないだ1つのセルになる。各段の高さは、行は rowHeightMm、見出しは headerHeightMm を見出しの段の数で等しく分けた高さ"
+                  }
+                },
+                "required": [
+                  "header",
+                  "field",
+                  "widthMm"
+                ],
+                "additionalProperties": false,
+                "description": "固定行数の表の列"
+              },
+              "description": "列の定義。左から順に並ぶ"
+            },
+            "rowHeightMm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450,
+              "description": "1行の高さ（mm）"
+            },
+            "headerHeightMm": {
+              "description": "見出し行の高さ（mm）。0 にすると見出しを出さない。まとめの見出し（headerGroups）や下段（lower）があるときは、全部の段の高さで、段の数で等しく分ける。省略すると 6",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450
+            },
+            "fontPt": {
+              "description": "文字の大きさ（pt）。省略すると 9",
+              "type": "number",
+              "minimum": 4,
+              "maximum": 96
+            },
+            "headerFontPt": {
+              "description": "見出しの文字の大きさ（pt）",
+              "type": "number",
+              "minimum": 4,
+              "maximum": 96
+            },
+            "headerGroups": {
+              "description": "まとめの見出し（多段見出し）。上の段から順に、段ごとの見出しの一覧を書く（2 段まで）。どの見出しにも入らない列は、上の段から列の見出しまでをつないだ1つのセルになる。下の段の見出しは、上の段の1つの見出しの範囲に収めるか、上の段の見出しがない列だけに付ける",
+              "minItems": 1,
+              "maxItems": 2,
+              "type": "array",
+              "items": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "fromColumn": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "範囲の最初の列の番号（左から 1、2、3… と数える）"
+                    },
+                    "toColumn": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "範囲の最後の列の番号。この列も範囲に含む"
+                    },
+                    "header": {
+                      "type": "string",
+                      "description": "列の見出し。$text.名前 と書くと、帳票定義の texts の文言を使う（派生定義で言語を変えるとき）"
+                    }
+                  },
+                  "required": [
+                    "fromColumn",
+                    "toColumn",
+                    "header"
+                  ],
+                  "additionalProperties": false,
+                  "description": "まとめの見出し。続いた列の見出しの上に、1つの見出しを付ける"
+                }
+              }
+            },
+            "borders": {
+              "description": "罫線の引き方。省略すると all",
+              "type": "string",
+              "enum": [
+                "all",
+                "horizontal",
+                "outer",
+                "none"
+              ]
+            },
+            "lineColor": {
+              "description": "罫線の色",
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "lineMm": {
+              "description": "罫線の太さ（mm）",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "headerFill": {
+              "description": "見出し行の背景の色",
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "headerColor": {
+              "description": "見出し行の文字の色",
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "rowStyles": {
+              "description": "行の値による行の書式。上から順に条件を確かめ、最初に満たしたものだけを使う（例：状態が作業中の行を黄色に、変換の側で入れた小計の行を太字に）",
+              "minItems": 1,
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": {
+                    "description": "この書式を使う条件。field には一覧の行の項目名だけを書く（$ で始まる参照は使えない）",
+                    "$ref": "#/$defs/PaperloomCondition"
+                  },
+                  "fill": {
+                    "description": "行の背景の色。列の backgroundColor と stripeFill より優先する",
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  },
+                  "color": {
+                    "description": "行の文字の色。列の color より優先する",
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  },
+                  "bold": {
+                    "description": "行の文字を太字にするか",
+                    "type": "boolean"
+                  },
+                  "mergedCells": {
+                    "description": "横に結合するセル。左から順でなくてもよいが、範囲は重ねられない（例：小計の行で「得意先計」を3列分の幅に描く）",
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "fromColumn": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "範囲の最初の列の番号（左から 1、2、3… と数える）"
+                        },
+                        "toColumn": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "範囲の最後の列の番号。この列も範囲に含む"
+                        },
+                        "field": {
+                          "type": "string",
+                          "pattern": "^\\$?[A-Za-z][A-Za-z0-9_.]*$",
+                          "description": "結合したセルに描く、一覧の行の項目名"
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right",
+                            "distribute"
+                          ],
+                          "description": "横方向の揃え。distribute は均等割付"
+                        },
+                        "format": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/$defs/PaperloomValueFormat"
+                            },
+                            {
+                              "type": "string",
+                              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                              "description": "帳票定義の formats に置いた書式の名前"
+                            }
+                          ],
+                          "description": "値の書式。書式を直接書くか、帳票定義の formats に置いた書式の名前を書く"
+                        },
+                        "prefix": {
+                          "description": "値の前に付ける文言",
+                          "type": "string"
+                        },
+                        "suffix": {
+                          "description": "値の後に付ける文言。例：\" 個\"",
+                          "type": "string"
+                        },
+                        "emptyText": {
+                          "description": "値が空のときに表示する文言。省略すると何も表示しない",
+                          "type": "string"
+                        },
+                        "fit": {
+                          "description": "セルに収まらないときの扱い。clip は1行で切る、shrink は1行のまま縮小する、wrapShrink は折り返しても収まらないときに縮小する（下限は 5pt）。省略すると shrink",
+                          "type": "string",
+                          "enum": [
+                            "clip",
+                            "shrink",
+                            "wrapShrink"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "fromColumn",
+                        "toColumn",
+                        "field"
+                      ],
+                      "additionalProperties": false,
+                      "description": "固定行数の表の、横に結合したセル。2列以上の続いた列を1つのセルにする。範囲の列の値・バーコード・下段は描かない。文字と背景の色は、行の書式になければ範囲の最初の列のものを使う。2段の明細では、上下2段をつないだセルになる"
+                    }
+                  }
+                },
+                "required": [
+                  "when"
+                ],
+                "additionalProperties": false,
+                "description": "固定行数の表の行の書式。when を満たす行の背景・文字の色・太さ・結合を変える"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "xMm",
+            "yMm",
+            "source",
+            "columns",
+            "rowHeightMm"
+          ],
+          "additionalProperties": false,
+          "description": "固定行数の表。1ページの行数は pagination.rowsPerPage で決まり、余った行は空欄で描く。fixedRows の帳票の box の中にだけ置ける"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "part"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "description": "共通部品を使う場所の名前（必須）。共通部品の中の id・書式・文言の名前は、前に「この名前_」を付けて帳票に入る"
+            },
+            "description": {
+              "description": "人やAIのための説明。描画には使わない",
+              "type": "string"
+            },
+            "when": {
+              "description": "表示する条件。満たさないときは描かない。stack・row の中では、その部品の場所も詰める",
+              "$ref": "#/$defs/PaperloomCondition"
+            },
+            "file": {
+              "type": "string",
+              "pattern": "^(?:\\.\\/)?(?![.\\/])(?!.*\\/[.\\/])[A-Za-z0-9_.\\/-]*[A-Za-z0-9_.-]\\.json$",
+              "description": "共通部品のファイル。このファイルからの相対パス（例：./parts/address-v1.json）"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647,
+              "description": "使う共通部品の版。ファイルの中の version と違うとエラーになる"
+            },
+            "fields": {
+              "description": "共通部品の項目（共通部品の fields）に渡す値。キーは共通部品の項目名、値はこの帳票の inputs.values の項目名か $text.名前。共通部品のすべての項目に書く",
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                "description": "英字で始まり、英数字と _ だけを使う名前"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^(?:\\$text\\.)?[A-Za-z][A-Za-z0-9_]*$",
+                "description": "共通部品の項目に渡す値。inputs.values の項目名か、$text.名前"
+              }
+            },
+            "xMm": {
+              "description": "box の中での左端の位置（mm）。box の中に置くときは必須",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450
+            },
+            "yMm": {
+              "description": "box の中での上端の位置（mm）。box の中に置くときは必須",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 450
+            },
+            "widthMm": {
+              "description": "幅（mm）",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450
+            },
+            "heightMm": {
+              "description": "高さ（mm）",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 450
+            },
+            "weight": {
+              "description": "row の中での幅の比率。widthMm を指定しない子に使う",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "type",
+            "id",
+            "file",
+            "version"
+          ],
+          "additionalProperties": false,
+          "description": "共通部品を使う場所。位置・大きさ・表示の条件はここに書き、中身は共通部品のファイルから取り込む"
+        }
+      ],
+      "description": "帳票の部品"
+    },
+    "PaperloomStack": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "stack"
+        },
+        "id": {
+          "description": "診断結果やレビューで部品を指すための名前。帳票の中で重複できない",
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "description": {
+          "description": "人やAIのための説明。描画には使わない",
+          "type": "string"
+        },
+        "when": {
+          "description": "表示する条件。満たさないときは描かない。stack・row の中では、その部品の場所も詰める",
+          "$ref": "#/$defs/PaperloomCondition"
+        },
+        "xMm": {
+          "description": "box の中での左端の位置（mm）。box の中に置くときは必須",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 450
+        },
+        "yMm": {
+          "description": "box の中での上端の位置（mm）。box の中に置くときは必須",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 450
+        },
+        "widthMm": {
+          "description": "幅（mm）",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 450
+        },
+        "heightMm": {
+          "description": "高さ（mm）",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 450
+        },
+        "weight": {
+          "description": "row の中での幅の比率。widthMm を指定しない子に使う",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000
+        },
+        "gapMm": {
+          "description": "部品の間の間隔（mm）",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 450
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PaperloomComponent"
+          },
+          "description": "上から順に並べる部品"
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false,
+      "description": "部品を上から順に並べる領域"
+    },
+    "PaperloomRow": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "row"
+        },
+        "id": {
+          "description": "診断結果やレビューで部品を指すための名前。帳票の中で重複できない",
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "description": {
+          "description": "人やAIのための説明。描画には使わない",
+          "type": "string"
+        },
+        "when": {
+          "description": "表示する条件。満たさないときは描かない。stack・row の中では、その部品の場所も詰める",
+          "$ref": "#/$defs/PaperloomCondition"
+        },
+        "xMm": {
+          "description": "box の中での左端の位置（mm）。box の中に置くときは必須",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 450
+        },
+        "yMm": {
+          "description": "box の中での上端の位置（mm）。box の中に置くときは必須",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 450
+        },
+        "widthMm": {
+          "description": "幅（mm）",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 450
+        },
+        "heightMm": {
+          "description": "高さ（mm）",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 450
+        },
+        "weight": {
+          "description": "row の中での幅の比率。widthMm を指定しない子に使う",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000
+        },
+        "gapMm": {
+          "description": "部品の間の間隔（mm）",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 450
+        },
+        "verticalAlign": {
+          "description": "子の縦方向の揃え。省略すると top",
+          "type": "string",
+          "enum": [
+            "top",
+            "middle",
+            "bottom",
+            "stretch"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PaperloomComponent"
+          },
+          "description": "左から順に並べる部品。幅は widthMm か weight で決める"
+        }
+      },
+      "required": [
+        "type",
+        "children"
+      ],
+      "additionalProperties": false,
+      "description": "部品を左から順に並べる領域。流し込み型の帳票では、row の途中で改ページしない（1ページより高いときを除く）"
+    }
+  }
+}

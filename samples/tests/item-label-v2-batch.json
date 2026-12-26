@@ -1,0 +1,247 @@
+{
+  "$schema": "../../schema/form-test.schema.json",
+  "testVersion": 1,
+  "name": "現品票（3枚まとめて発行）",
+  "description": "印字データと照らして、2026-12-26 に業務の担当者が確かめた値。数量や発行日の書式と、QRコードの位置は、帳票定義の指定から書いた。文字の大きさの下限は 6pt。長い文字のデータ（longText）は、縮小とはみ出しの警告を確かめるためのものなので、対象にしない。",
+  "form": "itemLabel",
+  "version": 2,
+  "dataset": "batch",
+  "pageCount": 3,
+  "minFontPt": 6,
+  "assertions": [
+    {
+      "description": "品目コード（1枚目）",
+      "id": "itemCode",
+      "page": 1,
+      "recordIndex": 0,
+      "text": "NTC-10K-3435",
+      "sourceField": "itemCode"
+    },
+    {
+      "description": "品名（1枚目）",
+      "id": "itemName",
+      "page": 1,
+      "recordIndex": 0,
+      "text": "NTC サーミスタ 10 kΩ",
+      "sourceField": "itemName"
+    },
+    {
+      "description": "現品票番号（1枚目）",
+      "path": "/body/children/9",
+      "page": 1,
+      "recordIndex": 0,
+      "text": "TAG-261204-017",
+      "sourceField": "tagNumber"
+    },
+    {
+      "description": "ロット（1枚目）",
+      "path": "/body/children/11",
+      "page": 1,
+      "recordIndex": 0,
+      "text": "LOT-JP-261204-A",
+      "sourceField": "lotNumber"
+    },
+    {
+      "description": "数量（1枚目）",
+      "path": "/body/children/14",
+      "page": 1,
+      "recordIndex": 0,
+      "value": 1250,
+      "text": "1,250 個",
+      "sourceField": "quantity"
+    },
+    {
+      "description": "QRコードは、ロットではなく現品票番号（1枚目）",
+      "id": "tagQr",
+      "page": 1,
+      "recordIndex": 0,
+      "value": "TAG-261204-017",
+      "text": "TAG-261204-017",
+      "sourceField": "tagNumber",
+      "boundsMm": {
+        "x": 49,
+        "y": 10.5,
+        "width": 17.5,
+        "height": 17.5
+      }
+    },
+    {
+      "description": "何枚目か（1枚目）",
+      "path": "/body/children/17",
+      "page": 1,
+      "recordIndex": 0,
+      "text": "1 /"
+    },
+    {
+      "description": "全部の枚数（1枚目）",
+      "path": "/body/children/18",
+      "page": 1,
+      "recordIndex": 0,
+      "text": " 3 枚"
+    },
+    {
+      "description": "発行日（1枚目）",
+      "path": "/body/children/21",
+      "page": 1,
+      "recordIndex": 0,
+      "text": "発行 2026/12/04",
+      "sourceField": "issueDate"
+    },
+    {
+      "description": "品目コード（2枚目）",
+      "id": "itemCode",
+      "page": 2,
+      "recordIndex": 1,
+      "text": "NTC-47K-3950",
+      "sourceField": "itemCode"
+    },
+    {
+      "description": "品名（2枚目）",
+      "id": "itemName",
+      "page": 2,
+      "recordIndex": 1,
+      "text": "NTC サーミスタ 47 kΩ",
+      "sourceField": "itemName"
+    },
+    {
+      "description": "現品票番号（2枚目）",
+      "path": "/body/children/9",
+      "page": 2,
+      "recordIndex": 1,
+      "text": "TAG-261204-018",
+      "sourceField": "tagNumber"
+    },
+    {
+      "description": "ロット（2枚目）",
+      "path": "/body/children/11",
+      "page": 2,
+      "recordIndex": 1,
+      "text": "LOT-JP-261204-B",
+      "sourceField": "lotNumber"
+    },
+    {
+      "description": "数量（2枚目）",
+      "path": "/body/children/14",
+      "page": 2,
+      "recordIndex": 1,
+      "value": 800,
+      "text": "800 個",
+      "sourceField": "quantity"
+    },
+    {
+      "description": "QRコードは、ロットではなく現品票番号（2枚目）",
+      "id": "tagQr",
+      "page": 2,
+      "recordIndex": 1,
+      "value": "TAG-261204-018",
+      "text": "TAG-261204-018",
+      "sourceField": "tagNumber",
+      "boundsMm": {
+        "x": 49,
+        "y": 10.5,
+        "width": 17.5,
+        "height": 17.5
+      }
+    },
+    {
+      "description": "何枚目か（2枚目）",
+      "path": "/body/children/17",
+      "page": 2,
+      "recordIndex": 1,
+      "text": "2 /"
+    },
+    {
+      "description": "全部の枚数（2枚目）",
+      "path": "/body/children/18",
+      "page": 2,
+      "recordIndex": 1,
+      "text": " 3 枚"
+    },
+    {
+      "description": "発行日（2枚目）",
+      "path": "/body/children/21",
+      "page": 2,
+      "recordIndex": 1,
+      "text": "発行 2026/12/04",
+      "sourceField": "issueDate"
+    },
+    {
+      "description": "品目コード（3枚目）",
+      "id": "itemCode",
+      "page": 3,
+      "recordIndex": 2,
+      "text": "SA-0603-12V",
+      "sourceField": "itemCode"
+    },
+    {
+      "description": "品名（3枚目）",
+      "id": "itemName",
+      "page": 3,
+      "recordIndex": 2,
+      "text": "チップサージアブソーバ 12 V",
+      "sourceField": "itemName"
+    },
+    {
+      "description": "現品票番号（3枚目）",
+      "path": "/body/children/9",
+      "page": 3,
+      "recordIndex": 2,
+      "text": "TAG-261204-019",
+      "sourceField": "tagNumber"
+    },
+    {
+      "description": "ロット（3枚目）",
+      "path": "/body/children/11",
+      "page": 3,
+      "recordIndex": 2,
+      "text": "LOT-JP-261204-C",
+      "sourceField": "lotNumber"
+    },
+    {
+      "description": "数量（3枚目）",
+      "path": "/body/children/14",
+      "page": 3,
+      "recordIndex": 2,
+      "value": 2400,
+      "text": "2,400 個",
+      "sourceField": "quantity"
+    },
+    {
+      "description": "QRコードは、ロットではなく現品票番号（3枚目）",
+      "id": "tagQr",
+      "page": 3,
+      "recordIndex": 2,
+      "value": "TAG-261204-019",
+      "text": "TAG-261204-019",
+      "sourceField": "tagNumber",
+      "boundsMm": {
+        "x": 49,
+        "y": 10.5,
+        "width": 17.5,
+        "height": 17.5
+      }
+    },
+    {
+      "description": "何枚目か（3枚目）",
+      "path": "/body/children/17",
+      "page": 3,
+      "recordIndex": 2,
+      "text": "3 /"
+    },
+    {
+      "description": "全部の枚数（3枚目）",
+      "path": "/body/children/18",
+      "page": 3,
+      "recordIndex": 2,
+      "text": " 3 枚"
+    },
+    {
+      "description": "発行日（3枚目）",
+      "path": "/body/children/21",
+      "page": 3,
+      "recordIndex": 2,
+      "text": "発行 2026/12/04",
+      "sourceField": "issueDate"
+    }
+  ]
+}

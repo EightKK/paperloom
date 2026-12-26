@@ -1,0 +1,23 @@
+{
+  "forms": [
+    {
+      "id": "partTag",
+      "title": "部品票",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/part-tag-v1.json",
+          "note": "最初の版"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "2枚まとめて発行",
+          "file": "data/part-tag.json"
+        }
+      ]
+    }
+  ]
+}

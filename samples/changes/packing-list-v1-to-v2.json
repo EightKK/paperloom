@@ -1,0 +1,136 @@
+{
+  "$schema": "../../schema/change-plan.schema.json",
+  "planVersion": 1,
+  "name": "Packing List の長い文字を枠に収める",
+  "description": "第1版は、maxLength どおりの長さの文字が枠に収まらなかった。第2版で直す。",
+  "form": "packingList",
+  "fromVersion": 1,
+  "toVersion": 2,
+  "dataset": "standard",
+  "allow": [
+    {
+      "description": "3つの住所の枠の高さを配り直し、文字の下限を 6pt にする。3つの枠とも変わり、別の部品とみなされるので、削除と追加で許す",
+      "operation": "remove",
+      "path": "/body/children/3/children/0"
+    },
+    {
+      "description": "3つの住所の枠の高さを配り直し、文字の下限を 6pt にする。3つの枠とも変わり、別の部品とみなされるので、削除と追加で許す",
+      "operation": "add",
+      "path": "/body/children/3/children/0"
+    },
+    {
+      "description": "長いときに2行に折り返す",
+      "operation": "change",
+      "path": "/body/children/3/children/1/children/0/children/1/children/1",
+      "attributes": ["size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す",
+      "operation": "change",
+      "path": "/body/children/3/children/1/children/1/children/0/children/1",
+      "attributes": ["size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す",
+      "operation": "change",
+      "path": "/body/children/3/children/1/children/1/children/1/children/1",
+      "attributes": ["size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す",
+      "operation": "change",
+      "path": "/body/children/3/children/1/children/2/children/0/children/1",
+      "attributes": ["size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す",
+      "operation": "change",
+      "path": "/body/children/3/children/1/children/4/children/0/children/1",
+      "attributes": ["size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す",
+      "operation": "change",
+      "path": "/body/children/3/children/1/children/4/children/1/children/1",
+      "attributes": ["size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す。2行が収まるように、高さを変える",
+      "operation": "change",
+      "path": "/body/children/14/children/0/children/11",
+      "attributes": ["size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す。2行が収まるように、高さを変える",
+      "operation": "change",
+      "path": "/body/children/14/children/2/children/1",
+      "attributes": ["size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す。2行が収まるように、高さを変える",
+      "operation": "change",
+      "path": "/body/children/14/children/2/children/5",
+      "attributes": ["size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す。2行が収まるように、高さを変える",
+      "operation": "change",
+      "path": "/body/children/14/children/2/children/8",
+      "attributes": ["size", "style"]
+    },
+    {
+      "description": "上限の長さの文が収まるように、枠の高さと文字の下限の大きさか行間を変える",
+      "operation": "change",
+      "path": "/body/children/14/children/1/children/2",
+      "attributes": ["size"]
+    },
+    {
+      "description": "上の欄を高くした分だけ、下にずらす",
+      "operation": "change",
+      "path": "/body/children/14/children/1/children/3",
+      "attributes": ["position"]
+    },
+    {
+      "description": "上の欄を高くした分だけ、下にずらす",
+      "operation": "change",
+      "path": "/body/children/14/children/1/children/4",
+      "attributes": ["position"]
+    },
+    {
+      "description": "上の欄を高くした分だけ、下にずらす",
+      "operation": "change",
+      "path": "/body/children/14/children/1/children/5",
+      "attributes": ["position"]
+    },
+    {
+      "description": "上の欄を高くした分だけ、下にずらす",
+      "operation": "change",
+      "path": "/body/children/14/children/2/children/6",
+      "attributes": ["position"]
+    },
+    {
+      "description": "長いときに、縮めずに折り返す。見出しの高さは文字に合わせて伸びる",
+      "operation": "change",
+      "path": "/body/children/0/children/2/children/1",
+      "attributes": ["font", "style"]
+    },
+    {
+      "description": "長いときに、縮めずに折り返す。見出しの高さは文字に合わせて伸びる",
+      "operation": "change",
+      "path": "/body/children/0/children/5/children/0/children/1",
+      "attributes": ["font", "style"]
+    },
+    {
+      "description": "長いときに、縮めずに折り返す。見出しの高さは文字に合わせて伸びる",
+      "operation": "change",
+      "path": "/body/children/0/children/5/children/2/children/1",
+      "attributes": ["font", "style"]
+    },
+    {
+      "description": "長いときに、縮めずに折り返す。見出しの高さは文字に合わせて伸びる",
+      "operation": "change",
+      "path": "/body/children/0/children/5/children/3/children/1",
+      "attributes": ["font", "style"]
+    }
+  ]
+}

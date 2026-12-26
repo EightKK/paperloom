@@ -16,19 +16,21 @@ Paperloom の開発で守る決まりごとをまとめます。人もAIも、�
 
 ## 2. 全体構成と依存の向き
 
-| 場所                    | 役割                                                                                                                                                                                                          | 依存してよいもの                                                 |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `packages/core`         | 帳票定義の型・検証、値の解決と書式、ページ分割、バーコード生成、発行記録。画面や印刷を知らない                                                                                                                | zod、bwip-js                                                     |
-| `packages/vue`          | 帳票定義をVueの画面部品に描画する。印刷用CSSの生成、印刷の呼び出し、画面上の診断                                                                                                                              | `@paperloom/core`、vue                                           |
-| `packages/pdfbox`       | 帳票定義から Java（PDFBox）で PDF を作る。同じ形式の規則を Java で実装したもの。画面には依存しない                                                                                                            | PDFBox、Jackson（JSON Schema は `schema` の写し）                |
-| `packages/print`        | 印刷する文書（PDF など）を、ネットワークのプリンタ・複合機へ直接送る（IPP・LPR・Raw）。帳票定義も PDF の中身も知らない                                                                                        | なし（JDK だけ）                                                 |
-| `examples/business-app` | 業務アプリの作例（Vue の画面と Spring Boot のサーバ）。帳票は `samples` のものを使う                                                                                                                          | 上の4つ                                                          |
-| `samples`               | 帳票のサンプル（帳票定義・試し刷りの印字データ・画像・見本の画像）。作例・確認のコマンド・テストが使う唯一の置き場                                                                                            | なし                                                             |
-| `tools/form-preview`    | 帳票定義を業務アプリなしでブラウザに描画して確かめる開発用のツール（`npm run form-preview`）                                                                                                                  | `@paperloom/core`、`@paperloom/vue`、vue                         |
-| `scripts`               | コマンド。描いて確かめるものは `scripts/check`、生成物を作り直すものは `scripts/generate`、共通の処理は `scripts/lib` に置く                                                                                  | ビルドした `@paperloom/core` と作例の画面、playwright-core、vite |
-| `test`                  | パッケージをまたぐテスト。`test/parity` は core と Java のテストが両方で読む入力と期待値、`test/rendering` は Chrome で描く確認、`test/consistency` は生成物と写しの一致、`test/scripts` はスクリプトのテスト | 上のすべて                                                       |
-| `schema`                | coreから生成したJSON Schema。手で編集しない                                                                                                                                                                   | なし                                                             |
-| `docs`                  | 開発標準、構成、帳票定義の仕様、設計判断の記録                                                                                                                                                                | なし                                                             |
+| 場所                    | 役割                                                                                                                                                                                                          | 依存してよいもの                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `packages/core`         | 帳票定義の型・検証、値の解決と書式、ページ分割、バーコード生成、発行記録。画面や印刷を知らない                                                                                                                | zod、bwip-js                                                                                    |
+| `packages/vue`          | 帳票定義をVueの画面部品に描画する。印刷用CSSの生成、印刷の呼び出し、画面上の診断                                                                                                                              | `@paperloom/core`、vue                                                                          |
+| `packages/testing`      | 期待値ファイルの形式と、描画の記録を期待値と比べる処理。描く手段（ブラウザ・Java）は知らない                                                                                                                  | `@paperloom/core`、zod                                                                          |
+| `packages/cli`          | 業務アプリのリポジトリで検証・描画・検査・比較を行うコマンド（`paperloom`）。`scripts` と共通の処理は `src/lib` に置く。配布物には、プレビューの画面（`tools/form-preview`）と Java のライブラリも同梱する    | `@paperloom/core`、`@paperloom/testing`、`@paperloom/vue`（描く画面だけ）、playwright-core、zod |
+| `packages/pdfbox`       | 帳票定義から Java（PDFBox）で PDF を作る。同じ形式の規則を Java で実装したもの。画面には依存しない                                                                                                            | PDFBox、Jackson（JSON Schema は `schema` の写し）                                               |
+| `packages/print`        | 印刷する文書（PDF など）を、ネットワークのプリンタ・複合機へ直接送る（IPP・LPR・Raw）。帳票定義も PDF の中身も知らない                                                                                        | なし（JDK だけ）                                                                                |
+| `examples/business-app` | 業務アプリの作例（Vue の画面と Spring Boot のサーバ）。帳票は `samples` のものを使う                                                                                                                          | `packages` のもの（`cli` を除く）                                                               |
+| `samples`               | 帳票のサンプル（帳票定義・試し刷りの印字データ・画像・見本の画像）。作例・確認のコマンド・テストが使う唯一の置き場                                                                                            | なし                                                                                            |
+| `tools/form-preview`    | 帳票定義を業務アプリなしでブラウザに描画して確かめる開発用のツール（`npm run form-preview`）                                                                                                                  | `@paperloom/core`、`@paperloom/vue`、`packages/cli` のサーバの処理、vue                         |
+| `scripts`               | コマンド。描いて確かめるものは `scripts/check`、生成物を作り直すものは `scripts/generate`、共通の処理は `scripts/lib` に置く                                                                                  | ビルドした `packages` と作例の画面、playwright-core、vite                                       |
+| `test`                  | パッケージをまたぐテスト。`test/parity` は core と Java のテストが両方で読む入力と期待値、`test/rendering` は Chrome で描く確認、`test/consistency` は生成物と写しの一致、`test/scripts` はスクリプトのテスト | 上のすべて                                                                                      |
+| `schema`                | coreから生成したJSON Schema。手で編集しない                                                                                                                                                                   | なし                                                                                            |
+| `docs`                  | 開発標準、構成、帳票定義の仕様、設計判断の記録                                                                                                                                                                | なし                                                                                            |
 
 - 依存は表の上から下への一方向だけにします。coreがvueや画面（DOM）に依存してはいけません。
 - 画面での表示と印刷はブラウザに任せます（[ADR 0001](adr/0001-delegate-printing-to-browser.md)）。サーバで PDF を作るときは、Java のライブラリ（`packages/pdfbox`）を使えます（[ADR 0004](adr/0004-java-renderer.md)）。印刷ダイアログを出さずに決まったプリンタへ出すときは、サーバから `packages/print` で送れます（[ADR 0007](adr/0007-direct-network-printing.md)）。
@@ -91,7 +93,7 @@ Paperloom の開発で守る決まりごとをまとめます。人もAIも、�
 ## 7. 検証結果と診断
 
 - 帳票定義や印字データの誤りは、例外ではなく「検証結果（Issue）」の一覧で返します。AIが一度にすべての誤りを直せるようにするためです。
-- 1件の検証結果は、`severity`（`error` か `warning`）、`code`、`path`（JSON Pointer）、`message`（日本語）を持ちます。
+- 1件の検証結果は、`severity`（`error` か `warning`）、`code`、`path`（JSON Pointer）、`message`（日本語）を持ちます。問題のある部品に `id` があるときだけ、`componentId`（その `id`）も持ちます。`id` のない部品の問題に、親の部品の `id` は入れません。
 - `code` は公開APIの一部です。変更・削除するときは互換性を壊す変更として扱います。
 - 例外を投げるのは、プログラムの誤り（呼び出し方の誤りなど）の場合だけです。
 - プリンタへ送れなかったこと（`packages/print` の `PrintException`）は、帳票定義や印字データの誤りではないので、検証結果ではなく例外で知らせます。理由の分類（`Reason`）は公開APIの一部です。
@@ -105,23 +107,29 @@ Paperloom の開発で守る決まりごとをまとめます。人もAIも、�
 | `render.*`    | 描画したときに分かる問題（文字が枠からはみ出す、バーコードにできない値など）                     |
 | `lint.*`      | 形式としては正しいが、印刷して困りやすい書き方（点検。`validate --lint` のときだけ、警告で出す） |
 
-- `render.*` は、ブラウザが描いた画面の診断で知らせます。描けなかった部品（バーコードにできない値・読めない画像）と、大きさの決まった帳票で描ける領域からはみ出した部品（`render.page_overflow`）は、Java の描画も同じ code・path・message で知らせます（[ADR 0006](adr/0006-java-render-diagnostics.md)）。
+- `render.*` は、ブラウザが描いた画面の診断で知らせます。描けなかった部品（バーコードにできない値・読めない画像）と、大きさの決まった帳票で描ける領域からはみ出した部品（`render.page_overflow`）、改ページの指定がある表の1ページに収まらない行（`render.row_too_tall`。[ADR 0016](adr/0016-flow-table-page-breaks.md)）は、Java の描画も同じ code・path・message で知らせます（[ADR 0006](adr/0006-java-render-diagnostics.md)）。どの書体にもなくて描けなかった文字（`render.missing_glyph`）は、Java だけが知らせます。ブラウザは端末の書体で代わりに描き、描けたかどうかを調べられないためです。
 
 ## 8. テスト
 
-| 対象               | 方法                                                                   | 必須の範囲                                                   |
-| ------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------ |
-| core の公開関数    | Vitest の単体テスト                                                    | すべての公開関数と、すべての検証結果のコード                 |
-| vue の部品         | happy-dom 上での描画テスト                                             | 部品ごとに、値が表示されることと属性の付与                   |
-| サンプルの帳票定義 | core の検証をテストから実行                                            | すべてのサンプルがエラーなしで通ること                       |
-| JSON Schema        | 生成結果とリポジトリ内のファイルを比較                                 | 差分がないこと                                               |
-| Java のライブラリ  | JUnit（`mvn test`）。`LibraryCheck` もここから動く                     | 書体があれば作例の PDF も作る（`PAPERLOOM_FONTS`）           |
-| プリンタへ送る処理 | JUnit。テストの中に立てた模擬のプリンタ（HTTP サーバとソケット）へ送る | 送り方ごとに、送る内容と、失敗の理由の分類                   |
-| 2つの描画の一致    | `test/parity` の同じ入力と期待値を、core と Java のテストの両方で読む  | 検証・書式・バーコードのように、両方で同じ結果になるべき規則 |
-| 印刷結果           | Chrome でPDFを出力してページ数を確認するスクリプト                     | 帳票の種類ごとに1つ以上                                      |
+| 対象                 | 方法                                                                                                    | 必須の範囲                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| core の公開関数      | Vitest の単体テスト                                                                                     | すべての公開関数と、すべての検証結果のコード                                           |
+| vue の部品           | happy-dom 上での描画テスト                                                                              | 部品ごとに、値が表示されることと属性の付与                                             |
+| サンプルの帳票定義   | core の検証をテストから実行                                                                             | すべてのサンプルがエラーなしで通ること                                                 |
+| JSON Schema          | 生成結果とリポジトリ内のファイルを比較                                                                  | 差分がないこと                                                                         |
+| Java のライブラリ    | JUnit（`mvn test`）。`LibraryCheck` もここから動く                                                      | 書体があれば作例の PDF も作る（`PAPERLOOM_FONTS`）                                     |
+| プリンタへ送る処理   | JUnit。テストの中に立てた模擬のプリンタ（HTTP サーバとソケット）へ送る                                  | 送り方ごとに、送る内容と、失敗の理由の分類                                             |
+| 2つの描画の一致      | `test/parity` の同じ入力と期待値を、core と Java のテストの両方で読む                                   | 検証・書式・バーコードのように、両方で同じ結果になるべき規則                           |
+| 帳票に出る値         | 期待値（`samples/tests`）と、両方の描画の記録を比べる（`npm run form-test`）                            | 合計・繰越・条件付きの表示・バーコードの参照元のように、誤ると業務に影響する値         |
+| 行数・文字数の境界   | 帳票定義から作った試験データを描いて確認する（`npm run sample-test`）                                   | 帳票定義を追加・変更したとき。改ページ・はみ出し・条件の分岐の漏れを見つける           |
+| 帳票の変更の範囲     | 承認済みの描画結果（`samples/baselines`）と、定義・描画の記録・ページ画像を比べる（`npm run baseline`） | 新しい版を作ったとき。許可した部品と属性のほかが変わっていないこと                     |
+| バーコードの読み取り | 描いた PDF と SBPL・ZPL の画像から読み取り、元の値と比べる（`npm run scan-test`）                       | バーコードの描画かラベルプリンタのデータを変えたとき、バーコードのある帳票を加えたとき |
+| 印刷結果             | Chrome でPDFを出力してページ数を確認するスクリプト                                                      | 帳票の種類ごとに1つ以上                                                                |
 
 - テストは振る舞いを確かめます。内部の実装の形には依存させません。
 - テストでは、仕様に合わない値を作るために `any` と `!` を使ってよいことにします（ESLint の設定で、テストのファイルだけ許可しています）。
+- 帳票の期待値は、業務の担当者が印字データや元の帳票と照らして確かめた値だけを書きます。描いた結果から写したり、Paperloom の集計で計算したりしません。テストが失敗したときに、確かめずに期待値を書き換えることもしません（[ADR 0010](adr/0010-form-tests.md)）。
+- 承認済みの描画結果（`samples/baselines`）は、候補の画像を人が確認した後に、`npm run baseline -- approve` でだけ更新します。比較に失敗したときは、先に違いの原因を調べます。失敗をなくす目的で承認し直しません。
 - バグを直すときは、先にそのバグを再現するテストを書きます。
 - core と Java で同じ結果になるべき規則を変えたり直したりするときは、`test/parity` に入力と期待値を足し、両方のテストで確かめます。
 - テストを通すためにテストを弱めることはしません。
@@ -145,11 +153,11 @@ Paperloom の開発で守る決まりごとをまとめます。人もAIも、�
 
 配るもの（npm のパッケージと Java の JAR）には、プロジェクトの LICENSE を含めます。
 
-| 配るもの                            | LICENSE の入れ方                                                                                                                                                                                                 | 確かめるもの                                                       |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `@paperloom/core`・`@paperloom/vue` | npm はパッケージのフォルダの LICENSE しか入れないので、ルートの LICENSE の写しを各パッケージに置く（手で変えない）。core は、移植した部分の表示の `THIRD-PARTY-NOTICES.md` も `package.json` の `files` で入れる | `test/consistency/package-license.test.ts`（`npm pack --dry-run`） |
-| `paperloom-pdfbox` の JAR           | `pom.xml` の resources で `LICENSE` と `THIRD-PARTY-NOTICES.md`（移植した部分の表示）を `META-INF` に入れる                                                                                                      | `LicenseResourcesTest`（`META-INF` をクラスパスから読む）          |
-| `paperloom-print` の JAR            | `pom.xml` の resources で `LICENSE` を `META-INF` に入れる（移植した部分はない）                                                                                                                                 | `LicenseResourcesTest`（`META-INF` をクラスパスから読む）          |
+| 配るもの                                                                    | LICENSE の入れ方                                                                                                                                                                                                 | 確かめるもの                                                       |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `@paperloom/core`・`@paperloom/vue`・`@paperloom/testing`・`@paperloom/cli` | npm はパッケージのフォルダの LICENSE しか入れないので、ルートの LICENSE の写しを各パッケージに置く（手で変えない）。core は、移植した部分の表示の `THIRD-PARTY-NOTICES.md` も `package.json` の `files` で入れる | `test/consistency/package-license.test.ts`（`npm pack --dry-run`） |
+| `paperloom-pdfbox` の JAR                                                   | `pom.xml` の resources で `LICENSE` と `THIRD-PARTY-NOTICES.md`（移植した部分の表示）を `META-INF` に入れる                                                                                                      | `LicenseResourcesTest`（`META-INF` をクラスパスから読む）          |
+| `paperloom-print` の JAR                                                    | `pom.xml` の resources で `LICENSE` を `META-INF` に入れる（移植した部分はない）                                                                                                                                 | `LicenseResourcesTest`（`META-INF` をクラスパスから読む）          |
 
 `@paperloom/vue` は `vue` と `@paperloom/core` をまとめず（external）、第三者のコードを含みません。第三者のコードをまとめる場合は、その表示も配ります。
 
@@ -169,12 +177,17 @@ Paperloom の開発で守る決まりごとをまとめます。人もAIも、�
 3. 完了前に `npm run check` を実行し、成功を確認します。
 4. 帳票定義の仕様を変えたら、同じ変更でスキーマと項目一覧の再生成（`npm run schema`）と、仕様書の更新を行います。
 5. 描画に関わる変更では、`npm run build` の後に `npm run print-check` を実行し、Chrome で作ったPDFのページ数が期待どおりかを確かめます。
-6. プルリクエストと main への push では、GitHub Actions（`.github/workflows/ci.yml`）が `npm run check` と `mvn verify` を書体を揃えて実行し、スキップされたテストが0件であることも確かめます。リリース前は、同じワークフローを手動で実行し、全帳票の `compare-renderers` と `print-check` も確かめます。
+6. プルリクエストと main への push では、GitHub Actions（`.github/workflows/ci.yml`）が `npm run check` と `mvn verify` を書体を揃えて実行し、スキップされたテストが0件であることも確かめます。プルリクエストでは、全帳票を承認済みの基準と比べ（`npm run baseline -- compare`）、期待値も検査します（`npm run form-test`）。リリース前は、同じワークフローを手動で実行し、`compare-renderers`・`print-check`・`form-test-mutations`・`scan-test` も確かめます。
+7. プルリクエストの CI に「承認済みの基準が更新されています」と表示されたら、レビューする人が、更新されたページ画像の差分を開き、意図した変更だけであることを確認します。
+8. CI が失敗したら、実行結果の画面から `renderers-output` をダウンロードします。`baselines/result.json` に違いの一覧、`baselines/<組の名前>/page-<番号>-diff.png` に違う箇所の画像があります。保存期間は14日です。
 
 ## 13. AIに作業させるときの追加ルール
 
 1. 作業を始める前に、この文書と `docs/definition-format.md` を読みます。
-2. 帳票定義を書いたら、`npm run validate -- <定義ファイル> <データファイル>`（SKILL では同梱の `scripts/validate.mjs`）で検証し、検証結果が0件になるまで直します。
+2. 帳票定義を書いたら、`npm run validate -- <定義ファイル> <データファイル>`で検証し、検証結果が0件になるまで直します。
 3. 帳票定義を書いたら、`npm run render-check -- <定義ファイル> <データファイル>` で描画し、出力されたページの画像を見て確かめます。作例の一覧（`samples/catalog.json`）に加えた帳票は、`npm run compare-renderers -- --only <帳票の id>` で Java の結果とも突き合わせます。
-4. 検証やテストを無効にしたり、例外として除外したりする変更をしません。
-5. 帳票定義の作成・更新では、SKILL（`.claude/skills/paperloom-form-authoring`）の手順に従います。部品・項目・既定値・検証結果のコードを変えたときは、同じ変更の中で SKILL の参照資料とテンプレートも直し、`npm run build:skill` で同梱の検証スクリプトを作り直します（どちらもテストで確かめています）。
+4. 既にある帳票を直したら、`npm run compare-definitions -- <変更前の定義> <変更後の定義> <データファイル>` で比べ、頼まれたところ以外が変わっていないことを確かめます。意図した違いでも終了コードは1になるので、出力された場所と画像を1つずつ見て判断します。
+5. 検証やテストを無効にしたり、例外として除外したりする変更をしません。
+6. 帳票定義の作成・修正・レビューでは、SKILL（`.claude/skills/paperloom-form-authoring`）の手順に従います。部品・項目・既定値・検証結果のコードを変えたときは、同じ変更の中で SKILL の参照資料とテンプレートも直し、`npm run build:skill` で同梱の検証スクリプトを作り直します（どちらもテストで確かめています）。
+7. 検査が不合格のときは、承認済みの描画結果・期待値・上限値（`maxLength` など）・許容差・変更許可を変えて合格にしません。帳票定義を直せないときは、対象の帳票・部品（`id` か場所）・原因を報告します。承認（`baseline -- approve`・`paperloom -- approve`）は、人が画像を確認し、対象を指定したときだけ行います。
+8. SKILL の手順を変えたら、`npm run skill-task` の練習課題で、その手順だけで作業できることを確かめます。

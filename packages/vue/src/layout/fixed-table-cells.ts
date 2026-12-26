@@ -1,14 +1,21 @@
 import {
   DEFAULTS,
-  findRowStyle,
+  columnSpanOf,
+  isMergedColumn,
   resolveLabel,
+  rowStyleIndexOf,
   type FixedTableColumn,
   type FixedTableComponent,
-  type Row,
   type TextComponent,
 } from '@paperloom/core';
 import type { FixedTableBody } from './fixed-table-body.js';
-import { tierBoxesOf, type CellBox, type FixedTableLayout } from './fixed-table-layout.js';
+import {
+  columnRangeBoxOf,
+  tierBoxesOf,
+  type CellBox,
+  type FixedTableLayout,
+} from './fixed-table-layout.js';
+import { headerCellKeyOf, mergedCellKeyOf } from './table-cell-keys.js';
 
 /**
  * 固定行数の表の、文字のセル（見出しと本体）と行の背景の位置と書式を決める。
@@ -51,14 +58,14 @@ export function fixedTableCells(
 ): FixedTableCell[] {
   const fontPt = table.fontPt ?? DEFAULTS.tableFontPt;
   const headerFontPt = table.headerFontPt ?? fontPt;
-  const headerCells =
-    layout.headerHeightMm > 0 ? headerCellsOf(table, layout, headerFontPt, texts) : [];
+  const headerCells = headerCellsOf(table, layout, headerFontPt, texts);
   const { texts: bodyTexts, hidden } = body;
-  const bodyCells = body.rows.flatMap((row, rowIndex) => {
-    const rowStyle = findRowStyle(table.rowStyles, row);
+  const bodyCells = body.rows.flatMap((_, rowIndex) => {
+    const rowStyle = body.rowStyles[rowIndex];
     const style: CellStyle = { fontPt, bold: rowStyle?.bold === true, color: rowStyle?.color };
-    return table.columns.flatMap((column, columnIndex): FixedTableCell[] => {
+    const columnCells = table.columns.flatMap((column, columnIndex): FixedTableCell[] => {
       if (hidden[rowIndex]?.[columnIndex] === true) return [];
+      if (isMergedColumn(rowStyle?.mergedCells, columnIndex)) return [];
       const box = layout.columns[columnIndex];
       if (box === undefined) return [];
       const tiers = tierBoxesOf(box, layout.rowTopsMm[rowIndex] ?? 0, table.rowHeightMm);
@@ -72,11 +79,35 @@ export function fixedTableCells(
         ...lowerCellsOf(column, tiers.lower, `${key}-lower`, cellTexts.lower ?? '', style),
       ];
     });
+    return [...columnCells, ...mergedCellsOf(table, layout, body, rowIndex, style)];
   });
   return [...headerCells, ...bodyCells];
 }
 
-function upperFitOf(column: FixedTableColumn): Pick<FixedTableCell, 'align' | 'fit'> {
+/** 横に結合したセル。行の高さいっぱいに、範囲の列の幅で描く。 */
+function mergedCellsOf(
+  table: FixedTableComponent,
+  layout: FixedTableLayout,
+  body: FixedTableBody,
+  rowIndex: number,
+  style: CellStyle,
+): FixedTableCell[] {
+  const cells = body.rowStyles[rowIndex]?.mergedCells ?? [];
+  const styleIndex = rowStyleIndexOf(table.rowStyles, body.rows[rowIndex] ?? {});
+  return cells.map((cell, index) => ({
+    ...columnRangeBoxOf(layout.columns, columnSpanOf(cell)),
+    yMm: layout.rowTopsMm[rowIndex] ?? 0,
+    heightMm: table.rowHeightMm,
+    ...style,
+    ...upperFitOf(cell),
+    key: mergedCellKeyOf(rowIndex, styleIndex, index),
+    text: body.mergedTexts[rowIndex]?.[index] ?? '',
+  }));
+}
+
+function upperFitOf(
+  column: Pick<FixedTableColumn, 'align' | 'fit'>,
+): Pick<FixedTableCell, 'align' | 'fit'> {
   return {
     align: column.align ?? DEFAULTS.horizontalAlign,
     fit: column.fit ?? DEFAULTS.fixedTableCellFit,
@@ -109,10 +140,10 @@ function lowerCellsOf(
 export function fixedTableRowFills(
   table: FixedTableComponent,
   layout: FixedTableLayout,
-  rows: readonly Row[],
+  body: FixedTableBody,
 ): FixedTableRowFill[] {
-  return rows.flatMap((row, rowIndex): FixedTableRowFill[] => {
-    const fill = findRowStyle(table.rowStyles, row)?.fill;
+  return body.rowStyles.flatMap((rowStyle, rowIndex): FixedTableRowFill[] => {
+    const fill = rowStyle?.fill;
     return fill === undefined
       ? []
       : [
@@ -126,7 +157,7 @@ export function fixedTableRowFills(
   });
 }
 
-/** 見出し行のセル。下段のある列は、見出しも上段と下段に分ける。 */
+/** 見出しのセル（まとめの見出し・列の見出し・下段の見出し）。 */
 function headerCellsOf(
   table: FixedTableComponent,
   layout: FixedTableLayout,
@@ -140,14 +171,10 @@ function headerCellsOf(
     bold: true,
     color: table.headerColor,
   } as const;
-  return table.columns.flatMap((column, columnIndex): FixedTableCell[] => {
-    const box = layout.columns[columnIndex];
-    if (box === undefined) return [];
-    const tiers = tierBoxesOf(box, 0, layout.headerHeightMm);
-    const key = `header-${columnIndex}`;
-    const upper = { ...tiers.upper, ...style, key, text: resolveLabel(column.header, texts) };
-    if (column.lower === undefined || tiers.lower === undefined) return [upper];
-    const lowerText = resolveLabel(column.lower.header, texts);
-    return [upper, { ...tiers.lower, ...style, key: `${key}-lower`, text: lowerText }];
-  });
+  return layout.headerCells.map(({ span, ...box }) => ({
+    ...box,
+    ...style,
+    key: headerCellKeyOf(span),
+    text: resolveLabel(span.header, texts),
+  }));
 }

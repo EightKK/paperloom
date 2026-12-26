@@ -272,6 +272,11 @@
       "publishedVersion": 1,
       "versions": [
         {
+          "version": 2,
+          "file": "definitions/work-order-v2.json",
+          "note": "安全の注意の印を、書体にある ▲ に替える（Java の PDF で ⚠ が欠けるため）"
+        },
+        {
           "version": 1,
           "file": "definitions/work-order-v1.json",
           "note": "A4 横・手書きの空欄・黄色の注意"
@@ -445,12 +450,17 @@
     {
       "id": "passCertificate",
       "title": "検査合格証",
-      "publishedVersion": 1,
+      "publishedVersion": 2,
       "versions": [
         {
           "version": 1,
           "file": "definitions/pass-certificate-v1.json",
           "note": "SVG の下地・縦書き・透かし"
+        },
+        {
+          "version": 2,
+          "file": "definitions/pass-certificate-v2.json",
+          "note": "社名・証明書番号が四隅の飾りに重ならないよう、位置を直した。「合格」の枠に重なる飾りをなくした"
         }
       ],
       "datasets": [
@@ -557,6 +567,25 @@
       ]
     },
     {
+      "id": "customerSalesList",
+      "title": "得意先別 売上明細一覧",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/customer-sales-list-v1.json",
+          "note": "flow・得意先ごとの見出しと続きのページでの再掲（group）・小計を前の行と離さない指定（rowBreaks）"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "5社（1ページを超える1社を含む）",
+          "file": "data/customer-sales-list.json"
+        }
+      ]
+    },
+    {
       "id": "nonconformanceReport",
       "title": "不適合報告書",
       "publishedVersion": 1,
@@ -605,6 +634,11 @@
       "publishedVersion": 1,
       "versions": [
         {
+          "version": 2,
+          "file": "definitions/work-instruction-v2.json",
+          "note": "工程のコードが空のとき、QR コードを出さない"
+        },
+        {
           "version": 1,
           "file": "definitions/work-instruction-v1.json",
           "note": "A4 横、工程ごとに1ページ"
@@ -623,6 +657,11 @@
       "title": "輸出：Packing List（英文・2部）",
       "publishedVersion": 1,
       "versions": [
+        {
+          "version": 2,
+          "file": "definitions/packing-list-v2.json",
+          "note": "長い番号・住所・港名・署名欄の文字が枠に収まるように、2行に折り返し、枠の高さを配り直す"
+        },
         {
           "version": 1,
           "file": "definitions/packing-list-v1.json",
@@ -643,6 +682,11 @@
       "publishedVersion": 1,
       "versions": [
         {
+          "version": 2,
+          "file": "definitions/export-case-mark-v2.json",
+          "note": "CASE ID と INVOICE NO. を、長いときに2行に折り返す"
+        },
+        {
           "version": 1,
           "file": "definitions/export-case-mark-v1.json",
           "note": "ダイヤのマーク、荷扱い表示を選んで左に詰める、重量物・危険物の表示、SSCC、再発行の透かし"
@@ -662,6 +706,11 @@
       "publishedVersion": 1,
       "versions": [
         {
+          "version": 2,
+          "file": "definitions/kanban-cards-v2.json",
+          "note": "FROM・TO の番地と名称を、長いときに2行に折り返す"
+        },
+        {
           "version": 1,
           "file": "definitions/kanban-cards-v1.json",
           "note": "labelSheet、種類ごとの色の帯と見出し（map）、縦の番地の帯、臨時かんばんの透かし"
@@ -680,6 +729,11 @@
       "title": "製造現場（英文）：Shift Production Report（直の生産日報）",
       "publishedVersion": 1,
       "versions": [
+        {
+          "version": 2,
+          "file": "definitions/shift-production-report-v2.json",
+          "note": "工場名・氏名・日時・明細の番号などを、長いときに2行に折り返す"
+        },
         {
           "version": 1,
           "file": "definitions/shift-production-report-v1.json",
@@ -729,6 +783,106 @@
           "id": "standard",
           "name": "見積明細 32 件（複数ページ）",
           "file": "data/parts-quotation.json"
+        }
+      ]
+    },
+    {
+      "id": "customerADeliveryNote",
+      "title": "作例：A社向け納品書（共通部品）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/customer-a-delivery-note-v1.json",
+          "note": "A5 横・固定行、住所欄と自社情報の共通部品（part）、注文番号の列"
+        },
+        {
+          "version": 2,
+          "file": "definitions/customer-a-delivery-note-v2.json",
+          "note": "自社情報の共通部品を第2版にする（ロゴに id を付け、派生定義で変えられるようにする）"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "明細 5 件（1ページ）",
+          "file": "data/customer-a-delivery-note.json"
+        }
+      ]
+    },
+    {
+      "id": "customerAPlant2DeliveryNote",
+      "title": "作例：A社 第2工場向け納品書（部品の上書き）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/customer-a-plant2-delivery-note-v1.json",
+          "note": "A社向け納品書（第2版）の派生定義。ロゴ、納品先の名前の文字の大きさと位置を変える（overrides）"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "明細 3 件（1ページ）",
+          "file": "data/customer-a-plant2-delivery-note.json"
+        }
+      ]
+    },
+    {
+      "id": "customerBDeliveryNote",
+      "title": "作例：B社向け納品書（共通部品）",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/customer-b-delivery-note-v1.json",
+          "note": "A5 横・固定行、住所欄の共通部品を納品先と請求先の2か所で使用、製造ロットの列、受領印"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "明細 8 件（2ページ）・請求先の担当者なし",
+          "file": "data/customer-b-delivery-note.json"
+        }
+      ]
+    },
+    {
+      "id": "monthlyStockList",
+      "title": "月次 受払・在庫一覧",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/monthly-stock-list-v1.json",
+          "note": "A4 横・流し込み、入庫・出庫をまとめる見出し、計の行と注記の行の横の結合、行の最低の高さ"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "品目 19 件・2倉庫（2ページ）",
+          "file": "data/monthly-stock-list.json"
+        }
+      ]
+    },
+    {
+      "id": "dimensionInspectionReport",
+      "title": "寸法検査成績書",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/dimension-inspection-report-v1.json",
+          "note": "A4 縦・固定行、規格と測定値をまとめる見出し、外観などの行だけの横の結合"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "検査項目 13 件（1ページ）",
+          "file": "data/dimension-inspection-report.json"
         }
       ]
     }

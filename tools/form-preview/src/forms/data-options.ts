@@ -1,3 +1,4 @@
+import type { ValidSampleCase } from '@paperloom/core';
 import type { DataChoice } from './load-preview.js';
 
 /** 印字データの選択肢1つ。 */
@@ -12,6 +13,8 @@ export interface DataOptionGroups {
   readonly candidates: readonly DataOption[];
   /** inputs から作る見本。 */
   readonly samples: readonly DataOption[];
+  /** 帳票定義から自動で作った試験データ（帳票定義を読み込むまでは空）。 */
+  readonly cases: readonly DataOption[];
   /** 置き場のほかのデータ。ほかの帳票のデータで試したいときに選ぶ。 */
   readonly others: readonly DataOption[];
 }
@@ -33,10 +36,12 @@ const SAMPLES: readonly DataOption[] = [
  * 帳票定義ごとの印字データの選択肢を作る。
  * @param candidates この帳票定義のデータらしいファイル（file-index.ts の dataCandidatesOf）
  * @param dataFiles 置き場のすべての印字データ
+ * @param cases 帳票定義から自動で作った試験データ（load-preview.ts）
  */
 export function dataOptionsOf(
   candidates: readonly string[],
   dataFiles: readonly string[],
+  cases: readonly Pick<ValidSampleCase, 'id' | 'description'>[] = [],
 ): DataOptionGroups {
   const fileOption = (path: string): DataOption => ({
     key: `file:${path}`,
@@ -46,6 +51,11 @@ export function dataOptionsOf(
   return {
     candidates: candidates.map(fileOption),
     samples: SAMPLES,
+    cases: cases.map(({ id, description }) => ({
+      key: `case:${id}`,
+      label: description,
+      choice: { kind: 'case', id },
+    })),
     others: dataFiles.filter((path) => !candidates.includes(path)).map(fileOption),
   };
 }
@@ -66,13 +76,14 @@ export function optgroupsOf(groups: DataOptionGroups): DataOptgroup[] {
   const optgroups: DataOptgroup[] = [
     { label: 'この帳票のデータ', options: groups.candidates },
     { label: '見本（inputs から作る）', options: groups.samples },
+    { label: '自動で作った試験データ', options: groups.cases },
     { label: 'ほかのデータ', options: groups.others },
   ];
   return optgroups.filter((optgroup) => optgroup.options.length > 0);
 }
 
 export function findDataOption(groups: DataOptionGroups, key: string): DataOption | undefined {
-  return [...groups.candidates, ...groups.samples, ...groups.others].find(
+  return [...groups.candidates, ...groups.samples, ...groups.cases, ...groups.others].find(
     (option) => option.key === key,
   );
 }

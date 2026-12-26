@@ -38,11 +38,23 @@ class TextFitterTest {
               },
               style,
               5,
-              5,
-              5);
+              candidate -> TextFitter.fits(candidate, 5, 5));
       assertEquals(4.5, block.style().sizePt());
       assertEquals(true, tried.stream().allMatch(size -> size <= 4.5), "試した大きさ " + tried);
     }
+  }
+
+  /** はみ出しの判定の許容（1px）まで許すと、最後の文字の端が枠で切れる。 */
+  @Test
+  void 縮めた1行の文字は_枠の幅を1pxの許容の分もはみ出さない() {
+    double boxPx = 100;
+    // 1pt あたり 10px の幅の文字。10pt（100px）なら収まり、10.25pt（102.5px）は収まらない。
+    TextFitter.Layout exact = (style, wrap) -> new TextBlock(List.of(), 0, style.sizePt() * 10, style);
+    // 1pt あたり 10.09px の幅の文字。10pt（100.9px）は許容（1px）には入るが、端が切れる。
+    TextFitter.Layout wide = (style, wrap) -> new TextBlock(List.of(), 0, style.sizePt() * 10.09, style);
+    TextStyle style = new TextStyle("gothic", false, 12, 1.2, 0);
+    assertEquals(10, TextFitter.fit("shrink", exact, style, 5, boxPx, boxPx).style().sizePt());
+    assertEquals(9.75, TextFitter.fit("shrink", wide, style, 5, boxPx, boxPx).style().sizePt());
   }
 
   static Stream<Arguments> parityCases() {
@@ -62,8 +74,7 @@ class TextFitterTest {
             style -> new TextBlock(List.of(), 0, style.sizePt() <= limitPt ? boxPx : boxPx * 2, style),
             new TextStyle("gothic", false, item.number("maxPt"), 1.2, 0),
             item.number("minPt"),
-            boxPx,
-            boxPx);
+            candidate -> TextFitter.fits(candidate, boxPx, boxPx));
     assertEquals(item.number("sizePt"), block.style().sizePt());
     assertEquals(item.bool("fits", false), TextFitter.fits(block, boxPx, boxPx));
   }

@@ -19,5 +19,6 @@ export const JAVA_SCHEMA_DIRECTORY = new URL(
 export const JAVA_SCHEMA_FILES = Object.freeze([
   'form-definition.schema.json',
   'form-variant.schema.json',
+  'form-part.schema.json',
   'form-data.schema.json',
 ]);

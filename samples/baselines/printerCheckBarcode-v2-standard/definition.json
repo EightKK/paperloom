@@ -1,0 +1,192 @@
+{
+ "$schema": "../../schema/form-definition.schema.json",
+ "formatVersion": 1,
+ "id": "printerCheckBarcode",
+ "version": 2,
+ "title": "プリンタ確認：バーコード",
+ "description": "バーコードの読み取りの確認用（70×40mm）。Code128 を3種類のモジュールの幅（moduleMm 0.25・0.333・0.375mm）で、QRコードを2種類のモジュールの幅（0.75・0.5mm）で描き、スキャナで読めるかを確かめる。値を変えてもモジュールの幅は変わらない。手順は docs/printer-check.md。",
+ "paper": {
+  "widthMm": 70,
+  "heightMm": 40,
+  "marginMm": 0
+ },
+ "pagination": {
+  "mode": "single"
+ },
+ "inputs": {
+  "values": {
+   "printerName": {
+    "type": "string",
+    "label": "プリンタ",
+    "description": "機種と解像度。例：SATO CL4NX Plus 203dpi"
+   },
+   "checkDate": {
+    "type": "date",
+    "label": "確認日"
+   }
+  }
+ },
+ "body": {
+  "type": "box",
+  "children": [
+   {
+    "type": "text",
+    "xMm": 2,
+    "yMm": 1.5,
+    "widthMm": 36,
+    "heightMm": 3,
+    "text": "読み取り確認 Code128・QR",
+    "fontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 38,
+    "yMm": 1.5,
+    "widthMm": 30,
+    "heightMm": 3,
+    "field": "printerName",
+    "fontPt": 6,
+    "align": "right",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "barcode",
+    "description": "Code128、線幅 0.25mm × 90 モジュール",
+    "xMm": 4,
+    "yMm": 5.5,
+    "widthMm": 38,
+    "heightMm": 6,
+    "symbology": "code128",
+    "text": "2612040170",
+    "moduleMm": 0.25
+   },
+   {
+    "type": "text",
+    "xMm": 4,
+    "yMm": 11.7,
+    "widthMm": 38,
+    "heightMm": 2.6,
+    "text": "0.25mm（203dpi 2ドット/305dpi 3ドット）",
+    "fontPt": 5,
+    "align": "center",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "barcode",
+    "description": "Code128、線幅 0.333mm × 90 モジュール",
+    "xMm": 4,
+    "yMm": 15,
+    "widthMm": 38,
+    "heightMm": 6,
+    "symbology": "code128",
+    "text": "2612040170",
+    "moduleMm": 0.333
+   },
+   {
+    "type": "text",
+    "xMm": 4,
+    "yMm": 21.2,
+    "widthMm": 38,
+    "heightMm": 2.6,
+    "text": "0.333mm（305dpi 4ドット）",
+    "fontPt": 5,
+    "align": "center",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "barcode",
+    "description": "Code128、線幅 0.375mm × 90 モジュール",
+    "xMm": 4,
+    "yMm": 24.5,
+    "widthMm": 38,
+    "heightMm": 6,
+    "symbology": "code128",
+    "text": "2612040170",
+    "moduleMm": 0.375
+   },
+   {
+    "type": "text",
+    "xMm": 4,
+    "yMm": 30.7,
+    "widthMm": 38,
+    "heightMm": 2.6,
+    "text": "0.375mm（203dpi 3ドット）",
+    "fontPt": 5,
+    "align": "center",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "barcode",
+    "description": "QRコード 15mm",
+    "xMm": 52,
+    "yMm": 5,
+    "widthMm": 16,
+    "heightMm": 16,
+    "symbology": "qrcode",
+    "text": "2612040170",
+    "moduleMm": 0.75
+   },
+   {
+    "type": "text",
+    "xMm": 41,
+    "yMm": 11.7,
+    "widthMm": 10.5,
+    "heightMm": 2.6,
+    "text": "QR 0.75mm",
+    "fontPt": 5,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "barcode",
+    "description": "QRコード 10mm",
+    "xMm": 56.5,
+    "yMm": 23.5,
+    "widthMm": 11,
+    "heightMm": 11,
+    "symbology": "qrcode",
+    "text": "2612040170",
+    "moduleMm": 0.5
+   },
+   {
+    "type": "text",
+    "xMm": 45.5,
+    "yMm": 27.7,
+    "widthMm": 10.5,
+    "heightMm": 2.6,
+    "text": "QR 0.5mm",
+    "fontPt": 5,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 2,
+    "yMm": 35.5,
+    "widthMm": 30,
+    "heightMm": 3,
+    "format": {
+     "type": "date",
+     "pattern": "yyyy/MM/dd"
+    },
+    "prefix": "確認日 ",
+    "field": "checkDate",
+    "fontPt": 6,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 34,
+    "yMm": 35.5,
+    "widthMm": 22,
+    "heightMm": 3,
+    "text": "値 2612040170",
+    "fontPt": 6,
+    "verticalAlign": "middle"
+   }
+  ]
+ }
+}

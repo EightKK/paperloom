@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { paginate, type FormData, type FormDefinition, type Issue } from '@paperloom/core';
+import {
+  paginate,
+  type FormData,
+  type FormDefinition,
+  type Issue,
+  withComponentIds,
+} from '@paperloom/core';
 import {
   computed,
   nextTick,
@@ -119,7 +125,10 @@ async function settle(): Promise<void> {
   if (current !== renderCount || waitIfHidden(element)) return;
   isReady.value = true;
   const fontFaces = element.ownerDocument.fonts ?? [];
-  const issues = [...collectDiagnostics(element), ...findMissingFonts(props.definition, fontFaces)];
+  const issues = withComponentIds(
+    [...collectDiagnostics(element), ...findMissingFonts(props.definition, fontFaces)],
+    props.definition,
+  );
   await notify(() => emit('rendered', issues));
 }
 

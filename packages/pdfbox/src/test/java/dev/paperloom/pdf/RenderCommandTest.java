@@ -183,6 +183,23 @@ class RenderCommandTest {
   }
 
   @Test
+  void strict_ではどの書体にもない文字があれば終了コード_1_でPDFを作らない() throws IOException {
+    Path fonts = fontsOrSkip();
+    write("definition.json", RenderDiagnosticsTest.CODE128_LABEL.replace("\"children\":[",
+        "\"children\":[{\"type\":\"text\",\"text\":\"😀\",\"xMm\":2,\"yMm\":15,\"widthMm\":20,\"heightMm\":6},"));
+    write("data.json", "[{\"values\":{\"code\":\"A-1\"}}]");
+    Result strict = run("definition.json", "data.json", "out.pdf", "--fonts", fonts.toString(), "--strict");
+    assertEquals(1, strict.exitCode(), strict.err());
+    assertTrue(strict.err().contains("render.missing_glyph"), strict.err());
+    assertEquals(List.of(), pdfFiles());
+    // 画面で確かめるための PDF（--strict なし）は、知らせたうえで作る。
+    Result preview = run("definition.json", "data.json", "out.pdf", "--fonts", fonts.toString());
+    assertEquals(0, preview.exitCode(), preview.err());
+    assertTrue(preview.err().contains("render.missing_glyph"), preview.err());
+    assertEquals(1, pageCount(directory.resolve("out.pdf")));
+  }
+
+  @Test
   void strict_と_split_ではどの件が描けなくてもファイルを1つも作らない() throws IOException {
     Path fonts = fontsOrSkip();
     write("definition.json", RenderDiagnosticsTest.CODE128_LABEL);
@@ -297,6 +314,43 @@ class RenderCommandTest {
       assertTrue(result.err().contains(options.get(0)), options + " " + result.err());
       assertEquals(List.of(), pdfFiles(), options.toString());
     }
+  }
+
+  @Test
+  void trace_は描画の記録を書き出し_値は_trace_values_のときだけ含める() throws IOException {
+    Path fonts = fontsOrSkip();
+    write("definition.json", LABEL);
+    write("data.json", "[{\"values\":{\"name\":\"KOUSHI-7\"}}]");
+    String[] base = {"definition.json", "data.json", "out.pdf", "--fonts", fonts.toString(), "--trace", "trace.json"};
+    assertEquals(0, run(base).exitCode());
+    String trace = Files.readString(directory.resolve("trace.json"));
+    assertTrue(trace.startsWith("{\"traceVersion\":1,\"renderer\":\"java\""), trace);
+    assertFalse(trace.contains("KOUSHI-7"), trace);
+    assertEquals(0, run(with(base, "--trace-values")).exitCode());
+    assertTrue(Files.readString(directory.resolve("trace.json")).contains("\"displayText\":\"KOUSHI-7\""));
+  }
+
+  @Test
+  void trace_は複数のPDFや帳票を作る指定とは一緒に使えない() throws IOException {
+    String[] base = {"definition.json", "data.json", "out.pdf", "--fonts", "fonts"};
+    assertEquals(2, run(with(base, "--trace", "t.json", "--split", "2")).exitCode());
+    assertEquals(2, run(with(base, "--trace", "t.json", "--also", "definition.json", "data.json")).exitCode());
+    assertEquals(2, run(with(base, "--trace-values")).exitCode());
+  }
+
+  @Test
+  void strictで描けないときは_trace_のファイルを作らない() throws IOException {
+    Path fonts = fontsOrSkip();
+    write("definition.json", RenderDiagnosticsTest.QR_LABEL);
+    write("data.json", "[{\"values\":{\"lot\":\"LOT-123\"}}]");
+    Result result =
+        run("definition.json", "data.json", "out.pdf", "--fonts", fonts.toString(), "--strict", "--trace", "trace.json");
+    assertEquals(1, result.exitCode(), result.err());
+    assertFalse(Files.exists(directory.resolve("trace.json")));
+  }
+
+  private static String[] with(String[] base, String... more) {
+    return Stream.concat(Stream.of(base), Stream.of(more)).toArray(String[]::new);
   }
 
   /** 終了コードと、標準エラーに出した文。 */

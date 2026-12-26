@@ -41,11 +41,16 @@ class DefinitionRulesParityTest {
     for (int index = 0; index < actual.size(); index++) {
       Issue issue = actual.get(index);
       boolean withMessage = index >= expected.size() || messageOf(expected.get(index)) != null;
-      actualSummaries.add(summary(severityOf(issue), issue.code(), issue.path(), withMessage ? issue.message() : null));
+      String place = placeOf(issue.path(), issue.componentId());
+      actualSummaries.add(summary(severityOf(issue), issue.code(), place, withMessage ? issue.message() : null));
     }
     List<String> expectedSummaries =
         expected.stream()
-            .map(issue -> summary(issue.string("severity"), issue.string("code"), issue.string("path"), messageOf(issue)))
+            .map(
+                issue -> {
+                  String place = placeOf(issue.string("path"), issue.string("componentId", null));
+                  return summary(issue.string("severity"), issue.string("code"), place, messageOf(issue));
+                })
             .toList();
     assertEquals(expectedSummaries, actualSummaries);
   }
@@ -103,6 +108,11 @@ class DefinitionRulesParityTest {
   /** 比べる文。Java の文だけが違うときは javaMessage。書いていなければ null（文を比べない）。 */
   private static String messageOf(JsonObject issue) {
     return issue.has("javaMessage") ? issue.string("javaMessage") : issue.string("message", null);
+  }
+
+  /** 場所と部品の id。id は、期待値に書いていなければ結果にも付かないことを確かめる。 */
+  private static String placeOf(String path, String componentId) {
+    return componentId == null ? path : path + "（" + componentId + "）";
   }
 
   private static String summary(String severity, String code, String path, String message) {

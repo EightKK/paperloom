@@ -10,3 +10,5 @@ docs/definition-reference.md
 # npm run schema・gs1-syntax・font-coverage が書き出す）
 packages/pdfbox/src/main/resources/
 target/
+# 承認済みの描画結果。npm run baseline -- approve が書き出す
+samples/baselines/

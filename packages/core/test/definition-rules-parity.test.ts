@@ -14,6 +14,8 @@ interface ExpectedIssue {
   readonly code: string;
   readonly path: string;
   readonly message?: string;
+  /** 問題のある部品の id。書いていなければ、結果にも付かないことを確かめる。 */
+  readonly componentId?: string;
   /** Java の文だけが違うときの Java の文。core のテストでは使わない。 */
   readonly javaMessage?: string;
 }
@@ -66,7 +68,8 @@ async function issuesOf(parityCase: ParityCase): Promise<readonly Issue[]> {
 
 /** 比べるための1行。reference に message がなければ文を除く（reference がない、余分な問題は文も載せる）。 */
 function summaryOf(issue: ExpectedIssue | Issue, reference: ExpectedIssue | undefined): string {
-  const head = `${issue.severity} ${issue.code} ${issue.path}`;
+  const id = issue.componentId === undefined ? '' : `（${issue.componentId}）`;
+  const head = `${issue.severity} ${issue.code} ${issue.path}${id}`;
   return reference !== undefined && reference.message === undefined
     ? head
     : `${head} ${issue.message ?? ''}`;

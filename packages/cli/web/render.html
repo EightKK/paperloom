@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Paperloom 帳票の描画</title>
+    <!-- 既定の余白が残ると、用紙と同じ大きさの帳票の PDF の先頭に空白のページができる。 -->
+    <style>
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="result" class="pl-screen-only"></div>
+    <script type="module" src="./render.ts"></script>
+  </body>
+</html>

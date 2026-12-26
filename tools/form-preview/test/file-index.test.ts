@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { classifyJson } from '../src/forms/classify-json.js';
-import { dataOptionsOf, defaultDataKeyOf, optgroupsOf } from '../src/forms/data-options.js';
+import {
+  dataOptionsOf,
+  defaultDataKeyOf,
+  findDataOption,
+  optgroupsOf,
+} from '../src/forms/data-options.js';
 import { assetBaseOf, buildFileIndex, dataCandidatesOf } from '../src/forms/file-index.js';
 import { directoryOf, fileNameOf, joinPath } from '../src/sources/relative-path.js';
 
@@ -112,6 +117,16 @@ describe('dataOptionsOf', () => {
 
   it('候補がなければ見本を選ぶ', () => {
     expect(defaultDataKeyOf(dataOptionsOf([], index.dataFiles))).toBe('sample:label');
+  });
+
+  it('自動で作った試験データを、説明の付いた選択肢にする', () => {
+    const cases = [{ id: 'rows-0', description: '一覧が 0 行' }];
+    const groups = dataOptionsOf([], [], cases);
+    expect(groups.cases).toEqual([
+      { key: 'case:rows-0', label: '一覧が 0 行', choice: { kind: 'case', id: 'rows-0' } },
+    ]);
+    expect(findDataOption(groups, 'case:rows-0')).toBe(groups.cases[0]);
+    expect(optgroupsOf(groups).at(-1)?.label).toBe('自動で作った試験データ');
   });
 
   it('選択肢の欄は候補・見本・ほかのデータの順に並べ、選択肢のない欄は出さない', () => {

@@ -1,5 +1,7 @@
+import { validateDefinition } from '@paperloom/core';
+import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
-import { collectDiagnostics } from '../src/index.js';
+import { collectDiagnostics, PaperloomDocument } from '../src/index.js';
 
 /** 画面の大きさを持たない環境なので、計測値を直接与える。 */
 function withSize(
@@ -44,6 +46,34 @@ describe('collectDiagnostics', () => {
     withSize(container, { clientWidth: 100, clientHeight: 20 });
     withSize(content, { scrollWidth: 100, offsetHeight: 20 });
     expect(collectDiagnostics(root)).toEqual([]);
+  });
+
+  it('高さを決めない shrink の文字も、縮小の下限で幅に収まらなければ知らせる', async () => {
+    const definition = validateDefinition({
+      ...{ formatVersion: 1, id: 'autoHeight', version: 1, title: '高さなし' },
+      ...{ paper: { widthMm: 100, heightMm: 50, marginMm: 5 }, pagination: { mode: 'flow' } },
+      inputs: { values: { name: { type: 'string' } } },
+      body: {
+        type: 'stack',
+        children: [
+          { type: 'text', field: 'name', fit: 'shrink' },
+          { type: 'text', field: 'name' },
+        ],
+      },
+    });
+    if (!definition.ok) throw new Error(JSON.stringify(definition.issues));
+    const wrapper = mount(PaperloomDocument, {
+      props: { definition: definition.value, records: [{ values: { name: '長い名前' } }] },
+    });
+    await flushPromises();
+    for (const element of wrapper.element.querySelectorAll('.pl-text')) {
+      withSize(element as HTMLElement, { clientWidth: 100, clientHeight: 20 });
+      withSize(element.firstElementChild as HTMLElement, { scrollWidth: 150, offsetHeight: 20 });
+    }
+    // 折り返す文字は、高さが文字に合わせて伸びるので確かめない。
+    expect(collectDiagnostics(wrapper.element as HTMLElement)).toMatchObject([
+      { code: 'render.text_overflow', path: '/body/children/0' },
+    ]);
   });
 
   it('同じ部品の同じ問題は1件にまとめる', () => {

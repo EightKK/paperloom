@@ -2,6 +2,7 @@ import { ISSUE_CODES, type Issue, type IssueCode } from '@paperloom/core';
 import { MM_PER_PX } from '../layout/css-units.js';
 import { isOverflowing, TOLERANCE_PX } from './measure-overflow.js';
 import { collectPageOverflows } from './page-overflow.js';
+import { collectTallTableRows } from './table-row-height.js';
 
 /**
  * 描画した帳票を調べ、画面で分かる問題を検証結果（Issue）として返す。
@@ -9,6 +10,7 @@ import { collectPageOverflows } from './page-overflow.js';
  * - render.row_overflow：row の子が row の幅に収まらず、右端が切れる
  * - render.barcode_invalid / render.asset_missing：部品が描けなかった（要素の属性で知らせる）
  * - render.page_overflow：大きさの決まった帳票で、部品が描ける領域（ラベル用紙では1面）からはみ出した（page-overflow.ts）
+ * - render.row_too_tall：改ページの指定がある表の行が、1行だけで1ページに収まらない（table-row-height.ts）
  *
  * 同じ部品の同じ問題は、ページやデータが違っても1件にまとめる。
  */
@@ -22,8 +24,8 @@ const CHECK_ATTRIBUTE = 'data-pl-check';
 const ERROR_CODE_ATTRIBUTE = 'data-pl-error-code';
 const ERROR_MESSAGE_ATTRIBUTE = 'data-pl-error-message';
 
-/** 枠からのはみ出しを確かめる要素に付ける値。 */
-const CHECK_OVERFLOW = 'overflow';
+/** 枠からのはみ出しを確かめる要素に付ける値。overflow-width は、高さを決めない shrink の文字（TextNode.vue）。 */
+const CHECK_OVERFLOW = ['overflow', 'overflow-width'];
 
 /** はみ出した文字をメッセージに含めるときの最大の長さ。 */
 const PREVIEW_LENGTH = 20;
@@ -34,13 +36,16 @@ export function collectDiagnostics(root: HTMLElement): Issue[] {
     ...collectRowOverflows(root),
     ...collectErrors(root),
     ...collectPageOverflows(root),
+    ...collectTallTableRows(root),
   ];
   return uniqueIssues(issues);
 }
 
 function collectOverflows(root: HTMLElement): Issue[] {
   const containers = Array.from(
-    root.querySelectorAll<HTMLElement>(`[${CHECK_ATTRIBUTE}="${CHECK_OVERFLOW}"]`),
+    root.querySelectorAll<HTMLElement>(
+      CHECK_OVERFLOW.map((value) => `[${CHECK_ATTRIBUTE}="${value}"]`).join(', '),
+    ),
   );
   return containers.flatMap((container) => {
     const content = container.firstElementChild;

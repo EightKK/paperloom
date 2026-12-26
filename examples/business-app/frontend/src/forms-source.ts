@@ -1,5 +1,6 @@
 import {
   checkDefinitionMatchesCatalog,
+  NOTHING_RESOLVED,
   resolveDefinition,
   validateCatalog,
   validateDefinition,
@@ -10,6 +11,8 @@ import {
   type FormData,
   type FormDefinition,
   type Issue,
+  type ResolvedDefinition,
+  type ResolvedSources,
 } from '@paperloom/core';
 import type { Selection } from './form-selection.js';
 
@@ -50,7 +53,8 @@ export async function loadCatalog(): Promise<Catalog> {
   return result.value;
 }
 
-export interface LoadedForm {
+/** 組み込んだ共通部品（parts）と派生定義で変えた属性（overrides）は、描画の問題に、直すファイルを添えるために使う。 */
+export interface LoadedForm extends ResolvedSources {
   readonly definition: FormDefinition | undefined;
   readonly records: readonly FormData[];
   readonly definitionIssues: readonly Issue[];
@@ -90,7 +94,7 @@ export async function loadForm(selection: Selection, catalog: Catalog): Promise<
 
 /**
  * 帳票定義と印字データのファイルを読み込み、検証する。印字データがなければ空のデータで描く。
- * 派生定義（extends あり）なら、基の定義を派生定義のURLからの相対パスで読み込んで重ねる。
+ * 派生定義の基の定義（extends）と共通部品（part）は、帳票定義のURLからの相対パスで読み込む。
  *
  * @param catalogEntry カタログから選んだときの指定。あれば、重ねたあとの定義の id・版をカタログと突き合わせ、
  *   食い違えば定義を返さない（印刷もできない）。ファイルを直接指定したとき（カタログなし）は確かめない。
@@ -107,6 +111,7 @@ export async function loadFiles(
     return {
       definition: undefined,
       records: [],
+      ...NOTHING_RESOLVED,
       definitionIssues: definition.issues,
       dataIssues: [],
     };
@@ -124,26 +129,33 @@ export async function loadFiles(
     return {
       definition: undefined,
       records: [],
+      ...NOTHING_RESOLVED,
       definitionIssues: [...definition.issues, ...mismatch],
       dataIssues: [],
     };
   }
-  return withData(definition.value, definition.issues, dataUrl);
+  return withData(definition, dataUrl);
 }
 
 /** 検証を通った帳票定義に、印字データ（なければ空のデータ）を結び付ける。 */
 async function withData(
-  definition: FormDefinition,
-  definitionIssues: readonly Issue[],
+  {
+    value: definition,
+    issues: definitionIssues,
+    parts,
+    overrides,
+  }: ResolvedDefinition & { ok: true },
   dataUrl: URL | undefined,
 ): Promise<LoadedForm> {
   if (dataUrl === undefined) {
-    return { definition, records: [{}], definitionIssues, dataIssues: [] };
+    return { definition, records: [{}], parts, overrides, definitionIssues, dataIssues: [] };
   }
   const data = validateRecords(definition, await fetchJson(dataUrl));
   return {
     definition: data.ok ? definition : undefined,
     records: data.ok ? data.value : [],
+    parts,
+    overrides,
     definitionIssues,
     dataIssues: data.issues,
   };

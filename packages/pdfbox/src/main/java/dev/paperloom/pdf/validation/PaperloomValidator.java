@@ -2,6 +2,7 @@ package dev.paperloom.pdf.validation;
 
 import dev.paperloom.pdf.definition.FormData;
 import dev.paperloom.pdf.definition.FormDefinition;
+import dev.paperloom.pdf.definition.PartTree;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.validation.record.RecordContent;
 import dev.paperloom.pdf.validation.record.RecordRules;
@@ -19,6 +20,8 @@ import dev.paperloom.pdf.validation.rules.PaperRule;
 import dev.paperloom.pdf.validation.rules.PlacementRule;
 import dev.paperloom.pdf.validation.rules.ReferenceRule;
 import dev.paperloom.pdf.validation.rules.SheetOptionsRule;
+import dev.paperloom.pdf.validation.rules.TableBreakRule;
+import dev.paperloom.pdf.validation.rules.TableSpanRule;
 import dev.paperloom.pdf.validation.schema.SchemaValidator;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -47,7 +50,7 @@ public final class PaperloomValidator {
    */
   public static List<Issue> validateDefinition(FormDefinition definition) {
     List<Issue> issues = new ArrayList<>(definition.resolveIssues());
-    issues.addAll(validateDefinition(definition.json()));
+    issues.addAll(IssueSource.addTo(validateDefinition(definition.json()), definition));
     return issues;
   }
 
@@ -58,9 +61,13 @@ public final class PaperloomValidator {
   /**
    * JSON を読み込んだままの値（オブジェクトでなくてもよい）を、帳票定義として検証する。core の validateDefinition と同じ順で確かめる：
    * 入れ子の深さ（深すぎれば schema.invalid を1件だけ返す）、派生定義でないこと（reference.extends_unresolved）、
-   * 形（スキーマ）、意味の規則。
+   * 形（スキーマ）、共通部品を組み込んであること（part.unresolved）、意味の規則。
    */
   public static List<Issue> validateDefinitionJson(Object definition) {
+    return ComponentIds.addTo(checkDefinition(definition), definition);
+  }
+
+  private static List<Issue> checkDefinition(Object definition) {
     Issue tooDeep = NestingDepth.findTooDeep(definition);
     if (tooDeep != null) {
       return List.of(tooDeep);
@@ -78,6 +85,10 @@ public final class PaperloomValidator {
       return schema;
     }
     JsonObject root = JsonObject.of(definition);
+    List<Issue> unresolved = unresolvedParts(root);
+    if (!unresolved.isEmpty()) {
+      return unresolved;
+    }
     List<ComponentVisit> visits = ComponentVisit.walk(root);
     // 意味の規則。core の validate-definition.ts の DEFINITION_RULES と同じ順に並べる（問題の順も公開の振る舞い）。
     List<Issue> issues = new ArrayList<>();
@@ -93,7 +104,22 @@ public final class PaperloomValidator {
     issues.addAll(ConditionRule.check(root, visits));
     issues.addAll(FormatRule.check(root, visits));
     issues.addAll(SheetOptionsRule.check(root));
+    issues.addAll(TableBreakRule.check(root, visits));
+    issues.addAll(TableSpanRule.check(visits));
     return issues;
+  }
+
+  /** 共通部品の中身はファイルを読み込まないと分からない。組み込まずに渡されたときは、使う方法を案内する（core と同じ）。 */
+  private static List<Issue> unresolvedParts(JsonObject root) {
+    return PartTree.walk(root.object("body"), "/body").stream()
+        .filter(visit -> PartTree.isUse(visit.node()))
+        .map(
+            visit ->
+                Issue.error(
+                    "part.unresolved",
+                    visit.path(),
+                    "共通部品（part）を使う帳票定義です。DefinitionLoader で共通部品を組み込んでから検証してください"))
+        .toList();
   }
 
   /**

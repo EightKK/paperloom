@@ -34,6 +34,15 @@ public final class ShapedText {
     public boolean isDrawable() {
       return !isInvisible() && face.hasGlyph(codePoint);
     }
+
+    /**
+     * どの書体にもないために、見えるはずの文字が欠けるか。空白と書式の文字は、字形がなくても見た目が変わらない。
+     * DEL（U+007F）は、印字データの検証（data.unsupported_character）と同じく数えない。
+     */
+    boolean isMissing() {
+      boolean blank = Character.isWhitespace(codePoint) || Character.isSpaceChar(codePoint);
+      return !blank && codePoint != 0x7f && !isInvisible() && !face.hasGlyph(codePoint);
+    }
   }
 
   private final List<Glyph> glyphs;
@@ -119,6 +128,11 @@ public final class ShapedText {
 
   public List<Glyph> glyphs() {
     return glyphs;
+  }
+
+  /** 描けずに欠ける文字（{@link Glyph#isMissing}）。並びの順で、重複を含む。 */
+  public List<String> missingCharacters() {
+    return glyphs.stream().filter(Glyph::isMissing).map(Glyph::text).toList();
   }
 
   public boolean isEmpty() {

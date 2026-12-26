@@ -1,0 +1,102 @@
+{
+  "$schema": "../../schema/change-plan.schema.json",
+  "planVersion": 1,
+  "name": "生産日報の長い文字を枠に収める",
+  "description": "第1版は、maxLength どおりの長さの文字が枠に収まらなかった。第2版で直す。",
+  "form": "shiftProductionReport",
+  "fromVersion": 1,
+  "toVersion": 2,
+  "dataset": "standard",
+  "allow": [
+    {
+      "description": "長いときに2行に折り返す。2行が収まるように、位置と高さを変える",
+      "operation": "change",
+      "path": "/body/children/2",
+      "attributes": ["position", "size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す。2行が収まるように、位置と高さを変える",
+      "operation": "change",
+      "path": "/body/children/96/children/13",
+      "attributes": ["position", "size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す。2行が収まるように、位置と高さを変える",
+      "operation": "change",
+      "path": "/body/children/96/children/21",
+      "attributes": ["position", "size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す。2行が収まるように、位置と高さを変える",
+      "operation": "change",
+      "path": "/body/children/96/children/29",
+      "attributes": ["position", "size", "style"]
+    },
+    {
+      "description": "上限の長さの番号が収まるように、枠を広げる",
+      "operation": "change",
+      "path": "/body/children/4",
+      "attributes": ["size"]
+    },
+    {
+      "description": "長いときに2行に折り返す",
+      "operation": "change",
+      "path": "/body/children/11",
+      "attributes": ["size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す",
+      "operation": "change",
+      "path": "/body/children/20",
+      "attributes": ["size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す",
+      "operation": "change",
+      "path": "/body/children/60",
+      "attributes": ["size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す",
+      "operation": "change",
+      "path": "/body/children/96/children/10",
+      "attributes": ["size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す",
+      "operation": "change",
+      "path": "/body/children/96/children/18",
+      "attributes": ["size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す",
+      "operation": "change",
+      "path": "/body/children/96/children/26",
+      "attributes": ["size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す",
+      "operation": "change",
+      "path": "/body/children/64/columns/0",
+      "attributes": ["style"]
+    },
+    {
+      "description": "長いときに2行に折り返す",
+      "operation": "change",
+      "path": "/body/children/64/columns/1",
+      "attributes": ["style"]
+    },
+    {
+      "description": "長いときに2行に折り返す",
+      "operation": "change",
+      "path": "/body/children/64/columns/2",
+      "attributes": ["style"]
+    },
+    {
+      "description": "長いときに2行に折り返す",
+      "operation": "change",
+      "path": "/body/children/64/columns/11",
+      "attributes": ["style"]
+    }
+  ]
+}

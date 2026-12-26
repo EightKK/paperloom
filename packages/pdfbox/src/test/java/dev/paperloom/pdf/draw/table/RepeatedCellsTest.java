@@ -15,6 +15,14 @@ import org.junit.jupiter.params.provider.MethodSource;
 /** fixedTable の列の hideRepeated。入力と期待値は test/parity/hide-repeated.json で、core のテストも同じファイルを読む。 */
 class RepeatedCellsTest {
 
+  /** セルの段の文字。横に結合したセルの範囲に入る列（null）は、そのまま null にする。 */
+  private static List<String> partsOf(Object cell) {
+    if (cell == null) {
+      return null;
+    }
+    return cell instanceof List<?> parts ? parts.stream().map(String::valueOf).toList() : List.of(String.valueOf(cell));
+  }
+
   static Stream<Arguments> cases() {
     return ParityCases.read("hide-repeated.json").objects("cases").stream()
         .map(item -> Arguments.of(Named.of(item.string("name"), item)));
@@ -33,7 +41,7 @@ class RepeatedCellsTest {
     for (Object row : item.list("rows")) {
       rows.add(
           ((List<?>) row).stream()
-              .map(cell -> cell instanceof List<?> parts ? parts.stream().map(String::valueOf).toList() : List.of(String.valueOf(cell)))
+              .map(RepeatedCellsTest::partsOf)
               .toList());
     }
     List<List<Boolean>> actual = new ArrayList<>();

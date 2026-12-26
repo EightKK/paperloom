@@ -6,6 +6,7 @@ import type {
   TableColumn,
   TableComponent,
 } from '../definition/components.js';
+import { mergedCellsOf } from '../definition/table-columns.js';
 import { DEFAULTS } from '../definition/defaults.js';
 import type { FormDefinition } from '../definition/form-definition.js';
 import { createWarning, type Issue } from '../validation/issue.js';
@@ -102,6 +103,10 @@ function tableFontSizesOf(
       : [{ path: `${path}/headerFontPt`, sizePt: component.headerFontPt, what: '表の見出し' }]),
     ...columns.flatMap((column, index) =>
       columnFontSizesOf(column, `${path}/columns/${index}`, fontPt),
+    ),
+    ...(component.type === 'fixedTable' ? mergedCellsOf(component) : []).flatMap(
+      ({ cell, pointer }) =>
+        shrunkCellFontSizesOf('fit' in cell ? cell.fit : undefined, `${path}${pointer}`, fontPt),
     ),
   ];
 }

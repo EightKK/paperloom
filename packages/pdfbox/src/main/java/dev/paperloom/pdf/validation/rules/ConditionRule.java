@@ -7,13 +7,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 部品と透かしの表示の条件（when）、表の行の書式（rowStyles）、一覧の明細の行の条件（detailWhen）の形と参照を確かめる
+ * 部品と透かしの表示の条件（when）、表の行の書式（rowStyles）と改ページの指定（rowBreaks）、一覧の明細の行の条件（detailWhen）の形と参照を確かめる
  * （core の validation/rules/condition-rule.ts と同じ規則・同じ順）。
  *
  * <ul>
  *   <li>比べる条件は field と比べ方をちょうど1つ、組み合わせは all・any・not のどれか1つ
  *   <li>when の field の参照が inputs にあり、その帳票で使えること
- *   <li>行の書式と明細の行の条件の field が、その一覧の行の項目であること
+ *   <li>行の書式・改ページの指定・明細の行の条件の field が、その一覧の行の項目であること
  * </ul>
  */
 public final class ConditionRule {
@@ -42,24 +42,25 @@ public final class ConditionRule {
       issues.addAll(condition(definition.object("watermark").object("when"), "/watermark/when", scopeField));
     }
     for (ComponentVisit visit : visits) {
-      issues.addAll(rowStyles(definition, visit));
+      issues.addAll(rowConditions(definition, visit, "rowStyles"));
+      issues.addAll(rowConditions(definition, visit, "rowBreaks"));
     }
     issues.addAll(detailConditions(definition));
     return issues;
   }
 
-  /** 表の行の書式（rowStyles）の条件。field は表の一覧の行の項目名。 */
-  private static List<Issue> rowStyles(JsonObject definition, ComponentVisit visit) {
+  /** 表の行の書式（rowStyles）か改ページの指定（rowBreaks）の条件。field は表の一覧の行の項目名。 */
+  private static List<Issue> rowConditions(JsonObject definition, ComponentVisit visit, String name) {
     JsonObject table = visit.component();
-    if (!table.has("rowStyles")) {
+    if (!table.has(name)) {
       return List.of();
     }
     String source = table.string("source");
     FieldCheck rowField = (field, path) -> ReferenceChecks.rowField(definition, source, field, path);
     List<Issue> issues = new ArrayList<>();
-    List<JsonObject> styles = table.objects("rowStyles");
-    for (int index = 0; index < styles.size(); index++) {
-      issues.addAll(condition(styles.get(index).object("when"), visit.path() + "/rowStyles/" + index + "/when", rowField));
+    List<JsonObject> items = table.objects(name);
+    for (int index = 0; index < items.size(); index++) {
+      issues.addAll(condition(items.get(index).object("when"), visit.path() + "/" + name + "/" + index + "/when", rowField));
     }
     return issues;
   }

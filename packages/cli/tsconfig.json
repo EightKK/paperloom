@@ -1,0 +1,9 @@
+// 帳票を描く画面（web）の型検査の設定。コマンド（src）とテストは、リポジトリ直下の tsconfig.json で検査する。
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client"],
+    "noEmit": true
+  },
+  "include": ["web/**/*.ts"]
+}

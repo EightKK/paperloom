@@ -1,0 +1,862 @@
+{
+ "$schema": "../../schema/form-definition.schema.json",
+ "formatVersion": 1,
+ "id": "jamaPartsTag",
+ "version": 1,
+ "title": "現品票（JAMA・JAPIA 標準帳票 L サイズの再現）",
+ "description": "JAMA・JAPIA 標準帳票の現品票（ページプリンタ用 L サイズ 297×105mm）を参考にした再現。左端から200mmにミシン目を入れ、左を納品物に添付、右を受注者の控えにする。QRコードの内容は ISO/IEC 15434 形式06 で、データ識別子（P・Q・V・K・9K）を付けてアプリが組み立てる。1件が1枚。",
+ "paper": {
+  "widthMm": 297,
+  "heightMm": 105,
+  "marginMm": 0
+ },
+ "pagination": {
+  "mode": "single"
+ },
+ "inputs": {
+  "values": {
+   "customerName": {
+    "type": "string",
+    "label": "発注者名称",
+    "required": true
+   },
+   "deliveryDate": {
+    "type": "date",
+    "label": "納入指示日",
+    "required": true
+   },
+   "deliveryTime": {
+    "type": "string",
+    "label": "時刻（HH:MM）"
+   },
+   "deliveryRun": {
+    "type": "string",
+    "label": "便"
+   },
+   "partNo": {
+    "type": "string",
+    "label": "部品番号",
+    "required": true
+   },
+   "partNoSuffix": {
+    "type": "string",
+    "label": "部品番号識別-1"
+   },
+   "partName": {
+    "type": "string",
+    "label": "部品名称",
+    "required": true
+   },
+   "quantity": {
+    "type": "number",
+    "label": "収容数",
+    "required": true
+   },
+   "orderQuantity": {
+    "type": "number",
+    "label": "指示数"
+   },
+   "plantCode": {
+    "type": "string",
+    "label": "工場コード（4桁）",
+    "required": true
+   },
+   "dockCode": {
+    "type": "string",
+    "label": "納入場所コード（8桁）",
+    "required": true
+   },
+   "issueNo": {
+    "type": "string",
+    "label": "発行番号（17桁）",
+    "required": true
+   },
+   "supplierName": {
+    "type": "string",
+    "label": "受注者名称",
+    "required": true
+   },
+   "supplierCode": {
+    "type": "string",
+    "label": "受注者コード",
+    "required": true
+   },
+   "supplierMemo": {
+    "type": "string",
+    "label": "部品メーカー使用欄"
+   },
+   "remarks": {
+    "type": "string",
+    "label": "備考"
+   },
+   "lotNo": {
+    "type": "string",
+    "label": "製造ロット"
+   },
+   "shipDate": {
+    "type": "date",
+    "label": "出荷日"
+   },
+   "qrData": {
+    "type": "string",
+    "label": "QRコードの内容（ISO/IEC 15434 形式06）",
+    "required": true
+   }
+  }
+ },
+ "formats": {
+  "quantity": {
+   "type": "number"
+  },
+  "monthDay": {
+   "type": "date",
+   "pattern": "MM/dd"
+  },
+  "date": {
+   "type": "date",
+   "pattern": "yyyy/MM/dd"
+  }
+ },
+ "body": {
+  "type": "box",
+  "children": [
+   {
+    "type": "text",
+    "xMm": 10,
+    "yMm": 4.5,
+    "widthMm": 30,
+    "heightMm": 7.5,
+    "text": "現 品 票",
+    "fontPt": 15,
+    "bold": true,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 40,
+    "yMm": 4.5,
+    "widthMm": 92,
+    "heightMm": 7.5,
+    "field": "customerName",
+    "fontPt": 11,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 132,
+    "yMm": 5,
+    "widthMm": 14,
+    "heightMm": 3.2,
+    "text": "納入指示日",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 132,
+    "yMm": 8,
+    "widthMm": 14,
+    "heightMm": 4.5,
+    "format": "monthDay",
+    "field": "deliveryDate",
+    "fontPt": 10,
+    "bold": true,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 147,
+    "yMm": 5,
+    "widthMm": 12,
+    "heightMm": 3.2,
+    "text": "時刻",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 147,
+    "yMm": 8,
+    "widthMm": 12,
+    "heightMm": 4.5,
+    "field": "deliveryTime",
+    "fontPt": 10,
+    "bold": true,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 160,
+    "yMm": 5,
+    "widthMm": 8,
+    "heightMm": 3.2,
+    "text": "便",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 160,
+    "yMm": 8,
+    "widthMm": 8,
+    "heightMm": 4.5,
+    "field": "deliveryRun",
+    "fontPt": 10,
+    "bold": true,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "rect",
+    "xMm": 10,
+    "yMm": 13,
+    "widthMm": 100,
+    "heightMm": 16,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 10.8,
+    "yMm": 13.3,
+    "widthMm": 98.4,
+    "heightMm": 3.2,
+    "text": "部品番号",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 11,
+    "yMm": 16.2,
+    "widthMm": 98,
+    "heightMm": 12.5,
+    "field": "partNo",
+    "fontPt": 22,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 110,
+    "yMm": 13,
+    "widthMm": 28,
+    "heightMm": 16,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 110.8,
+    "yMm": 13.3,
+    "widthMm": 26.4,
+    "heightMm": 3.2,
+    "text": "部品番号識別",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 111,
+    "yMm": 16.2,
+    "widthMm": 26,
+    "heightMm": 12.5,
+    "field": "partNoSuffix",
+    "fontPt": 11,
+    "align": "center",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 138,
+    "yMm": 13,
+    "widthMm": 28,
+    "heightMm": 16,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 138.8,
+    "yMm": 13.3,
+    "widthMm": 26.4,
+    "heightMm": 3.2,
+    "text": "収容数",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 139,
+    "yMm": 16.2,
+    "widthMm": 26,
+    "heightMm": 12.5,
+    "format": "quantity",
+    "field": "quantity",
+    "fontPt": 20,
+    "bold": true,
+    "align": "right",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 10,
+    "yMm": 29,
+    "widthMm": 128,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 10.8,
+    "yMm": 29.3,
+    "widthMm": 126.4,
+    "heightMm": 3.2,
+    "text": "部品名称",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 11,
+    "yMm": 32.2,
+    "widthMm": 126,
+    "heightMm": 8.5,
+    "field": "partName",
+    "fontPt": 12,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 138,
+    "yMm": 29,
+    "widthMm": 28,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 138.8,
+    "yMm": 29.3,
+    "widthMm": 26.4,
+    "heightMm": 3.2,
+    "text": "指示数",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 139,
+    "yMm": 32.2,
+    "widthMm": 26,
+    "heightMm": 8.5,
+    "format": "quantity",
+    "field": "orderQuantity",
+    "fontPt": 12,
+    "align": "right",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 10,
+    "yMm": 41,
+    "widthMm": 100,
+    "heightMm": 22,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.4
+   },
+   {
+    "type": "text",
+    "xMm": 10.8,
+    "yMm": 41.3,
+    "widthMm": 40,
+    "heightMm": 3.2,
+    "text": "納入先（工場・受入）",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 12,
+    "yMm": 45,
+    "widthMm": 34,
+    "heightMm": 16,
+    "field": "plantCode",
+    "fontPt": 26,
+    "bold": true,
+    "align": "center",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "line",
+    "xMm": 47,
+    "yMm": 44.5,
+    "toXMm": 47,
+    "toYMm": 61,
+    "thicknessMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 49,
+    "yMm": 45,
+    "widthMm": 59,
+    "heightMm": 16,
+    "field": "dockCode",
+    "fontPt": 26,
+    "bold": true,
+    "align": "center",
+    "verticalAlign": "middle",
+    "color": "#ffffff",
+    "backgroundColor": "#1d2b33"
+   },
+   {
+    "type": "rect",
+    "xMm": 110,
+    "yMm": 41,
+    "widthMm": 56,
+    "heightMm": 11,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 110.8,
+    "yMm": 41.3,
+    "widthMm": 54.4,
+    "heightMm": 3.2,
+    "text": "発行番号",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 111,
+    "yMm": 44.2,
+    "widthMm": 54,
+    "heightMm": 7.5,
+    "field": "issueNo",
+    "fontPt": 10,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 110,
+    "yMm": 52,
+    "widthMm": 56,
+    "heightMm": 11,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 110.8,
+    "yMm": 52.3,
+    "widthMm": 54.4,
+    "heightMm": 3.2,
+    "text": "受注者コード",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 111,
+    "yMm": 55.2,
+    "widthMm": 54,
+    "heightMm": 7.5,
+    "field": "supplierCode",
+    "fontPt": 11,
+    "align": "center",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 10,
+    "yMm": 63,
+    "widthMm": 100,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 10.8,
+    "yMm": 63.3,
+    "widthMm": 98.4,
+    "heightMm": 3.2,
+    "text": "受注者名称",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 11,
+    "yMm": 66.2,
+    "widthMm": 98,
+    "heightMm": 8.5,
+    "field": "supplierName",
+    "fontPt": 11,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 110,
+    "yMm": 63,
+    "widthMm": 56,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 110.8,
+    "yMm": 63.3,
+    "widthMm": 54.4,
+    "heightMm": 3.2,
+    "text": "部品メーカー使用欄",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 111,
+    "yMm": 66.2,
+    "widthMm": 54,
+    "heightMm": 8.5,
+    "field": "supplierMemo",
+    "fontPt": 8,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 10,
+    "yMm": 75,
+    "widthMm": 156,
+    "heightMm": 24,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 10.8,
+    "yMm": 75.3,
+    "widthMm": 154.4,
+    "heightMm": 3.2,
+    "text": "備考",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 11,
+    "yMm": 78.2,
+    "widthMm": 154,
+    "heightMm": 20.5,
+    "field": "remarks",
+    "fontPt": 8,
+    "verticalAlign": "top",
+    "fit": "shrink"
+   },
+   {
+    "type": "barcode",
+    "description": "ISO/IEC 15434 形式06。データ識別子 P（部品番号）・Q（収容数）・V（受注者コード）・K（発行番号）・9K（帳票区分 10＝現品票）",
+    "xMm": 168.5,
+    "yMm": 13,
+    "widthMm": 27,
+    "heightMm": 27,
+    "symbology": "qrcode",
+    "field": "qrData",
+    "errorCorrection": "M"
+   },
+   {
+    "type": "text",
+    "xMm": 166,
+    "yMm": 40.5,
+    "widthMm": 32,
+    "heightMm": 3.5,
+    "text": "ISO/IEC 15434",
+    "fontPt": 6,
+    "align": "center",
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 166,
+    "yMm": 44,
+    "widthMm": 32,
+    "heightMm": 3.5,
+    "text": "P・Q・V・K・9K",
+    "fontPt": 6,
+    "align": "center",
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 168,
+    "yMm": 75,
+    "widthMm": 28,
+    "heightMm": 24,
+    "text": "ここから左を\n納品物に添付",
+    "fontPt": 7,
+    "align": "center",
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "line",
+    "xMm": 200,
+    "yMm": 2,
+    "toXMm": 200,
+    "toYMm": 103,
+    "thicknessMm": 0.25,
+    "color": "#6b7b80",
+    "style": "dashed"
+   },
+   {
+    "type": "text",
+    "xMm": 204,
+    "yMm": 4.5,
+    "widthMm": 83,
+    "heightMm": 7.5,
+    "text": "現品票（受注者控）",
+    "fontPt": 11,
+    "bold": true,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "rect",
+    "xMm": 204,
+    "yMm": 13,
+    "widthMm": 83,
+    "heightMm": 13,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 204.8,
+    "yMm": 13.3,
+    "widthMm": 81.4,
+    "heightMm": 3.2,
+    "text": "部品番号",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 205,
+    "yMm": 16.2,
+    "widthMm": 81,
+    "heightMm": 9.5,
+    "field": "partNo",
+    "fontPt": 14,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 204,
+    "yMm": 26,
+    "widthMm": 40,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 204.8,
+    "yMm": 26.3,
+    "widthMm": 38.4,
+    "heightMm": 3.2,
+    "text": "収容数",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 205,
+    "yMm": 29.2,
+    "widthMm": 38,
+    "heightMm": 8.5,
+    "format": "quantity",
+    "field": "quantity",
+    "fontPt": 13,
+    "bold": true,
+    "align": "right",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 244,
+    "yMm": 26,
+    "widthMm": 43,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 244.8,
+    "yMm": 26.3,
+    "widthMm": 41.4,
+    "heightMm": 3.2,
+    "text": "出荷日",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 245,
+    "yMm": 29.2,
+    "widthMm": 41,
+    "heightMm": 8.5,
+    "format": "date",
+    "field": "shipDate",
+    "fontPt": 10,
+    "align": "center",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 204,
+    "yMm": 38,
+    "widthMm": 83,
+    "heightMm": 11,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 204.8,
+    "yMm": 38.3,
+    "widthMm": 81.4,
+    "heightMm": 3.2,
+    "text": "製造ロット",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 205,
+    "yMm": 41.2,
+    "widthMm": 81,
+    "heightMm": 7.5,
+    "field": "lotNo",
+    "fontPt": 11,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 204,
+    "yMm": 49,
+    "widthMm": 83,
+    "heightMm": 11,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 204.8,
+    "yMm": 49.3,
+    "widthMm": 81.4,
+    "heightMm": 3.2,
+    "text": "発行番号",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 205,
+    "yMm": 52.2,
+    "widthMm": 81,
+    "heightMm": 7.5,
+    "field": "issueNo",
+    "fontPt": 10,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "barcode",
+    "xMm": 207,
+    "yMm": 62,
+    "widthMm": 77,
+    "heightMm": 15,
+    "symbology": "code128",
+    "field": "issueNo"
+   },
+   {
+    "type": "text",
+    "xMm": 204,
+    "yMm": 78,
+    "widthMm": 83,
+    "heightMm": 4,
+    "field": "issueNo",
+    "fontPt": 7,
+    "align": "center",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 204,
+    "yMm": 84,
+    "widthMm": 83,
+    "heightMm": 5,
+    "prefix": "納入先：",
+    "field": "customerName",
+    "fontPt": 7.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 204,
+    "yMm": 90,
+    "widthMm": 83,
+    "heightMm": 5,
+    "field": "supplierName",
+    "fontPt": 7.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66",
+    "fit": "shrink"
+   }
+  ]
+ }
+}

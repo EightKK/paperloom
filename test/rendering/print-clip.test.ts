@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { countPdfPages, launchChrome } from '../../scripts/lib/chrome.mjs';
+import { countPdfPages, launchChrome } from '../../packages/cli/src/lib/chrome.mjs';
 
 /**
  * 印刷用のスタイル（@paperloom/vue の paperloom.css）で、描ける領域の下端に置いた部品が欠けないことを

@@ -7,7 +7,7 @@ import {
   type FormDefinition,
 } from '@paperloom/core';
 import { valueAtPointer } from './json-pointer.js';
-import { TYPE_LABELS } from './labels.js';
+import { TYPE_LABELS, type CELL_TYPE_LABELS } from './labels.js';
 import { listFieldLabelOf, referenceLabelOf } from './reference-label.js';
 import { textStyleOf, type TextFit, type TextStyleSummary } from './text-style-summary.js';
 
@@ -48,7 +48,10 @@ export interface ColumnSummary {
 
 export interface ComponentSummary {
   readonly path: string;
-  readonly type: ComponentType;
+  /** 部品の種類。表のセル（describe-cell.ts）では cell・headerCell・groupHeader。 */
+  readonly type: ComponentType | keyof typeof CELL_TYPE_LABELS;
+  /** 表のセルで、表の部品の場所。ほかでは undefined。 */
+  readonly tablePath: string | undefined;
   readonly typeLabel: string;
   readonly id: string | undefined;
   readonly description: string | undefined;
@@ -79,6 +82,7 @@ export function describeComponent(
   const json = Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'children'));
   return {
     path,
+    tablePath: undefined,
     type: value.type,
     typeLabel: TYPE_LABELS[value.type],
     id: value.id,

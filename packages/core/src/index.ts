@@ -7,6 +7,8 @@
 export * from './definition/components.js';
 export * from './definition/form-definition.js';
 export * from './definition/form-variant.js';
+export type { ComponentOverride, ComponentOverrides } from './definition/component-override.js';
+export * from './definition/form-part.js';
 export * from './definition/sheet-options.js';
 export * from './definition/fonts.js';
 export * from './definition/condition.js';
@@ -15,6 +17,7 @@ export * from './definition/inputs.js';
 export * from './definition/pagination.js';
 export * from './definition/value-format.js';
 export * from './definition/catalog.js';
+export * from './definition/render-trace.js';
 export { DEFAULTS } from './definition/defaults.js';
 export { isAssetPath } from './definition/primitives.js';
 export {
@@ -28,18 +31,48 @@ export {
   type PositionMm,
   type SizeMm,
 } from './definition/geometry.js';
+export {
+  columnSpanOf,
+  headerCellSpansOf,
+  headerRowCountOf,
+  isMergedColumn,
+  type ColumnSpan,
+  type HeaderCellSpan,
+} from './definition/table-spans.js';
 export { MM_PER_PT, ptToMm } from './definition/units.js';
 export {
   columnCellsOf,
   hasLowerCells,
+  mergedCellsOf,
   type ColumnCell,
   type ColumnCellPart,
+  type RowTextSpec,
 } from './definition/table-columns.js';
 
 // 検証
+export { withComponentIds } from './validation/component-ids.js';
 export * from './validation/issue.js';
 export { validateDefinition } from './validation/validate-definition.js';
-export { resolveDefinition, type DefinitionLoader } from './validation/resolve-definition.js';
+export {
+  resolveDefinition,
+  type DefinitionLoader,
+  type ResolvedDefinition,
+} from './validation/resolve-definition.js';
+export type { ResolvedOverride } from './validation/resolve-overrides.js';
+export { validatePart } from './validation/parts/validate-part.js';
+export {
+  findPartAt,
+  NOTHING_RESOLVED,
+  withPartSources,
+  type ResolvedPart,
+  type ResolvedSources,
+} from './validation/parts/part-sources.js';
+export {
+  listPartUsages,
+  type FormWithParts,
+  type PartPlace,
+  type PartUsage,
+} from './tools/list-part-usages.js';
 export { validateRecords } from './validation/validate-data.js';
 export { validateCatalog, findPublishedVersion } from './catalog/validate-catalog.js';
 export { checkDefinitionMatchesCatalog } from './catalog/check-definition-matches.js';
@@ -53,7 +86,13 @@ export {
 export { resolveFieldValue, resolveRowValue, sumOf } from './values/resolve-value.js';
 export { evaluateCondition } from './values/evaluate-condition.js';
 export { evaluateRowCondition } from './values/row-condition.js';
-export { findRowStyle } from './values/row-style.js';
+export { findRowStyle, rowStyleIndexOf } from './values/row-style.js';
+export {
+  planTableRows,
+  type KeepRule,
+  type PlannedGroup,
+  type PlannedRow,
+} from './values/table-row-plan.js';
 export { findRepeatedCells, type RepeatedCellText } from './values/repeated-cells.js';
 export { formatValue, type ValueTextOptions } from './values/format-value.js';
 export { resolveLabel, textNameOf } from './values/resolve-label.js';
@@ -91,6 +130,20 @@ export {
   DEFAULT_SAMPLE_LENGTH,
   type SampleDataOptions,
 } from './tools/generate-sample-data.js';
+export {
+  generateSampleCases,
+  DEFAULT_SAMPLE_SEED,
+  type SampleCasesOptions,
+} from './tools/sample-cases/generate-sample-cases.js';
+export {
+  SAMPLE_RULES_VERSION,
+  type InvalidSampleCase,
+  type SampleCases,
+  type SampleCasesResult,
+  type UnmetCondition,
+  type ValidSampleCase,
+  type ValidSampleRule,
+} from './tools/sample-cases/sample-case.js';
 export { generateTypeScriptTypes } from './tools/generate-types.js';
 export { generateJavaRecord, type JavaTypeOptions } from './tools/generate-java-record.js';
 export {

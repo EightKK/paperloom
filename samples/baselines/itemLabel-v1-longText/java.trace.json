@@ -1,0 +1,18 @@
+{"traceVersion":1,"renderer":"java","formId":"itemLabel","formVersion":1,"jobIndex":0,"includesValues":true,"pageCount":1,"pageBreaks":[],"entries":[
+{"path":"/body","type":"box","page":1,"recordIndex":0,"visible":true,"boundsMm":{"x":0,"y":0,"width":70,"height":40}},
+{"path":"/body/children/0","type":"text","page":1,"recordIndex":0,"visible":true,"displayText":"現品票","boundsMm":{"x":3.5,"y":2,"width":30,"height":6},"fontPt":12,"overflowMm":{"width":0,"height":0}},
+{"path":"/body/children/1","type":"line","page":1,"recordIndex":0,"visible":true,"boundsMm":{"x":3.5,"y":8.6,"width":63,"height":0}},
+{"path":"/body/children/2","type":"text","page":1,"recordIndex":0,"visible":true,"displayText":"品目","boundsMm":{"x":3.5,"y":10.5,"width":11,"height":4},"fontPt":6,"overflowMm":{"width":0,"height":0}},
+{"path":"/body/children/3","type":"text","page":1,"recordIndex":0,"visible":true,"sourceField":"itemCode","value":"NTC-100K-SMD-0402-HT-REEL","displayText":"NTC-100K-SMD-0402-HT-REEL","boundsMm":{"x":17,"y":10,"width":49.5,"height":5},"fontPt":11,"overflowMm":{"width":0,"height":0}},
+{"path":"/body/children/4","type":"text","page":1,"recordIndex":0,"visible":true,"sourceField":"itemName","value":"表面実装型サーミスタ 100 kΩ 高温対応 テーピング品（リール巻き 10,000 個入り）","displayText":"表面実装型サーミスタ 100 kΩ 高温対応 テーピング品（リール巻き 10,000 個入り）","boundsMm":{"x":17,"y":15,"width":49.5,"height":4},"fontPt":5,"overflowMm":{"width":19.292,"height":0}},
+{"path":"/body/children/5","type":"text","page":1,"recordIndex":0,"visible":true,"displayText":"現品票番号","boundsMm":{"x":3.5,"y":19.6,"width":11,"height":4},"fontPt":6,"overflowMm":{"width":0,"height":0}},
+{"path":"/body/children/6","type":"text","page":1,"recordIndex":0,"visible":true,"sourceField":"tagNumber","value":"TAG-261204-999","displayText":"TAG-261204-999","boundsMm":{"x":17,"y":19.4,"width":49.5,"height":4.4},"fontPt":8.8,"overflowMm":{"width":0,"height":0}},
+{"path":"/body/children/7","type":"text","page":1,"recordIndex":0,"visible":true,"displayText":"ロット","boundsMm":{"x":3.5,"y":24.1,"width":11,"height":4},"fontPt":6,"overflowMm":{"width":0,"height":0}},
+{"path":"/body/children/8","type":"text","page":1,"recordIndex":0,"visible":true,"sourceField":"lotNumber","value":"LOT-JP-261204-Z","displayText":"LOT-JP-261204-Z","boundsMm":{"x":17,"y":24,"width":49.5,"height":4.4},"fontPt":8.5,"overflowMm":{"width":0,"height":0}},
+{"path":"/body/children/9","type":"text","page":1,"recordIndex":0,"visible":true,"displayText":"数量","boundsMm":{"x":3.5,"y":28.6,"width":11,"height":4},"fontPt":6,"overflowMm":{"width":0,"height":0}},
+{"path":"/body/children/10","type":"text","page":1,"recordIndex":0,"visible":true,"sourceField":"quantity","value":10000,"displayText":"10,000 個","boundsMm":{"x":17,"y":28.4,"width":49.5,"height":4.4},"fontPt":9,"overflowMm":{"width":0,"height":0}},
+{"path":"/body/children/11","type":"line","page":1,"recordIndex":0,"visible":true,"boundsMm":{"x":15.5,"y":10,"width":0,"height":22.6}},
+{"path":"/body/children/12","type":"line","page":1,"recordIndex":0,"visible":true,"boundsMm":{"x":3.5,"y":33.2,"width":63,"height":0}},
+{"path":"/body/children/13","type":"text","page":1,"recordIndex":0,"visible":true,"sourceField":"processName","value":"最終外観検査・電気特性検査済（全数）","displayText":"最終外観検査・電気特性検査済（全数）","boundsMm":{"x":3.5,"y":34.2,"width":31,"height":4},"fontPt":5,"overflowMm":{"width":0.75,"height":0}},
+{"path":"/body/children/14","type":"text","page":1,"recordIndex":0,"visible":true,"sourceField":"issueDate","value":"2026-12-04","displayText":"発行 2026/12/04","boundsMm":{"x":35,"y":34.2,"width":31.5,"height":4},"fontPt":7,"overflowMm":{"width":0,"height":0}}
+]}

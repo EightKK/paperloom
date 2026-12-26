@@ -93,13 +93,13 @@ Use `verticalAlign: "middle"` for single-line fields in boxes. Validate data len
 | Thermal label (SATO)        | Monochrome: colored fills turn into dither or disappear, so use black/white only. Resolution is typically 203 dpi (dot 0.125mm) or 305 dpi (dot 0.083mm). Lines ≥ 0.15mm. Text ≥ 6pt. Keep ≥ 1.5mm from the label edge (die-cut tolerance). `paper` must exactly match the label size configured in the driver. |
 | Office (Ricoh, FUJIFILM BI) | Color is fine. Keep `marginMm` ≥ 5mm; most printers cannot print the outer ~4mm.                                                                                                                                                                                                                                |
 
-If `docs/printer-check.md` results for the target printer exist, use them instead of the general values above.
+If printer test results for the target printer exist (`docs/printer-check.md` in the Paperloom repo), use them instead of the general values above.
 
 Label printers that cannot print PDF get the form from the server as SBPL (SATO) or ZPL (Zebra) data (`LabelPrinterData` in the Java renderer, ADR 0008). The page is turned into a black-and-white image at the printer's resolution, so design for it:
 
 - Ask for the printer's resolution. SATO uses 203, 305 or 609 dpi (8, 12, 24 dots/mm); Zebra uses 203, 300 or 600 dpi. Do not assume 300 for SATO.
 - Grey is split at 50% into black or white, with no dithering: light tints disappear and mid tones turn solid black. Use black and white only.
-- Set `moduleMm` on every 1D/2D barcode to a whole number of dots and run `npm run validate -- <definition> --lint --dpi <dpi>` with 0 warnings. The renderer aligns barcodes to the dot grid when rendering for a label printer, but only whole-dot modules keep every bar the same width.
+- Set `moduleMm` on every 1D/2D barcode to a whole number of dots and run `npm run paperloom -- validate <definition> --lint --dpi <dpi>` with 0 warnings. The renderer aligns barcodes to the dot grid when rendering for a label printer, but only whole-dot modules keep every bar the same width.
 
 Line accuracy:
 
@@ -117,7 +117,7 @@ Line accuracy:
 | codabar (NW-7)         | Used by Japanese carriers and libraries. Include start/stop characters (A–D). About 12 modules per character; keep the module ≥ 0.25mm.                                                                                                                      |
 | gs1-128                | The value carries AIs in parentheses, e.g. `(02)14912345000016(37)24`; the data provider builds it. Keep ≤ about 160 modules per 120mm so the module stays ≥ 0.5mm on logistic labels; split long data into several barcodes and put the SSCC `(00)` lowest. |
 | QR with ISO/IEC 15434  | The data provider builds `[)>` RS `06` GS `P…` GS `Q…` RS EOT, with the JSON escapes `\u001e` (RS), `\u001d` (GS) and `\u0004` (EOT). Error correction M, or Q for dirty environments.                                                                       |
-| Linear with `showText` | The bottom `textFontPt × 0.42` mm of the box holds the text. Increase `heightMm` to compensate.                                                                                                                                                              |
+| Linear with `showText` | The bottom `textFontPt × 0.42 + 0.5` mm of the box holds the text and the gap above it. Increase `heightMm` to compensate.                                                                                                                                   |
 | ean8 / upca            | ean8 about 22–27mm wide, upca like ean13. Height ≥ 15mm.                                                                                                                                                                                                     |
 | itf14                  | Carton (outer case) code with a bearer frame. Standard size about 140 × 32mm (module 1.02mm); not smaller than about 100 × 25mm. Add `showText` for the human-readable digits.                                                                               |
 | datamatrix             | Square, ≥ 8mm (≥ 10mm on 203 dpi). Smaller than QR for the same data; good for parts marking. gs1-datamatrix needs the same space as its digits suggest.                                                                                                     |

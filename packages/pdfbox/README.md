@@ -10,19 +10,19 @@
 
 ## できること
 
-| 項目           | 内容                                                                                                                                                                                                                                                                                      |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ページの分け方 | `single`（1件1ページ）・`flow`（流し込み。改ページ、表の見出しの繰り返し、ページ番号）・`fixedRows`（決まった行数ごとにページを分ける。頁計・繰越）・`labelSheet`（ラベル用紙に並べる。使用済みの面を飛ばせる）                                                                           |
-| 部品           | `box`・`stack`・`row`・`text`・`rect`・`line`・`rule`・`spacer`・`image`・`barcode`・`table`・`fixedTable`                                                                                                                                                                                |
-| 文字           | 折り返し（`wrap`）・1行で切る（`clip`）・枠に収まるまで縮める（`shrink`）・折り返してから縮める（`wrapShrink`）、左・中央・右揃えと均等割付（`distribute`）、縦の揃え、桁枠（`cells`）、太字、行の高さ、縦書き（`writingMode`・`textOrientation`）、回転（`rotateDeg`）                   |
-| 書式           | 数値（3桁区切り・小数の桁・0埋め・負の数の表し方）、日付（日本語・英語の月名と曜日、和暦）、桁そろえ、コードの対応表                                                                                                                                                                      |
-| 参照           | 印字データの項目、`$page.*`（ページ番号・最終ページ・頁計・繰越）、`$list.*`（行数・合計）、`$record.*`、`$copy.*`（複写式の部）、`$text.名前`                                                                                                                                            |
-| 用紙           | 複写式（`copies`。1件を「納品書・受領書・控」のように部の数だけ描く）、下地（`background`。印刷済みの用紙への重ね刷り）、透かし（`watermark`）                                                                                                                                            |
-| 画像           | PNG・JPEG・GIF・BMP・WebP（可逆・非可逆・透明）・SVG（ベクターのまま PDF に描く）。印字データの値で選ぶ画像（`image` の `field`）                                                                                                                                                         |
-| バーコード     | QR コード・DataMatrix・GS1 DataMatrix・PDF417・Code 128・GS1-128・Code 39・NW-7・JAN（EAN-13・EAN-8）・UPC-A・ITF-14・郵便のカスタマバーコード。モジュールの幅の指定（`moduleMm`）                                                                                                        |
-| 検証           | 帳票定義と印字データを、形式の規則（JSON Schema と配置・参照の規則）で確かめる。問題は `code`・`path`（JSON Pointer）・`message` で返す                                                                                                                                                   |
-| 出力           | 複数の帳票を1つの PDF にまとめる、1件ずつ（決まった件数ずつ）別の PDF に分ける、しおり、ほかの PDF（約款・図面）をつなぐ、PNG・TIFF（FAX 用の白黒 G4）の画像、ラベルプリンタの言語（SBPL・ZPL）、PDF/A-2b、パスワードと印刷・複製・編集の制限（AES 256 ビット）、印字位置の補正、省メモリ |
-| その他         | 名前付きの書式（`formats`）と文言（`texts`）、派生定義（`extends`）、表示の条件（`when`）、表の列のバーコード、行の書式（`rowStyles`）、同じ値の省略（`hideRepeated`）、明細の行の条件（`detailWhen`）                                                                                    |
+| 項目           | 内容                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ページの分け方 | `single`（1件1ページ）・`flow`（流し込み。改ページ、表の見出しの繰り返し、ページ番号）・`fixedRows`（決まった行数ごとにページを分ける。頁計・繰越）・`labelSheet`（ラベル用紙に並べる。使用済みの面を飛ばせる）                                                                                                                                                                                                                                                                                    |
+| 部品           | `box`・`stack`・`row`・`text`・`rect`・`line`・`rule`・`spacer`・`image`・`barcode`・`table`・`fixedTable`                                                                                                                                                                                                                                                                                                                                                                                         |
+| 文字           | 折り返し（`wrap`）・1行で切る（`clip`）・枠に収まるまで縮める（`shrink`）・折り返してから縮める（`wrapShrink`）、左・中央・右揃えと均等割付（`distribute`）、縦の揃え、桁枠（`cells`）、太字、行の高さ、縦書き（`writingMode`・`textOrientation`）、回転（`rotateDeg`）                                                                                                                                                                                                                            |
+| 書式           | 数値（3桁区切り・小数の桁・0埋め・負の数の表し方）、日付（日本語・英語の月名と曜日、和暦）、桁そろえ、コードの対応表                                                                                                                                                                                                                                                                                                                                                                               |
+| 参照           | 印字データの項目、`$page.*`（ページ番号・最終ページ・頁計・繰越）、`$list.*`（行数・合計）、`$record.*`、`$copy.*`（複写式の部）、`$text.名前`                                                                                                                                                                                                                                                                                                                                                     |
+| 用紙           | 複写式（`copies`。1件を「納品書・受領書・控」のように部の数だけ描く）、下地（`background`。印刷済みの用紙への重ね刷り）、透かし（`watermark`）                                                                                                                                                                                                                                                                                                                                                     |
+| 画像           | PNG・JPEG・GIF・BMP・WebP（可逆・非可逆・透明）・SVG（ベクターのまま PDF に描く）。印字データの値で選ぶ画像（`image` の `field`）                                                                                                                                                                                                                                                                                                                                                                  |
+| バーコード     | QR コード・DataMatrix・GS1 DataMatrix・PDF417・Code 128・GS1-128・Code 39・NW-7・JAN（EAN-13・EAN-8）・UPC-A・ITF-14・郵便のカスタマバーコード。モジュールの幅の指定（`moduleMm`）                                                                                                                                                                                                                                                                                                                 |
+| 検証           | 帳票定義と印字データを、形式の規則（JSON Schema と配置・参照の規則）で確かめる。問題は `code`・`path`（JSON Pointer）・`message` で返す                                                                                                                                                                                                                                                                                                                                                            |
+| 出力           | 複数の帳票を1つの PDF にまとめる、1件ずつ（決まった件数ずつ）別の PDF に分ける、しおり、ほかの PDF（約款・図面）をつなぐ、PNG・TIFF（FAX 用の白黒 G4）の画像、ラベルプリンタの言語（SBPL・ZPL）、PDF/A-2b、パスワードと印刷・複製・編集の制限（AES 256 ビット）、印字位置の補正、省メモリ                                                                                                                                                                                                          |
+| その他         | 名前付きの書式（`formats`）と文言（`texts`）、派生定義（`extends`。部品の上書き `overrides` を含む）、共通部品（`part`）、表示の条件（`when`）、表の列のバーコード、行の書式（`rowStyles`）、流し込みの表のグループの見出しと改ページの指定（`group`・`rowBreaks`）、列をまたぐ見出しと横に結合したセル（`headerGroups`・`mergedCells`）、行の最低の高さ（`minRowHeightMm`）、見出しとセルの揃え（`headerAlign`・`verticalAlign`）、同じ値の省略（`hideRepeated`）、明細の行の条件（`detailWhen`） |
 
 ## できないこと
 
@@ -60,6 +60,8 @@
 ```sh
 scripts/download-fonts.sh fonts
 ```
+
+取得する書体の版は固定しています。書体が更新されると字の形や幅が変わり、帳票を直していないのに結果が変わるためです。取得したファイルは `scripts/fonts.sha256` のハッシュで確かめます。
 
 | 書体のキー  | ファイル                                          |
 | ----------- | ------------------------------------------------- |
@@ -128,7 +130,7 @@ class SlipPrinter {
 }
 ```
 
-- 帳票定義をデータベースや S3 から読むときは、`DefinitionLoader.fromJson(json, reference -> 基の定義の JSON)` を使います。`extends` に書かれた相対パスを受け取り、基の帳票定義の JSON を返す関数を渡します（派生定義を使わないなら、何もしない関数でかまいません）。
+- 帳票定義をデータベースや S3 から読むときは、`DefinitionLoader.fromJson(json, reference -> 基の定義か共通部品の JSON)` を使います。帳票定義のファイルからの相対パスを受け取り、基の帳票定義（`extends`）か共通部品（`part` の `file`）の JSON を返す関数を渡します（派生定義を使わないなら、何もしない関数でかまいません）。
 - 画像をファイル以外から読むときは、`assets(src -> バイト列)` を使います。
 - フォントを jar に入れるときは、`FontLibrary.fromClasspath("fonts/")` を使います。
 
@@ -144,20 +146,22 @@ RenderOptions options = RenderOptions.builder()
 byte[] pdf = paperloomPdf.render(definition, records, options);
 ```
 
-| 指定                            | 内容                                                                                    |
-| ------------------------------- | --------------------------------------------------------------------------------------- |
-| `labelSkip(面の数)`             | ラベル用紙（`labelSheet`）の1枚目の、使用済みの面の数                                   |
-| `printOffsetMm(右, 下)`         | 内容をずらす距離（mm）。下地は動かさない                                                |
-| `previewBackground(true)`       | 印刷しない下地（`background` の `print: false`）も描く。画面で位置を確かめる PDF にする |
-| `pdfA(true)`                    | PDF/A-2b（長期保存用）にする                                                            |
-| `protection(PdfProtection)`     | パスワードと制限。PDF/A と一緒には指定できない                                          |
-| `title(題名)`・`author(作成者)` | 文書のプロパティ。題名を省くと帳票定義の `title`                                        |
-| `lowMemory(true)`               | ページの中身を一時ファイルに置き、メモリーを節約する（数千ページの PDF を作るとき）     |
-| `bookmarks(true)`               | しおりを付ける。印字データ1件ごとに、その最初のページを「N 件目」で指す                 |
-| `bookmarkField(項目名)`         | しおりを付け、1件ごとの題名を `values` の項目の値にする（納品番号・得意先名など）       |
-| `appendPdf(題名, PDF)`          | 帳票の後ろにほかの PDF（約款・図面など）のページをつなぐ。何度でも呼べる                |
-| `onRenderIssue(関数)`           | 描くときに見つけた問題（描けなかった部品）を受け取る（後述）                            |
-| `strict(true)`                  | 描けない部品が1つでもあれば、PDF を作らずに `RenderException` を投げる（発行用）        |
+| 指定                            | 内容                                                                                      |
+| ------------------------------- | ----------------------------------------------------------------------------------------- |
+| `labelSkip(面の数)`             | ラベル用紙（`labelSheet`）の1枚目の、使用済みの面の数                                     |
+| `printOffsetMm(右, 下)`         | 内容をずらす距離（mm）。下地は動かさない                                                  |
+| `previewBackground(true)`       | 印刷しない下地（`background` の `print: false`）も描く。画面で位置を確かめる PDF にする   |
+| `pdfA(true)`                    | PDF/A-2b（長期保存用）にする                                                              |
+| `protection(PdfProtection)`     | パスワードと制限。PDF/A と一緒には指定できない                                            |
+| `title(題名)`・`author(作成者)` | 文書のプロパティ。題名を省くと帳票定義の `title`                                          |
+| `lowMemory(true)`               | ページの中身を一時ファイルに置き、メモリーを節約する（数千ページの PDF を作るとき）       |
+| `bookmarks(true)`               | しおりを付ける。印字データ1件ごとに、その最初のページを「N 件目」で指す                   |
+| `bookmarkField(項目名)`         | しおりを付け、1件ごとの題名を `values` の項目の値にする（納品番号・得意先名など）         |
+| `appendPdf(題名, PDF)`          | 帳票の後ろにほかの PDF（約款・図面など）のページをつなぐ。何度でも呼べる                  |
+| `onRenderIssue(関数)`           | 描くときに見つけた問題（描けなかった部品）を受け取る（後述）                              |
+| `strict(true)`                  | 描けない部品や文字が1つでもあれば、PDF を作らずに `RenderException` を投げる（発行用）    |
+| `onRenderTrace(関数)`           | どこに何を描いたかの記録を受け取る（[描画の記録](#描画の記録)）。指定しなければ記録しない |
+| `traceValues(true)`             | 描画の記録に、印字データの値と描いた文字を含める                                          |
 
 ```java
 PdfProtection protection = PdfProtection.builder()
@@ -289,25 +293,27 @@ byte[] pdf = paperloomPdf.render(definition, records, RenderOptions.builder().on
 issues.forEach(issue -> log.warn(issue.toString()));
 ```
 
-| `RenderIssue`   | 内容                                                                                                                        |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `issue()`       | 問題（`Issue`）。`path` は帳票定義の中の部品の場所（`/body/children/1`。表の列のバーコードは `/body/children/2/columns/1`） |
-| `jobIndex()`    | `renderAll` に渡した帳票の何番目か（0 から）。`render`・`renderEach` では 0                                                 |
-| `recordIndex()` | 何件目の印字データか（0 から。印字データの検証結果の場所 `/件の番号` と同じ）。`renderEach` でも分ける前の一覧での位置      |
-| `pageNumber()`  | 出力した PDF の何ページ目か（1 から）。`renderEach` では分けた PDF ごとに数える                                             |
+| `RenderIssue`   | 内容                                                                                                                                                                       |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `issue()`       | 問題（`Issue`）。`path` は帳票定義の中の部品の場所（`/body/children/1`。表の列のバーコードは `/body/children/2/columns/1`）。部品に `id` があれば `componentId()` で分かる |
+| `jobIndex()`    | `renderAll` に渡した帳票の何番目か（0 から）。`render`・`renderEach` では 0                                                                                                |
+| `recordIndex()` | 何件目の印字データか（0 から。印字データの検証結果の場所 `/件の番号` と同じ）。`renderEach` でも分ける前の一覧での位置                                                     |
+| `pageNumber()`  | 出力した PDF の何ページ目か（1 から）。`renderEach` では分けた PDF ごとに数える                                                                                            |
 
-| code の例                 | 内容                                                                                                         |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `render.barcode_invalid`  | バーコードにできない値・空の値、`moduleMm` では枠に収まらない                                                |
-| `render.asset_missing`    | 画像（`image`・下地）を読めない。パスの形が誤っている値も含む                                                |
-| `layout.not_allowed_here` | 置けない場所の部品（`stack` の中の `line` など）。検証を止めて描いたときだけ                                 |
-| `render.page_overflow`    | 大きさの決まった帳票で、部品が描ける領域（`labelSheet` ではラベル1面）からはみ出す。はみ出した部分は描かない |
+| code の例                 | 内容                                                                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `render.barcode_invalid`  | バーコードにできない値・空の値、`moduleMm` では枠に収まらない                                                                              |
+| `render.asset_missing`    | 画像（`image`・下地）を読めない。パスの形が誤っている値も含む                                                                              |
+| `layout.not_allowed_here` | 置けない場所の部品（`stack` の中の `line` など）。検証を止めて描いたときだけ                                                               |
+| `render.page_overflow`    | 大きさの決まった帳票で、部品が描ける領域（`labelSheet` ではラベル1面）からはみ出す。はみ出した部分は描かない                               |
+| `render.row_too_tall`     | 改ページの指定（`group`・`rowBreaks`）がある表の行が、1行だけで1ページに収まらない。`strict` でなければ、文字の行の境で分けて描く          |
+| `render.missing_glyph`    | どの書体にもない文字があり、その文字が欠ける（幅だけ空ける）。固定の文言・表の見出し・透かし・SVG の中の文字も含む。ブラウザでは知らせない |
 
 - `render.page_overflow` の場所は、はみ出した部品のうちいちばん内側の部品です（ブラウザの診断と同じ）。`single`・`fixedRows`・`labelSheet` で確かめ、`flow` では確かめません。
-- 同じ件の同じ部品の同じ問題は、複写式の部や固定行数の帳票のページが変わっても1件にまとめます。件が違えば別に知らせます。
+- 同じ件の同じ部品の同じ問題は、複写式の部や固定行数の帳票のページが変わっても1件にまとめます。件が違えば別に知らせます。`render.missing_glyph` は、文字が違えば別に知らせます。
 - 文字のはみ出し（`render.text_overflow`）と、row の幅からのはみ出し（`render.row_overflow`）は、Java では知らせません。ブラウザの描画（`render-check`）で確かめます。
 
-出荷ラベルや伝票のように、誤った印刷物を出してはいけない発行では `strict(true)` を指定します。描けない部品（エラー）が1つでもあれば、PDF を作らずに `RenderException`（`issues()` で一覧）を投げます。
+出荷ラベルや伝票のように、誤った印刷物を出してはいけない発行では `strict(true)` を指定します。描けない部品や文字（エラー）が1つでもあれば、PDF を作らずに `RenderException`（`issues()` で一覧）を投げます。ほかの書体で描けた文字（`data.unsupported_character` の警告だけ）では止めません。
 
 ```java
 try {
@@ -326,12 +332,28 @@ try {
 
 1. `withFallback(Path)`・`withFallback(byte[])` で足したフォント（足した順）
 2. 読み込んだ他の書体。同じ系統（明朝かゴシックか）の書体を先に探す
-3. どれにもないときは、その文字の幅だけ空けて描かない
+3. どれにもないときは、その文字の幅だけ空けて描かず、`render.missing_glyph`（エラー）で知らせる。`strict` では PDF を作らない
 
 ```java
 FontLibrary fonts = FontLibrary.fromDirectory(Path.of("fonts"))
     .withFallback(Path.of("fonts/NotoSansSymbols2-Regular.ttf"));
 ```
+
+### 描画の記録
+
+帳票のテストで、部品が何ページ目のどこに、どの文字で描かれたかを確かめるときに使います。形式は [`schema/render-trace.schema.json`](../../schema/render-trace.schema.json) で、ブラウザの `collectRenderTrace`（`@paperloom/vue`）と同じです（[ADR 0009](../../docs/adr/0009-render-trace.md)）。
+
+```java
+List<RenderTrace> traces = new ArrayList<>();
+RenderOptions options = RenderOptions.builder().onRenderTrace(traces::add).traceValues(true).build();
+byte[] pdf = paperloomPdf.render(definition, records, options);
+// traces.get(0).entries()：部品・セルごとの、ページ・位置（mm）・描いた文字。toJson() で JSON にする
+```
+
+- 帳票1つを描き終えるたびに1回渡します（`renderAll` では帳票ごと、`renderEach` では分けた PDF ごと）。
+- `traceValues(true)` を指定しないと、印字データの値と描いた文字は記録しません。実データで描いた帳票の記録をログに残すときは指定しないでください。
+- 描かなかった部品も、理由（`hiddenReason()`）を付けて記録します。
+- flow の帳票の改ページの位置と理由（`pageBreaks()`）は、この記録でだけ分かります（ブラウザでは測れません）。
 
 ### コマンドラインから使う
 
@@ -361,7 +383,9 @@ java -cp "target/classes:$(cat classpath.txt)" \
 | `--preview-background`                 | 印刷しない下地も描く                                                                                    |
 | `--low-memory`                         | ページの中身を一時ファイルに置く                                                                        |
 | `--check`                              | 検証だけをして、問題を表示する（エラーがあれば終了コード 1）                                            |
-| `--strict`                             | 描けない部品が1つでもあれば PDF を作らない（`--split` ではどのファイルも作らない）                      |
+| `--strict`                             | 描けない部品や文字が1つでもあれば PDF を作らない（`--split` ではどのファイルも作らない）                |
+| `--trace 記録.json`                    | どこに何を描いたかの記録も書き出す（[描画の記録](#描画の記録)）。`--also`・`--split` とは一緒に使えない |
+| `--trace-values`                       | `--trace` の記録に、印字データの値と描いた文字を含める                                                  |
 | `--printer-language sbpl\|zpl`         | PDF の代わりに、ラベルプリンタの言語のデータを書き出す。`--dpi` と一緒に使う                            |
 | `--dpi 解像度`・`--copies 部数`        | ラベルプリンタの解像度（必須。バーコードもこの解像度のドットに揃えて描く）と、1枚ごとの部数（既定は 1） |
 
@@ -371,11 +395,11 @@ java -cp "target/classes:$(cat classpath.txt)" \
 エラー render.barcode_invalid /body/children/1 moduleMm 1 mm では枠に収まりません（必要な幅 21.0mm、枠の幅 10.0mm）（印字データ /0、PDF の 1 ページ目）
 ```
 
-| 終了コード | 意味                                                                                                           |
-| ---------- | -------------------------------------------------------------------------------------------------------------- |
-| 0          | PDF を作った（`--strict` でなければ、描けなかった部品があっても代わりの印を描いて作る）                        |
-| 1          | 帳票定義か印字データにエラーがある、または `--strict` で描けない部品があった。どちらも出力のファイルは作らない |
-| 2          | 使い方の誤り。`--split` の出力先に前の番号付きのファイルが残っているときも（何も書かない）                     |
+| 終了コード | 意味                                                                                                                 |
+| ---------- | -------------------------------------------------------------------------------------------------------------------- |
+| 0          | PDF を作った（`--strict` でなければ、描けなかった部品があっても代わりの印を描いて作る）                              |
+| 1          | 帳票定義か印字データにエラーがある、または `--strict` で描けない部品や文字があった。どちらも出力のファイルは作らない |
+| 2          | 使い方の誤り。`--split` の出力先に前の番号付きのファイルが残っているときも（何も書かない）                           |
 
 `--split` の出力先のフォルダに、前に作った番号付きのファイル（`出力-001` から番号が途切れずに続く、拡張子が同じもの）が残っていると、件数が減ったときに前の `出力-003.pdf` などが今回の分と並んで区別できません。そこで書き出す前に探し、残っていれば一覧を標準エラーに出して終了コード 2 で止めます。`--replace` を付けたときだけ、それらを消してから作ります。`出力-2025.pdf` のように番号付きに見えても `出力-001` から続いていないファイルは、このコマンドが作ったものと言えないので、知らせも消しもしません。消すのは最初のファイルを書き出す直前なので、`--strict` で作らないと決まったときは前のファイルが残ります。
 
@@ -383,42 +407,47 @@ java -cp "target/classes:$(cat classpath.txt)" \
 
 作例の帳票定義・印字データ・画像は、このリポジトリの [`samples`](../../samples) にあります（このライブラリの中には写しを置きません）。一覧は同じフォルダの `catalog.json`（帳票・版・試し刷りのデータ）です。
 
-| 作例                                                    | 内容                                                                        |
-| ------------------------------------------------------- | --------------------------------------------------------------------------- |
-| 現品票（`item-label-v1`・`v2`）                         | 70×40mm のラベル。縮小表示、均等割付、QR コード、ロゴ                       |
-| 納品書（`delivery-note-v1`）                            | 流し込み（`flow`）、表の見出しの繰り返し、ページ番号                        |
-| 出荷伝票（`shipping-slip-v1`）                          | 固定行数の明細、頁計・繰越                                                  |
-| 仕入伝票（`purchase-slip-v1`）                          | 固定行数の2段の明細（列の `lower`）、上下2段をつないだ欄                    |
-| 部品見積明細書（`parts-quotation-v1`）                  | 流し込みの2段の明細、備考の長い行は上下2段の高さを広げる                    |
-| 不適合報告書（`nonconformance-report-v1`）              | 写真と印影を印字データの値で選ぶ（`image` の `field`）、承認前の透かし      |
-| 得意先別 売上明細表（`sales-ledger-v1`）                | 小計の行（`detailWhen`・`rowStyles`）、同じ値の省略、最終ページだけの総合計 |
-| チェーンストア統一伝票（`chain-store-slip-v1`）         | 細かい罫線の多い伝票、Code 128                                              |
-| GS1 物流ラベル（`gs1-logistic-label-v1`）               | GS1-128 を3段                                                               |
-| 現品票（JAMA・JAPIA 標準帳票）（`jama-parts-tag-v1`）   | 制御文字を含む QR コード、破線                                              |
-| 検査成績書（`inspection-certificate-v1`・`-en-v1`）     | 英語版は派生定義（`extends`）、英語の日付                                   |
-| 適格請求書（`qualified-invoice-v1`）                    | 流し込み、税率ごとの合計                                                    |
-| 御見積書（`estimate-v1`）                               | 明朝、朱色の罫線                                                            |
-| 送り状（`waybill-v1`）                                  | 丸ゴシック、郵便番号の桁枠、NW-7、条件で出す帯                              |
-| 給与明細書（`payslip-v1`）                              | Pゴシック、角の丸い枠、条件で出す連絡事項                                   |
-| 製造指図書（`work-order-v1`）                           | 白黒、工程ごとのバーコード（表の列のバーコード）                            |
-| Commercial Invoice（`commercial-invoice-v1`）           | 英文、流し込み                                                              |
-| Packing List（`packing-list-v1`）                       | 英文、ORIGINAL と COPY の2部、パレットごとの見出しと小計の行、危険物の帯    |
-| Export Case Mark（`export-case-mark-v1`）               | 線で描くダイヤのマーク、荷扱い表示を選んで並べる、SSCC、再発行の透かし      |
-| Kanban Cards（`kanban-cards-v1`）                       | A4 8面のカード、種類ごとの色と見出し（`map`）、回した文字、臨時の透かし     |
-| Shift Production Report（`shift-production-report-v1`） | 固定行の頁計・繰越、最終ページだけの合計と承認欄、KPI の色分け              |
-| 宛名ラベル（`address-labels-v1`）                       | A4 12面のラベル用紙、使用済みの面を飛ばす                                   |
-| 3枚複写の納品書セット（`delivery-set-v1`）              | 複写式（控・納品書・受領書）、受領印の欄は受領書だけ、控に透かし            |
-| 外注加工依頼書（`outsourcing-order-v1`）                | 印刷済みの用紙への重ね刷り（下地は印刷しない）                              |
-| 検査合格証（`pass-certificate-v1`）                     | SVG の飾り枠の下地、縦書き、再発行の透かし                                  |
-| 長形3号封筒（`envelope-naga3-v1`）                      | 縦書きの宛名、郵便のカスタマバーコード                                      |
-| 外装ラベル（`carton-label-v1`）                         | ITF-14・PDF417・GS1 DataMatrix、回したバーコード                            |
-| 部品棚ラベル（`bin-labels-v1`）                         | ラベル用紙に棚用・箱用の2部、縦書き、回した文字                             |
-| 部品表（`bom-list-v1`）                                 | 流し込みの一覧、外枠だけの表、バーコードの列                                |
-| 工程管理票（`process-traveler-v2`）                     | A4 横、工程・使用材料・検査記録の3つの表、工程ごとの QR、行の書式           |
-| 作業指示書（`work-instruction-v1`）                     | 工程ごとの図を条件で選ぶ、保護具のアイコン、`row` の中の表                  |
-| バーコード一覧（`barcode-catalog-v1`）                  | 13種類のバーコード                                                          |
-| 書式の例（`format-demo-a-v1`・`b-v1`）                  | 同じデータを、名前付きの書式だけ変えて描く                                  |
-| プリンタ確認（`printer-check-*`）                       | 寸法・線の太さ、バーコードの読み取りの確認                                  |
+| 作例                                                          | 内容                                                                                                                                                                        |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 現品票（`item-label-v1`・`v2`）                               | 70×40mm のラベル。縮小表示、均等割付、QR コード、ロゴ                                                                                                                       |
+| 納品書（`delivery-note-v1`）                                  | 流し込み（`flow`）、表の見出しの繰り返し、ページ番号                                                                                                                        |
+| 出荷伝票（`shipping-slip-v1`）                                | 固定行数の明細、頁計・繰越                                                                                                                                                  |
+| 仕入伝票（`purchase-slip-v1`）                                | 固定行数の2段の明細（列の `lower`）、上下2段をつないだ欄                                                                                                                    |
+| 部品見積明細書（`parts-quotation-v1`）                        | 流し込みの2段の明細、備考の長い行は上下2段の高さを広げる                                                                                                                    |
+| 不適合報告書（`nonconformance-report-v1`）                    | 写真と印影を印字データの値で選ぶ（`image` の `field`）、承認前の透かし                                                                                                      |
+| 得意先別 売上明細表（`sales-ledger-v1`）                      | 小計の行（`detailWhen`・`rowStyles`）、同じ値の省略、最終ページだけの総合計                                                                                                 |
+| 得意先別 売上明細一覧（`customer-sales-list-v1`）             | 流し込み、得意先ごとの見出しと続きのページでの再掲（`group`）、小計を前の行と離さない指定（`rowBreaks`）                                                                    |
+| 月次 受払・在庫一覧（`monthly-stock-list-v1`）                | 流し込み、まとめの見出し（`headerGroups`）、行の書式での横の結合（`mergedCells`）、行の最低の高さ（`minRowHeightMm`）、見出しとセルの揃え（`headerAlign`・`verticalAlign`） |
+| 寸法検査成績書（`dimension-inspection-report-v1`）            | 固定行数の表のまとめの見出しと横の結合                                                                                                                                      |
+| A社・B社向け納品書（`customer-a-delivery-note-v1`・`-b-`）    | 住所欄と自社情報の共通部品（`part`）。B社向けは住所欄を2か所で使う                                                                                                          |
+| A社 第2工場向け納品書（`customer-a-plant2-delivery-note-v1`） | 派生定義での部品の上書き（`overrides`）。ロゴと納品先の名前を変える                                                                                                         |
+| チェーンストア統一伝票（`chain-store-slip-v1`）               | 細かい罫線の多い伝票、Code 128                                                                                                                                              |
+| GS1 物流ラベル（`gs1-logistic-label-v1`）                     | GS1-128 を3段                                                                                                                                                               |
+| 現品票（JAMA・JAPIA 標準帳票）（`jama-parts-tag-v1`）         | 制御文字を含む QR コード、破線                                                                                                                                              |
+| 検査成績書（`inspection-certificate-v1`・`-en-v1`）           | 英語版は派生定義（`extends`）、英語の日付                                                                                                                                   |
+| 適格請求書（`qualified-invoice-v1`）                          | 流し込み、税率ごとの合計                                                                                                                                                    |
+| 御見積書（`estimate-v1`）                                     | 明朝、朱色の罫線                                                                                                                                                            |
+| 送り状（`waybill-v1`）                                        | 丸ゴシック、郵便番号の桁枠、NW-7、条件で出す帯                                                                                                                              |
+| 給与明細書（`payslip-v1`）                                    | Pゴシック、角の丸い枠、条件で出す連絡事項                                                                                                                                   |
+| 製造指図書（`work-order-v1`）                                 | 白黒、工程ごとのバーコード（表の列のバーコード）                                                                                                                            |
+| Commercial Invoice（`commercial-invoice-v1`）                 | 英文、流し込み                                                                                                                                                              |
+| Packing List（`packing-list-v1`）                             | 英文、ORIGINAL と COPY の2部、パレットごとの見出しと小計の行、危険物の帯                                                                                                    |
+| Export Case Mark（`export-case-mark-v1`）                     | 線で描くダイヤのマーク、荷扱い表示を選んで並べる、SSCC、再発行の透かし                                                                                                      |
+| Kanban Cards（`kanban-cards-v1`）                             | A4 8面のカード、種類ごとの色と見出し（`map`）、回した文字、臨時の透かし                                                                                                     |
+| Shift Production Report（`shift-production-report-v1`）       | 固定行の頁計・繰越、最終ページだけの合計と承認欄、KPI の色分け                                                                                                              |
+| 宛名ラベル（`address-labels-v1`）                             | A4 12面のラベル用紙、使用済みの面を飛ばす                                                                                                                                   |
+| 3枚複写の納品書セット（`delivery-set-v1`）                    | 複写式（控・納品書・受領書）、受領印の欄は受領書だけ、控に透かし                                                                                                            |
+| 外注加工依頼書（`outsourcing-order-v1`）                      | 印刷済みの用紙への重ね刷り（下地は印刷しない）                                                                                                                              |
+| 検査合格証（`pass-certificate-v1`）                           | SVG の飾り枠の下地、縦書き、再発行の透かし                                                                                                                                  |
+| 長形3号封筒（`envelope-naga3-v1`）                            | 縦書きの宛名、郵便のカスタマバーコード                                                                                                                                      |
+| 外装ラベル（`carton-label-v1`）                               | ITF-14・PDF417・GS1 DataMatrix、回したバーコード                                                                                                                            |
+| 部品棚ラベル（`bin-labels-v1`）                               | ラベル用紙に棚用・箱用の2部、縦書き、回した文字                                                                                                                             |
+| 部品表（`bom-list-v1`）                                       | 流し込みの一覧、外枠だけの表、バーコードの列                                                                                                                                |
+| 工程管理票（`process-traveler-v2`）                           | A4 横、工程・使用材料・検査記録の3つの表、工程ごとの QR、行の書式                                                                                                           |
+| 作業指示書（`work-instruction-v1`）                           | 工程ごとの図を条件で選ぶ、保護具のアイコン、`row` の中の表                                                                                                                  |
+| バーコード一覧（`barcode-catalog-v1`）                        | 13種類のバーコード                                                                                                                                                          |
+| 書式の例（`format-demo-a-v1`・`b-v1`）                        | 同じデータを、名前付きの書式だけ変えて描く                                                                                                                                  |
+| プリンタ確認（`printer-check-*`）                             | 寸法・線の太さ、バーコードの読み取りの確認                                                                                                                                  |
 
 業務システムへの組み込み方は、Spring Boot の作例のサーバ（[`examples/business-app/backend`](../../examples/business-app/README.md)）にあります。
 
@@ -477,6 +506,7 @@ java -cp "target/classes:target/test-classes:$(cat classpath.txt)" \
 | `dev.paperloom.pdf.draw`                                    | 描画の入口（部品の振り分け）、描くときの状態、下地・透かし、描けなかった部品の代わりの表示                               |
 | `dev.paperloom.pdf.draw.canvas`・`text`・`image`・`barcode` | PDF への出力と、文字・画像・バーコードの部品の描画                                                                       |
 | `dev.paperloom.pdf.draw.table`・`layout`                    | 固定行数と流し込みの表、row・stack の配置と flow の改ページ                                                              |
+| `dev.paperloom.pdf.trace`                                   | 描画の記録（どこに何を描いたか）の形と、描く間に集める処理                                                               |
 | `dev.paperloom.pdf.barcode`                                 | バーコードの符号化（リード・ソロモン符号を含む）                                                                         |
 | `dev.paperloom.pdf.image`                                   | WebP の復号（可逆・非可逆・透明）                                                                                        |
 | `dev.paperloom.pdf.svg`                                     | SVG を PDF の図形にする                                                                                                  |
@@ -502,7 +532,7 @@ java -cp "target/classes:target/test-classes:$(cat classpath.txt)" \
   dev.paperloom.pdf.LibraryCheck fonts ../../samples
 ```
 
-画面の描画（ブラウザ）と同じ結果になることは、リポジトリの最上位の `npm run compare-renderers` で確かめます。一覧の、試し刷りのデータがある帳票のすべての版を両方で PDF にし、ページ数と見た目を突き合わせます。
+画面の描画（ブラウザ）と同じ結果になることは、リポジトリの最上位の `npm run compare-renderers` で確かめます。一覧の、試し刷りのデータがある帳票のすべての版を両方で PDF にし、ページ数と見た目、描画の記録を突き合わせます。
 
 - バーコードは、bwip-js（BWIPP）の出力とモジュール単位で一致することを確かめています（13種類。QR コードと DataMatrix は、数字・英字・記号・制御文字・日本語を混ぜた値の約900件で、上の2つの場合を除いて一致）。zxing-cpp で読み取り、値が元のバイト列と一致することも確かめています。
 - WebP は、libwebp（Pillow）で読んだ画素と一致することを確かめています（可逆・非可逆・透明、1×1〜640×427）。

@@ -72,6 +72,97 @@
       "additionalProperties": {
         "type": "string"
       }
+    },
+    "overrides": {
+      "description": "基の定義の部品のうち、位置と大きさ・文字の大きさ・画像を変えたいものを、部品の id ごとに書く。共通部品の中の部品は「使う場所の id_部品の id」と書く。書かなかった属性は基の定義のまま",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+        "description": "英字で始まり、英数字と _ だけを使う名前"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "xMm": {
+            "description": "左端の位置（mm）。line では始点",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 450
+          },
+          "yMm": {
+            "description": "上端の位置（mm）。line では始点",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 450
+          },
+          "widthMm": {
+            "description": "幅（mm）",
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 450
+          },
+          "heightMm": {
+            "description": "高さ（mm）",
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 450
+          },
+          "weight": {
+            "description": "row の中での幅の比率。widthMm を指定しない子に使う",
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1000
+          },
+          "toXMm": {
+            "description": "line の終点の左からの位置（mm）",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 450
+          },
+          "toYMm": {
+            "description": "line の終点の上からの位置（mm）",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 450
+          },
+          "fontPt": {
+            "description": "文字の大きさ（pt）。text と表の本文",
+            "type": "number",
+            "minimum": 4,
+            "maximum": 96
+          },
+          "minFontPt": {
+            "description": "text を縮小するときの下限（pt）",
+            "type": "number",
+            "minimum": 4,
+            "maximum": 96
+          },
+          "headerFontPt": {
+            "description": "表の見出しの文字の大きさ（pt）",
+            "type": "number",
+            "minimum": 4,
+            "maximum": 96
+          },
+          "textFontPt": {
+            "description": "バーコードの下の文字の大きさ（pt）",
+            "type": "number",
+            "minimum": 4,
+            "maximum": 96
+          },
+          "src": {
+            "description": "画像の相対パス。帳票定義に決めた画像（src）だけを変えられる。印字データの値で選ぶ画像（field）は変えられない",
+            "type": "string",
+            "pattern": "^(?![.\\/])(?!.*\\/[.\\/])[A-Za-z0-9_.\\/-]*[A-Za-z0-9_.-]\\.(?:[Pp][Nn][Gg]|[Jj][Pp][Ee]?[Gg]|[Ww][Ee][Bb][Pp]|[Ss][Vv][Gg])$"
+          },
+          "alt": {
+            "description": "画像の説明",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "description": "部品の上書き。書いた属性だけが変わる"
+      }
     }
   },
   "required": [
@@ -82,7 +173,7 @@
     "extends"
   ],
   "additionalProperties": false,
-  "description": "派生定義。基の帳票定義の本体を使い、書式・文言・帳票全体の書体だけを変える",
+  "description": "派生定義。基の帳票定義の本体を使い、書式・文言・帳票全体の書体と、部品の位置・文字の大きさ・画像だけを変える",
   "$defs": {
     "PaperloomValueFormat": {
       "oneOf": [

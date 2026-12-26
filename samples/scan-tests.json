@@ -1,0 +1,18 @@
+{
+  "description": "バーコードの読取試験（npm run scan-test）で、ラベルプリンタの言語（SBPL・ZPL）のデータも試験する帳票の id。ここにない帳票のバーコードは、PDF だけを試験する。",
+  "labelPrinterForms": [
+    "itemLabel",
+    "cartonLabel",
+    "exportCaseMark",
+    "gs1LogisticLabel",
+    "waybill",
+    "printerCheckBarcode",
+    "customerA_partsTag",
+    "customerA_partsTag_plant2",
+    "customerB_case",
+    "customerB_foodCase",
+    "customerC_exportCarton",
+    "customerD_packingLabel",
+    "standard_label"
+  ]
+}

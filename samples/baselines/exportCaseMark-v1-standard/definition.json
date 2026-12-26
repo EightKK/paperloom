@@ -1,0 +1,898 @@
+{
+ "$schema": "../../schema/form-definition.schema.json",
+ "formatVersion": 1,
+ "id": "exportCaseMark",
+ "version": 1,
+ "title": "Export Case Mark（輸出の外装表示・A5 横）",
+ "description": "輸出のこん包に貼るケースマーク（A5 横・1こん包1枚）。ダイヤの中に荷受人の略号、下に仕向港・ケース番号・原産国を大きく出す。荷扱い表示（天地無用・割れ物・水濡れ・段積み禁止）は印字データの値で選び、row の中で左に詰める。総重量 25kg 超で重量物の表示、UN 番号があれば危険物の赤枠、再発行は透かし。下に SSCC（GS1-128）、右端に仕向国の縦の帯。白黒のレーザープリンタで印刷する前提（赤は危険物の表示だけ）。",
+ "paper": {
+  "widthMm": 210,
+  "heightMm": 148,
+  "marginMm": 6
+ },
+ "pagination": {
+  "mode": "single"
+ },
+ "inputs": {
+  "values": {
+   "markPo": {
+    "type": "string",
+    "label": "Order No. above the diamond",
+    "maxLength": 24
+   },
+   "markCode": {
+    "type": "string",
+    "label": "Consignee code in the diamond",
+    "required": true,
+    "maxLength": 6
+   },
+   "markPort": {
+    "type": "string",
+    "label": "Port of destination",
+    "required": true,
+    "maxLength": 24
+   },
+   "caseNo": {
+    "type": "number",
+    "label": "Case number",
+    "required": true,
+    "min": 1,
+    "max": 9999
+   },
+   "totalCases": {
+    "type": "number",
+    "label": "Total cases in the shipment",
+    "required": true,
+    "min": 1,
+    "max": 9999
+   },
+   "markOrigin": {
+    "type": "string",
+    "label": "Country of origin line",
+    "required": true,
+    "maxLength": 24
+   },
+   "destinationCountry": {
+    "type": "string",
+    "label": "Destination country (side band)",
+    "required": true,
+    "maxLength": 30
+   },
+   "consigneeCode": {
+    "type": "string",
+    "label": "Consignee code (bottom right)",
+    "maxLength": 12
+   },
+   "partNo": {
+    "type": "string",
+    "label": "Part No.",
+    "required": true,
+    "maxLength": 20
+   },
+   "description": {
+    "type": "string",
+    "label": "Description",
+    "maxLength": 80
+   },
+   "quantity": {
+    "type": "number",
+    "label": "Quantity in the case",
+    "required": true,
+    "min": 0
+   },
+   "unit": {
+    "type": "string",
+    "label": "Unit",
+    "maxLength": 5
+   },
+   "lotNo": {
+    "type": "string",
+    "label": "Lot or serial No.",
+    "maxLength": 24
+   },
+   "netKg": {
+    "type": "number",
+    "label": "Net weight (kg)",
+    "min": 0,
+    "max": 999.9
+   },
+   "grossKg": {
+    "type": "number",
+    "label": "Gross weight (kg)",
+    "required": true,
+    "description": "25 を超えると重量物の表示を出す",
+    "min": 0,
+    "max": 999.9
+   },
+   "dimensions": {
+    "type": "string",
+    "label": "Dimensions (cm)",
+    "maxLength": 20
+   },
+   "thisWayUp": {
+    "type": "string",
+    "label": "Show \"this way up\" (true)"
+   },
+   "fragile": {
+    "type": "string",
+    "label": "Show \"fragile\" (true)"
+   },
+   "keepDry": {
+    "type": "string",
+    "label": "Show \"keep dry\" (true)"
+   },
+   "doNotStack": {
+    "type": "string",
+    "label": "Show \"do not stack\" (true)"
+   },
+   "dgUnNumber": {
+    "type": "string",
+    "label": "UN number of dangerous goods",
+    "description": "値があるとき、危険物の赤枠を出す",
+    "maxLength": 10
+   },
+   "dgText": {
+    "type": "string",
+    "label": "Dangerous goods description",
+    "maxLength": 100
+   },
+   "sscc": {
+    "type": "string",
+    "label": "SSCC with AI, e.g. (00)045123450570000017",
+    "required": true
+   },
+   "caseQr": {
+    "type": "string",
+    "label": "QR code content",
+    "required": true,
+    "maxLength": 120
+   },
+   "caseId": {
+    "type": "string",
+    "label": "Case ID",
+    "maxLength": 18
+   },
+   "invoiceNo": {
+    "type": "string",
+    "label": "Invoice No.",
+    "maxLength": 18
+   },
+   "reprint": {
+    "type": "string",
+    "label": "Reprint (true shows a watermark)"
+   }
+  }
+ },
+ "font": "pgothic",
+ "formats": {
+  "qty": {
+   "type": "number"
+  },
+  "kg": {
+   "type": "number",
+   "fractionDigits": 1
+  }
+ },
+ "watermark": {
+  "text": "REPRINT",
+  "when": {
+   "field": "reprint",
+   "equals": true
+  },
+  "fontPt": 72,
+  "color": "#c62828",
+  "opacity": 0.18,
+  "angleDeg": 25
+ },
+ "body": {
+  "type": "box",
+  "children": [
+   {
+    "type": "text",
+    "xMm": 0,
+    "yMm": 0,
+    "widthMm": 122,
+    "heightMm": 8,
+    "field": "markPo",
+    "fontPt": 16,
+    "minFontPt": 6,
+    "bold": true,
+    "align": "center",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "line",
+    "xMm": 61,
+    "yMm": 9.5,
+    "toXMm": 106,
+    "toYMm": 32,
+    "thicknessMm": 1.2,
+    "color": "#000000"
+   },
+   {
+    "type": "line",
+    "xMm": 106,
+    "yMm": 32,
+    "toXMm": 61,
+    "toYMm": 54.5,
+    "thicknessMm": 1.2,
+    "color": "#000000"
+   },
+   {
+    "type": "line",
+    "xMm": 61,
+    "yMm": 54.5,
+    "toXMm": 16,
+    "toYMm": 32,
+    "thicknessMm": 1.2,
+    "color": "#000000"
+   },
+   {
+    "type": "line",
+    "xMm": 16,
+    "yMm": 32,
+    "toXMm": 61,
+    "toYMm": 9.5,
+    "thicknessMm": 1.2,
+    "color": "#000000"
+   },
+   {
+    "type": "text",
+    "xMm": 33,
+    "yMm": 22,
+    "widthMm": 56,
+    "heightMm": 20,
+    "field": "markCode",
+    "fontPt": 44,
+    "minFontPt": 20,
+    "bold": true,
+    "align": "center",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 0,
+    "yMm": 56.5,
+    "widthMm": 122,
+    "heightMm": 11.5,
+    "field": "markPort",
+    "fontPt": 26,
+    "minFontPt": 6,
+    "bold": true,
+    "align": "center",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 0,
+    "yMm": 69,
+    "widthMm": 72,
+    "heightMm": 11,
+    "prefix": "C/NO. ",
+    "field": "caseNo",
+    "fontPt": 24,
+    "bold": true,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 74,
+    "yMm": 69,
+    "widthMm": 48,
+    "heightMm": 11,
+    "prefix": "/ ",
+    "field": "totalCases",
+    "fontPt": 24,
+    "bold": true,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 0,
+    "yMm": 81,
+    "widthMm": 122,
+    "heightMm": 8,
+    "field": "markOrigin",
+    "fontPt": 16,
+    "minFontPt": 6,
+    "bold": true,
+    "align": "center",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "row",
+    "description": "荷扱い表示（天地無用・割れ物・水濡れ・段積み禁止）。出すものだけを左から並べる",
+    "xMm": 0,
+    "yMm": 92,
+    "widthMm": 80,
+    "heightMm": 18,
+    "gapMm": 2.5,
+    "children": [
+     {
+      "type": "image",
+      "when": {
+       "field": "thisWayUp",
+       "equals": true
+      },
+      "widthMm": 18,
+      "heightMm": 18,
+      "src": "images/handling/this-way-up.svg",
+      "alt": "This way up"
+     },
+     {
+      "type": "image",
+      "when": {
+       "field": "fragile",
+       "equals": true
+      },
+      "widthMm": 18,
+      "heightMm": 18,
+      "src": "images/handling/fragile.svg",
+      "alt": "Fragile"
+     },
+     {
+      "type": "image",
+      "when": {
+       "field": "keepDry",
+       "equals": true
+      },
+      "widthMm": 18,
+      "heightMm": 18,
+      "src": "images/handling/keep-dry.svg",
+      "alt": "Keep dry"
+     },
+     {
+      "type": "image",
+      "when": {
+       "field": "doNotStack",
+       "equals": true
+      },
+      "widthMm": 18,
+      "heightMm": 18,
+      "src": "images/handling/do-not-stack.svg",
+      "alt": "Do not stack"
+     }
+    ]
+   },
+   {
+    "type": "box",
+    "description": "総重量が 25kg を超える箱だけ、重量物の表示を出す",
+    "when": {
+     "field": "grossKg",
+     "greaterThan": 25
+    },
+    "xMm": 82,
+    "yMm": 92,
+    "widthMm": 40,
+    "heightMm": 18,
+    "fill": "#000000",
+    "children": [
+     {
+      "type": "text",
+      "xMm": 0,
+      "yMm": 0.6,
+      "widthMm": 40,
+      "heightMm": 8.2,
+      "text": "HEAVY",
+      "fontPt": 18,
+      "bold": true,
+      "align": "center",
+      "verticalAlign": "middle",
+      "color": "#ffffff"
+     },
+     {
+      "type": "text",
+      "xMm": 0,
+      "yMm": 9,
+      "widthMm": 40,
+      "heightMm": 4.3,
+      "format": "kg",
+      "prefix": "G.W. ",
+      "suffix": " KG",
+      "field": "grossKg",
+      "fontPt": 9,
+      "bold": true,
+      "align": "center",
+      "verticalAlign": "middle",
+      "color": "#ffffff"
+     },
+     {
+      "type": "text",
+      "xMm": 0,
+      "yMm": 13.5,
+      "widthMm": 40,
+      "heightMm": 3.4,
+      "text": "TWO-PERSON LIFT",
+      "fontPt": 6.5,
+      "align": "center",
+      "verticalAlign": "middle",
+      "color": "#ffffff"
+     }
+    ]
+   },
+   {
+    "type": "barcode",
+    "description": "SSCC（AI 00）。こん包ごとの通し番号",
+    "xMm": 9,
+    "yMm": 113,
+    "widthMm": 104,
+    "heightMm": 22,
+    "symbology": "gs1-128",
+    "field": "sscc",
+    "showText": true,
+    "textFontPt": 8
+   },
+   {
+    "type": "line",
+    "xMm": 125,
+    "yMm": 0,
+    "toXMm": 125,
+    "toYMm": 136,
+    "thicknessMm": 0.3,
+    "color": "#000000"
+   },
+   {
+    "type": "text",
+    "xMm": 128,
+    "yMm": 0,
+    "widthMm": 59,
+    "heightMm": 3.4,
+    "text": "PART NO.",
+    "fontPt": 6.5,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#555555"
+   },
+   {
+    "type": "text",
+    "xMm": 128,
+    "yMm": 3.4,
+    "widthMm": 59,
+    "heightMm": 6.2,
+    "field": "partNo",
+    "fontPt": 12,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "line",
+    "xMm": 128,
+    "yMm": 10.3,
+    "toXMm": 187,
+    "toYMm": 10.3,
+    "thicknessMm": 0.25,
+    "color": "#888888"
+   },
+   {
+    "type": "text",
+    "xMm": 128,
+    "yMm": 11,
+    "widthMm": 59,
+    "heightMm": 3.4,
+    "text": "DESCRIPTION",
+    "fontPt": 6.5,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#555555"
+   },
+   {
+    "type": "text",
+    "xMm": 128,
+    "yMm": 14.4,
+    "widthMm": 59,
+    "heightMm": 8.6,
+    "field": "description",
+    "fontPt": 8,
+    "minFontPt": 6,
+    "lineHeight": 1.2,
+    "fit": "wrapShrink"
+   },
+   {
+    "type": "line",
+    "xMm": 128,
+    "yMm": 23.5,
+    "toXMm": 187,
+    "toYMm": 23.5,
+    "thicknessMm": 0.25,
+    "color": "#888888"
+   },
+   {
+    "type": "text",
+    "xMm": 128,
+    "yMm": 24.2,
+    "widthMm": 59,
+    "heightMm": 3.4,
+    "text": "QUANTITY",
+    "fontPt": 6.5,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#555555"
+   },
+   {
+    "type": "text",
+    "xMm": 128,
+    "yMm": 27.6,
+    "widthMm": 30,
+    "heightMm": 6.2,
+    "format": "qty",
+    "field": "quantity",
+    "fontPt": 13,
+    "minFontPt": 6,
+    "bold": true,
+    "align": "right",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 159.5,
+    "yMm": 27.6,
+    "widthMm": 27.5,
+    "heightMm": 6.2,
+    "field": "unit",
+    "fontPt": 10,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "line",
+    "xMm": 128,
+    "yMm": 34.3,
+    "toXMm": 187,
+    "toYMm": 34.3,
+    "thicknessMm": 0.25,
+    "color": "#888888"
+   },
+   {
+    "type": "text",
+    "xMm": 128,
+    "yMm": 35,
+    "widthMm": 59,
+    "heightMm": 3.4,
+    "text": "LOT / SERIAL NO.",
+    "fontPt": 6.5,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#555555"
+   },
+   {
+    "type": "text",
+    "xMm": 128,
+    "yMm": 38.4,
+    "widthMm": 59,
+    "heightMm": 5.6,
+    "field": "lotNo",
+    "fontPt": 10,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "line",
+    "xMm": 128,
+    "yMm": 44.5,
+    "toXMm": 187,
+    "toYMm": 44.5,
+    "thicknessMm": 0.25,
+    "color": "#888888"
+   },
+   {
+    "type": "text",
+    "xMm": 128,
+    "yMm": 45.2,
+    "widthMm": 28.5,
+    "heightMm": 3.4,
+    "text": "NET WEIGHT",
+    "fontPt": 6.5,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#555555"
+   },
+   {
+    "type": "text",
+    "xMm": 159,
+    "yMm": 45.2,
+    "widthMm": 28,
+    "heightMm": 3.4,
+    "text": "GROSS WEIGHT",
+    "fontPt": 6.5,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#555555"
+   },
+   {
+    "type": "text",
+    "xMm": 128,
+    "yMm": 48.6,
+    "widthMm": 28.5,
+    "heightMm": 5.6,
+    "format": "kg",
+    "suffix": " KG",
+    "field": "netKg",
+    "fontPt": 10.5,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 159,
+    "yMm": 48.6,
+    "widthMm": 28,
+    "heightMm": 5.6,
+    "format": "kg",
+    "suffix": " KG",
+    "field": "grossKg",
+    "fontPt": 10.5,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "line",
+    "xMm": 157.5,
+    "yMm": 44.5,
+    "toXMm": 157.5,
+    "toYMm": 54.7,
+    "thicknessMm": 0.25,
+    "color": "#888888"
+   },
+   {
+    "type": "line",
+    "xMm": 128,
+    "yMm": 54.7,
+    "toXMm": 187,
+    "toYMm": 54.7,
+    "thicknessMm": 0.25,
+    "color": "#888888"
+   },
+   {
+    "type": "text",
+    "xMm": 128,
+    "yMm": 55.4,
+    "widthMm": 59,
+    "heightMm": 3.4,
+    "text": "DIMENSIONS (L × W × H)",
+    "fontPt": 6.5,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#555555"
+   },
+   {
+    "type": "text",
+    "xMm": 128,
+    "yMm": 58.8,
+    "widthMm": 59,
+    "heightMm": 5.6,
+    "suffix": " CM",
+    "field": "dimensions",
+    "fontPt": 10,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "line",
+    "xMm": 128,
+    "yMm": 64.9,
+    "toXMm": 187,
+    "toYMm": 64.9,
+    "thicknessMm": 0.25,
+    "color": "#888888"
+   },
+   {
+    "type": "box",
+    "description": "危険物（UN 番号）があるときだけ、赤枠の表示を出す",
+    "when": {
+     "field": "dgUnNumber",
+     "isEmpty": false
+    },
+    "xMm": 128,
+    "yMm": 67,
+    "widthMm": 59,
+    "heightMm": 21,
+    "stroke": "#c62828",
+    "strokeWidthMm": 1.2,
+    "children": [
+     {
+      "type": "text",
+      "xMm": 2,
+      "yMm": 1.6,
+      "widthMm": 55,
+      "heightMm": 7,
+      "field": "dgUnNumber",
+      "fontPt": 15,
+      "bold": true,
+      "align": "center",
+      "verticalAlign": "middle",
+      "color": "#c62828"
+     },
+     {
+      "type": "text",
+      "xMm": 2.5,
+      "yMm": 9,
+      "widthMm": 54,
+      "heightMm": 10.5,
+      "field": "dgText",
+      "fontPt": 6.8,
+      "minFontPt": 6,
+      "bold": true,
+      "align": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.2,
+      "color": "#7f1d1d",
+      "fit": "wrapShrink"
+     }
+    ]
+   },
+   {
+    "type": "barcode",
+    "xMm": 128,
+    "yMm": 92,
+    "widthMm": 26,
+    "heightMm": 26,
+    "symbology": "qrcode",
+    "field": "caseQr",
+    "errorCorrection": "M"
+   },
+   {
+    "type": "text",
+    "xMm": 157,
+    "yMm": 92,
+    "widthMm": 30,
+    "heightMm": 3.4,
+    "text": "CASE ID",
+    "fontPt": 6.5,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#555555"
+   },
+   {
+    "type": "text",
+    "xMm": 157,
+    "yMm": 95.4,
+    "widthMm": 30,
+    "heightMm": 4.6,
+    "field": "caseId",
+    "fontPt": 8.5,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 157,
+    "yMm": 101.5,
+    "widthMm": 30,
+    "heightMm": 3.4,
+    "text": "INVOICE NO.",
+    "fontPt": 6.5,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#555555"
+   },
+   {
+    "type": "text",
+    "xMm": 157,
+    "yMm": 104.9,
+    "widthMm": 30,
+    "heightMm": 4.6,
+    "field": "invoiceNo",
+    "fontPt": 8.5,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 157,
+    "yMm": 111,
+    "widthMm": 30,
+    "heightMm": 3.4,
+    "text": "LABEL",
+    "fontPt": 6.5,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#555555"
+   },
+   {
+    "type": "text",
+    "xMm": 157,
+    "yMm": 114.4,
+    "widthMm": 8,
+    "heightMm": 4.6,
+    "field": "$record.number",
+    "fontPt": 8.5,
+    "bold": true,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 165.5,
+    "yMm": 114.4,
+    "widthMm": 21.5,
+    "heightMm": 4.6,
+    "prefix": "/ ",
+    "field": "$record.count",
+    "fontPt": 8.5,
+    "bold": true,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "rect",
+    "xMm": 128,
+    "yMm": 121,
+    "widthMm": 59,
+    "heightMm": 15,
+    "stroke": "#000000",
+    "strokeWidthMm": 0.3
+   },
+   {
+    "type": "text",
+    "xMm": 130,
+    "yMm": 121.6,
+    "widthMm": 55,
+    "heightMm": 3.4,
+    "text": "CONSIGNEE CODE",
+    "fontPt": 6.5,
+    "bold": true,
+    "color": "#555555"
+   },
+   {
+    "type": "text",
+    "xMm": 130,
+    "yMm": 125,
+    "widthMm": 55,
+    "heightMm": 10,
+    "field": "consigneeCode",
+    "fontPt": 18,
+    "minFontPt": 6,
+    "bold": true,
+    "align": "center",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 190,
+    "yMm": 0,
+    "widthMm": 8,
+    "heightMm": 136,
+    "fill": "#000000",
+    "stroke": "#000000"
+   },
+   {
+    "type": "text",
+    "xMm": 190,
+    "yMm": 0,
+    "widthMm": 8,
+    "heightMm": 136,
+    "field": "destinationCountry",
+    "fontPt": 14,
+    "minFontPt": 6,
+    "bold": true,
+    "align": "center",
+    "verticalAlign": "middle",
+    "color": "#ffffff",
+    "fit": "shrink",
+    "rotateDeg": 90
+   }
+  ]
+ }
+}

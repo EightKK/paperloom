@@ -31,10 +31,14 @@ public final class ComponentDrawer {
    */
   public static void drawInBox(JsonObject component, String path, Rect parent, DrawContext context) {
     if (!Conditions.isVisible(component, context.scope())) {
+      context.trace().hidden(component, path);
       return;
     }
     switch (component.string("type")) {
-      case "line" -> ShapeDrawer.line(component, parent, context.canvas());
+      case "line" -> {
+        context.trace().component(component, path, lineArea(component, parent));
+        ShapeDrawer.line(component, parent, context.canvas());
+      }
       case "fixedTable" -> FixedTableDrawer.draw(component, path, parent, context);
       default ->
           draw(
@@ -49,6 +53,15 @@ public final class ComponentDrawer {
     }
   }
 
+  /** 線の座標の範囲（太さは含まない）。 */
+  private static Rect lineArea(JsonObject line, Rect parent) {
+    double x = line.number("xMm");
+    double y = line.number("yMm");
+    double toX = line.number("toXMm");
+    double toY = line.number("toYMm");
+    return parent.child(Math.min(x, toX), Math.min(y, toY), Math.abs(toX - x), Math.abs(toY - y));
+  }
+
   /**
    * 位置と大きさを決めた部品を描く。回す部品（rotateDeg）は、枠の中央を中心に回して描く。
    * 大きさの決まった帳票では、枠が描ける領域からはみ出していないかも確かめる（{@link PageBounds}）。
@@ -60,6 +73,7 @@ public final class ComponentDrawer {
     if (!ComponentPaths.BODY.equals(path) || component.has("stroke") || component.has("fill")) {
       context.checkPageBounds(path, rect);
     }
+    context.trace().component(component, path, rect);
     int rotation = (int) component.number("rotateDeg", Defaults.ROTATE_DEG);
     if (rotation == 0) {
       drawUnrotated(component, path, rect, context);
@@ -82,9 +96,14 @@ public final class ComponentDrawer {
   private static void drawUnrotated(JsonObject component, String path, Rect rect, DrawContext context) {
     switch (component.string("type")) {
       case "box" -> drawBox(component, path, rect, context);
-      case "stack" -> drawPlaced(FlexLayout.stack(component, rect, context), path, context);
-      case "row" -> drawPlaced(FlexLayout.row(component, rect, context), path, context);
-      case "text" -> TextDrawer.draw(component, rect, context);
+      case "stack" -> drawPlaced(component, FlexLayout.stack(component, rect, context), path, context);
+      case "row" -> {
+        List<FlexLayout.Placed> children = FlexLayout.row(component, rect, context);
+        double right = children.stream().mapToDouble(placed -> placed.rect().right()).max().orElse(rect.x());
+        context.trace().rowOverflow(right - rect.x(), rect.width());
+        drawPlaced(component, children, path, context);
+      }
+      case "text" -> TextDrawer.draw(component, path, rect, context);
       case "rect" -> ShapeDrawer.rect(component, rect, context.canvas());
       case "rule" -> ShapeDrawer.rule(component, rect, context.canvas());
       case "image" -> ImageDrawer.draw(component, path, rect, context);
@@ -107,7 +126,9 @@ public final class ComponentDrawer {
   }
 
   /** stack・row の子を、決めた位置に描く。 */
-  private static void drawPlaced(List<FlexLayout.Placed> children, String path, DrawContext context) {
+  private static void drawPlaced(
+      JsonObject container, List<FlexLayout.Placed> children, String path, DrawContext context) {
+    context.trace().hiddenChildren(container, path);
     for (FlexLayout.Placed placed : children) {
       draw(placed.component(), ComponentPaths.child(path, placed.index()), placed.rect(), context);
     }

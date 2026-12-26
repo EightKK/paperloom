@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Paperloom の CLI の設定",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "エディタの補完に使う JSON Schema の場所",
+      "type": "string"
+    },
+    "catalog": {
+      "type": "string",
+      "minLength": 1,
+      "description": "帳票の一覧（catalog.json）。帳票定義・印字データ・画像は、このファイルのあるフォルダから探す"
+    },
+    "tests": {
+      "description": "期待値ファイルのフォルダ。省略すると、期待値の検査を行わない",
+      "type": "string",
+      "minLength": 1
+    },
+    "baselines": {
+      "description": "承認済みの描画結果のフォルダ。省略すると、承認済みの描画結果と比べない",
+      "type": "string",
+      "minLength": 1
+    },
+    "fonts": {
+      "description": "Java が使う書体（TTF）のフォルダ。省略すると環境変数 PAPERLOOM_FONTS、それもなければ fonts",
+      "type": "string",
+      "minLength": 1
+    },
+    "output": {
+      "description": "描画結果と result.json の出力先。省略すると output/paperloom。baselines と同じフォルダや、一方が他方の中にあるフォルダは指定できない",
+      "type": "string",
+      "minLength": 1
+    },
+    "renderers": {
+      "description": "検査に使う描画。省略すると browser と java の両方",
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "browser",
+          "java"
+        ]
+      }
+    }
+  },
+  "required": [
+    "catalog"
+  ],
+  "additionalProperties": false,
+  "description": "Paperloom の CLI の設定。相対パスは、このファイルのあるフォルダから読む"
+}

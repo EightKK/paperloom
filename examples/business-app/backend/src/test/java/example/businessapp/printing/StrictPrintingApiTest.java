@@ -32,7 +32,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
  * 書き換えない）。
  *
  * <ul>
- *   <li>帳票の見本：部品棚ラベルに、EAN-8 にできない値（チェックディジットの誤り）の印字データ undrawable を足す
+ *   <li>帳票の見本：部品棚ラベルに、EAN-8 にできない値（チェックディジットの誤り）の印字データ undrawable と、どの書体にもない文字の印字データ missing-glyph を足す
  *   <li>製造現場：作業指示書の写しの QR を EAN-8 に変える。工程の QR の中身（OP:指図:工程）は EAN-8 にできない
  * </ul>
  */
@@ -77,7 +77,10 @@ class StrictPrintingApiTest {
           Files.readString(binLabels).replace("\"49123456\"", "\"49123450\""));
       replace(target.resolve("catalog.json"), "\"file\": \"data/bin-labels.json\"",
           "\"file\": \"data/bin-labels.json\" }, { \"id\": \"undrawable\", \"name\": \"描けないバーコード\", "
-              + "\"file\": \"data/bin-labels-undrawable.json\"");
+              + "\"file\": \"data/bin-labels-undrawable.json\" }, { \"id\": \"missing-glyph\", \"name\": \"書体にない文字\", "
+              + "\"file\": \"data/bin-labels-missing-glyph.json\"");
+      Files.writeString(target.resolve("data/bin-labels-missing-glyph.json"),
+          Files.readString(binLabels).replace("チップ抵抗", "チップ抵抗😀"));
       replace(target.resolve("definitions/work-instruction-v1.json"), "\"symbology\": \"qrcode\"",
           "\"symbology\": \"ean8\"");
       return target;
@@ -121,6 +124,18 @@ class StrictPrintingApiTest {
     assertThat(mvc.get().uri("/api/samples/pdf?form=binLabels&dataset=undrawable")).hasStatusOk();
 
     assertUnrenderable(mvc.post().uri("/api/samples/print?form=binLabels&dataset=undrawable&printer=label").exchange());
+    assertNothingReceived();
+  }
+
+  @Test
+  void 帳票の見本にどの書体にもない文字があれば_422_で問題を返し_プリンタへ送らない() throws InterruptedException {
+    // 印字データの検証では警告なので、画面で開く PDF は作れる。
+    assertThat(mvc.get().uri("/api/samples/pdf?form=binLabels&dataset=missing-glyph")).hasStatusOk();
+
+    MvcTestResult result =
+        mvc.post().uri("/api/samples/print?form=binLabels&dataset=missing-glyph&printer=label").exchange();
+    assertUnrenderable(result);
+    assertThat(result).bodyJson().extractingPath("$.detail").asString().contains("render.missing_glyph");
     assertNothingReceived();
   }
 

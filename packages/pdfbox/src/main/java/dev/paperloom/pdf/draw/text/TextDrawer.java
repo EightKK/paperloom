@@ -19,24 +19,31 @@ public final class TextDrawer {
 
   private TextDrawer() {}
 
-  public static void draw(JsonObject text, Rect rect, DrawContext context) {
+  /** @param path 部品の場所（描けない文字があるときに知らせる） */
+  public static void draw(JsonObject text, String path, Rect rect, DrawContext context) {
     Canvas canvas = context.canvas();
     if (text.has("backgroundColor")) {
       canvas.fillRect(rect, text.string("backgroundColor"));
     }
     if ("vertical".equals(text.string("writingMode", Defaults.WRITING_MODE))) {
-      VerticalTextDrawer.draw(text, rect, context);
+      VerticalTextDrawer.draw(text, path, rect, context);
       return;
     }
     if (text.has("cells")) {
-      CellsDrawer.draw(text, contentOf(text, context), styleOf(text, context), rect, context);
+      CellsDrawer.draw(text, path, contentOf(text, context), styleOf(text, context), rect, context);
       return;
     }
     TextBlock block = layout(text, rect, context);
+    context.trace().text(contentOf(text, context), block);
+    if (checksOverflow(text)) {
+      context.trace().textOverflow(block, Units.mmToPx(rect.width()), Units.mmToPx(rect.height()), false);
+    } else if (shrinksInAutoHeight(text)) {
+      context.trace().textWidthOverflow(block, Units.mmToPx(rect.width()));
+    }
     double offsetPx = verticalOffsetPx(text.string("verticalAlign", Defaults.VERTICAL_ALIGN), rect.height(), block);
     canvas.save();
     canvas.clip(rect);
-    TextPainter.paint(context, block, rect.x(), rect.y(), offsetPx, text.string("color", Defaults.TEXT_COLOR));
+    TextPainter.paint(context, path, block, rect.x(), rect.y(), offsetPx, text.string("color", Defaults.TEXT_COLOR));
     canvas.restore();
   }
 
@@ -83,6 +90,22 @@ public final class TextDrawer {
     return ComponentText.textOf(text, context.scope(), context.formats());
   }
 
+  /**
+   * はみ出しを測る文字か。高さの決まった枠でだけ測る（決まらない枠は文字に合わせて伸びる）。clip は切ることを
+   * 選んでいるので測らない。ブラウザの描画の診断（TextNode.vue）と同じ条件。
+   */
+  static boolean checksOverflow(JsonObject text) {
+    return text.has("heightMm") && !"clip".equals(text.string("fit", Defaults.TEXT_FIT));
+  }
+
+  /**
+   * 高さを決めない shrink の文字か。1行のままなので、縮小の下限でも幅に収まらないと切れる。ブラウザの描画の診断
+   * （TextNode.vue の overflow-width）と同じ条件。
+   */
+  private static boolean shrinksInAutoHeight(JsonObject text) {
+    return !text.has("heightMm") && "shrink".equals(text.string("fit", Defaults.TEXT_FIT));
+  }
+
   static TextStyle styleOf(JsonObject text, DrawContext context) {
     return new TextStyle(
         context.fontOf(text),
@@ -99,7 +122,11 @@ public final class TextDrawer {
    * @param boxExtentMm 行が並ぶ向きの枠の長さ（横書きは高さ、縦書きは幅）
    */
   public static double verticalOffsetPx(String verticalAlign, double boxExtentMm, TextBlock block) {
-    double free = LineMetrics.mmToLayoutUnit(boxExtentMm) - block.heightPx();
+    return verticalOffsetPx(verticalAlign, LineMetrics.mmToLayoutUnit(boxExtentMm) - block.heightPx());
+  }
+
+  /** @param free 枠の高さから中身の高さを引いた、余りの高さ（px） */
+  public static double verticalOffsetPx(String verticalAlign, double free) {
     return switch (verticalAlign) {
       case "middle" -> Math.floor(free * LineMetrics.LAYOUT_UNITS_PER_PX / 2) / LineMetrics.LAYOUT_UNITS_PER_PX;
       case "bottom" -> free;

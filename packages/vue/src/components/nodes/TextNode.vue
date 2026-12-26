@@ -25,10 +25,13 @@ const fontPt = useShrinkToFit({
   text: () => text.value,
 });
 const hasStrut = computed(() => hasShrinkStrut(props.node));
-// 高さの決まった枠でだけ、はみ出しを確かめる。clip は切ることを選んでいるので確かめない。
-const checksOverflow = computed(
-  () => fit.value !== 'clip' && (props.placement === 'box' || props.node.heightMm !== undefined),
-);
+// 高さの決まった枠と、高さを決めない shrink（1行のままなので、縮小の下限でも幅に収まらないと切れる）で、はみ出しを
+// 確かめる。ほかの高さの決まらない枠は文字に合わせて伸びる。clip は切ることを選んでいるので確かめない。
+const overflowCheck = computed(() => {
+  if (fit.value === 'clip') return undefined;
+  if (props.placement === 'box' || props.node.heightMm !== undefined) return 'overflow';
+  return hasStrut.value ? 'overflow-width' : undefined;
+});
 </script>
 
 <template>
@@ -40,7 +43,7 @@ const checksOverflow = computed(
     :class="[`pl-text--${fit}`, { 'pl-text--strut': hasStrut }]"
     :style="[placementStyle(node, placement), textBoxStyle(node)]"
     :data-pl-path="path"
-    :data-pl-check="checksOverflow ? 'overflow' : undefined"
+    :data-pl-check="overflowCheck"
   >
     <span ref="content" class="pl-text__content" :style="textContentStyle(node, fontPt)">{{
       text

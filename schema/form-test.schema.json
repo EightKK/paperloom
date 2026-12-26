@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Paperloom 帳票の期待値",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "この JSON Schema の場所（エディタの補完用）",
+      "type": "string"
+    },
+    "testVersion": {
+      "type": "number",
+      "const": 1,
+      "description": "この形式の版"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "テストの名前"
+    },
+    "description": {
+      "description": "期待値の根拠（だれが・何から確かめたか）",
+      "type": "string"
+    },
+    "form": {
+      "type": "string",
+      "minLength": 1,
+      "description": "帳票の id"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "帳票定義の版"
+    },
+    "dataset": {
+      "type": "string",
+      "minLength": 1,
+      "description": "試し刷りのデータの id（帳票の一覧の datasets）"
+    },
+    "pageCount": {
+      "description": "ページ数",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "minFontPt": {
+      "description": "帳票のすべての文字の大きさの下限（pt）。縮めた後で比べる",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "assertions": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "description": "何を確かめるか。失敗の説明に出す",
+            "type": "string"
+          },
+          "id": {
+            "description": "部品の id。id のある部品は、path ではなく id で指す",
+            "type": "string",
+            "minLength": 1
+          },
+          "part": {
+            "description": "id の部品の中の場所。表の列のセルは /columns/番号、見出しは /columns/番号/header",
+            "type": "string",
+            "format": "starts_with",
+            "pattern": "^\\/.*"
+          },
+          "path": {
+            "description": "部品の場所（JSON Pointer）。id のない部品だけに使う",
+            "type": "string",
+            "format": "starts_with",
+            "pattern": "^\\/.*"
+          },
+          "page": {
+            "description": "何ページ目か（1 から）",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "recordIndex": {
+            "description": "印字データの何件目か（0 から）",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "copyId": {
+            "description": "複写式の帳票で、どの部か（copies の id）",
+            "type": "string"
+          },
+          "slotIndex": {
+            "description": "ラベル用紙の何番目の面か（0 から。使用済みの面も数える）",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "rowIndex": {
+            "description": "表の行のセルで、一覧の何行目か（0 から。ページで区切らずに数える）",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "isEmpty": {
+            "description": "true なら文字が空のものだけ、false なら文字のあるものだけを対象にする",
+            "type": "boolean"
+          },
+          "visible": {
+            "description": "描くか。省略すると true。false は、条件などで描かないこと",
+            "type": "boolean"
+          },
+          "count": {
+            "description": "対象の数。省略すると、対象がちょうど1つに決まらなければ失敗にする",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "value": {
+            "description": "書式を当てる前の値",
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "text": {
+            "description": "描いた文字。バーコードでは、バーコードにした値",
+            "type": "string"
+          },
+          "sourceField": {
+            "description": "値の参照元（field）。表のセルでは行の項目名",
+            "type": "string"
+          },
+          "boundsMm": {
+            "description": "用紙の左上からの位置と大きさ（mm）。書いた項目だけを比べる",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "左端（mm）",
+                "type": "number"
+              },
+              "y": {
+                "description": "上端（mm）",
+                "type": "number"
+              },
+              "width": {
+                "description": "幅（mm）",
+                "type": "number"
+              },
+              "height": {
+                "description": "高さ（mm）",
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          },
+          "toleranceMm": {
+            "description": "boundsMm で許す差（mm）。省略すると 0.3",
+            "type": "number",
+            "minimum": 0
+          },
+          "minFontPt": {
+            "description": "文字の大きさの下限（pt）。縮めた後で比べる",
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "additionalProperties": false,
+        "description": "確かめること1つ"
+      },
+      "description": "確かめることの一覧"
+    }
+  },
+  "required": [
+    "testVersion",
+    "name",
+    "form",
+    "version",
+    "dataset",
+    "assertions"
+  ],
+  "additionalProperties": false,
+  "description": "帳票の期待値"
+}

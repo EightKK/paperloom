@@ -42,35 +42,84 @@ export const tableBordersSchema = z
   .optional()
   .describe(`罫線の引き方。省略すると ${DEFAULTS.tableBorders}`);
 
+/** まとめの見出しを重ねられる段数の上限（列の見出しの段は数えない）。 */
+export const MAX_HEADER_GROUP_TIERS = 2;
+
+/** 列の範囲。列の番号は、左から 1、2、3… と数える。 */
+const columnNumberSchema = z.number().int().min(1);
+const columnRangeShape = {
+  fromColumn: columnNumberSchema.describe('範囲の最初の列の番号（左から 1、2、3… と数える）'),
+  toColumn: columnNumberSchema.describe('範囲の最後の列の番号。この列も範囲に含む'),
+};
+
+export const headerGroupSchema = z
+  .object({ ...columnRangeShape, header: columnHeaderSchema })
+  .strict()
+  .describe('まとめの見出し。続いた列の見出しの上に、1つの見出しを付ける');
+
+/** table と fixedTable に共通の、まとめの見出し。 */
+export const headerGroupsShape = {
+  headerGroups: z
+    .array(z.array(headerGroupSchema).min(1))
+    .min(1)
+    .max(MAX_HEADER_GROUP_TIERS)
+    .optional()
+    .describe(
+      `まとめの見出し（多段見出し）。上の段から順に、段ごとの見出しの一覧を書く（${MAX_HEADER_GROUP_TIERS} 段まで）。どの見出しにも入らない列は、上の段から列の見出しまでをつないだ1つのセルになる。下の段の見出しは、上の段の1つの見出しの範囲に収めるか、上の段の見出しがない列だけに付ける`,
+    ),
+};
+
+/** 行の書式で、続いた列を1つのセルにする指定。table と fixedTable に共通の項目。 */
+export const mergedCellShape = {
+  ...columnRangeShape,
+  field: fieldReferenceSchema.describe('結合したセルに描く、一覧の行の項目名'),
+  align: horizontalAlignSchema.optional(),
+  ...valueTextShape,
+};
+
+export const MERGED_CELL_RULES =
+  '2列以上の続いた列を1つのセルにする。範囲の列の値・バーコード・下段は描かない。文字と背景の色は、行の書式になければ範囲の最初の列のものを使う。2段の明細では、上下2段をつないだセルになる';
+
+export const tableMergedCellSchema = z
+  .object(mergedCellShape)
+  .strict()
+  .describe(`横に結合したセル。${MERGED_CELL_RULES}`);
+
 /** 1つの表に書ける行の書式の上限。条件の数がこれを超える表は、データの側で行の種類をまとめる。 */
 export const MAX_ROW_STYLES = 20;
 
-/** 行の値で変える、行の書式（背景・文字の色・太さ）。 */
-export const rowStyleSchema = z
+/** 行の値で変える、行の書式のうち、table と fixedTable に共通の項目。 */
+export const rowStyleShape = {
+  when: conditionSchema.describe(
+    'この書式を使う条件。field には一覧の行の項目名だけを書く（$ で始まる参照は使えない）',
+  ),
+  fill: colorSchema
+    .optional()
+    .describe('行の背景の色。列の backgroundColor と stripeFill より優先する'),
+  color: colorSchema.optional().describe('行の文字の色。列の color より優先する'),
+  bold: z.boolean().optional().describe('行の文字を太字にするか'),
+};
+
+export const MERGED_CELLS_DESCRIPTION =
+  '横に結合するセル。左から順でなくてもよいが、範囲は重ねられない（例：小計の行で「得意先計」を3列分の幅に描く）';
+
+export const tableRowStyleSchema = z
   .object({
-    when: conditionSchema.describe(
-      'この書式を使う条件。field には一覧の行の項目名だけを書く（$ で始まる参照は使えない）',
-    ),
-    fill: colorSchema
+    ...rowStyleShape,
+    mergedCells: z
+      .array(tableMergedCellSchema)
+      .min(1)
       .optional()
-      .describe('行の背景の色。列の backgroundColor と stripeFill より優先する'),
-    color: colorSchema.optional().describe('行の文字の色。列の color より優先する'),
-    bold: z.boolean().optional().describe('行の文字を太字にするか'),
+      .describe(MERGED_CELLS_DESCRIPTION),
+    minHeightMm: positiveLengthMmSchema
+      .optional()
+      .describe('行の最低の高さ（mm）。表の minRowHeightMm の代わりに使う'),
   })
   .strict()
-  .describe('行の書式。when を満たす行の背景・文字の色・太さを変える');
+  .describe('行の書式。when を満たす行の背景・文字の色・太さ・結合・最低の高さを変える');
 
-/** table と fixedTable に共通の、行の書式の一覧。 */
-export const rowStylesShape = {
-  rowStyles: z
-    .array(rowStyleSchema)
-    .min(1)
-    .max(MAX_ROW_STYLES)
-    .optional()
-    .describe(
-      '行の値による行の書式。上から順に条件を確かめ、最初に満たしたものだけを使う（例：状態が作業中の行を黄色に、変換の側で入れた小計の行を太字に）',
-    ),
-};
+export const ROW_STYLES_DESCRIPTION =
+  '行の値による行の書式。上から順に条件を確かめ、最初に満たしたものだけを使う（例：状態が作業中の行を黄色に、変換の側で入れた小計の行を太字に）';
 
 /**
  * 列の下段（2段の明細）に書ける項目。table と fixedTable に共通。

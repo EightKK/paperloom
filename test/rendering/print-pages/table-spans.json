@@ -1,0 +1,116 @@
+{
+  "$schema": "../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "tableSpans",
+  "version": 1,
+  "title": "列をまたぐセルと最低の高さ",
+  "description": "3段の見出し、すべての列を結合した1ページより高い行（ROW021〜ROW090）、最低の高さのある行の続く表。文字は上下の中央に置く（1ページより高い行だけは上に揃う）。改ページの位置と、続きの描き方がブラウザと Java で同じになるかを確かめる",
+  "paper": {
+    "widthMm": 100,
+    "heightMm": 200,
+    "marginMm": 4
+  },
+  "pagination": {
+    "mode": "flow"
+  },
+  "inputs": {
+    "lists": {
+      "items": {
+        "label": "明細",
+        "fields": {
+          "kind": {
+            "type": "string",
+            "label": "行の種類"
+          },
+          "mark": {
+            "type": "string",
+            "label": "印"
+          },
+          "size": {
+            "type": "number",
+            "label": "寸法"
+          }
+        }
+      }
+    }
+  },
+  "body": {
+    "type": "stack",
+    "children": [
+      {
+        "type": "table",
+        "source": "items",
+        "headerAlign": "center",
+        "verticalAlign": "middle",
+        "minRowHeightMm": 8,
+        "headerGroups": [
+          [
+            {
+              "fromColumn": 1,
+              "toColumn": 3,
+              "header": "明細"
+            }
+          ],
+          [
+            {
+              "fromColumn": 2,
+              "toColumn": 3,
+              "header": "寸法"
+            }
+          ]
+        ],
+        "rowStyles": [
+          {
+            "when": {
+              "field": "kind",
+              "equals": "note"
+            },
+            "mergedCells": [
+              {
+                "fromColumn": 1,
+                "toColumn": 4,
+                "field": "mark"
+              }
+            ]
+          },
+          {
+            "when": {
+              "field": "kind",
+              "equals": "total"
+            },
+            "minHeightMm": 14,
+            "mergedCells": [
+              {
+                "fromColumn": 2,
+                "toColumn": 4,
+                "field": "kind"
+              }
+            ]
+          }
+        ],
+        "columns": [
+          {
+            "header": "印",
+            "field": "mark",
+            "weight": 2
+          },
+          {
+            "header": "縦",
+            "field": "size",
+            "weight": 1
+          },
+          {
+            "header": "横",
+            "field": "size",
+            "weight": 1
+          },
+          {
+            "header": "種類",
+            "field": "kind",
+            "weight": 1
+          }
+        ]
+      }
+    ]
+  }
+}

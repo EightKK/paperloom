@@ -1,0 +1,71 @@
+{
+  "testVersion": 1,
+  "name": "棚ラベル",
+  "form": "shelfLabel",
+  "version": 1,
+  "dataset": "standard",
+  "pageCount": 2,
+  "minFontPt": 6,
+  "assertions": [
+    {
+      "id": "partNo",
+      "page": 1,
+      "text": "SR-0603-104K",
+      "sourceField": "partNo"
+    },
+    {
+      "id": "partName",
+      "page": 1,
+      "text": "チップ抵抗器 0603",
+      "sourceField": "partName"
+    },
+    {
+      "id": "shelfNo",
+      "page": 1,
+      "text": "A-12-03",
+      "sourceField": "shelfNo"
+    },
+    {
+      "id": "quantity",
+      "page": 1,
+      "text": "1,200 個",
+      "sourceField": "quantity"
+    },
+    {
+      "id": "partQr",
+      "page": 1,
+      "value": "SR-0603-104K",
+      "sourceField": "partNo"
+    },
+    {
+      "id": "partNo",
+      "page": 2,
+      "text": "SR-1608-22P-NP0",
+      "sourceField": "partNo"
+    },
+    {
+      "id": "partName",
+      "page": 2,
+      "text": "積層セラミックコンデンサ 低損失品",
+      "sourceField": "partName"
+    },
+    {
+      "id": "shelfNo",
+      "page": 2,
+      "text": "B-02-11",
+      "sourceField": "shelfNo"
+    },
+    {
+      "id": "quantity",
+      "page": 2,
+      "text": "45,000 個",
+      "sourceField": "quantity"
+    },
+    {
+      "id": "partQr",
+      "page": 2,
+      "value": "SR-1608-22P-NP0",
+      "sourceField": "partNo"
+    }
+  ]
+}

@@ -14,6 +14,27 @@
       "data": "tall-table-row-two-tier-data.json",
       "pages": 3,
       "markersPerPage": [44, 47, 29]
+    },
+    {
+      "name": "tableGroups",
+      "definition": "table-groups.json",
+      "data": "table-groups-data.json",
+      "pages": 6,
+      "markersPerPage": [18, 25, 25, 8, 27, 17]
+    },
+    {
+      "name": "tableSpans",
+      "definition": "table-spans.json",
+      "data": "table-spans-data.json",
+      "pages": 5,
+      "markersPerPage": [20, 44, 33, 19, 4]
+    },
+    {
+      "name": "fullPageHeight",
+      "definition": "full-page-height.json",
+      "data": "full-page-height-data.json",
+      "pages": 1,
+      "markersPerPage": [120]
     }
   ]
 }

@@ -50,7 +50,7 @@ export function checkColors(
   ];
 }
 
-/** 部品と、その中の色を書ける値（桁枠・表の列・行の書式）。 */
+/** 部品と、その中の色を書ける値（桁枠・表の列・行の書式・グループの見出し）。 */
 function colorOwnersOf(component: Component, path: string): ColorOwner[] {
   const owners: ColorOwner[] = [{ owner: component, path }];
   if (component.type === 'text' && component.cells !== undefined) {
@@ -64,6 +64,9 @@ function colorOwnersOf(component: Component, path: string): ColorOwner[] {
     (component.rowStyles ?? []).forEach((style, index) =>
       owners.push({ owner: style, path: `${path}/rowStyles/${index}` }),
     );
+    if (component.type === 'table' && component.group !== undefined) {
+      owners.push({ owner: component.group.header, path: `${path}/group/header` });
+    }
   }
   return owners;
 }

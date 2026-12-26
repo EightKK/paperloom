@@ -94,6 +94,33 @@ describe('buildSampleRecords', () => {
   });
 });
 
+describe('loadPreview の試験データ', () => {
+  const LABELS = 'definitions/address-labels-v1.json';
+  const BASE = 'data/address-labels.json';
+
+  it('途中の面から始める試験データでは、飛ばす面の数も渡す', async () => {
+    const source = exampleSource();
+    const { cases } = await loadPreview(source, LABELS, { kind: 'sample', style: 'label' }, BASE);
+    const skipped = cases.find(({ labelSkip }) => labelSkip > 0);
+    const result = await loadPreview(source, LABELS, { kind: 'case', id: skipped!.id }, BASE);
+    expect(result.labelSkip).toBe(skipped?.labelSkip);
+    expect(result.records).toEqual(skipped?.records);
+    expect(result.note).toBeUndefined();
+  });
+
+  it.each([
+    ['値の誤り', { values: { unknownKey: 1 } }],
+    ['形の誤り', { lists: 5 }],
+  ])('基のデータに%sがあれば、試験データを作らず、理由を知らせて帳票は描く', async (_, data) => {
+    const source = exampleSource({ [BASE]: data });
+    const result = await loadPreview(source, LABELS, { kind: 'case', id: 'empty' }, BASE);
+    expect(result.cases).toEqual([]);
+    expect(result.casesNote).toContain(BASE);
+    expect(result.definition).toBeDefined();
+    expect(result.note).toContain('見本データ');
+  });
+});
+
 describe('loadPreview', () => {
   it('帳票定義と印字データのファイルを読み、検証して組み合わせる', async () => {
     const result = await loadPreview(exampleSource(), 'definitions/item-label-v2.json', {

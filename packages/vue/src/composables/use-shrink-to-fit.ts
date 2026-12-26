@@ -1,6 +1,6 @@
 import { findFittingSize } from '@paperloom/core';
 import { inject, onMounted, ref, watch, type Ref } from 'vue';
-import { isOverflowing } from '../diagnostics/measure-overflow.js';
+import { fitsInBox } from '../diagnostics/measure-overflow.js';
 import { inputsVersionKey } from '../injection.js';
 import { pt } from '../layout/css-units.js';
 
@@ -52,7 +52,7 @@ export function useShrinkToFit(options: ShrinkOptions): Ref<number> {
       stepPt: STEP_PT,
       fits: (sizePt) => {
         element.style.fontSize = pt(sizePt);
-        return !isOverflowing(box, element);
+        return fitsInBox(box, element);
       },
     });
     element.style.fontSize = pt(result.sizePt);

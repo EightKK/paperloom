@@ -1,0 +1,88 @@
+{
+  "$schema": "../../../schema/form-part.schema.json",
+  "formatVersion": 1,
+  "kind": "part",
+  "id": "address",
+  "version": 1,
+  "title": "住所欄",
+  "description": "相手先の郵便番号・住所・社名・担当者。90×28mm。担当者が空のときは、担当者の行を描かない",
+  "fields": {
+    "postalCode": { "type": "string", "label": "郵便番号" },
+    "address1": { "type": "string", "label": "住所1" },
+    "address2": { "type": "string", "label": "住所2（建物名など）" },
+    "name": { "type": "string", "label": "社名" },
+    "contact": { "type": "string", "label": "担当者" }
+  },
+  "body": {
+    "type": "box",
+    "widthMm": 90,
+    "heightMm": 28,
+    "children": [
+      {
+        "id": "postalCode",
+        "type": "text",
+        "field": "postalCode",
+        "prefix": "〒",
+        "xMm": 0,
+        "yMm": 0,
+        "widthMm": 90,
+        "heightMm": 4.5,
+        "fontPt": 9,
+        "verticalAlign": "middle"
+      },
+      {
+        "type": "text",
+        "field": "address1",
+        "xMm": 0,
+        "yMm": 4.5,
+        "widthMm": 90,
+        "heightMm": 4.5,
+        "fontPt": 9,
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "address2",
+        "xMm": 0,
+        "yMm": 9,
+        "widthMm": 90,
+        "heightMm": 4.5,
+        "fontPt": 9,
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "id": "name",
+        "type": "text",
+        "field": "name",
+        "suffix": " 御中",
+        "xMm": 0,
+        "yMm": 14.5,
+        "widthMm": 90,
+        "heightMm": 7,
+        "fontPt": 12,
+        "verticalAlign": "middle",
+        "bold": true,
+        "fit": "shrink",
+        "minFontPt": 6
+      },
+      {
+        "type": "text",
+        "field": "contact",
+        "suffix": " 様",
+        "xMm": 0,
+        "yMm": 22,
+        "widthMm": 90,
+        "heightMm": 5.5,
+        "fontPt": 9.5,
+        "verticalAlign": "middle",
+        "fit": "shrink",
+        "minFontPt": 6,
+        "when": { "field": "contact", "isEmpty": false }
+      }
+    ]
+  }
+}

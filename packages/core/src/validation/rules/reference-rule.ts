@@ -5,7 +5,7 @@ import type {
   TableComponent,
   TextComponent,
 } from '../../definition/components.js';
-import { tableCellsOf } from '../../definition/table-columns.js';
+import { mergedCellsOf, tableCellsOf } from '../../definition/table-columns.js';
 import type { FormDefinition } from '../../definition/form-definition.js';
 import { textNameOf } from '../../values/resolve-label.js';
 import { createError, type Issue } from '../issue.js';
@@ -38,6 +38,7 @@ function checkComponent(definition: FormDefinition, visit: ComponentVisit): Issu
       return [
         ...checkTableColumns(definition, component, path),
         ...checkColumnHeaders(definition, component, path),
+        ...(component.type === 'table' ? checkGroup(definition, component, path) : []),
       ];
     default:
       return [];
@@ -78,7 +79,7 @@ function checkImageSource(
   return checkScopeReference(definition, component.field, `${path}/field`);
 }
 
-/** 表の source の一覧があるか。あれば、列（下段も）の field がその一覧の行の項目か。 */
+/** 表の source の一覧があるか。あれば、列（下段も）と横に結合したセルの field がその一覧の行の項目か。 */
 function checkTableColumns(
   definition: FormDefinition,
   table: TableComponent | FixedTableComponent,
@@ -88,19 +89,40 @@ function checkTableColumns(
   if (listIssues.length > 0) {
     return listIssues;
   }
-  return tableCellsOf(table).flatMap(({ cell, pointer }) =>
+  return [...tableCellsOf(table), ...mergedCellsOf(table)].flatMap(({ cell, pointer }) =>
     checkRowFieldReference(definition, table.source, cell.field, `${path}${pointer}/field`),
   );
 }
 
-/** 列の見出し（下段の見出しも）に「$text.名前」と書いたとき、その文言が texts にあるか。 */
+/** グループを分ける項目と見出しの項目が、表の一覧の行の項目か。 */
+function checkGroup(definition: FormDefinition, table: TableComponent, path: string): Issue[] {
+  const { source, group } = table;
+  if (group === undefined) return [];
+  return [
+    ...checkRowFieldReference(definition, source, group.by, `${path}/group/by`),
+    ...checkRowFieldReference(definition, source, group.header.field, `${path}/group/header/field`),
+  ];
+}
+
+/** 列の見出し（下段の見出しと、まとめの見出しも）に「$text.名前」と書いたとき、その文言が texts にあるか。 */
 function checkColumnHeaders(
   definition: FormDefinition,
   table: TableComponent | FixedTableComponent,
   path: string,
 ): Issue[] {
-  return tableCellsOf(table).flatMap(({ cell, pointer }) => {
-    const name = textNameOf(cell.header);
+  return headerPartsOf(table).flatMap(({ header, pointer }) => {
+    const name = textNameOf(header);
     return name === undefined ? [] : checkTextExists(definition, name, `${path}${pointer}/header`);
   });
+}
+
+/** 見出しの文言と、書いた場所。列の見出しの後に、まとめの見出しを並べる。 */
+function headerPartsOf(
+  table: TableComponent | FixedTableComponent,
+): { header: string; pointer: string }[] {
+  const groups = (table.headerGroups ?? []).flatMap((tier, tierIndex) =>
+    tier.map(({ header }, index) => ({ header, pointer: `/headerGroups/${tierIndex}/${index}` })),
+  );
+  const cells = tableCellsOf(table).map(({ cell, pointer }) => ({ header: cell.header, pointer }));
+  return [...cells, ...groups];
 }

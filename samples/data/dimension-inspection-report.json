@@ -1,0 +1,181 @@
+{
+  "values": {
+    "customerName": "東和自動車工業 株式会社",
+    "itemCode": "BK-7",
+    "itemName": "取付ブラケット BK-7",
+    "lotNo": "L261118-03",
+    "lotQuantity": 500,
+    "inspectedOn": "2026-11-19",
+    "inspector": "品質管理課 森",
+    "companyName": "株式会社 三ツ星精工",
+    "overall": "合格"
+  },
+  "lists": {
+    "lines": [
+      {
+        "kind": "dimension",
+        "no": 1,
+        "name": "全長",
+        "nominal": 120,
+        "lower": -0.2,
+        "upper": 0.2,
+        "n1": 120.03,
+        "n2": 120.06,
+        "n3": 120.07,
+        "n4": 120.11,
+        "n5": 120.06,
+        "judgement": "合格"
+      },
+      {
+        "kind": "dimension",
+        "no": 2,
+        "name": "全幅",
+        "nominal": 48,
+        "lower": -0.1,
+        "upper": 0.1,
+        "n1": 48.05,
+        "n2": 47.94,
+        "n3": 48.0,
+        "n4": 48.05,
+        "n5": 48.02,
+        "judgement": "合格"
+      },
+      {
+        "kind": "dimension",
+        "no": 3,
+        "name": "板厚",
+        "nominal": 3.2,
+        "lower": -0.05,
+        "upper": 0.1,
+        "n1": 3.26,
+        "n2": 3.19,
+        "n3": 3.22,
+        "n4": 3.2,
+        "n5": 3.23,
+        "judgement": "合格"
+      },
+      {
+        "kind": "dimension",
+        "no": 4,
+        "name": "取付穴 1 の径",
+        "nominal": 6.5,
+        "lower": 0,
+        "upper": 0.12,
+        "n1": 6.57,
+        "n2": 6.52,
+        "n3": 6.54,
+        "n4": 6.54,
+        "n5": 6.59,
+        "judgement": "合格"
+      },
+      {
+        "kind": "dimension",
+        "no": 5,
+        "name": "取付穴 2 の径",
+        "nominal": 6.5,
+        "lower": 0,
+        "upper": 0.12,
+        "n1": 6.58,
+        "n2": 6.54,
+        "n3": 6.58,
+        "n4": 6.53,
+        "n5": 6.57,
+        "judgement": "合格"
+      },
+      {
+        "kind": "dimension",
+        "no": 6,
+        "name": "取付穴の中心間の距離",
+        "nominal": 96,
+        "lower": -0.05,
+        "upper": 0.05,
+        "n1": 95.98,
+        "n2": 95.97,
+        "n3": 96.02,
+        "n4": 95.98,
+        "n5": 95.98,
+        "judgement": "合格"
+      },
+      {
+        "kind": "dimension",
+        "no": 7,
+        "name": "曲げの高さ",
+        "nominal": 32,
+        "lower": -0.3,
+        "upper": 0.3,
+        "n1": 32.17,
+        "n2": 32.13,
+        "n3": 31.92,
+        "n4": 32.17,
+        "n5": 32.01,
+        "judgement": "合格"
+      },
+      {
+        "kind": "dimension",
+        "no": 8,
+        "name": "曲げの内側の半径",
+        "nominal": 3,
+        "lower": -0.2,
+        "upper": 0.2,
+        "n1": 3.04,
+        "n2": 2.93,
+        "n3": 3.11,
+        "n4": 3.05,
+        "n5": 3.11,
+        "judgement": "合格"
+      },
+      {
+        "kind": "dimension",
+        "no": 9,
+        "name": "長穴の幅",
+        "nominal": 7,
+        "lower": 0,
+        "upper": 0.15,
+        "n1": 7.11,
+        "n2": 7.06,
+        "n3": 7.06,
+        "n4": 7.04,
+        "n5": 7.04,
+        "judgement": "合格"
+      },
+      {
+        "kind": "dimension",
+        "no": 10,
+        "name": "長穴の長さ",
+        "nominal": 14,
+        "lower": 0,
+        "upper": 0.2,
+        "n1": 14.05,
+        "n2": 14.08,
+        "n3": 14.11,
+        "n4": 14.04,
+        "n5": 14.12,
+        "judgement": "合格"
+      },
+      {
+        "kind": "text",
+        "no": 11,
+        "name": "外観",
+        "criteria": "傷・打痕・変形のないこと",
+        "finding": "5 個とも異常なし",
+        "judgement": "合格"
+      },
+      {
+        "kind": "text",
+        "no": 12,
+        "name": "表面処理",
+        "criteria": "膜厚 5μm 以上のこと",
+        "finding": "6.2～7.1μm。むら・はがれなし",
+        "judgement": "合格"
+      },
+      {
+        "kind": "text",
+        "no": 13,
+        "name": "刻印",
+        "criteria": "品番・ロットが読めること",
+        "finding": "5 個とも読み取れる。3 個目は刻印がやや浅いが、判読に支障なし",
+        "judgement": "合格"
+      }
+    ]
+  }
+}

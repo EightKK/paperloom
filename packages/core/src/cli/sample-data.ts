@@ -5,21 +5,26 @@
  *
  * 使い方：
  *   paperloom-sample-data <帳票定義.json> [基の印字データ.json] [--out <出力.json>]
+ *   paperloom-sample-data <帳票定義.json> [基の印字データ.json] --cases <フォルダ> [--seed <番号>]
  * - 基の印字データを渡すと、バーコード・画像に使う項目はその値を使う（長い文字では描けないため）
  * - --out を省くと、標準出力に書く
+ * - --cases を付けると、行数の境界・文字の幅・条件の分岐などの試験データ（正常系）と、誤りのある試験データ（異常系）を
+ *   フォルダに書く。規則と中身は generate-sample-cases.ts
  * - 終了コード：作れたら 0、帳票定義にエラーがある・基の印字データを読めないか形が違う・出力のファイルを書けないときは 1、
  *   使い方の誤り（帳票定義がない、知らないオプション、多すぎるファイルなど）は 2
  */
 import type { FormData } from '../definition/form-data.js';
 import { generateSampleData } from '../tools/generate-sample-data.js';
+import { generateSampleCases } from '../tools/sample-cases/generate-sample-cases.js';
 import { validateRecords } from '../validation/validate-data.js';
 import { formatIssueReport } from './format-issue-report.js';
 import { loadDefinitionFile, readFormDataFile } from './read-json.js';
 import { parseSampleDataArguments } from './sample-data-arguments.js';
+import { writeSampleCases } from './write-sample-cases.js';
 import { writeOutputFile } from './write-output.js';
 
 const USAGE =
-  '使い方：paperloom-sample-data <帳票定義.json> [基の印字データ.json] [--out <出力.json>]';
+  '使い方：paperloom-sample-data <帳票定義.json> [基の印字データ.json] [--out <出力.json> | --cases <フォルダ> [--seed <番号>]]';
 
 async function main(argv: readonly string[]): Promise<number> {
   const parsed = parseSampleDataArguments(argv);
@@ -28,7 +33,7 @@ async function main(argv: readonly string[]): Promise<number> {
     console.error(USAGE);
     return 2;
   }
-  const { definitionFile, baseFile, outFile } = parsed.value;
+  const { definitionFile, baseFile, outFile, casesDirectory, seed } = parsed.value;
   const definition = await loadDefinitionFile(definitionFile);
   if (!definition.ok) {
     console.error(formatIssueReport([{ file: definitionFile, issues: definition.issues }], 1));
@@ -42,6 +47,9 @@ async function main(argv: readonly string[]): Promise<number> {
       return 1;
     }
     base = read.value;
+  }
+  if (casesDirectory !== undefined) {
+    return writeSampleCases(casesDirectory, generateSampleCases(definition.value, { base, seed }));
   }
   const data = generateSampleData(definition.value, { base });
   const written = await writeData(`${JSON.stringify(data, null, 2)}\n`, outFile, definitionFile);

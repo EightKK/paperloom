@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "fullPageHeight",
+  "version": 1,
+  "title": "1ページの高さちょうどの内容",
+  "description": "高さの合計が 190.1mm（718.5px）の枠2つ。A4 横・余白 10mm の描ける高さは Chrome では 719px なので、1ページに入る。用紙と余白を別々に px へ丸めた 718px では、2つ目が次のページへ移る",
+  "paper": {
+    "widthMm": 297,
+    "heightMm": 210,
+    "marginMm": 10
+  },
+  "pagination": {
+    "mode": "flow"
+  },
+  "inputs": {
+    "values": {
+      "first": {
+        "type": "string",
+        "label": "1つ目の印"
+      },
+      "second": {
+        "type": "string",
+        "label": "2つ目の印"
+      }
+    }
+  },
+  "body": {
+    "type": "stack",
+    "children": [
+      {
+        "type": "text",
+        "field": "first",
+        "heightMm": 100,
+        "fontPt": 4,
+        "lineHeight": 1
+      },
+      {
+        "type": "text",
+        "field": "second",
+        "heightMm": 90.1,
+        "fontPt": 4,
+        "lineHeight": 1
+      }
+    ]
+  }
+}

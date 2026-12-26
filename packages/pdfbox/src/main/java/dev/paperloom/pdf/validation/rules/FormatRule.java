@@ -47,7 +47,7 @@ public final class FormatRule {
         String source = component.string("source");
         JsonObject fields = lists.has(source) ? lists.object(source).object("fields") : JsonObject.empty();
         List<Issue> issues = new ArrayList<>();
-        for (ColumnCell part : ColumnCell.allOf(component, path)) {
+        for (ColumnCell part : ColumnCell.textPartsOf(component, path)) {
           JsonObject cell = part.cell();
           if (cell.has("format")) {
             String type = fields.has(cell.string("field")) ? fields.object(cell.string("field")).string("type") : null;
