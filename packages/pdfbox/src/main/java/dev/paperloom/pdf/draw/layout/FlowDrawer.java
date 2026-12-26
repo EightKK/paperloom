@@ -6,6 +6,8 @@ import dev.paperloom.pdf.draw.ComponentPaths;
 import dev.paperloom.pdf.draw.DrawContext;
 import dev.paperloom.pdf.draw.canvas.Canvas;
 import dev.paperloom.pdf.draw.canvas.Rect;
+import dev.paperloom.pdf.draw.table.FlowTable;
+import dev.paperloom.pdf.draw.table.RowPiece;
 import dev.paperloom.pdf.draw.text.TextPainter;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.LineMetrics;
@@ -22,10 +24,15 @@ public final class FlowDrawer {
   /** 1ページ分の描くもの。 */
   public static final class Page {
 
-    private final List<FlowLayout.Item> items;
+    private final FlowLayout.PagePlan plan;
 
-    private Page(List<FlowLayout.Item> items) {
-      this.items = items;
+    private Page(FlowLayout.PagePlan plan) {
+      this.plan = plan;
+    }
+
+    /** このページを始めた改ページの原因。本体の最初のページでは null。 */
+    public FlowLayout.Break cause() {
+      return plan.cause();
     }
   }
 
@@ -42,7 +49,7 @@ public final class FlowDrawer {
    */
   public static List<Page> paginate(JsonObject body, double widthMm, double heightPx, DrawContext context) {
     double widthPx = LineMetrics.mmToLayoutUnit(widthMm);
-    return FlowLayout.paginate(body, widthPx, heightPx, context).stream().map(Page::new).toList();
+    return FlowLayout.plan(body, widthPx, heightPx, context).stream().map(Page::new).toList();
   }
 
   /** 1ページを描く。area は描ける領域（mm）。はみ出しは切る。 */
@@ -50,29 +57,54 @@ public final class FlowDrawer {
     Canvas canvas = context.canvas();
     canvas.save();
     canvas.clip(area);
-    for (FlowLayout.Item item : page.items) {
+    traceNotes(page.plan.notes(), context);
+    for (FlowLayout.Item item : page.plan.items()) {
       switch (item) {
-        case FlowLayout.Block block ->
-            ComponentDrawer.draw(
-                block.component(),
-                block.path(),
-                new Rect(
-                    area.x() + Units.pxToMm(block.xPx()),
-                    area.y() + Units.pxToMm(block.yPx()),
-                    Units.pxToMm(block.widthPx()),
-                    Units.pxToMm(block.heightPx())),
-                context);
-        case FlowLayout.TableSlice slice ->
-            slice.table()
-                .draw(
-                    context,
-                    slice.path(),
-                    slice.rows(),
-                    area.x() + Units.pxToMm(slice.xPx()),
-                    area.y() + Units.pxToMm(slice.yPx()));
+        case FlowLayout.Block block -> {
+          context.trace().continued(block.continued());
+          ComponentDrawer.draw(
+              block.component(),
+              block.path(),
+              new Rect(
+                  area.x() + Units.pxToMm(block.xPx()),
+                  area.y() + Units.pxToMm(block.yPx()),
+                  Units.pxToMm(block.widthPx()),
+                  Units.pxToMm(block.heightPx())),
+              context);
+          context.trace().continued(false);
+        }
+        case FlowLayout.TableSlice slice -> drawTable(slice, area, context);
       }
     }
     canvas.restore();
+  }
+
+  private static void drawTable(FlowLayout.TableSlice slice, Rect area, DrawContext context) {
+    FlowTable table = slice.table();
+    double heightPx = table.headerHeightPx();
+    for (RowPiece piece : slice.rows()) {
+      heightPx += piece.heightPx();
+    }
+    double x = area.x() + Units.pxToMm(slice.xPx());
+    double y = area.y() + Units.pxToMm(slice.yPx());
+    context.trace().continued(slice.continued());
+    context
+        .trace()
+        .component(
+            table.component(),
+            slice.path(),
+            new Rect(x, y, Units.pxToMm(table.widthPx()), Units.pxToMm(heightPx)));
+    table.draw(context, slice.path(), slice.rows(), x, y);
+  }
+
+  private static void traceNotes(List<FlowLayout.Note> notes, DrawContext context) {
+    for (FlowLayout.Note note : notes) {
+      if (note.isVisible()) {
+        context.trace().component(note.component(), note.path(), null);
+      } else {
+        context.trace().hidden(note.component(), note.path());
+      }
+    }
   }
 
   /**
@@ -108,6 +140,12 @@ public final class FlowDrawer {
             : position.endsWith("center") ? (paperMm - widthMm) / 2 : paperMm - edgeMm - widthMm;
     double top = position.startsWith("top") ? 0 : paperHeightMm - marginMm;
     double y = top + (marginMm - Units.pxToMm(block.heightPx())) / 2;
+    // ブラウザの記録は、帳票に1つあることだけを示す。2ページ目からは繰り返しとして、数を比べられるようにする。
+    context.trace().continued(number > 1);
+    Rect bounds = new Rect(x, y, widthMm, Units.pxToMm(block.heightPx()));
+    context.trace().part("pageNumber", ComponentPaths.PAGE_NUMBER, pageNumber, bounds);
+    context.trace().text(text, block);
+    context.trace().continued(false);
     TextPainter.paint(context, ComponentPaths.PAGE_NUMBER, block, x, y, 0, pageNumber.string("color", Defaults.PAGE_NUMBER_COLOR));
   }
 

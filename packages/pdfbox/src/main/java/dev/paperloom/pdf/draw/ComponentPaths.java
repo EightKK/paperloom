@@ -27,4 +27,19 @@ public final class ComponentPaths {
   public static String column(String table, int index) {
     return table + "/columns/" + index;
   }
+
+  /** 2段の明細の、列の下段。描画の記録で、上段と見分けるのに使う。 */
+  public static String lower(String column) {
+    return column + "/lower";
+  }
+
+  /** 列（か下段）の見出し。描画の記録で、行のセルと見分けるのに使う。 */
+  public static String header(String column) {
+    return column + "/header";
+  }
+
+  /** 一覧が空のときの文言。 */
+  public static String emptyText(String table) {
+    return table + "/emptyText";
+  }
 }

@@ -1,5 +1,6 @@
 package dev.paperloom.pdf;
 
+import dev.paperloom.pdf.trace.RenderTrace;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -36,6 +37,8 @@ public final class RenderOptions {
   private final List<AppendedPdf> appendedPdfs;
   private final boolean strict;
   private final Consumer<RenderIssue> renderIssueListener;
+  private final Consumer<RenderTrace> renderTraceListener;
+  private final boolean traceValues;
 
   /**
    * 帳票の後ろにつなぐ PDF（約款・図面など）。
@@ -61,6 +64,8 @@ public final class RenderOptions {
     this.appendedPdfs = List.copyOf(builder.appendedPdfs);
     this.strict = builder.strict;
     this.renderIssueListener = builder.renderIssueListener;
+    this.renderTraceListener = builder.renderTraceListener;
+    this.traceValues = builder.traceValues;
   }
 
   public static Builder builder() {
@@ -142,6 +147,16 @@ public final class RenderOptions {
     return renderIssueListener;
   }
 
+  /** 描画の記録を受け取る関数。指定がなければ null（記録しない）。 */
+  public Consumer<RenderTrace> renderTraceListener() {
+    return renderTraceListener;
+  }
+
+  /** 描画の記録に、印字データの値と描いた文字を含めるか。 */
+  public boolean traceValues() {
+    return traceValues;
+  }
+
   /** RenderOptions を組み立てる。 */
   public static final class Builder {
 
@@ -160,6 +175,8 @@ public final class RenderOptions {
     private final List<AppendedPdf> appendedPdfs = new ArrayList<>();
     private boolean strict;
     private Consumer<RenderIssue> renderIssueListener = issue -> {};
+    private Consumer<RenderTrace> renderTraceListener;
+    private boolean traceValues;
 
     private Builder() {}
 
@@ -291,6 +308,27 @@ public final class RenderOptions {
      */
     public Builder onRenderIssue(Consumer<RenderIssue> listener) {
       this.renderIssueListener = Objects.requireNonNull(listener, "listener");
+      return this;
+    }
+
+    /**
+     * どのページのどこに何を描いたかの記録（{@link RenderTrace}）を受け取る関数。帳票1つを描き終えるたびに呼ぶ
+     * （renderEach では、分けた PDF ごとに呼ぶ）。帳票のテストに使う。strict で描けない部品があったときも、
+     * RenderException を投げる前に渡す（strict の renderEach では、書き出す前に止まるので渡さない）。
+     *
+     * <p>既定では記録しない。印字データの値は {@link #traceValues} を指定しないと含めない。
+     */
+    public Builder onRenderTrace(Consumer<RenderTrace> listener) {
+      this.renderTraceListener = Objects.requireNonNull(listener, "listener");
+      return this;
+    }
+
+    /**
+     * 描画の記録（{@link #onRenderTrace}）に、印字データの値と描いた文字を含める。得意先名や金額などの実データが
+     * ログに残らないよう、試験用のデータで描くときだけ true にする。
+     */
+    public Builder traceValues(boolean enabled) {
+      this.traceValues = enabled;
       return this;
     }
 

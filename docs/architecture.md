@@ -7,8 +7,8 @@ Paperloom は、帳票定義（JSON）と印字データから帳票を描画す
 | パッケージ                                                                         | 役割                                                                                       | 主な公開API                                                                                                                   |
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `@paperloom/core`                                                                  | 帳票定義の形と検証、値の解決と書式、ページ分割、バーコード生成、発行記録。画面に依存しない | `validateDefinition`・`resolveDefinition`・`validateRecords`・`paginate`・`formatValue`・`renderBarcode`・`createPrintRecord` |
-| `@paperloom/vue`                                                                   | Vue の画面部品として描画し、印刷用の CSS と診断を扱う                                      | `PaperloomDocument`・`printDocument`・`collectDiagnostics`                                                                    |
-| `paperloom-pdfbox`（`packages/pdfbox`、Maven の `dev.paperloom:paperloom-pdfbox`） | 帳票定義を Java（PDFBox）で PDF にする。形式の検証と、描けなかった部品の診断も行う         | `PaperloomPdf`・`DefinitionLoader`・`FormData`・`PaperloomValidator`                                                          |
+| `@paperloom/vue`                                                                   | Vue の画面部品として描画し、印刷用の CSS と診断を扱う                                      | `PaperloomDocument`・`printDocument`・`collectDiagnostics`・`collectRenderTrace`                                              |
+| `paperloom-pdfbox`（`packages/pdfbox`、Maven の `dev.paperloom:paperloom-pdfbox`） | 帳票定義を Java（PDFBox）で PDF にする。形式の検証と、描けなかった部品の診断も行う         | `PaperloomPdf`・`DefinitionLoader`・`FormData`・`PaperloomValidator`・`RenderTrace`                                           |
 | `paperloom-print`（`packages/print`、Maven の `dev.paperloom:paperloom-print`）    | 印刷する文書（PDF など）を、ネットワークのプリンタ・複合機へ直接送る。帳票定義は知らない   | `NetworkPrinter`・`PrintDocument`・`PrintOptions`・`PrintException`                                                           |
 
 ## 2. 処理の流れ
@@ -62,7 +62,7 @@ Paperloom は、帳票定義（JSON）と印字データから帳票を描画す
 3. 必要なら参照や寸法の検証を `rules/` に足し、新しい検証結果のコードを `validation/issue.ts` とテストの一覧（`issue-codes.test.ts`）に加える。
 4. `packages/vue/src/components/nodes/` に描画コンポーネントを作り、`ComponentNode.vue` の表に加える。
 5. `npm run schema` で JSON Schema と項目一覧を再生成し、[帳票定義の書き方](definition-format.md) の部品の表を更新する。Java のライブラリが使う JSON Schema の写しも、このとき書き出される。
-6. `packages/pdfbox` に Java の描画（`draw/`）と検証の規則（`validation/`）を足す。
+6. `packages/pdfbox` に Java の描画（`draw/`）と検証の規則（`validation/`）を足す。描画の記録（[ADR 0009](adr/0009-render-trace.md)）は、`packages/vue/src/diagnostics/trace-components.ts` と、Java の描画から呼ぶ `PageTrace` の両方に足す。
 7. 作例の帳票の置き場（`samples`）に使用例を加え、`npm run check`・`npm run print-check`・`npm run compare-renderers`（ブラウザと Java の突き合わせ）を通す。
 
 ## 6. サーバーでPDFを作る場合
@@ -74,7 +74,7 @@ Paperloom は、帳票定義（JSON）と印字データから帳票を描画す
 | Java のライブラリ（`packages/pdfbox`）           | Java（Spring Boot など）のサーバ。Chromium を置かずに PDF を作る。種類の違う帳票を1つの PDF に、件数ごとの分割、しおり、ほかの PDF をつなぐ、PNG・TIFF の画像、PDF/A、暗号化 |
 | ヘッドレス Chromium で `@paperloom/vue` を動かす | Node.js のサーバ。画面の描画そのものを使う                                                                                                                                   |
 
-Java の描画は、同じ形式の規則を Java で実装したものです（[ADR 0004](adr/0004-java-renderer.md)）。ブラウザと結果が一致することは `npm run compare-renderers` で確かめます。組み込み方は、作例の業務アプリ（[`examples/business-app`](../examples/business-app/README.md)）のサーバにあります。
+Java の描画は、同じ形式の規則を Java で実装したものです（[ADR 0004](adr/0004-java-renderer.md)）。ブラウザと結果が一致することは `npm run compare-renderers` で、ページの画像と、どこに何を描いたかの記録（[ADR 0009](adr/0009-render-trace.md)）の両方から確かめます。組み込み方は、作例の業務アプリ（[`examples/business-app`](../examples/business-app/README.md)）のサーバにあります。
 
 ヘッドレス Chromium で作るときは、次のようにします。`scripts/check/render-check.mjs`（任意の定義を描画）と `scripts/check/print-check.mjs`（作例の一括確認）がこの方式です。
 

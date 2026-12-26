@@ -3,6 +3,7 @@ package dev.paperloom.pdf;
 import dev.paperloom.pdf.draw.image.ImageStore;
 import dev.paperloom.pdf.text.FontLibrary;
 import dev.paperloom.pdf.text.FontSession;
+import dev.paperloom.pdf.trace.TraceRecorder;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
@@ -42,7 +43,9 @@ final class DocumentWriter {
     List<PDDocument> appendedSources = new ArrayList<>();
     try (PDDocument document = newDocument(options);
         FontSession session = new FontSession(fonts, document)) {
-      List<DocumentOutline.FormMarks> marks = drawJobs(document, session, jobs, assets, options, issues);
+      TraceRecorder traces =
+          TraceRecorder.of(options.renderTraceListener(), options.traceValues(), issues.recordOffset());
+      List<DocumentOutline.FormMarks> marks = drawJobs(document, session, jobs, assets, options, issues, traces);
       issues.throwIfStrict(options);
       List<DocumentOutline.AppendedMark> appended =
           PdfAppender.append(document, options.appendedPdfs(), appendedSources);
@@ -65,7 +68,8 @@ final class DocumentWriter {
       List<FormJob> jobs, FontLibrary fonts, Function<String, byte[]> assets, RenderOptions options, RenderIssues issues) {
     try (PDDocument document = newDocument(options);
         FontSession session = new FontSession(fonts, document)) {
-      drawJobs(document, session, jobs, assets, options, issues);
+      // 記録は書き出すときに取る。ここでも取ると、同じ件の記録を2回渡すことになる。
+      drawJobs(document, session, jobs, assets, options, issues, TraceRecorder.OFF);
     } catch (IOException error) {
       throw new UncheckedIOException("PDF を描けません", error);
     }
@@ -82,9 +86,11 @@ final class DocumentWriter {
       List<FormJob> jobs,
       Function<String, byte[]> assets,
       RenderOptions options,
-      RenderIssues issues)
+      RenderIssues issues,
+      TraceRecorder traces)
       throws IOException {
-    PageDrawer pages = new PageDrawer(document, session, new ImageStore(document, session, assets), options, issues);
+    PageDrawer pages =
+        new PageDrawer(document, session, new ImageStore(document, session, assets), options, issues, traces);
     List<DocumentOutline.FormMarks> marks = new ArrayList<>();
     for (int index = 0; index < jobs.size(); index++) {
       FormJob job = jobs.get(index);

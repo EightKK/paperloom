@@ -5,6 +5,7 @@ import dev.paperloom.pdf.draw.canvas.Rect;
 import dev.paperloom.pdf.draw.image.ImageStore;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.FontSession;
+import dev.paperloom.pdf.trace.PageTrace;
 import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.values.RenderScope;
 import java.util.Map;
@@ -24,6 +25,7 @@ import java.util.function.Consumer;
  * @param reporter 描くときに見つけた問題（{@link #report}）を受け取る関数
  * @param pageBounds 部品のはみ出しを確かめる、描ける領域（ラベル用紙では1面）。大きさの決まった帳票の body を描くときだけ持つ
  *     （flow の帳票は、ページの境で次のページへ続けるので確かめない）。持たなければ null
+ * @param trace 描いたものの記録先。記録しないときは {@link PageTrace#OFF}
  */
 public record DrawContext(
     Canvas canvas,
@@ -35,7 +37,8 @@ public record DrawContext(
     int rowsPerPage,
     double pixelOriginY,
     Consumer<Issue> reporter,
-    PageBounds pageBounds) {
+    PageBounds pageBounds,
+    PageTrace trace) {
 
   /** 部品のはみ出しを確かめない context。 */
   public DrawContext(
@@ -48,7 +51,7 @@ public record DrawContext(
       int rowsPerPage,
       double pixelOriginY,
       Consumer<Issue> reporter) {
-    this(canvas, fonts, images, scope, formats, font, rowsPerPage, pixelOriginY, reporter, null);
+    this(canvas, fonts, images, scope, formats, font, rowsPerPage, pixelOriginY, reporter, null, PageTrace.OFF);
   }
 
   /** 問題を知らせる先のない context。ページに分ける・大きさを測るだけで、描かないときに使う。 */
@@ -61,12 +64,18 @@ public record DrawContext(
       String font,
       int rowsPerPage,
       double pixelOriginY) {
-    this(canvas, fonts, images, scope, formats, font, rowsPerPage, pixelOriginY, issue -> {}, null);
+    this(canvas, fonts, images, scope, formats, font, rowsPerPage, pixelOriginY, issue -> {}, null, PageTrace.OFF);
   }
 
   /** 描ける領域（ラベル用紙では1面）からのはみ出しを確かめながら描く context。 */
   public DrawContext withPageBounds(PageBounds bounds) {
-    return new DrawContext(canvas, fonts, images, scope, formats, font, rowsPerPage, pixelOriginY, reporter, bounds);
+    return new DrawContext(canvas, fonts, images, scope, formats, font, rowsPerPage, pixelOriginY, reporter, bounds, trace);
+  }
+
+  /** 描いたものを記録しながら描く context。 */
+  public DrawContext withTrace(PageTrace pageTrace) {
+    return new DrawContext(
+        canvas, fonts, images, scope, formats, font, rowsPerPage, pixelOriginY, reporter, pageBounds, pageTrace);
   }
 
   public Map<String, String> texts() {

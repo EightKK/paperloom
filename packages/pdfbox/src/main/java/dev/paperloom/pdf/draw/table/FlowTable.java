@@ -9,11 +9,13 @@ import dev.paperloom.pdf.draw.canvas.Canvas;
 import dev.paperloom.pdf.draw.canvas.Rect;
 import dev.paperloom.pdf.draw.layout.FlowLayout;
 import dev.paperloom.pdf.draw.table.FlowTableCells.Cell;
+import dev.paperloom.pdf.draw.table.FlowTableCells.Tier;
 import dev.paperloom.pdf.draw.table.RowPiece.PlacedCell;
 import dev.paperloom.pdf.draw.text.TextPainter;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.LineMetrics;
 import dev.paperloom.pdf.text.Units;
+import dev.paperloom.pdf.trace.TraceEntry.HiddenReason;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -99,6 +101,16 @@ public final class FlowTable {
     return new FlowTableRowSplit(grid, header.heightPx(), pageHeightPx).split(index, rows.get(index), topPx);
   }
 
+  /** 帳票定義の表。 */
+  public JsonObject component() {
+    return table;
+  }
+
+  /** 表の幅（px）。 */
+  public double widthPx() {
+    return grid.widthPx();
+  }
+
   /** 見出しと全部の行の高さ（px）。 */
   public double totalHeightPx() {
     double total = header.heightPx();
@@ -125,6 +137,8 @@ public final class FlowTable {
     }
     RowPiece headerPiece = RowPiece.whole(-1, header, grid.headerBorderPx() + grid.paddingPx());
     drawCells(page, path, headerPiece, leftMm, y, table.string("headerColor", Defaults.TEXT_COLOR));
+    // 見出しは続きのページで繰り返したものでも、その下の行は初めて描くもの（途中で分けた行はセルごとに決める）。
+    page.trace().continued(false);
     List<double[]> lines = new ArrayList<>();
     List<Double> tierLines = new ArrayList<>();
     if (!"none".equals(grid.borders())) {
@@ -183,6 +197,7 @@ public final class FlowTable {
    * @param headerColor 見出しの文字の色（本文の行では null）
    */
   private void drawCells(DrawContext page, String path, RowPiece piece, double leftMm, double topMm, String headerColor) {
+    traceEmptyBarcodes(page, path, piece);
     for (PlacedCell placed : piece.cells()) {
       Cell cell = placed.cell();
       int index = cell.column();
@@ -196,13 +211,67 @@ public final class FlowTable {
       if (cell.text() != null) {
         // 空の表の文言は列をまたぐので、列ではなく表の場所で知らせる。
         String cellPath = piece.row().spanning() ? path : ComponentPaths.column(path, index);
+        Rect area = new Rect(x, top, contentWidthMm(piece, index), Units.pxToMm(cell.contentHeightPx()));
+        traceCell(page, path, piece, cell, area);
+        page.trace().text(cell.content(), cell.text());
         TextPainter.paint(page, cellPath, cell.text(), x, top, 0, textColor(piece.row(), index, headerColor));
       } else if (cell.barcodeSpec() != null) {
         double width = Units.pxToMm(grid.contentWidthPx(index, linear));
         Rect area = new Rect(x, top, width, Units.pxToMm(cell.contentHeightPx()));
+        traceCell(page, path, piece, cell, area);
         BarcodeDrawer.draw(cell.barcodeSpec(), cell.barcodeValue(), ComponentPaths.column(path, index), area, page);
       }
     }
+  }
+
+  /** セルの中身の幅（mm）。空の表の文言は、表の幅いっぱいの1つのセルに置く。 */
+  private double contentWidthMm(RowPiece piece, int column) {
+    boolean spanning = piece.row().spanning();
+    return Units.pxToMm(spanning ? grid.widthPx() - grid.paddingPx() * 2 : grid.contentWidthPx(column, false));
+  }
+
+  /** セルを記録する。area はセルの中身の範囲。 */
+  private void traceCell(DrawContext page, String path, RowPiece piece, Cell cell, Rect area) {
+    if (piece.row().spanning()) {
+      page.trace().part("emptyText", ComponentPaths.emptyText(path), table, area);
+      return;
+    }
+    String cellPath = cellPath(path, cell);
+    if (piece.index() < 0) {
+      page.trace().part("headerCell", ComponentPaths.header(cellPath), table, area);
+      return;
+    }
+    page.trace().continued(cell.continued());
+    page.trace().cell(table, cellPath, piece.index(), rowData(page, piece), fieldOf(cell), area);
+    page.trace().continued(false);
+  }
+
+  /** 値が空で描かないバーコードを記録する。行を分けたときは、最初の部分で1回だけ記録する。 */
+  private void traceEmptyBarcodes(DrawContext page, String path, RowPiece piece) {
+    if (piece.continued()) {
+      return;
+    }
+    for (Cell cell : piece.row().cells()) {
+      if (cell.text() == null && cell.barcodeSpec() == null) {
+        page.trace()
+            .hiddenCell(
+                table, cellPath(path, cell), piece.index(), rowData(page, piece), fieldOf(cell), HiddenReason.EMPTY_VALUE);
+      }
+    }
+  }
+
+  private static String cellPath(String path, Cell cell) {
+    String column = ComponentPaths.column(path, cell.column());
+    return cell.tier() == Tier.LOWER ? ComponentPaths.lower(column) : column;
+  }
+
+  private String fieldOf(Cell cell) {
+    JsonObject column = columns.get(cell.column());
+    return (cell.tier() == Tier.LOWER ? column.object("lower") : column).string("field");
+  }
+
+  private Map<String, Object> rowData(DrawContext page, RowPiece piece) {
+    return page.scope().lists().get(table.string("source")).get(piece.index());
   }
 
   /** セルの文字の色：見出しの色、行の書式の color、列の color の順に使う。 */

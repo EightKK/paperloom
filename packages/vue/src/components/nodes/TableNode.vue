@@ -18,6 +18,11 @@ const totalWeight = computed(() =>
   props.node.columns.reduce((total, column) => total + column.weight, 0),
 );
 
+/** 描画の記録（diagnostics/collect-render-trace.ts）がセルを見分ける名前。下段は -lower を付ける。 */
+function cellKeyOf(row: string, columnIndex: number, tierIndex: number): string {
+  return `${row}-${columnIndex}${tierIndex > 0 ? '-lower' : ''}`;
+}
+
 // 罫線や色は CSS 変数で渡し、セルの規則は paperloom.css にまとめる。
 const tableStyle = computed(() => ({
   fontSize: pt(props.node.fontPt ?? DEFAULTS.tableFontPt),
@@ -51,6 +56,7 @@ const tableStyle = computed(() => ({
         <th
           v-for="cell in tier"
           :key="cell.columnIndex"
+          :data-pl-cell="cellKeyOf('header', cell.columnIndex, tierIndex)"
           scope="col"
           :rowspan="cell.rowspan"
           :style="cell.style"
@@ -69,6 +75,7 @@ const tableStyle = computed(() => ({
           <td
             v-for="cell in tier.cells"
             :key="cell.columnIndex"
+            :data-pl-cell="cellKeyOf(`cell-${recordIndex}`, cell.columnIndex, tierIndex)"
             :rowspan="cell.rowspan"
             :class="{ 'pl-table__linear-barcode': cell.linear }"
             :style="cell.style"
@@ -84,7 +91,7 @@ const tableStyle = computed(() => ({
         </tr>
       </template>
       <tr v-if="rows.length === 0 && node.emptyText !== undefined">
-        <td :colspan="node.columns.length">{{ node.emptyText }}</td>
+        <td data-pl-cell="empty" :colspan="node.columns.length">{{ node.emptyText }}</td>
       </tr>
     </tbody>
   </table>

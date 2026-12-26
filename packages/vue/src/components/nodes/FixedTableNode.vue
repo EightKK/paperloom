@@ -49,6 +49,7 @@ const tableStyle = computed(() => ({
     <CellText
       v-for="cell in cells"
       :key="cell.key"
+      :data-pl-cell="cell.key"
       :text="cell.text"
       :x-mm="cell.xMm"
       :y-mm="cell.yMm"
@@ -64,6 +65,7 @@ const tableStyle = computed(() => ({
     <BarcodeNode
       v-for="barcode in barcodes"
       :key="barcode.key"
+      :data-pl-cell="barcode.key"
       :node="barcode.node"
       :path="`${path}/columns/${barcode.columnIndex}`"
       placement="box"

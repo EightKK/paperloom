@@ -118,8 +118,9 @@ public final class Paginator {
       RecordPosition record = new RecordPosition(index + 1, records.size());
       CopyScope copy = copies.get(entry % copies.size());
       RenderScope scope = scopeOf(definition, records.get(index), record, page, copy, totals);
-      double[] position = grid.positionOf(slot % perSheet);
-      sheets.get(sheetIndex).add(new RenderLabel(position[0], position[1], scope));
+      int slotIndex = slot % perSheet;
+      double[] position = grid.positionOf(slotIndex);
+      sheets.get(sheetIndex).add(new RenderLabel(slotIndex, position[0], position[1], scope));
     }
     List<RenderPage> pages = new ArrayList<>();
     for (List<RenderLabel> labels : sheets) {

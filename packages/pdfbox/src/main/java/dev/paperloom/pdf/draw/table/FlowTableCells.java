@@ -23,8 +23,36 @@ final class FlowTableCells {
   /** セルの段。BOTH は上下2段をつないだセルと、2段の明細でない表のセル。 */
   enum Tier { UPPER, LOWER, BOTH }
 
-  /** 1つのセル。text か barcode のどちらか（どちらもないこともある）。 */
-  record Cell(int column, Tier tier, TextBlock text, JsonObject barcodeSpec, String barcodeValue, double contentHeightPx) {}
+  /**
+   * 1つのセル。text か barcode のどちらか（どちらもないこともある）。
+   *
+   * @param content 描く文字の全部。行の途中で分けたセルでも、分ける前の文字を持つ（描画の記録に使う）
+   * @param continued 前のページで描き始めたセルの続きか
+   */
+  record Cell(
+      int column,
+      Tier tier,
+      TextBlock text,
+      JsonObject barcodeSpec,
+      String barcodeValue,
+      double contentHeightPx,
+      String content,
+      boolean continued) {
+
+    private static Cell ofText(int column, Tier tier, TextBlock text, String content) {
+      return new Cell(column, tier, text, null, null, text.heightPx(), content, false);
+    }
+
+    private static Cell ofBarcode(int column, Tier tier, JsonObject spec, String value, double heightPx) {
+      return new Cell(column, tier, null, spec, value, heightPx, value, false);
+    }
+
+    /** 文字の行 [from, to) だけのセル。 */
+    Cell slice(int from, int to) {
+      TextBlock part = text.slice(from, to);
+      return new Cell(column, tier, part, null, null, part.heightPx(), content, from > 0);
+    }
+  }
 
   private final JsonObject table;
   private final List<JsonObject> columns;
@@ -54,7 +82,7 @@ final class FlowTableCells {
   Cell header(int index, Tier tier, JsonObject cell, TextStyle style) {
     String label = ValueResolver.resolveLabel(cell.string("header"), context.texts());
     TextBlock block = TextBlock.layout(label, style, context.fonts(), grid.contentWidthPx(index, false), true, cell.string("align", Defaults.HORIZONTAL_ALIGN));
-    return new Cell(index, tier, block, null, null, block.heightPx());
+    return Cell.ofText(index, tier, block, label);
   }
 
   /** 行の上段（列そのもの）のセル。バーコードの列は、値（format だけを当てたもの）が空ならバーコードを描かない。 */
@@ -64,7 +92,7 @@ final class FlowTableCells {
       JsonObject spec = column.object("barcode");
       String text = ComponentText.cellBarcodeValueOf(column, data, context.formats());
       double height = LineMetrics.mmToLayoutUnit(spec.number("heightMm", Defaults.TABLE_BARCODE_HEIGHT_MM));
-      return text.isEmpty() ? new Cell(index, tier, null, null, null, 0) : new Cell(index, tier, null, spec, text, height);
+      return text.isEmpty() ? Cell.ofBarcode(index, tier, null, null, 0) : Cell.ofBarcode(index, tier, spec, text, height);
     }
     return text(index, tier, column, data, style);
   }
@@ -73,7 +101,7 @@ final class FlowTableCells {
   Cell text(int index, Tier tier, JsonObject cell, Map<String, Object> data, TextStyle style) {
     String text = ComponentText.cellTextOf(cell, data, context.formats());
     TextBlock block = TextBlock.layout(text, style, context.fonts(), grid.contentWidthPx(index, false), true, cell.string("align", Defaults.HORIZONTAL_ALIGN));
-    return new Cell(index, tier, block, null, null, block.heightPx());
+    return Cell.ofText(index, tier, block, text);
   }
 
   /** 一覧が空のときの文言（emptyText）を、表の幅いっぱいの1つのセルに置く。 */
@@ -83,7 +111,8 @@ final class FlowTableCells {
             - grid.paddingPx() * 2
             - grid.verticalBorderInsetPx(0, true)
             - grid.verticalBorderInsetPx(columns.size() - 1, false);
-    TextBlock block = TextBlock.layout(table.string("emptyText"), bodyStyle(null), context.fonts(), width, true, "left");
-    return new Cell(0, Tier.BOTH, block, null, null, block.heightPx());
+    String text = table.string("emptyText");
+    TextBlock block = TextBlock.layout(text, bodyStyle(null), context.fonts(), width, true, "left");
+    return Cell.ofText(0, Tier.BOTH, block, text);
   }
 }

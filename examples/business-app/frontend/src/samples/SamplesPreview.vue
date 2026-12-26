@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { Issue } from '@paperloom/core';
 import { PaperloomDocument, type AssetResolver } from '@paperloom/vue';
-import { computed, type PropType } from 'vue';
+import { computed, ref, useTemplateRef, type PropType } from 'vue';
 import { previewZoomOf } from '../components/fit-mode.js';
 import ServerPdfPane from '../components/ServerPdfPane.vue';
 import SheetViewer from '../components/SheetViewer.vue';
 import type { LoadedForm } from '../forms-source.js';
+import { isTraceRequested, renderTraceJson } from './render-trace.js';
 
 /**
  * 帳票の見本の描画欄。読み込んだ帳票をブラウザで描き、見比べるときはサーバ（Java）の PDF を右に並べる。
@@ -27,10 +28,23 @@ const emit = defineEmits<{ rendered: [issues: Issue[]] }>();
 
 const definition = computed(() => props.loaded?.definition);
 const previewZoom = computed(() => previewZoomOf(definition.value?.paper.widthMm));
+
+const previewElement = useTemplateRef('preview');
+/** 描画の記録（JSON）。compare-renderers が URL に trace=1 を付けて開いたときだけ作る。 */
+const trace = ref('');
+// 帳票を選ぶと画面が URL を書き換え、この指定は消える。そのため、画面を開いたときの値を使う。
+const tracesRendering = isTraceRequested(location.search);
+
+function onRendered(issues: Issue[]): void {
+  if (tracesRendering && previewElement.value && props.loaded) {
+    trace.value = renderTraceJson(previewElement.value, props.loaded, props.labelSkip);
+  }
+  emit('rendered', issues);
+}
 </script>
 
 <template>
-  <section class="preview" :class="{ 'preview--compare': isComparing }">
+  <section ref="preview" class="preview" :class="{ 'preview--compare': isComparing }">
     <div class="preview__browser">
       <p v-if="isComparing" class="preview__label pl-screen-only">ブラウザ（@paperloom/vue）</p>
       <!-- 並べて見比べるときは、列の幅に合わせて縮める（画面だけ。印刷は原寸）。 -->
@@ -55,7 +69,7 @@ const previewZoom = computed(() => previewZoomOf(definition.value?.paper.widthMm
           :records="loaded.records"
           :resolve-asset="resolveAsset"
           :label-skip="labelSkip"
-          @rendered="emit('rendered', $event)"
+          @rendered="onRendered"
         />
       </div>
       <p v-else-if="isLoading" class="preview__empty pl-screen-only">読み込んでいます…</p>
@@ -67,5 +81,6 @@ const previewZoom = computed(() => previewZoomOf(definition.value?.paper.widthMm
       <p class="preview__label">サーバ（Java・PDFBox）</p>
       <ServerPdfPane :url="serverPdfUrl" />
     </div>
+    <pre v-if="trace" class="render-trace pl-screen-only" hidden>{{ trace }}</pre>
   </section>
 </template>

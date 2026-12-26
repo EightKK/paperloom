@@ -3,6 +3,7 @@ package dev.paperloom.pdf;
 import dev.paperloom.pdf.definition.DefinitionLoader;
 import dev.paperloom.pdf.definition.FormData;
 import dev.paperloom.pdf.text.FontLibrary;
+import dev.paperloom.pdf.trace.RenderTrace;
 import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.validation.PaperloomValidator;
 import java.io.ByteArrayOutputStream;
@@ -13,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -30,6 +32,7 @@ import java.util.logging.Logger;
  *     [--no-print] [--no-copy] [--no-edit]
  *     [--preview-background] [--offset 右mm,下mm] [--check]
  *     [--strict]                                 … 描けない部品や文字があれば PDF を作らない（終了コード 1）
+ *     [--trace 記録.json [--trace-values]]       … どこに何を描いたかの記録も書き出す（値は --trace-values のときだけ）
  *     [--printer-language sbpl|zpl --dpi 203 [--copies 部数]]
  *                                                … PDF の代わりにラベルプリンタの言語のデータを書き出す
  * </pre>
@@ -67,8 +70,9 @@ public final class RenderCommand {
    */
   static int run(String[] arguments, PrintStream err) throws IOException {
     RenderArguments parsed;
+    AtomicReference<RenderTrace> trace = new AtomicReference<>();
     try {
-      parsed = RenderArguments.parse(arguments, err::println);
+      parsed = RenderArguments.parse(arguments, err::println, trace::set);
     } catch (IllegalStateException error) {
       err.println(error.getMessage());
       return EXIT_USAGE;
@@ -96,6 +100,7 @@ public final class RenderCommand {
     }
     try {
       write(renderer, jobs, parsed);
+      writeTrace(trace.get(), parsed.trace());
     } catch (RenderException error) {
       // 問題は描くときに標準エラーへ出した（onRenderIssue）。
       return EXIT_INVALID;
@@ -172,6 +177,13 @@ public final class RenderCommand {
     }
     try (OutputStream stream = new LazyFileOutputStream(output)) {
       renderer.renderAll(jobs, parsed.options(), stream);
+    }
+  }
+
+  /** 描画の記録を書き出す。PDF を書き終えてから書き、描けなかった PDF の記録が残らないようにする。 */
+  private static void writeTrace(RenderTrace trace, Path file) throws IOException {
+    if (file != null) {
+      Files.writeString(file, trace.toJson() + "\n");
     }
   }
 }

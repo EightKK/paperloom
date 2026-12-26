@@ -1,0 +1,213 @@
+import {
+  ownValue,
+  resolveRowValue,
+  type FixedTableComponent,
+  type Row,
+  type TableComponent,
+  type TraceEntry,
+} from '@paperloom/core';
+import { fixedTableBodyOf } from '../layout/fixed-table-body.js';
+import {
+  componentIdOf,
+  displayTextOf,
+  encodedValueOf,
+  hasRenderError,
+  hiddenEntry,
+  shownEntry,
+  sourceOf,
+  type TraceArea,
+} from './trace-area.js';
+
+/**
+ * 表の見出しと行のセルの記録。セルの要素は、FixedTableNode.vue・TableNode.vue が付ける data-pl-cell
+ * （header-列、cell-行-列、barcode-行-列。下段は末尾に -lower）で見分ける。
+ */
+
+type TableNode = TableComponent | FixedTableComponent;
+type CellElements = ReadonlyMap<string, Element>;
+
+/** 1つのセルを記録するのに要るもの。 */
+interface CellTarget {
+  readonly table: TableNode;
+  readonly path: string;
+  readonly element: Element | undefined;
+}
+
+export function traceFixedTableCells(
+  area: TraceArea,
+  table: FixedTableComponent,
+  path: string,
+  element: Element,
+): TraceEntry[] {
+  const cells = cellElementsOf(element);
+  const page = area.scope.page;
+  const rows = page?.rows ?? [];
+  const { hidden } = fixedTableBodyOf(table, rows, area.formats);
+  return [
+    ...traceHeader(area, table, path, cells),
+    ...rows.flatMap((row, index) => {
+      const rowIndex = (page?.firstRowIndex ?? 0) + index;
+      return traceRow(area, table, path, cells, row, index, rowIndex, hidden[index] ?? []);
+    }),
+  ];
+}
+
+export function traceTableCells(
+  area: TraceArea,
+  table: TableComponent,
+  path: string,
+  element: Element,
+): TraceEntry[] {
+  const cells = cellElementsOf(element);
+  const rows = ownValue(area.scope.lists, table.source) ?? [];
+  const empty = cells.get('empty');
+  return [
+    ...traceHeader(area, table, path, cells),
+    ...rows.flatMap((row, index) => traceRow(area, table, path, cells, row, index, index, [])),
+    ...(empty === undefined
+      ? []
+      : [
+          shownEntry(area, `${path}/emptyText`, 'emptyText', {
+            ...componentIdOf(table),
+            ...cellTextDetails(area, empty),
+          }),
+        ]),
+  ];
+}
+
+function cellElementsOf(table: Element): CellElements {
+  return new Map(
+    Array.from(table.querySelectorAll('[data-pl-cell]'), (cell) => [
+      cell.getAttribute('data-pl-cell') ?? '',
+      cell,
+    ]),
+  );
+}
+
+function traceHeader(
+  area: TraceArea,
+  table: TableNode,
+  path: string,
+  cells: CellElements,
+): TraceEntry[] {
+  const entryOf = (cellPath: string, key: string): TraceEntry[] => {
+    const element = cells.get(key);
+    // 見出しの高さを 0 にした表は、見出しを持たない。
+    if (element === undefined) return [];
+    const details = { ...componentIdOf(table), ...cellTextDetails(area, element) };
+    return [shownEntry(area, cellPath, 'headerCell', withCellOverflow(area, element, details))];
+  };
+  return table.columns.flatMap((column, index) => [
+    ...entryOf(`${path}/columns/${index}/header`, `header-${index}`),
+    ...(column.lower === undefined
+      ? []
+      : entryOf(`${path}/columns/${index}/lower/header`, `header-${index}-lower`)),
+  ]);
+}
+
+function traceRow(
+  area: TraceArea,
+  table: TableNode,
+  path: string,
+  cells: CellElements,
+  row: Row,
+  rowOnPage: number,
+  rowIndex: number,
+  repeated: readonly boolean[],
+): TraceEntry[] {
+  return table.columns.flatMap((column, index) => {
+    const key = `cell-${rowOnPage}-${index}`;
+    const cellPath = `${path}/columns/${index}`;
+    const upperElement = cells.get(key) ?? cells.get(`barcode-${rowOnPage}-${index}`);
+    const isRepeated = repeated[index] === true;
+    const upper = { table, path: cellPath, element: upperElement };
+    const upperEntry =
+      column.barcode === undefined
+        ? textCell(area, upper, row, rowIndex, column.field, isRepeated)
+        : barcodeCell(area, upper, row, rowIndex, column.field, isRepeated);
+    if (column.lower === undefined) return [upperEntry];
+    const lower = { table, path: `${cellPath}/lower`, element: cells.get(`${key}-lower`) };
+    return [upperEntry, textCell(area, lower, row, rowIndex, column.lower.field, isRepeated)];
+  });
+}
+
+function cellSource(
+  area: TraceArea,
+  target: CellTarget,
+  row: Row,
+  rowIndex: number,
+  field: string,
+) {
+  return {
+    ...componentIdOf(target.table),
+    rowIndex,
+    ...sourceOf(area, field, (name) => resolveRowValue(row, name)),
+  };
+}
+
+function textCell(
+  area: TraceArea,
+  target: CellTarget,
+  row: Row,
+  rowIndex: number,
+  field: string,
+  isRepeated: boolean,
+): TraceEntry {
+  const source = cellSource(area, target, row, rowIndex, field);
+  const { element } = target;
+  if (element === undefined) {
+    return hiddenEntry(area, target.path, 'cell', isRepeated ? 'repeated' : 'emptyValue', source);
+  }
+  const details = { ...source, ...cellTextDetails(area, element) };
+  return shownEntry(area, target.path, 'cell', withCellOverflow(area, element, details));
+}
+
+/** バーコードのセル。table では td の中に、fixedTable では表の上に直接、バーコードの部品を置く。 */
+function barcodeCell(
+  area: TraceArea,
+  target: CellTarget,
+  row: Row,
+  rowIndex: number,
+  field: string,
+  isRepeated: boolean,
+): TraceEntry {
+  const source = cellSource(area, target, row, rowIndex, field);
+  const barcode = target.element?.matches('.pl-barcode')
+    ? target.element
+    : target.element?.querySelector('.pl-barcode');
+  if (barcode === undefined || barcode === null) {
+    return hiddenEntry(area, target.path, 'cell', isRepeated ? 'repeated' : 'emptyValue', source);
+  }
+  if (hasRenderError(barcode)) {
+    return hiddenEntry(area, target.path, 'cell', 'renderError', source);
+  }
+  return shownEntry(area, target.path, 'cell', {
+    ...source,
+    ...displayTextOf(area, encodedValueOf(barcode)),
+    boundsMm: area.measure.boundsOf(barcode),
+  });
+}
+
+function cellTextDetails(area: TraceArea, element: Element): Partial<TraceEntry> {
+  return {
+    ...displayTextOf(area, element.textContent),
+    // fixedTable のセルは、縮めた大きさを中の要素に付ける（CellText.vue）。
+    fontPt: area.measure.fontPtOf(element.firstElementChild ?? element),
+    boundsMm: area.measure.boundsOf(element),
+  };
+}
+
+/** はみ出しを確かめるセル（data-pl-check）だけ、はみ出した長さを足す。table のセルは折り返して伸びるので測らない。 */
+function withCellOverflow<T extends object>(
+  area: TraceArea,
+  element: Element,
+  details: T,
+): T & Pick<TraceEntry, 'overflowMm'> {
+  const content = element.firstElementChild;
+  if (!element.hasAttribute('data-pl-check')) return details;
+  const overflowMm =
+    element instanceof HTMLElement && content instanceof HTMLElement
+      ? area.measure.textOverflowOf(element, content)
+      : null;
+  return { ...details, overflowMm };
+}

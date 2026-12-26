@@ -9,6 +9,7 @@ import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.TextBlock;
 import dev.paperloom.pdf.text.TextStyle;
 import dev.paperloom.pdf.text.Units;
+import dev.paperloom.pdf.trace.TraceEntry.HiddenReason;
 import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.values.ComponentText;
 import dev.paperloom.pdf.values.Conditions;
@@ -30,6 +31,7 @@ public final class SheetDecorations {
    */
   public static void background(JsonObject background, Rect paper, DrawContext context) {
     String src = background.string("src");
+    context.trace().part("background", ComponentPaths.BACKGROUND, background, paper);
     Picture picture = context.images().picture(src);
     if (picture == null) {
       // code と message はブラウザ（FormSheet.vue の下地）と同じにする。
@@ -55,10 +57,12 @@ public final class SheetDecorations {
    */
   public static void watermark(JsonObject watermark, Rect area, DrawContext context) {
     if (!Conditions.isVisible(watermark, context.scope())) {
+      hideWatermark(watermark, HiddenReason.CONDITION, context);
       return;
     }
     String text = ComponentText.unformattedTextOf(watermark, context.scope());
     if (text.isEmpty()) {
+      hideWatermark(watermark, HiddenReason.EMPTY_VALUE, context);
       return;
     }
     TextStyle style =
@@ -74,12 +78,16 @@ public final class SheetDecorations {
     double heightMm = Units.pxToMm(block.heightPx());
     double centerX = area.x() + area.width() / 2;
     double centerY = area.y() + area.height() / 2;
+    double angleDeg = watermark.number("angleDeg", Defaults.WATERMARK_ANGLE_DEG);
+    Rect bounds = rotatedBounds(centerX, centerY, widthMm, heightMm, angleDeg);
+    context.trace().part("watermark", ComponentPaths.WATERMARK, watermark, bounds);
+    context.trace().text(text, block);
     Canvas canvas = context.canvas();
     canvas.save();
     canvas.clip(area);
     canvas.opacity(watermark.number("opacity", Defaults.WATERMARK_OPACITY));
     // 帳票定義の角度は右上がりが正。Canvas の rotate は時計回りが正なので符号を逆にする。
-    canvas.rotate(centerX, centerY, -watermark.number("angleDeg", Defaults.WATERMARK_ANGLE_DEG));
+    canvas.rotate(centerX, centerY, -angleDeg);
     TextPainter.paint(
         context,
         ComponentPaths.WATERMARK,
@@ -89,5 +97,18 @@ public final class SheetDecorations {
         0,
         watermark.string("color", Defaults.WATERMARK_COLOR));
     canvas.restore();
+  }
+
+  private static void hideWatermark(JsonObject watermark, HiddenReason reason, DrawContext context) {
+    context.trace().hiddenPart("watermark", ComponentPaths.WATERMARK, watermark, reason);
+  }
+
+  /** 中央を中心に回した四角形の、外接矩形。 */
+  private static Rect rotatedBounds(double centerX, double centerY, double width, double height, double angleDeg) {
+    double cos = Math.abs(Math.cos(Math.toRadians(angleDeg)));
+    double sin = Math.abs(Math.sin(Math.toRadians(angleDeg)));
+    double boundsWidth = width * cos + height * sin;
+    double boundsHeight = width * sin + height * cos;
+    return new Rect(centerX - boundsWidth / 2, centerY - boundsHeight / 2, boundsWidth, boundsHeight);
   }
 }

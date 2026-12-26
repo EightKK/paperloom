@@ -15,6 +15,7 @@ export * from './definition/inputs.js';
 export * from './definition/pagination.js';
 export * from './definition/value-format.js';
 export * from './definition/catalog.js';
+export * from './definition/render-trace.js';
 export { DEFAULTS } from './definition/defaults.js';
 export { isAssetPath } from './definition/primitives.js';
 export {

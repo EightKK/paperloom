@@ -34,6 +34,10 @@ public final class TextDrawer {
       return;
     }
     TextBlock block = layout(text, rect, context);
+    context.trace().text(contentOf(text, context), block);
+    if (checksOverflow(text)) {
+      context.trace().textOverflow(block, Units.mmToPx(rect.width()), Units.mmToPx(rect.height()), false);
+    }
     double offsetPx = verticalOffsetPx(text.string("verticalAlign", Defaults.VERTICAL_ALIGN), rect.height(), block);
     canvas.save();
     canvas.clip(rect);
@@ -82,6 +86,14 @@ public final class TextDrawer {
   /** 表示する文字。固定の文言には書式や前後の文言を付けない。 */
   static String contentOf(JsonObject text, DrawContext context) {
     return ComponentText.textOf(text, context.scope(), context.formats());
+  }
+
+  /**
+   * はみ出しを測る文字か。高さの決まった枠でだけ測る（決まらない枠は文字に合わせて伸びる）。clip は切ることを
+   * 選んでいるので測らない。ブラウザの描画の診断（TextNode.vue）と同じ条件。
+   */
+  static boolean checksOverflow(JsonObject text) {
+    return text.has("heightMm") && !"clip".equals(text.string("fit", Defaults.TEXT_FIT));
   }
 
   static TextStyle styleOf(JsonObject text, DrawContext context) {

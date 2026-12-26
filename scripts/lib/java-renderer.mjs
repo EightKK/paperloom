@@ -25,6 +25,7 @@ const MAVEN_COMMAND =
  * @property {string} file PDF を書き出すファイル
  * @property {string} fonts 書体（TTF）のフォルダ
  * @property {string} assets 画像の相対パスの起点
+ * @property {string} [trace] 描画の記録（JSON。印字データの値を含む）を書き出すファイル。省略すると記録しない
  */
 
 /**
@@ -82,7 +83,7 @@ export async function buildJavaLibrary() {
  * @throws {Error} java がない・帳票定義や印字データの誤りで描けないとき
  * @example renderInJava(classpath, { definition, data, file, fonts, assets }) // 3
  */
-export function renderInJava(classpath, { definition, data, file, fonts, assets }) {
+export function renderInJava(classpath, { definition, data, file, fonts, assets, trace }) {
   const result = spawnSync(
     'java',
     [
@@ -99,6 +100,7 @@ export function renderInJava(classpath, { definition, data, file, fonts, assets 
       fonts,
       '--assets',
       assets,
+      ...(trace === undefined ? [] : ['--trace', trace, '--trace-values']),
     ],
     { encoding: 'utf8' },
   );

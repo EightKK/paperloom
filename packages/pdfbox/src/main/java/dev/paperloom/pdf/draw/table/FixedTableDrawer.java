@@ -14,6 +14,7 @@ import dev.paperloom.pdf.text.TextBlock;
 import dev.paperloom.pdf.text.TextFitter;
 import dev.paperloom.pdf.text.TextStyle;
 import dev.paperloom.pdf.text.Units;
+import dev.paperloom.pdf.trace.TraceEntry.HiddenReason;
 import dev.paperloom.pdf.values.RowStyles;
 import dev.paperloom.pdf.values.ValueResolver;
 import java.util.List;
@@ -57,6 +58,7 @@ public final class FixedTableDrawer {
             columnXs[columns.size()],
             headerHeight + rowHeight * context.rowsPerPage());
     context.checkPageBounds(path, area);
+    context.trace().component(table, path, area);
     if (table.has("headerFill") && headerHeight > 0) {
       context.canvas().fillRect(area.withHeight(headerHeight), table.string("headerFill"));
     }
@@ -67,8 +69,11 @@ public final class FixedTableDrawer {
     List<Map<String, Object>> rows =
         context.scope().page() == null ? List.of() : context.scope().page().rows();
     List<FixedTableBody.Row> body = FixedTableBody.of(columns, rows, context);
+    int firstRowIndex = context.scope().page() == null ? 0 : context.scope().page().firstRowIndex();
     for (int rowIndex = 0; rowIndex < body.size(); rowIndex++) {
-      drawRow(table, path, columns, columnXs, area, headerHeight + rowIndex * rowHeight, body.get(rowIndex), context);
+      double top = headerHeight + rowIndex * rowHeight;
+      traceHiddenCells(table, path, columns, firstRowIndex + rowIndex, body.get(rowIndex), context);
+      drawRow(table, path, columns, columnXs, area, top, firstRowIndex + rowIndex, body.get(rowIndex), context);
     }
     FixedTableGrid.draw(table, columns, area, columnXs, headerHeight, rowHeight, context);
   }
@@ -86,6 +91,7 @@ public final class FixedTableDrawer {
       double[] columnXs,
       Rect area,
       double top,
+      int rowIndex,
       FixedTableBody.Row row,
       DrawContext context) {
     double rowHeight = table.number("rowHeightMm");
@@ -106,15 +112,24 @@ public final class FixedTableDrawer {
       double upperHeight = upperHeight(column, rowHeight);
       Rect cell = area.child(columnXs[columnIndex], top, width, upperHeight);
       FixedTableBody.CellTexts texts = row.texts().get(columnIndex);
+      String columnPath = ComponentPaths.column(path, columnIndex);
       if (column.has("barcode")) {
-        drawBarcode(column, ComponentPaths.column(path, columnIndex), texts.upper(), cell, context);
+        Rect inner = barcodeArea(column, cell);
+        if (!texts.upper().isEmpty()) {
+          context.trace().cell(table, columnPath, rowIndex, row.data(), column.string("field"), inner);
+          BarcodeDrawer.draw(column.object("barcode"), texts.upper(), columnPath, inner, context);
+        }
       } else {
-        drawCell(ComponentPaths.column(path, columnIndex), texts.upper(), style, column.string("align", Defaults.HORIZONTAL_ALIGN), column.string("fit", Defaults.FIXED_TABLE_CELL_FIT), cell, color, context);
+        context.trace().cell(table, columnPath, rowIndex, row.data(), column.string("field"), cell);
+        drawCell(columnPath, texts.upper(), style, column.string("align", Defaults.HORIZONTAL_ALIGN), column.string("fit", Defaults.FIXED_TABLE_CELL_FIT), cell, color, context);
       }
       if (column.has("lower")) {
         JsonObject lower = column.object("lower");
         Rect lowerCell = area.child(columnXs[columnIndex], top + upperHeight, width, rowHeight - upperHeight);
-        drawCell(ComponentPaths.column(path, columnIndex), texts.lower(), style, lower.string("align", Defaults.HORIZONTAL_ALIGN), lower.string("fit", Defaults.FIXED_TABLE_CELL_FIT), lowerCell, color, context);
+        context
+            .trace()
+            .cell(table, ComponentPaths.lower(columnPath), rowIndex, row.data(), lower.string("field"), lowerCell);
+        drawCell(columnPath, texts.lower(), style, lower.string("align", Defaults.HORIZONTAL_ALIGN), lower.string("fit", Defaults.FIXED_TABLE_CELL_FIT), lowerCell, color, context);
       }
     }
   }
@@ -135,11 +150,16 @@ public final class FixedTableDrawer {
       double width = column.number("widthMm");
       double upperHeight = upperHeight(column, headerHeight);
       String label = ValueResolver.resolveLabel(column.string("header"), context.texts());
-      drawCell(ComponentPaths.column(path, index), label, style, "center", "shrink", area.child(columnXs[index], 0, width, upperHeight), color, context);
+      String columnPath = ComponentPaths.column(path, index);
+      Rect cell = area.child(columnXs[index], 0, width, upperHeight);
+      context.trace().part("headerCell", ComponentPaths.header(columnPath), table, cell);
+      drawCell(columnPath, label, style, "center", "shrink", cell, color, context);
       if (column.has("lower")) {
         String lowerLabel = ValueResolver.resolveLabel(column.object("lower").string("header"), context.texts());
         Rect lowerCell = area.child(columnXs[index], upperHeight, width, headerHeight - upperHeight);
-        drawCell(ComponentPaths.column(path, index), lowerLabel, style, "center", "shrink", lowerCell, color, context);
+        String lowerPath = ComponentPaths.header(ComponentPaths.lower(columnPath));
+        context.trace().part("headerCell", lowerPath, table, lowerCell);
+        drawCell(columnPath, lowerLabel, style, "center", "shrink", lowerCell, color, context);
       }
     }
   }
@@ -150,9 +170,6 @@ public final class FixedTableDrawer {
    */
   private static void drawCell(
       String path, String text, TextStyle style, String align, String fit, Rect cell, String color, DrawContext context) {
-    if (text.isEmpty()) {
-      return;
-    }
     double padding = Defaults.TABLE_CELL_PADDING_MM;
     double innerWidthPx = Units.mmToPx(Math.max(cell.width() - padding * 2, 0));
     TextFitter.Layout layout = (size, wrap) -> TextBlock.layout(text, size, context.fonts(), innerWidthPx, wrap, align);
@@ -162,6 +179,13 @@ public final class FixedTableDrawer {
         "shrink".equals(fit) || "wrapShrink".equals(fit)
             ? TextFitter.fit(fit, layout, style, Defaults.SHRINK_MIN_FONT_PT, innerWidthPx, Units.mmToPx(cell.height()))
             : layout.layout(style, false);
+    context.trace().text(text, block);
+    if (!"clip".equals(fit)) {
+      context.trace().textOverflow(block, innerWidthPx, Units.mmToPx(cell.height()), false);
+    }
+    if (text.isEmpty()) {
+      return;
+    }
     double offsetPx = TextDrawer.verticalOffsetPx("middle", cell.height(), block);
     Canvas canvas = context.canvas();
     canvas.save();
@@ -171,20 +195,35 @@ public final class FixedTableDrawer {
     canvas.restore();
   }
 
-  /** 列の値をバーコードで描く。値（format だけを当てたもの）が空の行には描かない。 */
-  private static void drawBarcode(JsonObject column, String path, String text, Rect cell, DrawContext context) {
-    if (text.isEmpty()) {
-      return;
-    }
-    JsonObject spec = column.object("barcode");
-    boolean square = Barcodes.isTwoDimensional(spec.string("symbology"));
+  /** 列のバーコードを描く枠。セルの縁から、読み取りに要る余白を空ける。 */
+  private static Rect barcodeArea(JsonObject column, Rect cell) {
+    boolean square = Barcodes.isTwoDimensional(column.object("barcode").string("symbology"));
     double insetX = square ? SQUARE_BARCODE_INSET_X_MM : LINEAR_BARCODE_INSET_X_MM;
-    Rect inner =
-        new Rect(
-            cell.x() + insetX,
-            cell.y() + BARCODE_INSET_Y_MM,
-            cell.width() - insetX * 2,
-            cell.height() - BARCODE_INSET_Y_MM * 2);
-    BarcodeDrawer.draw(spec, text, path, inner, context);
+    return new Rect(
+        cell.x() + insetX,
+        cell.y() + BARCODE_INSET_Y_MM,
+        cell.width() - insetX * 2,
+        cell.height() - BARCODE_INSET_Y_MM * 2);
+  }
+
+  /** 描かないセル（hideRepeated で隠したセルと、値が空のバーコード）を記録する。 */
+  private static void traceHiddenCells(
+      JsonObject table, String path, List<JsonObject> columns, int rowIndex, FixedTableBody.Row row, DrawContext context) {
+    for (int index = 0; index < columns.size(); index++) {
+      JsonObject column = columns.get(index);
+      String columnPath = ComponentPaths.column(path, index);
+      boolean isRepeated = row.hidden()[index];
+      boolean isEmptyBarcode = column.has("barcode") && row.texts().get(index).upper().isEmpty();
+      if (isRepeated || isEmptyBarcode) {
+        HiddenReason reason = isRepeated ? HiddenReason.REPEATED : HiddenReason.EMPTY_VALUE;
+        context.trace().hiddenCell(table, columnPath, rowIndex, row.data(), column.string("field"), reason);
+      }
+      if (isRepeated && column.has("lower")) {
+        String field = column.object("lower").string("field");
+        context
+            .trace()
+            .hiddenCell(table, ComponentPaths.lower(columnPath), rowIndex, row.data(), field, HiddenReason.REPEATED);
+      }
+    }
   }
 }

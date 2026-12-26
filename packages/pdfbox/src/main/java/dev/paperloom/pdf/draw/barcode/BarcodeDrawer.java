@@ -61,6 +61,7 @@ public final class BarcodeDrawer {
         return;
       }
     }
+    context.trace().encodedValue(value);
     // ラベルプリンタ向けに描くときは、図柄の位置をドットの格子に揃える（Canvas#alignToDots）。
     symbol = context.canvas().alignToDots(symbol);
     switch (barcode.kind()) {

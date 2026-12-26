@@ -23,6 +23,9 @@ final class CellsDrawer {
     int count = cells.integer("count", 1);
     double cellWidth = rect.width() / count;
     List<String> characters = cellCharacters(content, count, cells.string("align", Defaults.HORIZONTAL_ALIGN));
+    TextBlock whole = TextBlock.layout(content, style, context.fonts(), Units.mmToPx(rect.width()), false, "left");
+    context.trace().text(content, whole);
+    context.trace().cellsOverflow(Units.mmToPx(cellWidth * characters.size()), whole, rect);
     String color = text.string("color", Defaults.TEXT_COLOR);
     Canvas canvas = context.canvas();
     canvas.save();

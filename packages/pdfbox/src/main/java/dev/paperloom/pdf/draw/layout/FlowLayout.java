@@ -9,6 +9,7 @@ import dev.paperloom.pdf.draw.table.RowPiece;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.LineMetrics;
 import dev.paperloom.pdf.text.Units;
+import dev.paperloom.pdf.trace.TracePageBreak;
 import dev.paperloom.pdf.values.Conditions;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,24 +45,50 @@ public final class FlowLayout {
   /** 1ページに描くもの。位置は描ける領域の左上からの px。 */
   sealed interface Item permits Block, TableSlice {}
 
-  /** 部品1つ。path は帳票定義の中の部品の場所（{@link ComponentPaths}）。 */
-  record Block(JsonObject component, String path, double xPx, double yPx, double widthPx, double heightPx)
+  /** 部品1つ。path は帳票定義の中の部品の場所（{@link ComponentPaths}）。continued は前のページの続きか。 */
+  record Block(
+      JsonObject component, String path, double xPx, double yPx, double widthPx, double heightPx, boolean continued)
       implements Item {}
 
-  /** 表の見出しと、その下に描く行（1ページより高い行は、そのページに描く部分）。path は表の場所。 */
-  record TableSlice(FlowTable table, String path, List<RowPiece> rows, double xPx, double yPx) implements Item {}
+  /** 表の見出しと、その下に描く行（1ページより高い行は、そのページに描く部分）。path は表の場所。continued は前のページの続きか。 */
+  record TableSlice(FlowTable table, String path, List<RowPiece> rows, double xPx, double yPx, boolean continued)
+      implements Item {}
+
+  /**
+   * 枠を1つに決めて描かないもの：途中で改ページする stack・spacer と、when を満たさず描かない部品。描画の記録にだけ使う。
+   *
+   * @param isVisible 描く部品か
+   */
+  record Note(JsonObject component, String path, boolean isVisible) {}
+
+  /**
+   * 改ページの原因。
+   *
+   * @param path 原因になった部品の場所
+   * @param rowIndex 表の途中の改ページで、次のページの最初の行が一覧の何行目か（0 から）。それ以外では null
+   */
+  public record Break(TracePageBreak.Reason reason, String path, Integer rowIndex) {}
+
+  /**
+   * 1ページ。
+   *
+   * @param items 描くもの
+   * @param notes 枠を1つに決めて描かないもの。流し込みの途中で、このページにいたときのもの
+   * @param cause このページを始めた改ページの原因。本体の最初のページでは null
+   */
+  record PagePlan(List<Item> items, List<Note> notes, Break cause) {}
 
   private final DrawContext context;
   private final double pageHeightPx;
-  private final List<List<Item>> pages = new ArrayList<>();
-  private List<Item> current;
+  private final List<PagePlan> pages = new ArrayList<>();
+  private PagePlan current;
   private double y;
   private double pendingGap;
 
   private FlowLayout(DrawContext context, double pageHeightPx) {
     this.context = context;
     this.pageHeightPx = Math.max(pageHeightPx, MIN_PAGE_HEIGHT_PX);
-    newPage();
+    newPage(null);
   }
 
   /**
@@ -72,6 +99,11 @@ public final class FlowLayout {
    * @return ページごとの描くもの。少なくとも1ページ
    */
   static List<List<Item>> paginate(JsonObject body, double widthPx, double pageHeightPx, DrawContext context) {
+    return plan(body, widthPx, pageHeightPx, context).stream().map(PagePlan::items).toList();
+  }
+
+  /** {@link #paginate} と同じ規則で分け、改ページの原因なども返す。 */
+  static List<PagePlan> plan(JsonObject body, double widthPx, double pageHeightPx, DrawContext context) {
     FlowLayout layout = new FlowLayout(context, pageHeightPx);
     if (Conditions.isVisible(body, context.scope())) {
       if ("stack".equals(body.string("type"))) {
@@ -80,17 +112,25 @@ public final class FlowLayout {
       } else {
         layout.flowChild(body, ComponentPaths.BODY, 0, widthPx);
       }
+    } else {
+      layout.note(body, ComponentPaths.BODY, false);
     }
     return layout.pages;
   }
 
+  private void note(JsonObject component, String path, boolean isVisible) {
+    current.notes().add(new Note(component, path, isVisible));
+  }
+
   private void flowStack(JsonObject stack, String path, double x, double width) {
+    note(stack, path, true);
     double gap = toPx(stack.number("gapMm", Defaults.GAP_MM));
     boolean first = true;
     List<JsonObject> children = stack.objects("children");
     for (int index = 0; index < children.size(); index++) {
       JsonObject child = children.get(index);
       if (!Conditions.isVisible(child, context.scope())) {
+        note(child, ComponentPaths.child(path, index), false);
         continue;
       }
       if (!first) {
@@ -112,7 +152,10 @@ public final class FlowLayout {
         }
       }
       case "table" -> flowTable(child, path, x, childWidth);
-      case "spacer" -> flowSpace(toPx(child.number("heightMm", 0)));
+      case "spacer" -> {
+        note(child, path, true);
+        flowSpace(path, toPx(child.number("heightMm", 0)));
+      }
       default -> {
         double heightMm = FlexLayout.intrinsicHeight(child, Units.pxToMm(childWidth), context);
         place(child, path, x, childWidth, toPx(heightMm));
@@ -124,22 +167,23 @@ public final class FlowLayout {
   private void place(JsonObject component, String path, double x, double width, double height) {
     double gap = takeGap();
     if (y + gap + height > pageHeightPx + EPSILON_PX && !atPageTop()) {
-      newPage();
+      newPage(new Break(TracePageBreak.Reason.NO_SPACE, path, null));
       gap = 0;
     }
     double top = y + gap;
-    current.add(new Block(component, path, x, top, width, height));
+    current.items().add(new Block(component, path, x, top, width, height, false));
     // ページに入りきらない分は、次のページに部品を上へずらして描く（描ける領域で切るので、続きだけが見える）。
     while (top + height > pageHeightPx + EPSILON_PX) {
-      newPage();
+      newPage(new Break(TracePageBreak.Reason.TALL_CONTENT, path, null));
       top -= pageHeightPx;
-      current.add(new Block(component, path, x, top, width, height));
+      current.items().add(new Block(component, path, x, top, width, height, true));
     }
     y = top + height;
   }
 
   /** 空白。入りきらない分は次のページの先頭で空け、1ページより長ければさらに次のページへ繰り越す。 */
-  private void flowSpace(double height) {
+  private void flowSpace(String path, double height) {
+    Break cause = new Break(TracePageBreak.Reason.SPACER, path, null);
     double gap = takeGap();
     double remaining = pageHeightPx - (y + gap);
     if (height <= remaining + EPSILON_PX) {
@@ -147,10 +191,10 @@ public final class FlowLayout {
       return;
     }
     double carried = remaining > 0 ? height - remaining : height;
-    newPage();
+    newPage(cause);
     while (carried > pageHeightPx + EPSILON_PX) {
       carried -= pageHeightPx;
-      newPage();
+      newPage(cause);
     }
     y = carried;
   }
@@ -160,16 +204,19 @@ public final class FlowLayout {
     double gap = takeGap();
     double first = table.rowCount() > 0 ? table.rowHeightPx(0) : 0;
     if (y + gap + table.headerHeightPx() + first > pageHeightPx + EPSILON_PX && !atPageTop()) {
-      newPage();
+      newPage(new Break(TracePageBreak.Reason.NO_SPACE, path, null));
       gap = 0;
     }
     y += gap;
     List<List<RowPiece>> slices = FlowTablePages.paginate(table, y, pageHeightPx);
     for (int index = 0; index < slices.size(); index++) {
       if (index > 0) {
-        newPage();
+        RowPiece firstPiece = slices.get(index).getFirst();
+        TracePageBreak.Reason reason =
+            firstPiece.continued() ? TracePageBreak.Reason.TALL_CONTENT : TracePageBreak.Reason.NO_SPACE;
+        newPage(new Break(reason, path, firstPiece.index()));
       }
-      current.add(new TableSlice(table, path, slices.get(index), x, y));
+      current.items().add(new TableSlice(table, path, slices.get(index), x, y, index > 0));
       y += table.headerHeightPx();
       for (RowPiece piece : slices.get(index)) {
         y += piece.heightPx();
@@ -184,11 +231,12 @@ public final class FlowLayout {
   }
 
   private boolean atPageTop() {
-    return current.isEmpty() && y <= EPSILON_PX;
+    return current.items().isEmpty() && y <= EPSILON_PX;
   }
 
-  private void newPage() {
-    current = new ArrayList<>();
+  /** @param cause 改ページの原因。本体の最初のページでは null */
+  private void newPage(Break cause) {
+    current = new PagePlan(new ArrayList<>(), new ArrayList<>(), cause);
     pages.add(current);
     y = 0;
     pendingGap = 0;

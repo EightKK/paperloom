@@ -74,7 +74,11 @@ public final class TextFitter {
 
   /** 幅と高さを整数の px に丸めて比べる。 */
   public static boolean fits(TextBlock block, double widthPx, double heightPx) {
-    return Math.round(block.maxLineWidthPx()) <= Math.round(widthPx) + TOLERANCE_PX
-        && Math.round(block.heightPx()) <= Math.round(heightPx) + TOLERANCE_PX;
+    return excessPx(block.maxLineWidthPx(), widthPx) == 0 && excessPx(block.heightPx(), heightPx) == 0;
+  }
+
+  /** 中身が枠からはみ出した長さ（px）。整数の px に丸めて比べ、許容の範囲なら 0。 */
+  public static double excessPx(double contentPx, double boxPx) {
+    return Math.round(contentPx) <= Math.round(boxPx) + TOLERANCE_PX ? 0 : contentPx - boxPx;
   }
 }

@@ -8,6 +8,7 @@ import dev.paperloom.pdf.draw.Placeholder;
 import dev.paperloom.pdf.draw.canvas.Canvas;
 import dev.paperloom.pdf.draw.canvas.Rect;
 import dev.paperloom.pdf.json.JsonObject;
+import dev.paperloom.pdf.trace.TraceEntry;
 import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.values.ValueResolver;
 
@@ -22,6 +23,7 @@ public final class ImageDrawer {
   public static void draw(JsonObject image, String path, Rect rect, DrawContext context) {
     String src = sourceOf(image, context);
     if (src.isEmpty()) {
+      context.trace().notDrawn(TraceEntry.HiddenReason.EMPTY_VALUE);
       return;
     }
     Picture picture = AssetPaths.isAssetPath(src) ? context.images().picture(src) : null;

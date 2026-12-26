@@ -7,12 +7,22 @@
 export const TOLERANCE_PX = 1;
 
 export function isOverflowing(container: HTMLElement, content: HTMLElement): boolean {
+  const { widthPx, heightPx } = textExcessOf(container, content);
+  return widthPx > TOLERANCE_PX || heightPx > TOLERANCE_PX;
+}
+
+/** 文字が枠からはみ出した長さ（px）。収まっていれば 0 以下。 */
+export function textExcessOf(
+  container: HTMLElement,
+  content: HTMLElement,
+): { widthPx: number; heightPx: number } {
   const available = innerSizeOf(container);
   // 横書きでは行の長さが scrollWidth、行の並びが offsetHeight に表れる。
   // 縦書きでは向きが入れ替わり、行の長さが scrollHeight、行の並びが offsetWidth に表れる。
-  const width = Math.max(content.scrollWidth, content.offsetWidth);
-  const height = Math.max(content.scrollHeight, content.offsetHeight);
-  return width > available.width + TOLERANCE_PX || height > available.height + TOLERANCE_PX;
+  return {
+    widthPx: Math.max(content.scrollWidth, content.offsetWidth) - available.width,
+    heightPx: Math.max(content.scrollHeight, content.offsetHeight) - available.height,
+  };
 }
 
 /**

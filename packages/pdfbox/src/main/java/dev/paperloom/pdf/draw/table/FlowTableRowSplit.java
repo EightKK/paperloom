@@ -3,7 +3,6 @@ package dev.paperloom.pdf.draw.table;
 import dev.paperloom.pdf.draw.table.FlowTableCells.Cell;
 import dev.paperloom.pdf.draw.table.FlowTableCells.Tier;
 import dev.paperloom.pdf.draw.table.RowPiece.PlacedCell;
-import dev.paperloom.pdf.text.TextBlock;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -205,7 +204,7 @@ final class FlowTableRowSplit {
       boolean tierLine = upperEnd != null && upperEnd.page() == page && row.tierLineTopPx() >= 0;
       double tierLineTop = tierLine ? upperEnd.yPx() - grid.tierBorderHalfPx() - top : -1;
       double height = Math.max((last ? end.yPx() : pageHeightPx) - top, 0);
-      pieces.add(new RowPiece(index, row, cells, height, last ? row.bottomBorderPx() : 0, tierLineTop, last));
+      pieces.add(new RowPiece(index, row, cells, height, last ? row.bottomBorderPx() : 0, tierLineTop, page > 0, last));
     }
     return pieces;
   }
@@ -215,7 +214,6 @@ final class FlowTableRowSplit {
     if (cell.text() == null) {
       return cell;
     }
-    TextBlock text = cell.text().slice(run.from(), run.to());
-    return new Cell(cell.column(), cell.tier(), text, null, null, text.heightPx());
+    return cell.slice(run.from(), run.to());
   }
 }

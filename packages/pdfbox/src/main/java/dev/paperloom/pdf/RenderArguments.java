@@ -1,5 +1,6 @@
 package dev.paperloom.pdf;
 
+import dev.paperloom.pdf.trace.RenderTrace;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +18,7 @@ import java.util.function.Consumer;
  * @param also 同じ PDF の後ろに足す帳票（帳票定義と印字データのファイルの組）
  * @param split 印字データを何件ずつ別の PDF にするか（0 なら分けない）
  * @param replace --split の出力先に残っている、前の実行の番号付きのファイルを消してから書き出すか
+ * @param trace 描画の記録（JSON）を書き出すファイル（なければ null）
  * @param checkOnly 検証だけをするか
  * @param options 描くときの指定
  * @param printerLanguage PDF の代わりに書き出すラベルプリンタの言語（PDF なら null）
@@ -33,6 +35,7 @@ record RenderArguments(
     List<Path[]> also,
     int split,
     boolean replace,
+    Path trace,
     boolean checkOnly,
     RenderOptions options,
     LabelPrinterData.Language printerLanguage,
@@ -46,21 +49,26 @@ record RenderArguments(
           + " [--pdfa] [--title 題名] [--author 作成者] [--low-memory]"
           + " [--user-password PW] [--owner-password PW] [--no-print] [--no-copy] [--no-edit]"
           + " [--preview-background] [--offset 右mm,下mm] [--check] [--strict]"
+          + " [--trace 記録.json [--trace-values]]"
           + " [--printer-language sbpl|zpl --dpi 解像度 [--copies 部数]]"
           + "（--also と --split は一緒に使えません。--replace は --split と一緒に使います。"
+          + "--trace は --also・--split と一緒に使えません。--trace-values は --trace と一緒に使います。"
           + "--printer-language と --dpi は一緒に使い、--split・--pdfa・パスワードと制限とは一緒に使えません）";
 
   /**
    * 引数を読む。
    *
    * @param renderIssues 描くときに見つけた問題を受け取る関数（{@link RenderOptions.Builder#onRenderIssue}）
+   * @param renderTraces --trace を指定したときに、描画の記録を受け取る関数
    * @return 使い方の誤り（帳票定義・印字データ・出力の3つと --fonts がない、--also と --split を一緒に使う、
-   *     --replace を --split なしで使う、--printer-language と --dpi の片方だけ、ラベルプリンタの言語を
+   *     --replace を --split なしで使う、--trace を --also・--split と一緒に使う、--trace-values を --trace なしで使う、
+   *     --printer-language と --dpi の片方だけ、ラベルプリンタの言語を
    *     --split・--pdfa・パスワードと制限と一緒に使う、解像度か部数が範囲の外）なら null
    * @throws IllegalStateException 一緒に使えない描き方の指定（PDF/A と暗号化など。{@link RenderOptions.Builder#build()}）、
    *     知らないラベルプリンタの言語、値のない指定、数でない値や範囲の外の値
    */
-  static RenderArguments parse(String[] arguments, Consumer<RenderIssue> renderIssues) {
+  static RenderArguments parse(
+      String[] arguments, Consumer<RenderIssue> renderIssues, Consumer<RenderTrace> renderTraces) {
     Reader reader = new Reader(arguments);
     reader.options.onRenderIssue(renderIssues);
     reader.readAll();
@@ -69,6 +77,7 @@ record RenderArguments(
         || reader.fonts == null
         || (reader.split > 0 && !reader.also.isEmpty())
         || (reader.replace && reader.split == 0)
+        || !traceUsable(reader)
         || !printerLanguageUsable(reader)) {
       return null;
     }
@@ -78,6 +87,9 @@ record RenderArguments(
     if (reader.printerLanguage != null) {
       // バーコードをプリンタのドットの格子に揃えて描く（LabelPrinterData）。
       reader.options.labelPrinterDpi(reader.dpi);
+    }
+    if (reader.trace != null) {
+      reader.options.onRenderTrace(renderTraces).traceValues(reader.traceValues);
     }
     return new RenderArguments(
         Path.of(positional.get(0)),
@@ -89,11 +101,17 @@ record RenderArguments(
         List.copyOf(reader.also),
         reader.split,
         reader.replace,
+        reader.trace,
         reader.checkOnly,
         reader.options.build(),
         reader.printerLanguage,
         reader.dpi,
         reader.copies);
+  }
+
+  /** 記録のファイルは帳票1つ分なので、複数の帳票や PDF を作る指定とは一緒に使えない。 */
+  private static boolean traceUsable(Reader reader) {
+    return reader.trace == null ? !reader.traceValues : reader.also.isEmpty() && reader.split == 0;
   }
 
   /**
@@ -124,6 +142,8 @@ record RenderArguments(
     private Path fonts;
     private Path assets;
     private boolean protects;
+    private Path trace;
+    private boolean traceValues;
     private boolean checkOnly;
     private boolean replace;
     private int split;
@@ -160,6 +180,8 @@ record RenderArguments(
         case "--label-skip" -> options.labelSkip(integer());
         case "--preview-background" -> options.previewBackground(true);
         case "--check" -> checkOnly = true;
+        case "--trace" -> trace = Path.of(value());
+        case "--trace-values" -> traceValues = true;
         case "--strict" -> options.strict(true);
         case "--offset" -> readOffset();
         case "--also" -> also.add(new Path[] {Path.of(value()), Path.of(value())});

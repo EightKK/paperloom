@@ -144,20 +144,22 @@ RenderOptions options = RenderOptions.builder()
 byte[] pdf = paperloomPdf.render(definition, records, options);
 ```
 
-| 指定                            | 内容                                                                                    |
-| ------------------------------- | --------------------------------------------------------------------------------------- |
-| `labelSkip(面の数)`             | ラベル用紙（`labelSheet`）の1枚目の、使用済みの面の数                                   |
-| `printOffsetMm(右, 下)`         | 内容をずらす距離（mm）。下地は動かさない                                                |
-| `previewBackground(true)`       | 印刷しない下地（`background` の `print: false`）も描く。画面で位置を確かめる PDF にする |
-| `pdfA(true)`                    | PDF/A-2b（長期保存用）にする                                                            |
-| `protection(PdfProtection)`     | パスワードと制限。PDF/A と一緒には指定できない                                          |
-| `title(題名)`・`author(作成者)` | 文書のプロパティ。題名を省くと帳票定義の `title`                                        |
-| `lowMemory(true)`               | ページの中身を一時ファイルに置き、メモリーを節約する（数千ページの PDF を作るとき）     |
-| `bookmarks(true)`               | しおりを付ける。印字データ1件ごとに、その最初のページを「N 件目」で指す                 |
-| `bookmarkField(項目名)`         | しおりを付け、1件ごとの題名を `values` の項目の値にする（納品番号・得意先名など）       |
-| `appendPdf(題名, PDF)`          | 帳票の後ろにほかの PDF（約款・図面など）のページをつなぐ。何度でも呼べる                |
-| `onRenderIssue(関数)`           | 描くときに見つけた問題（描けなかった部品）を受け取る（後述）                            |
-| `strict(true)`                  | 描けない部品や文字が1つでもあれば、PDF を作らずに `RenderException` を投げる（発行用）  |
+| 指定                            | 内容                                                                                      |
+| ------------------------------- | ----------------------------------------------------------------------------------------- |
+| `labelSkip(面の数)`             | ラベル用紙（`labelSheet`）の1枚目の、使用済みの面の数                                     |
+| `printOffsetMm(右, 下)`         | 内容をずらす距離（mm）。下地は動かさない                                                  |
+| `previewBackground(true)`       | 印刷しない下地（`background` の `print: false`）も描く。画面で位置を確かめる PDF にする   |
+| `pdfA(true)`                    | PDF/A-2b（長期保存用）にする                                                              |
+| `protection(PdfProtection)`     | パスワードと制限。PDF/A と一緒には指定できない                                            |
+| `title(題名)`・`author(作成者)` | 文書のプロパティ。題名を省くと帳票定義の `title`                                          |
+| `lowMemory(true)`               | ページの中身を一時ファイルに置き、メモリーを節約する（数千ページの PDF を作るとき）       |
+| `bookmarks(true)`               | しおりを付ける。印字データ1件ごとに、その最初のページを「N 件目」で指す                   |
+| `bookmarkField(項目名)`         | しおりを付け、1件ごとの題名を `values` の項目の値にする（納品番号・得意先名など）         |
+| `appendPdf(題名, PDF)`          | 帳票の後ろにほかの PDF（約款・図面など）のページをつなぐ。何度でも呼べる                  |
+| `onRenderIssue(関数)`           | 描くときに見つけた問題（描けなかった部品）を受け取る（後述）                              |
+| `strict(true)`                  | 描けない部品や文字が1つでもあれば、PDF を作らずに `RenderException` を投げる（発行用）    |
+| `onRenderTrace(関数)`           | どこに何を描いたかの記録を受け取る（[描画の記録](#描画の記録)）。指定しなければ記録しない |
+| `traceValues(true)`             | 描画の記録に、印字データの値と描いた文字を含める                                          |
 
 ```java
 PdfProtection protection = PdfProtection.builder()
@@ -334,6 +336,22 @@ FontLibrary fonts = FontLibrary.fromDirectory(Path.of("fonts"))
     .withFallback(Path.of("fonts/NotoSansSymbols2-Regular.ttf"));
 ```
 
+### 描画の記録
+
+帳票のテストで、部品が何ページ目のどこに、どの文字で描かれたかを確かめるときに使います。形式は [`schema/render-trace.schema.json`](../../schema/render-trace.schema.json) で、ブラウザの `collectRenderTrace`（`@paperloom/vue`）と同じです（[ADR 0009](../../docs/adr/0009-render-trace.md)）。
+
+```java
+List<RenderTrace> traces = new ArrayList<>();
+RenderOptions options = RenderOptions.builder().onRenderTrace(traces::add).traceValues(true).build();
+byte[] pdf = paperloomPdf.render(definition, records, options);
+// traces.get(0).entries()：部品・セルごとの、ページ・位置（mm）・描いた文字。toJson() で JSON にする
+```
+
+- 帳票1つを描き終えるたびに1回渡します（`renderAll` では帳票ごと、`renderEach` では分けた PDF ごと）。
+- `traceValues(true)` を指定しないと、印字データの値と描いた文字は記録しません。実データで描いた帳票の記録をログに残すときは指定しないでください。
+- 描かなかった部品も、理由（`hiddenReason()`）を付けて記録します。
+- flow の帳票の改ページの位置と理由（`pageBreaks()`）は、この記録でだけ分かります（ブラウザでは測れません）。
+
 ### コマンドラインから使う
 
 依存の jar の場所は `mvn dependency:build-classpath -Dmdep.outputFile=classpath.txt` で書き出せます。
@@ -363,6 +381,8 @@ java -cp "target/classes:$(cat classpath.txt)" \
 | `--low-memory`                         | ページの中身を一時ファイルに置く                                                                        |
 | `--check`                              | 検証だけをして、問題を表示する（エラーがあれば終了コード 1）                                            |
 | `--strict`                             | 描けない部品や文字が1つでもあれば PDF を作らない（`--split` ではどのファイルも作らない）                |
+| `--trace 記録.json`                    | どこに何を描いたかの記録も書き出す（[描画の記録](#描画の記録)）。`--also`・`--split` とは一緒に使えない |
+| `--trace-values`                       | `--trace` の記録に、印字データの値と描いた文字を含める                                                  |
 | `--printer-language sbpl\|zpl`         | PDF の代わりに、ラベルプリンタの言語のデータを書き出す。`--dpi` と一緒に使う                            |
 | `--dpi 解像度`・`--copies 部数`        | ラベルプリンタの解像度（必須。バーコードもこの解像度のドットに揃えて描く）と、1枚ごとの部数（既定は 1） |
 
@@ -478,6 +498,7 @@ java -cp "target/classes:target/test-classes:$(cat classpath.txt)" \
 | `dev.paperloom.pdf.draw`                                    | 描画の入口（部品の振り分け）、描くときの状態、下地・透かし、描けなかった部品の代わりの表示                               |
 | `dev.paperloom.pdf.draw.canvas`・`text`・`image`・`barcode` | PDF への出力と、文字・画像・バーコードの部品の描画                                                                       |
 | `dev.paperloom.pdf.draw.table`・`layout`                    | 固定行数と流し込みの表、row・stack の配置と flow の改ページ                                                              |
+| `dev.paperloom.pdf.trace`                                   | 描画の記録（どこに何を描いたか）の形と、描く間に集める処理                                                               |
 | `dev.paperloom.pdf.barcode`                                 | バーコードの符号化（リード・ソロモン符号を含む）                                                                         |
 | `dev.paperloom.pdf.image`                                   | WebP の復号（可逆・非可逆・透明）                                                                                        |
 | `dev.paperloom.pdf.svg`                                     | SVG を PDF の図形にする                                                                                                  |
@@ -503,7 +524,7 @@ java -cp "target/classes:target/test-classes:$(cat classpath.txt)" \
   dev.paperloom.pdf.LibraryCheck fonts ../../samples
 ```
 
-画面の描画（ブラウザ）と同じ結果になることは、リポジトリの最上位の `npm run compare-renderers` で確かめます。一覧の、試し刷りのデータがある帳票のすべての版を両方で PDF にし、ページ数と見た目を突き合わせます。
+画面の描画（ブラウザ）と同じ結果になることは、リポジトリの最上位の `npm run compare-renderers` で確かめます。一覧の、試し刷りのデータがある帳票のすべての版を両方で PDF にし、ページ数と見た目、描画の記録を突き合わせます。
 
 - バーコードは、bwip-js（BWIPP）の出力とモジュール単位で一致することを確かめています（13種類。QR コードと DataMatrix は、数字・英字・記号・制御文字・日本語を混ぜた値の約900件で、上の2つの場合を除いて一致）。zxing-cpp で読み取り、値が元のバイト列と一致することも確かめています。
 - WebP は、libwebp（Pillow）で読んだ画素と一致することを確かめています（可逆・非可逆・透明、1×1〜640×427）。

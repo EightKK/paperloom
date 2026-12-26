@@ -32,6 +32,9 @@ const READY_SELECTOR = '.pl-document[data-pl-ready="true"]';
 /** 帳票定義・印字データの検証で止まったときと、ファイルを読み込めなかったときの表示。 */
 const FAILED_SELECTOR = '[data-load-state="invalid"], .load-error';
 
+/** 描画の記録（URL に trace=1 を付けたときに、帳票の見本の画面が出す。examples/…/samples/render-trace.ts）。 */
+const TRACE_SELECTOR = '.render-trace';
+
 /**
  * サンプルアプリがビルドされているか。
  *
@@ -67,4 +70,17 @@ export async function renderAppPage(page, url) {
     ? await page.pdf({ preferCSSPageSize: true, printBackground: false })
     : undefined;
   return { issues, loadError, pdf };
+}
+
+/**
+ * 開いている帳票の描画の記録を読む。renderAppPage で、URL の問い合わせに trace=1 を付けて開いた後に呼ぶ。
+ *
+ * @param {import('playwright-core').Page} page Chrome のページ
+ * @returns {Promise<unknown>} 記録（schema/render-trace.schema.json の形。検証はしていない）
+ * @example const trace = await readRenderTrace(page);
+ */
+export async function readRenderTrace(page) {
+  const element = page.locator(TRACE_SELECTOR);
+  await element.waitFor({ state: 'attached', timeout: RENDER_TIMEOUT_MS });
+  return JSON.parse((await element.textContent()) ?? '');
 }

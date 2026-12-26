@@ -33,6 +33,10 @@ final class VerticalTextDrawer {
     Canvas canvas = context.canvas();
     TextBlock block = layout(text, rect, context);
     TextPainter.reportMissing(context, path, block);
+    context.trace().text(TextDrawer.contentOf(text, context), block);
+    if (TextDrawer.checksOverflow(text)) {
+      context.trace().textOverflow(block, Units.mmToPx(rect.height()), Units.mmToPx(rect.width()), true);
+    }
     // 縦書きの行（列）は右から左へ並ぶので、列の並びの揃えは枠の幅の中で、右端から測る。
     double startPx = TextDrawer.verticalOffsetPx(text.string("verticalAlign", Defaults.VERTICAL_ALIGN), rect.width(), block);
     String color = text.string("color", Defaults.TEXT_COLOR);

@@ -13,8 +13,10 @@ public record RenderPage(RenderScope scope, List<RenderLabel> labels) {
 
   /**
    * ラベル用紙に並べる1枚のラベル。位置は描ける領域の左上からの距離（mm）。
+   *
+   * @param slotIndex 用紙の何番目の面か（0 から。使用済みの面も数える）
    */
-  public record RenderLabel(double xMm, double yMm, RenderScope scope) {}
+  public record RenderLabel(int slotIndex, double xMm, double yMm, RenderScope scope) {}
 
   public boolean isLabelSheet() {
     return !labels.isEmpty();

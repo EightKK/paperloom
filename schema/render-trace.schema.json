@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Paperloom 描画の記録",
+  "type": "object",
+  "properties": {
+    "traceVersion": {
+      "type": "number",
+      "const": 1,
+      "description": "この形式の版"
+    },
+    "renderer": {
+      "type": "string",
+      "enum": [
+        "browser",
+        "java"
+      ],
+      "description": "描いたもの"
+    },
+    "formId": {
+      "type": "string",
+      "description": "帳票の id"
+    },
+    "formVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "帳票定義の版"
+    },
+    "jobIndex": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "1つの PDF にまとめた帳票の何番目か（0 から）"
+    },
+    "includesValues": {
+      "type": "boolean",
+      "description": "印字データの値と表示した文字を記録したか"
+    },
+    "pageCount": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "この帳票のページ数。ブラウザで描いた flow の帳票では null"
+    },
+    "pageBreaks": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 9007199254740991,
+                "description": "この改ページで始まるページ（1 から数える）"
+              },
+              "recordIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "印字データの何件目か（0 から）"
+              },
+              "copyId": {
+                "type": "string",
+                "description": "複写式（copies）の帳票で、どの部か（copies の id）"
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "record",
+                  "copy",
+                  "rowsPerPage",
+                  "sheetFull",
+                  "noSpace",
+                  "tallContent",
+                  "spacer"
+                ],
+                "description": "改ページの理由。record は次の件、copy は次の部、rowsPerPage は1ページの行数、sheetFull はラベル用紙の面を使い切った、noSpace は残りに入らない、tallContent は1ページより高いものの続き、spacer は空白がページの境を越えた"
+              },
+              "path": {
+                "description": "flow の帳票で、改ページの原因になった部品の場所",
+                "type": "string"
+              },
+              "rowIndex": {
+                "description": "表の途中の改ページで、このページの最初の行が一覧の何行目か（0 から）",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "page",
+              "recordIndex",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "改ページの一覧。ブラウザで描いた flow の帳票では null"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "帳票定義の中の場所（JSON Pointer）。表の見出しは /columns/番号/header、下段は /columns/番号/lower"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "box",
+              "stack",
+              "row",
+              "text",
+              "line",
+              "rect",
+              "rule",
+              "spacer",
+              "image",
+              "barcode",
+              "table",
+              "fixedTable",
+              "headerCell",
+              "cell",
+              "emptyText",
+              "background",
+              "watermark",
+              "pageNumber"
+            ],
+            "description": "描いたものの種類。部品の type か、headerCell・cell などの部品でないもの"
+          },
+          "componentId": {
+            "description": "部品の id。表のセルでは表の id。id のない部品では書かない",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "何ページ目か（1 から）。ブラウザで描いた flow の帳票は、改ページを印刷のときに Chrome が決めるので null"
+          },
+          "recordIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "印字データの何件目か（0 から）"
+          },
+          "copyId": {
+            "type": "string",
+            "description": "複写式（copies）の帳票で、どの部か（copies の id）"
+          },
+          "slotIndex": {
+            "description": "ラベル用紙（labelSheet）で、用紙の何番目の面か（0 から。使用済みの面も数える）",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "rowIndex": {
+            "description": "表の行のセルで、一覧の何行目か（0 から。ページで区切らずに数える）",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "continued": {
+            "description": "前のページの続き（ページの境で分けた部品と、繰り返した見出し）なら true",
+            "type": "boolean",
+            "const": true
+          },
+          "visible": {
+            "type": "boolean",
+            "description": "描いたか"
+          },
+          "hiddenReason": {
+            "description": "描かなかった理由。condition は when を満たさない、parentHidden は親の部品を描かない、repeated は hideRepeated、emptyValue は値が空、notPrinted は印刷しない下地、renderError は描けない値や画像",
+            "type": "string",
+            "enum": [
+              "condition",
+              "parentHidden",
+              "repeated",
+              "emptyValue",
+              "notPrinted",
+              "renderError"
+            ]
+          },
+          "sourceField": {
+            "description": "値の参照元（field）。表のセルでは行の項目名",
+            "type": "string"
+          },
+          "value": {
+            "description": "書式を当てる前の値。値を記録する指定をしたときだけ書く",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "数値。-9007199254740991〜9007199254740991"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "displayText": {
+            "description": "描いた文字か、バーコードにした値。値を記録する指定をしたときだけ書く。測れないときは null",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "boundsMm": {
+            "description": "回した後の外接矩形。印字位置の補正は含まない。測れないときと、複数のページに分かれる部品では null",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "description": "左端（mm）"
+                  },
+                  "y": {
+                    "type": "number",
+                    "description": "上端（mm）"
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "幅（mm）"
+                  },
+                  "height": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "高さ（mm）"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "width",
+                  "height"
+                ],
+                "additionalProperties": false,
+                "description": "用紙の左上からの位置と大きさ（mm）"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fontPt": {
+            "description": "実際に描いた文字の大きさ（pt。縮めた後）。測れないときは null",
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "overflowMm": {
+            "description": "枠からはみ出した長さ。高さの決まった枠の文字・桁枠・fixedTable のセル・row で書く。切ることを選んだ文字（fit: clip）では書かない",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "横にはみ出した長さ（mm）。収まっていれば 0"
+                  },
+                  "height": {
+                    "description": "縦にはみ出した長さ（mm）。収まっていれば 0。row は横だけを測るので書かない",
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "width"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "type",
+          "page",
+          "recordIndex",
+          "visible"
+        ],
+        "additionalProperties": false,
+        "description": "描いたもの（描かなかったもの）1件"
+      },
+      "description": "描いたものの一覧。並び順に意味はない"
+    }
+  },
+  "required": [
+    "traceVersion",
+    "renderer",
+    "formId",
+    "formVersion",
+    "jobIndex",
+    "includesValues",
+    "pageCount",
+    "pageBreaks",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "description": "帳票1つを描いた記録"
+}

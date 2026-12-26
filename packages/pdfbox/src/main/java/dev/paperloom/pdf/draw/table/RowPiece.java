@@ -15,6 +15,7 @@ import java.util.List;
  * @param heightPx この部分の高さ
  * @param bottomBorderPx 下の罫線の太さ（行の途中で分けた部分では 0）
  * @param tierLineTopPx 部分の上端から、上段と下段の間の罫線の上端まで（この部分に線がなければ負）
+ * @param continued 前のページで描き始めた行の続きか
  * @param complete 行がこの部分で終わるか（表の外枠だけを引く outer で、下の線を引くかを決める）
  */
 public record RowPiece(
@@ -24,6 +25,7 @@ public record RowPiece(
     double heightPx,
     double bottomBorderPx,
     double tierLineTopPx,
+    boolean continued,
     boolean complete) {
 
   /**
@@ -43,6 +45,6 @@ public record RowPiece(
     for (Cell cell : row.cells()) {
       cells.add(new PlacedCell(cell, cell.tier() == Tier.LOWER ? row.lowerContentTopPx() : contentTopPx));
     }
-    return new RowPiece(index, row, cells, row.heightPx(), row.bottomBorderPx(), row.tierLineTopPx(), true);
+    return new RowPiece(index, row, cells, row.heightPx(), row.bottomBorderPx(), row.tierLineTopPx(), false, true);
   }
 }

@@ -52,6 +52,11 @@ final class RenderIssues {
     return MissingGlyphs.CODE.equals(issue.code()) ? issue.message() : "";
   }
 
+  /** 描く印字データの最初の件が、利用側が渡した一覧の何件目か（0 から）。 */
+  int recordOffset() {
+    return recordOffset;
+  }
+
   /** 見つけた順のすべての問題。 */
   List<RenderIssue> all() {
     return List.copyOf(found);

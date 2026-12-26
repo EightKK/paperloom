@@ -1,5 +1,6 @@
 // 同じ帳票定義と印字データを、ブラウザ（@paperloom/vue を Chrome で印刷）と Java（packages/pdfbox）で
-// PDF にして、ページ数と見た目を突き合わせる。2つの描き方が同じ結果になることの確認（開発標準 13章）。
+// PDF にして、ページ数と見た目を突き合わせる。どこに何を描いたかの記録（ADR 0009）も突き合わせ、画素の割合では
+// 見落とす1文字の違いや小さなずれを見つける。2つの描き方が同じ結果になることの確認（開発標準 13章）。
 //
 // 使い方：npm run build && npm run compare-renderers -- [オプション]
 //   --fonts <フォルダ>     Java が使う書体（TTF）。既定は環境変数 PAPERLOOM_FONTS、なければ fonts
@@ -8,14 +9,14 @@
 //   --representative      代表帳票（lib/compare-cases.mjs の REPRESENTATIVE_FORM_IDS）を確かめる。--only と一緒に書くと両方
 //   --threshold <%>       ページごとの違う画素の割合の上限（既定 1）。超えたら失敗にする。
 //                         書体の描き方やバーコードの細い線の違いは、ぼかしてから数えるので含まない
-//   --out <フォルダ>       出力先（既定：output/compare-renderers）。両方の PDF と結果の JSON（result.json）、
+//   --out <フォルダ>       出力先（既定：output/compare-renderers）。両方の PDF と描画の記録（*-browser.trace.json・*-java.trace.json）、結果の JSON（result.json）、
 //                         動かした環境と時間・メモリの記録（measurement.json）を出す
 // フォルダの相対パス（--fonts・--out）は、コマンドを打った場所から読む（npm run が作業フォルダを変えても同じ）。
 // 環境変数 PAPERLOOM_FONTS の相対パスは、ほかのコマンド（npm run font-coverage）と同じく作業フォルダから読む。
 // 前もって必要なもの：Java 21 と Maven（ライブラリを作る）、Chrome、poppler の pdftoppm と pdfinfo
 // 対象：帳票の一覧（samples/catalog.json）の、試し刷りのデータがある帳票の、すべての版と
 //       データの組（業務で使う版だけでなく、SKILL の手順で作った新しい版も比べるため）
-// 終了コード：ページ数の違い・見た目の違いが上限を超えた・描けなかったもの・比べる組がないときは 1。
+// 終了コード：ページ数の違い・見た目の違いが上限を超えた・描画の記録の違い・描けなかったもの・比べる組がないときは 1。
 //             用紙の大きさの違い（許す差は lib/page-diff.mjs の RENDERER_COMPARISON）も 1。引数の誤り（知らないオプションなど）は 2
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -34,6 +35,7 @@ import {
   renderInJava,
   requireFonts,
 } from '../lib/java-renderer.mjs';
+import { compareTraces, MAX_REPORTED, TRACE_TOLERANCE } from '../lib/compare-traces.mjs';
 import { peakMemoryMiB, readEnvironment } from '../lib/measurement.mjs';
 import {
   comparePdfPages,
@@ -47,6 +49,7 @@ import {
   FORMS_DIRECTORY,
   FORMS_MOUNTS,
   isAppBuilt,
+  readRenderTrace,
   renderAppPage,
 } from '../lib/sample-app.mjs';
 
@@ -72,6 +75,7 @@ const USAGE =
  * @property {boolean} [isSamePageSize] すべてのページの用紙の大きさが同じか
  * @property {number} [chromePages] ブラウザの PDF のページ数
  * @property {number} [javaPages] Java の PDF のページ数
+ * @property {string[]} [traceProblems] 描画の記録の違い（なければ空）
  * @property {boolean} [ok] 一致したか
  * @property {string} [error] 描けなかったときの説明
  */
@@ -127,17 +131,20 @@ async function listCases(only) {
  * @param {string} baseUrl サンプルアプリの URL
  * @param {CompareCase} testCase 比べる組
  * @param {string} file PDF を書き出すファイル
- * @returns {Promise<number>} ページ数
+ * @param {string} traceFile 描画の記録を書き出すファイル
+ * @returns {Promise<{ pages: number, trace: unknown }>} ページ数と描画の記録
  */
-async function renderInChrome(page, baseUrl, testCase, file) {
-  const { loadError, pdf } = await renderAppPage(page, `${baseUrl}?${testCase.query}`);
+async function renderInChrome(page, baseUrl, testCase, file, traceFile) {
+  const { loadError, pdf } = await renderAppPage(page, `${baseUrl}?${testCase.query}&trace=1`);
   if (pdf === undefined) {
     throw new Error(
       `ブラウザで描けません：${loadError || '帳票定義か印字データの検証でエラーになりました'}`,
     );
   }
   await writeFile(file, pdf);
-  return pdfPageCount(file);
+  const trace = await readRenderTrace(page);
+  await writeFile(traceFile, `${JSON.stringify(trace)}\n`);
+  return { pages: pdfPageCount(file), trace };
 }
 
 /**
@@ -151,6 +158,11 @@ function report(result, threshold) {
     ? result.error
     : `ページ ブラウザ ${result.chromePages}・Java ${result.javaPages}、違う画素 最大 ${worst.toFixed(2)}%（上限 ${threshold}%）${result.isSamePageSize ? '' : '、用紙の大きさが違います'}`;
   console.log(`${label} ${result.name}：${detail}`);
+  const problems = result.traceProblems ?? [];
+  for (const problem of problems.slice(0, MAX_REPORTED)) console.log(`       記録 ${problem}`);
+  if (problems.length > MAX_REPORTED) {
+    console.log(`       記録 ほか ${problems.length - MAX_REPORTED} 件（すべては result.json）`);
+  }
 }
 
 /**
@@ -166,17 +178,25 @@ function report(result, threshold) {
 async function checkCase(page, url, classpath, options, testCase) {
   const chromeFile = join(options.out, `${testCase.name}-browser.pdf`);
   const javaFile = join(options.out, `${testCase.name}-java.pdf`);
+  const chromeTraceFile = join(options.out, `${testCase.name}-browser.trace.json`);
+  const javaTraceFile = join(options.out, `${testCase.name}-java.trace.json`);
   /** @type {CaseResult} */
   const result = { name: testCase.name, differences: [] };
   try {
-    result.chromePages = await renderInChrome(page, url, testCase, chromeFile);
+    const chrome = await renderInChrome(page, url, testCase, chromeFile, chromeTraceFile);
+    result.chromePages = chrome.pages;
     result.javaPages = renderInJava(classpath, {
       definition: testCase.definition,
       data: testCase.data,
       file: javaFile,
       fonts: options.fonts,
       assets: FORMS_DIRECTORY,
+      trace: javaTraceFile,
     });
+    result.traceProblems = compareTraces(
+      chrome.trace,
+      JSON.parse(await readFile(javaTraceFile, 'utf8')),
+    );
     const pages = comparePdfPages(chromeFile, javaFile);
     result.differences = pages.map((compared) => compared.percent);
     result.areas = pages.map((compared) => compared.areas);
@@ -184,6 +204,7 @@ async function checkCase(page, url, classpath, options, testCase) {
     const { chromePages, javaPages, differences } = result;
     result.ok =
       result.isSamePageSize &&
+      result.traceProblems.length === 0 &&
       isMatched({ chromePages, javaPages, differences }, options.threshold);
   } catch (error) {
     result.ok = false;
@@ -237,7 +258,11 @@ function checkCases(options, cases, classpath) {
 async function writeMeasurement(options, { results, durationsMs, chrome }) {
   const measurement = {
     approved: false,
-    conditions: { ...RENDERER_COMPARISON, thresholdPercent: options.threshold },
+    conditions: {
+      ...RENDERER_COMPARISON,
+      thresholdPercent: options.threshold,
+      trace: TRACE_TOLERANCE,
+    },
     environment: await readEnvironment(chrome, options.fonts),
     totalMs: Object.values(durationsMs).reduce((sum, duration) => sum + duration, 0),
     peakMemoryMiB: peakMemoryMiB(),
