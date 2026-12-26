@@ -1,0 +1,645 @@
+{
+ "$schema": "../../schema/form-definition.schema.json",
+ "formatVersion": 1,
+ "id": "dimensionInspectionReport",
+ "version": 1,
+ "title": "寸法検査成績書",
+ "description": "A4 縦、1ページ16行の固定行。許容差と規格、測定値の見出しをまとめる（headerGroups、列の見出しと合わせて3段）。寸法でない検査（外観など）の行だけ、規格の3列と測定値の5列をそれぞれ1つのセルに結合し、文で書く（rowStyles の mergedCells）。",
+ "paper": {
+  "widthMm": 210,
+  "heightMm": 297,
+  "marginMm": 12
+ },
+ "pagination": {
+  "mode": "fixedRows",
+  "list": "lines",
+  "rowsPerPage": 16
+ },
+ "inputs": {
+  "values": {
+   "customerName": {
+    "type": "string",
+    "label": "得意先名",
+    "required": true,
+    "maxLength": 30
+   },
+   "itemCode": {
+    "type": "string",
+    "label": "品番",
+    "required": true,
+    "maxLength": 16
+   },
+   "itemName": {
+    "type": "string",
+    "label": "品名",
+    "required": true,
+    "maxLength": 30
+   },
+   "lotNo": {
+    "type": "string",
+    "label": "ロット番号",
+    "required": true,
+    "maxLength": 16
+   },
+   "lotQuantity": {
+    "type": "number",
+    "label": "ロット数",
+    "required": true,
+    "min": 1,
+    "max": 999999
+   },
+   "inspectedOn": {
+    "type": "date",
+    "label": "検査日",
+    "required": true
+   },
+   "inspector": {
+    "type": "string",
+    "label": "検査者",
+    "required": true,
+    "maxLength": 12
+   },
+   "companyName": {
+    "type": "string",
+    "label": "自社名",
+    "required": true,
+    "maxLength": 20
+   },
+   "overall": {
+    "type": "string",
+    "label": "総合判定",
+    "required": true,
+    "maxLength": 6
+   }
+  },
+  "lists": {
+   "lines": {
+    "label": "検査項目",
+    "fields": {
+     "kind": {
+      "type": "string",
+      "label": "検査の種類",
+      "required": true,
+      "description": "dimension（寸法）・text（外観など、文で書く検査）"
+     },
+     "no": {
+      "type": "number",
+      "label": "番号",
+      "required": true,
+      "min": 1,
+      "max": 99
+     },
+     "name": {
+      "type": "string",
+      "label": "検査項目",
+      "required": true,
+      "maxLength": 16
+     },
+     "nominal": {
+      "type": "number",
+      "label": "基準寸法",
+      "description": "寸法の行だけ",
+      "min": 0,
+      "max": 999.99
+     },
+     "lower": {
+      "type": "number",
+      "label": "許容差（下）",
+      "min": -9.99,
+      "max": 9.99
+     },
+     "upper": {
+      "type": "number",
+      "label": "許容差（上）",
+      "min": -9.99,
+      "max": 9.99
+     },
+     "n1": {
+      "type": "number",
+      "label": "測定値 1",
+      "min": 0,
+      "max": 999.99
+     },
+     "n2": {
+      "type": "number",
+      "label": "測定値 2",
+      "min": 0,
+      "max": 999.99
+     },
+     "n3": {
+      "type": "number",
+      "label": "測定値 3",
+      "min": 0,
+      "max": 999.99
+     },
+     "n4": {
+      "type": "number",
+      "label": "測定値 4",
+      "min": 0,
+      "max": 999.99
+     },
+     "n5": {
+      "type": "number",
+      "label": "測定値 5",
+      "min": 0,
+      "max": 999.99
+     },
+     "criteria": {
+      "type": "string",
+      "label": "判定の基準",
+      "description": "文で書く検査の行だけ",
+      "maxLength": 24
+     },
+     "finding": {
+      "type": "string",
+      "label": "検査の結果",
+      "description": "文で書く検査の行だけ",
+      "maxLength": 48
+     },
+     "judgement": {
+      "type": "string",
+      "label": "判定",
+      "required": true,
+      "maxLength": 3
+     }
+    }
+   }
+  }
+ },
+ "font": "pgothic",
+ "formats": {
+  "dimension": {
+   "type": "number",
+   "fractionDigits": 2
+  },
+  "tolerance": {
+   "type": "number",
+   "fractionDigits": 2,
+   "negative": "minus"
+  },
+  "count": {
+   "type": "number"
+  },
+  "day": {
+   "type": "date",
+   "pattern": "yyyy年M月d日"
+  }
+ },
+ "body": {
+  "type": "box",
+  "children": [
+   {
+    "type": "text",
+    "xMm": 0,
+    "yMm": 0,
+    "widthMm": 120,
+    "heightMm": 10,
+    "text": "寸法検査成績書",
+    "fontPt": 19,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#22313c"
+   },
+   {
+    "type": "text",
+    "xMm": 116,
+    "yMm": 1,
+    "widthMm": 70,
+    "heightMm": 8,
+    "field": "companyName",
+    "fontPt": 11,
+    "minFontPt": 7,
+    "align": "right",
+    "verticalAlign": "middle",
+    "color": "#22313c",
+    "fit": "shrink"
+   },
+   {
+    "type": "line",
+    "xMm": 0,
+    "yMm": 12,
+    "toXMm": 186,
+    "toYMm": 12,
+    "thicknessMm": 0.6,
+    "color": "#2f5573"
+   },
+   {
+    "type": "rect",
+    "xMm": 0,
+    "yMm": 17,
+    "widthMm": 24,
+    "heightMm": 30,
+    "fill": "#e6edf2"
+   },
+   {
+    "type": "rect",
+    "xMm": 112,
+    "yMm": 24.5,
+    "widthMm": 24,
+    "heightMm": 22.5,
+    "fill": "#e6edf2"
+   },
+   {
+    "type": "text",
+    "xMm": 2,
+    "yMm": 17,
+    "widthMm": 21,
+    "heightMm": 7.5,
+    "text": "得意先",
+    "fontPt": 8.5,
+    "verticalAlign": "middle",
+    "color": "#22313c"
+   },
+   {
+    "type": "text",
+    "xMm": 26,
+    "yMm": 17,
+    "widthMm": 158,
+    "heightMm": 7.5,
+    "field": "customerName",
+    "fontPt": 10,
+    "minFontPt": 6,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 2,
+    "yMm": 24.5,
+    "widthMm": 21,
+    "heightMm": 7.5,
+    "text": "品番",
+    "fontPt": 8.5,
+    "verticalAlign": "middle",
+    "color": "#22313c"
+   },
+   {
+    "type": "text",
+    "xMm": 26,
+    "yMm": 24.5,
+    "widthMm": 84,
+    "heightMm": 7.5,
+    "field": "itemCode",
+    "fontPt": 10,
+    "minFontPt": 6,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 114,
+    "yMm": 24.5,
+    "widthMm": 21,
+    "heightMm": 7.5,
+    "text": "検査日",
+    "fontPt": 8.5,
+    "verticalAlign": "middle",
+    "color": "#22313c"
+   },
+   {
+    "type": "text",
+    "xMm": 138,
+    "yMm": 24.5,
+    "widthMm": 47,
+    "heightMm": 7.5,
+    "format": "day",
+    "field": "inspectedOn",
+    "fontPt": 10,
+    "minFontPt": 6,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 2,
+    "yMm": 32,
+    "widthMm": 21,
+    "heightMm": 7.5,
+    "text": "品名",
+    "fontPt": 8.5,
+    "verticalAlign": "middle",
+    "color": "#22313c"
+   },
+   {
+    "type": "text",
+    "xMm": 26,
+    "yMm": 32,
+    "widthMm": 84,
+    "heightMm": 7.5,
+    "field": "itemName",
+    "fontPt": 10,
+    "minFontPt": 6,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 114,
+    "yMm": 32,
+    "widthMm": 21,
+    "heightMm": 7.5,
+    "text": "検査者",
+    "fontPt": 8.5,
+    "verticalAlign": "middle",
+    "color": "#22313c"
+   },
+   {
+    "type": "text",
+    "xMm": 138,
+    "yMm": 32,
+    "widthMm": 47,
+    "heightMm": 7.5,
+    "field": "inspector",
+    "fontPt": 10,
+    "minFontPt": 6,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 2,
+    "yMm": 39.5,
+    "widthMm": 21,
+    "heightMm": 7.5,
+    "text": "ロット番号",
+    "fontPt": 8.5,
+    "verticalAlign": "middle",
+    "color": "#22313c"
+   },
+   {
+    "type": "text",
+    "xMm": 26,
+    "yMm": 39.5,
+    "widthMm": 84,
+    "heightMm": 7.5,
+    "field": "lotNo",
+    "fontPt": 10,
+    "minFontPt": 6,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 114,
+    "yMm": 39.5,
+    "widthMm": 21,
+    "heightMm": 7.5,
+    "text": "ロット数",
+    "fontPt": 8.5,
+    "verticalAlign": "middle",
+    "color": "#22313c"
+   },
+   {
+    "type": "text",
+    "xMm": 138,
+    "yMm": 39.5,
+    "widthMm": 47,
+    "heightMm": 7.5,
+    "format": "count",
+    "suffix": " 個",
+    "field": "lotQuantity",
+    "fontPt": 10,
+    "minFontPt": 6,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "line",
+    "xMm": 0,
+    "yMm": 17,
+    "toXMm": 186,
+    "toYMm": 17,
+    "thicknessMm": 0.2,
+    "color": "#aab6bf"
+   },
+   {
+    "type": "line",
+    "xMm": 0,
+    "yMm": 24.5,
+    "toXMm": 186,
+    "toYMm": 24.5,
+    "thicknessMm": 0.2,
+    "color": "#aab6bf"
+   },
+   {
+    "type": "line",
+    "xMm": 0,
+    "yMm": 32,
+    "toXMm": 186,
+    "toYMm": 32,
+    "thicknessMm": 0.2,
+    "color": "#aab6bf"
+   },
+   {
+    "type": "line",
+    "xMm": 0,
+    "yMm": 39.5,
+    "toXMm": 186,
+    "toYMm": 39.5,
+    "thicknessMm": 0.2,
+    "color": "#aab6bf"
+   },
+   {
+    "type": "line",
+    "xMm": 0,
+    "yMm": 47,
+    "toXMm": 186,
+    "toYMm": 47,
+    "thicknessMm": 0.2,
+    "color": "#aab6bf"
+   },
+   {
+    "type": "fixedTable",
+    "id": "inspectionLines",
+    "xMm": 0,
+    "yMm": 52,
+    "source": "lines",
+    "columns": [
+     {
+      "header": "No.",
+      "field": "no",
+      "widthMm": 10,
+      "align": "center"
+     },
+     {
+      "header": "検査項目",
+      "field": "name",
+      "widthMm": 35,
+      "fit": "wrapShrink"
+     },
+     {
+      "header": "基準寸法",
+      "field": "nominal",
+      "widthMm": 18,
+      "align": "right",
+      "format": "dimension"
+     },
+     {
+      "header": "下",
+      "field": "lower",
+      "widthMm": 14,
+      "align": "right",
+      "format": "tolerance"
+     },
+     {
+      "header": "上",
+      "field": "upper",
+      "widthMm": 14,
+      "align": "right",
+      "format": "tolerance"
+     },
+     {
+      "header": "n1",
+      "field": "n1",
+      "widthMm": 16.4,
+      "align": "right",
+      "format": "dimension"
+     },
+     {
+      "header": "n2",
+      "field": "n2",
+      "widthMm": 16.4,
+      "align": "right",
+      "format": "dimension"
+     },
+     {
+      "header": "n3",
+      "field": "n3",
+      "widthMm": 16.4,
+      "align": "right",
+      "format": "dimension"
+     },
+     {
+      "header": "n4",
+      "field": "n4",
+      "widthMm": 16.4,
+      "align": "right",
+      "format": "dimension"
+     },
+     {
+      "header": "n5",
+      "field": "n5",
+      "widthMm": 16.4,
+      "align": "right",
+      "format": "dimension"
+     },
+     {
+      "header": "判定",
+      "field": "judgement",
+      "widthMm": 13,
+      "align": "center"
+     }
+    ],
+    "rowHeightMm": 10.2,
+    "headerHeightMm": 18,
+    "fontPt": 9,
+    "headerFontPt": 8.5,
+    "headerGroups": [
+     [
+      {
+       "fromColumn": 3,
+       "toColumn": 5,
+       "header": "規格（mm）"
+      },
+      {
+       "fromColumn": 6,
+       "toColumn": 10,
+       "header": "測定値（mm）"
+      }
+     ],
+     [
+      {
+       "fromColumn": 4,
+       "toColumn": 5,
+       "header": "許容差"
+      }
+     ]
+    ],
+    "lineColor": "#aab6bf",
+    "headerFill": "#e6edf2",
+    "headerColor": "#22313c",
+    "rowStyles": [
+     {
+      "when": {
+       "field": "kind",
+       "equals": "text"
+      },
+      "fill": "#f7f9fa",
+      "mergedCells": [
+       {
+        "fromColumn": 3,
+        "toColumn": 5,
+        "field": "criteria",
+        "fit": "wrapShrink"
+       },
+       {
+        "fromColumn": 6,
+        "toColumn": 10,
+        "field": "finding",
+        "fit": "wrapShrink"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "rect",
+    "xMm": 122,
+    "yMm": 238.2,
+    "widthMm": 64,
+    "heightMm": 13,
+    "stroke": "#2f5573",
+    "strokeWidthMm": 0.5
+   },
+   {
+    "type": "rect",
+    "xMm": 122,
+    "yMm": 238.2,
+    "widthMm": 26,
+    "heightMm": 13,
+    "fill": "#2f5573"
+   },
+   {
+    "type": "text",
+    "xMm": 122,
+    "yMm": 238.2,
+    "widthMm": 26,
+    "heightMm": 13,
+    "text": "総合判定",
+    "fontPt": 11,
+    "bold": true,
+    "align": "center",
+    "verticalAlign": "middle",
+    "color": "#ffffff"
+   },
+   {
+    "type": "text",
+    "xMm": 148,
+    "yMm": 238.2,
+    "widthMm": 38,
+    "heightMm": 13,
+    "field": "overall",
+    "fontPt": 18,
+    "minFontPt": 8,
+    "bold": true,
+    "align": "center",
+    "verticalAlign": "middle",
+    "color": "#22313c",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 68,
+    "yMm": 266,
+    "widthMm": 50,
+    "heightMm": 5,
+    "suffix": " ページ",
+    "field": "$page.number",
+    "fontPt": 8,
+    "align": "center",
+    "verticalAlign": "middle",
+    "color": "#5a6872"
+   }
+  ]
+ }
+}

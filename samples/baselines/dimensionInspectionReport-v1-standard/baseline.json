@@ -1,0 +1,31 @@
+{
+  "baselineVersion": 1,
+  "form": "dimensionInspectionReport",
+  "version": 1,
+  "dataset": "standard",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 12
+  },
+  "pages": 1,
+  "conditions": {
+    "data": "3648f3cb3eddfd5b015cd7704c2c80959af8602f4990c38516e8791396e4a9d0",
+    "images": {},
+    "fonts": "2d68b97cd849061097622963061ef2efee6d54d0249fcadcb5c69b113fd80370",
+    "dpi": 150
+  },
+  "environment": {
+    "chrome": "159.0.8154.112",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "poppler": "pdftoppm version 24.02.0"
+  },
+  "renderers": {
+    "traces": [
+      "browser",
+      "java"
+    ],
+    "images": "java"
+  },
+  "definition": "043a4fcfd38cc841fa0827c021fbb64f662ce9fd777c31ae683c654761c196c0"
+}

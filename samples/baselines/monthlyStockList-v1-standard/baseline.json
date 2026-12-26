@@ -1,0 +1,31 @@
+{
+  "baselineVersion": 1,
+  "form": "monthlyStockList",
+  "version": 1,
+  "dataset": "standard",
+  "paper": {
+    "widthMm": 297,
+    "heightMm": 210,
+    "marginMm": 12
+  },
+  "pages": 2,
+  "conditions": {
+    "data": "18cd815e35dc036ffa3fea88971cbe5c621976190a6f2e44c20a58f1e4b025e5",
+    "images": {},
+    "fonts": "2d68b97cd849061097622963061ef2efee6d54d0249fcadcb5c69b113fd80370",
+    "dpi": 150
+  },
+  "environment": {
+    "chrome": "159.0.8154.112",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "poppler": "pdftoppm version 24.02.0"
+  },
+  "renderers": {
+    "traces": [
+      "browser",
+      "java"
+    ],
+    "images": "java"
+  },
+  "definition": "0cb7f54aa5533a694d5cc1acfacba6c711a09748af9c0fb5089a41aa40301da1"
+}

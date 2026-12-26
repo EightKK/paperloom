@@ -1,0 +1,392 @@
+{
+ "$schema": "../../schema/form-definition.schema.json",
+ "formatVersion": 1,
+ "id": "monthlyStockList",
+ "version": 1,
+ "title": "月次 受払・在庫一覧",
+ "description": "A4 横、行数を決めない流し込みの表。入庫・出庫をまとめる見出し（headerGroups、列の見出しと合わせて3段）を付け、続きのページにも出す。倉庫計と総合計の行は、品目コードから単位までを1つのセルに結合する（rowStyles の mergedCells）。注記の行はすべての列を結合する。明細の行に最低の高さ（minRowHeightMm）を付け、計の行は少し高くする（minHeightMm）。見出しは列の中央に、セルの文字は上下の中央に置く（headerAlign・verticalAlign）。",
+ "paper": {
+  "widthMm": 297,
+  "heightMm": 210,
+  "marginMm": 12
+ },
+ "pagination": {
+  "mode": "flow",
+  "pageNumber": {
+   "position": "bottom-center"
+  }
+ },
+ "inputs": {
+  "values": {
+   "targetMonth": {
+    "type": "date",
+    "label": "対象月",
+    "required": true,
+    "description": "対象の月の1日"
+   },
+   "issuedOn": {
+    "type": "date",
+    "label": "発行日",
+    "required": true
+   },
+   "companyName": {
+    "type": "string",
+    "label": "自社名",
+    "required": true,
+    "maxLength": 20
+   }
+  },
+  "lists": {
+   "lines": {
+    "label": "受払",
+    "description": "倉庫・品目コードの順に並べ、注記があれば品目の次に注記の行（kind が note）、倉庫ごとの最後に倉庫計の行（kind が subtotal）、一覧の最後に総合計の行（kind が total。倉庫コードは空）を入れる",
+    "fields": {
+     "kind": {
+      "type": "string",
+      "label": "行の種類",
+      "required": true,
+      "description": "detail（品目）・note（注記）・subtotal（倉庫計）・total（総合計）"
+     },
+     "warehouseCode": {
+      "type": "string",
+      "label": "倉庫コード",
+      "description": "この値が変わるところで倉庫を分ける。総合計の行では空"
+     },
+     "warehouseName": {
+      "type": "string",
+      "label": "倉庫名",
+      "maxLength": 20
+     },
+     "label": {
+      "type": "string",
+      "label": "計の見出し・注記",
+      "description": "倉庫計・総合計の行では計の見出し、注記の行では注記の文。品目の行では使わない",
+      "maxLength": 80
+     },
+     "itemCode": {
+      "type": "string",
+      "label": "品目コード",
+      "maxLength": 12
+     },
+     "itemName": {
+      "type": "string",
+      "label": "品名",
+      "maxLength": 30
+     },
+     "unit": {
+      "type": "string",
+      "label": "単位",
+      "maxLength": 4
+     },
+     "opening": {
+      "type": "number",
+      "label": "前月末 数量"
+     },
+     "purchased": {
+      "type": "number",
+      "label": "仕入 数量"
+     },
+     "returned": {
+      "type": "number",
+      "label": "返品 数量"
+     },
+     "shipped": {
+      "type": "number",
+      "label": "出荷 数量"
+     },
+     "scrapped": {
+      "type": "number",
+      "label": "廃棄 数量"
+     },
+     "closing": {
+      "type": "number",
+      "label": "当月末 数量"
+     },
+     "amount": {
+      "type": "number",
+      "label": "在庫金額"
+     }
+    },
+    "detailWhen": {
+     "field": "kind",
+     "equals": "detail"
+    }
+   }
+  }
+ },
+ "font": "pgothic",
+ "formats": {
+  "quantity": {
+   "type": "number"
+  },
+  "month": {
+   "type": "date",
+   "pattern": "yyyy年M月"
+  },
+  "issued": {
+   "type": "date",
+   "pattern": "yyyy年M月d日"
+  }
+ },
+ "body": {
+  "type": "stack",
+  "gapMm": 2.5,
+  "children": [
+   {
+    "type": "row",
+    "children": [
+     {
+      "type": "text",
+      "weight": 2,
+      "text": "月次 受払・在庫一覧",
+      "fontPt": 17,
+      "bold": true,
+      "color": "#22313c"
+     },
+     {
+      "type": "text",
+      "weight": 1,
+      "format": "issued",
+      "prefix": "発行日 ",
+      "field": "issuedOn",
+      "fontPt": 9,
+      "align": "right",
+      "color": "#5a6872"
+     }
+    ]
+   },
+   {
+    "type": "rule",
+    "thicknessMm": 0.6,
+    "color": "#2f5573"
+   },
+   {
+    "type": "row",
+    "children": [
+     {
+      "type": "text",
+      "weight": 1,
+      "format": "month",
+      "prefix": "対象月　",
+      "field": "targetMonth",
+      "fontPt": 11,
+      "bold": true,
+      "color": "#22313c"
+     },
+     {
+      "type": "text",
+      "weight": 1,
+      "format": "quantity",
+      "prefix": "品目 ",
+      "suffix": " 件",
+      "field": "$list.lines.count",
+      "fontPt": 9,
+      "align": "center",
+      "color": "#5a6872"
+     },
+     {
+      "type": "text",
+      "weight": 1,
+      "field": "companyName",
+      "fontPt": 10,
+      "align": "right",
+      "color": "#22313c"
+     }
+    ]
+   },
+   {
+    "type": "table",
+    "id": "stockLines",
+    "source": "lines",
+    "columns": [
+     {
+      "header": "品目コード",
+      "field": "itemCode",
+      "weight": 28
+     },
+     {
+      "header": "品名",
+      "field": "itemName",
+      "weight": 70
+     },
+     {
+      "header": "単位",
+      "field": "unit",
+      "weight": 13,
+      "align": "center"
+     },
+     {
+      "header": "前月末",
+      "field": "opening",
+      "weight": 24,
+      "align": "right",
+      "format": "quantity"
+     },
+     {
+      "header": "仕入",
+      "field": "purchased",
+      "weight": 22,
+      "align": "right",
+      "format": "quantity"
+     },
+     {
+      "header": "返品",
+      "field": "returned",
+      "weight": 20,
+      "align": "right",
+      "format": "quantity"
+     },
+     {
+      "header": "出荷",
+      "field": "shipped",
+      "weight": 22,
+      "align": "right",
+      "format": "quantity"
+     },
+     {
+      "header": "廃棄",
+      "field": "scrapped",
+      "weight": 20,
+      "align": "right",
+      "format": "quantity"
+     },
+     {
+      "header": "当月末",
+      "field": "closing",
+      "weight": 24,
+      "align": "right",
+      "format": "quantity"
+     },
+     {
+      "header": "在庫金額",
+      "field": "amount",
+      "weight": 30,
+      "align": "right",
+      "format": "quantity",
+      "prefix": "¥"
+     }
+    ],
+    "fontPt": 9,
+    "headerFontPt": 8.5,
+    "cellPaddingMm": 1.4,
+    "lineColor": "#aab6bf",
+    "headerGroups": [
+     [
+      {
+       "fromColumn": 1,
+       "toColumn": 3,
+       "header": "品目"
+      },
+      {
+       "fromColumn": 4,
+       "toColumn": 9,
+       "header": "数量"
+      }
+     ],
+     [
+      {
+       "fromColumn": 5,
+       "toColumn": 6,
+       "header": "入庫"
+      },
+      {
+       "fromColumn": 7,
+       "toColumn": 8,
+       "header": "出庫"
+      }
+     ]
+    ],
+    "headerFill": "#e6edf2",
+    "headerColor": "#22313c",
+    "headerAlign": "center",
+    "verticalAlign": "middle",
+    "minRowHeightMm": 6.6,
+    "rowStyles": [
+     {
+      "when": {
+       "field": "kind",
+       "equals": "note"
+      },
+      "fill": "#fbf8ef",
+      "color": "#6b5320",
+      "mergedCells": [
+       {
+        "fromColumn": 1,
+        "toColumn": 10,
+        "field": "label",
+        "prefix": "※ "
+       }
+      ]
+     },
+     {
+      "when": {
+       "field": "kind",
+       "equals": "subtotal"
+      },
+      "fill": "#f3f6f8",
+      "bold": true,
+      "mergedCells": [
+       {
+        "fromColumn": 1,
+        "toColumn": 3,
+        "field": "label",
+        "align": "right"
+       }
+      ],
+      "minHeightMm": 8.5
+     },
+     {
+      "when": {
+       "field": "kind",
+       "equals": "total"
+      },
+      "fill": "#d9e4ec",
+      "bold": true,
+      "mergedCells": [
+       {
+        "fromColumn": 1,
+        "toColumn": 3,
+        "field": "label",
+        "align": "right"
+       }
+      ],
+      "minHeightMm": 9.5
+     }
+    ],
+    "group": {
+     "by": "warehouseCode",
+     "header": {
+      "field": "warehouseName",
+      "prefix": "倉庫：",
+      "fill": "#ffffff",
+      "color": "#2f5573"
+     }
+    },
+    "rowBreaks": [
+     {
+      "when": {
+       "field": "kind",
+       "equals": "note"
+      },
+      "rule": "keepWithPrevious"
+     },
+     {
+      "when": {
+       "field": "kind",
+       "equals": "subtotal"
+      },
+      "rule": "keepWithPrevious"
+     },
+     {
+      "when": {
+       "field": "kind",
+       "equals": "total"
+      },
+      "rule": "keepWithPrevious"
+     }
+    ],
+    "emptyText": "該当する品目はありません"
+   }
+  ]
+ }
+}
