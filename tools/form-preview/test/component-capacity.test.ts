@@ -115,15 +115,17 @@ const column = (extra: Partial<ColumnSummary> = {}): ColumnSummary => ({
   cellHeightMm: undefined,
   fit: 'wrap',
   barcode: undefined,
+  isImage: false,
   ...extra,
 });
 
 describe('flowTableCapacitiesOf', () => {
   it('見出しのセルの幅で数え、セルは折り返すので行数は決めない', () => {
-    const columns = [column(), column({ barcode: 'code128' }), column()];
-    expect(flowTableCapacitiesOf(columns, style, [120, 50], measure)).toEqual([
+    const columns = [column(), column({ barcode: 'code128' }), column({ isImage: true }), column()];
+    expect(flowTableCapacitiesOf(columns, style, [120, 50, 50], measure)).toEqual([
       { fullPerLine: 12, halfPerLine: 24, lines: undefined },
-      // バーコードの列と、見出しのセルがない列は数えない。
+      // バーコード・画像の列と、見出しのセルがない列は数えない。
+      undefined,
       undefined,
       undefined,
     ]);

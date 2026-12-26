@@ -202,6 +202,7 @@ describe('describeComponent', () => {
                 weight: 1,
                 barcode: { symbology: 'code128' },
               },
+              { header: '図', field: 'figure', weight: 1, image: {} },
             ],
           },
         ],
@@ -217,6 +218,7 @@ describe('describeComponent', () => {
         width: '比率 2',
         fit: 'wrap',
         barcode: undefined,
+        isImage: false,
       },
       {
         header: '御中',
@@ -225,6 +227,16 @@ describe('describeComponent', () => {
         width: '比率 1',
         fit: 'wrap',
         barcode: 'code128',
+        isImage: false,
+      },
+      {
+        header: '図',
+        field: 'figure',
+        label: 'figure',
+        width: '比率 1',
+        fit: 'wrap',
+        barcode: undefined,
+        isImage: true,
       },
     ]);
   });

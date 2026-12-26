@@ -43,7 +43,10 @@ export interface ColumnSummary {
    */
   readonly cellHeightMm: number | undefined;
   readonly fit: TextFit;
+  /** バーコードの列の規格。 */
   readonly barcode: string | undefined;
+  /** 値で選ぶ画像を描く列か（table だけ）。 */
+  readonly isImage: boolean;
 }
 
 export interface ComponentSummary {
@@ -145,5 +148,6 @@ function columnsOf(component: Component, definition: FormDefinition): ColumnSumm
         : undefined,
     fit: 'widthMm' in column ? (column.fit ?? DEFAULTS.fixedTableCellFit) : 'wrap',
     barcode: column.barcode?.symbology,
+    isImage: 'image' in column && column.image !== undefined,
   }));
 }
