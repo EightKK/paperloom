@@ -85,4 +85,21 @@ describe('必要なものが足りないとき', () => {
     expect(missing.map(({ name }: any) => name)).toContain('書体（TTF）');
     expect(missing.every(({ remedy }: any) => remedy !== undefined)).toBe(true);
   });
+
+  it('帳票定義を直接描くときも、設定ファイルの fonts・renderers を使う', async () => {
+    const files = ['forms/item-label-v2.json', 'forms/batch.json'];
+    // どちらも、描き始める前の確認で止める。
+    vi.stubEnv('CHROME_PATH', '/none/chrome');
+    vi.stubEnv('PAPERLOOM_FONTS', '');
+    const directory = createProject({ fonts: 'shared/fonts' });
+    const both = await runCli('render', ...files);
+    expect(both.exitCode).toBe(3);
+    expect(JSON.stringify(both.json['checks'])).toContain(
+      JSON.stringify(join(directory, 'shared/fonts')).slice(1, -1),
+    );
+    createProject({ renderers: ['browser'] });
+    const browser = await runCli('render', ...files);
+    const names = browser.json['checks'].map(({ name }: { name: string }) => name);
+    expect(names).not.toContain('Java');
+  });
 });

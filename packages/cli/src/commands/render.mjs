@@ -1,7 +1,8 @@
 // 描画。帳票の一覧の組か、指定した帳票定義と印字データを、PDF・描画の記録・ページ画像にする。
+import { existsSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
 import { loadCases, renderCase, renderCases } from '../checks.mjs';
-import { fontsOf, loadSettings, RENDERERS } from '../config.mjs';
+import { CONFIG_FILE_NAME, fontsOf, loadSettings, RENDERERS } from '../config.mjs';
 import { requireEnvironment } from '../environment.mjs';
 import { SettingsError } from '../errors.mjs';
 import { parseCommandArguments, resolveArgumentPath, UsageError } from '../lib/arguments.mjs';
@@ -47,14 +48,28 @@ function parse(argv) {
 
 /**
  * @param {readonly string[] | undefined} names --renderer の値
+ * @param {readonly import('../config.mjs').Renderer[]} configured 指定がないときの描画
  * @returns {readonly import('../config.mjs').Renderer[]}
  */
-function renderersOf(names) {
-  if (names === undefined) return RENDERERS;
+function renderersOf(names, configured) {
+  if (names === undefined) return configured;
   const unknown = names.filter((name) => !RENDERERS.some((renderer) => renderer === name));
   if (unknown.length > 0)
     throw new UsageError(`--renderer は browser か java です：${unknown.join('、')}`);
   return RENDERERS.filter((name) => names.includes(name));
+}
+
+/**
+ * 帳票定義を直接描くときの書体・出力先・描画。設定ファイルがあれば、ほかのコマンドと同じものを使う。
+ * 設定ファイルがないフォルダでも、1つの帳票を描けるようにする。
+ *
+ * @param {Values} values 引数
+ */
+async function directSettings(values) {
+  const directory = resolveArgumentPath('.');
+  if (existsSync(resolveArgumentPath(CONFIG_FILE_NAME))) return loadSettings(values);
+  const output = resolveArgumentPath(values.out ?? 'output/paperloom');
+  return { fonts: fontsOf(values.fonts, undefined, directory), output, renderers: RENDERERS };
 }
 
 /**
@@ -72,12 +87,11 @@ async function renderDirect([definition = '', data = ''], values, io) {
   });
   const { mounts, query } = directFiles({ definition, data, assets: formsDirectory });
   const base = resolveArgumentPath('.');
-  const output = resolveArgumentPath(values.out ?? 'output/paperloom');
+  const { fonts, output, renderers } = await directSettings(values);
   const directory = outputDirectoryOf(output, form);
   const name = basename(directory);
   const settings = {
-    ...{ renderers: renderersOf(values.renderer), formsDirectory, mounts },
-    fonts: fontsOf(values.fonts, undefined, base),
+    ...{ renderers: renderersOf(values.renderer, renderers), formsDirectory, mounts, fonts },
   };
   await requireEnvironment(settings);
   const { id, version } = form;
