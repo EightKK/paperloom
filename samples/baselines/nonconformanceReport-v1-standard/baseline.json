@@ -1,0 +1,38 @@
+{
+  "baselineVersion": 1,
+  "form": "nonconformanceReport",
+  "version": 1,
+  "dataset": "standard",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 12
+  },
+  "pages": 2,
+  "conditions": {
+    "data": "2332d360be8999e69cbda9bdf7c37671e7f033f3b015bb59fae8f8c6fd3657d6",
+    "images": {
+      "images/ncr/MO-2612-0391-01.jpg": "ed1d1657e75e575ee638d3ede97277c7b00cc0825375169b8c1b2a2032b9a2c1",
+      "images/ncr/MO-2612-0418-01.jpg": "4b2133ea60bb251e747165d87866e6f5fadd443ef073b41623f73361b3a29c03",
+      "images/ncr/MO-2612-0418-02.jpg": "cd6a6eba83d2a23eabf5fd79264738c20123f7b47533a9decc864218d66f2d0d",
+      "images/stamps/sato.png": "275075ceb4e846cbf02258b5b14bf5425d383fc631d7c1b134fa643b38a3c343",
+      "images/stamps/takagi.png": "229bea68cc0fc0e64ebef34e0acdedc48b8670c8115cc30abcfa0394d6c43f02",
+      "images/stamps/watanabe.png": "d7470a6b5337c856f8e4154d8cd8b4ce95611755b22ebc822c15c600b35d0163"
+    },
+    "fonts": "2d68b97cd849061097622963061ef2efee6d54d0249fcadcb5c69b113fd80370",
+    "dpi": 150
+  },
+  "environment": {
+    "chrome": "159.0.8154.112",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "poppler": "pdftoppm version 24.02.0"
+  },
+  "renderers": {
+    "traces": [
+      "browser",
+      "java"
+    ],
+    "images": "java"
+  },
+  "definition": "7d09a778d942f1f53044250f27909d294352e00eab7491ccaf28d404813906a7"
+}

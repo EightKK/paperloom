@@ -1,0 +1,480 @@
+{
+ "$schema": "../../schema/form-definition.schema.json",
+ "formatVersion": 1,
+ "id": "gs1LogisticLabel",
+ "version": 1,
+ "title": "GS1 物流ラベル（SSCC・A5）",
+ "description": "GS1 物流ラベルの再現。上段に出荷元・出荷先、中段にデータタイトル付きの文字情報（値は文字の高さ約7mm）、下段に GS1-128 を置き、SSCC のバーコードをいちばん下にする。バーコードの値は、アプリが括弧付きのAI（例：(00)…）で組み立てて渡す。パレット1枚が1件。",
+ "paper": {
+  "widthMm": 148,
+  "heightMm": 210,
+  "marginMm": 0
+ },
+ "pagination": {
+  "mode": "single"
+ },
+ "inputs": {
+  "values": {
+   "shipFromName": {
+    "type": "string",
+    "label": "出荷元",
+    "required": true
+   },
+   "shipFromAddress": {
+    "type": "string",
+    "label": "出荷元住所"
+   },
+   "shipToName": {
+    "type": "string",
+    "label": "出荷先",
+    "required": true
+   },
+   "shipToAddress": {
+    "type": "string",
+    "label": "出荷先住所"
+   },
+   "sscc": {
+    "type": "string",
+    "label": "SSCC（18桁）",
+    "required": true
+   },
+   "gtin": {
+    "type": "string",
+    "label": "GTIN（14桁）",
+    "required": true
+   },
+   "count": {
+    "type": "number",
+    "label": "ケース数",
+    "required": true
+   },
+   "bestBefore": {
+    "type": "date",
+    "label": "賞味期限"
+   },
+   "batch": {
+    "type": "string",
+    "label": "ロット"
+   },
+   "purchaseOrder": {
+    "type": "string",
+    "label": "発注番号"
+   },
+   "description": {
+    "type": "string",
+    "label": "品名"
+   },
+   "barcodeTradeItem": {
+    "type": "string",
+    "label": "GS1-128（02・37）",
+    "required": true
+   },
+   "barcodeDateBatch": {
+    "type": "string",
+    "label": "GS1-128（15・10）",
+    "required": true
+   },
+   "barcodeSscc": {
+    "type": "string",
+    "label": "GS1-128（00）",
+    "required": true
+   }
+  }
+ },
+ "formats": {
+  "bestBefore": {
+   "type": "date",
+   "pattern": "dd.MM.yy"
+  }
+ },
+ "body": {
+  "type": "box",
+  "children": [
+   {
+    "type": "text",
+    "xMm": 6,
+    "yMm": 5,
+    "widthMm": 64,
+    "heightMm": 3.5,
+    "text": "SHIP FROM",
+    "fontPt": 7,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 6,
+    "yMm": 9,
+    "widthMm": 64,
+    "heightMm": 6,
+    "field": "shipFromName",
+    "fontPt": 11,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 6,
+    "yMm": 15.5,
+    "widthMm": 64,
+    "heightMm": 20,
+    "field": "shipFromAddress",
+    "fontPt": 8,
+    "verticalAlign": "top"
+   },
+   {
+    "type": "line",
+    "xMm": 73,
+    "yMm": 5,
+    "toXMm": 73,
+    "toYMm": 38,
+    "thicknessMm": 0.25
+   },
+   {
+    "type": "text",
+    "xMm": 76,
+    "yMm": 5,
+    "widthMm": 66,
+    "heightMm": 3.5,
+    "text": "SHIP TO",
+    "fontPt": 7,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 76,
+    "yMm": 9,
+    "widthMm": 66,
+    "heightMm": 6,
+    "field": "shipToName",
+    "fontPt": 11,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 76,
+    "yMm": 15.5,
+    "widthMm": 66,
+    "heightMm": 20,
+    "field": "shipToAddress",
+    "fontPt": 8,
+    "verticalAlign": "top"
+   },
+   {
+    "type": "line",
+    "xMm": 0,
+    "yMm": 41,
+    "toXMm": 148,
+    "toYMm": 41,
+    "thicknessMm": 0.5
+   },
+   {
+    "type": "text",
+    "xMm": 6,
+    "yMm": 44,
+    "widthMm": 136,
+    "heightMm": 3.5,
+    "text": "SSCC",
+    "fontPt": 7,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 6,
+    "yMm": 47.8,
+    "widthMm": 136,
+    "heightMm": 10,
+    "field": "sscc",
+    "fontPt": 24,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "line",
+    "xMm": 6,
+    "yMm": 59.5,
+    "toXMm": 142,
+    "toYMm": 59.5,
+    "thicknessMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 6,
+    "yMm": 61,
+    "widthMm": 82,
+    "heightMm": 3.5,
+    "text": "CONTENT（GTIN）",
+    "fontPt": 7,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 6,
+    "yMm": 64.8,
+    "widthMm": 82,
+    "heightMm": 9,
+    "field": "gtin",
+    "fontPt": 20,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 92,
+    "yMm": 61,
+    "widthMm": 50,
+    "heightMm": 3.5,
+    "text": "COUNT",
+    "fontPt": 7,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 92,
+    "yMm": 64.8,
+    "widthMm": 50,
+    "heightMm": 9,
+    "field": "count",
+    "fontPt": 20,
+    "bold": true,
+    "align": "right",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "line",
+    "xMm": 6,
+    "yMm": 75.5,
+    "toXMm": 142,
+    "toYMm": 75.5,
+    "thicknessMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 6,
+    "yMm": 77,
+    "widthMm": 60,
+    "heightMm": 3.5,
+    "text": "BEST BEFORE（DD.MM.YY）",
+    "fontPt": 7,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 6,
+    "yMm": 80.8,
+    "widthMm": 60,
+    "heightMm": 9,
+    "format": "bestBefore",
+    "field": "bestBefore",
+    "fontPt": 20,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 72,
+    "yMm": 77,
+    "widthMm": 70,
+    "heightMm": 3.5,
+    "text": "BATCH/LOT",
+    "fontPt": 7,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 72,
+    "yMm": 80.8,
+    "widthMm": 70,
+    "heightMm": 9,
+    "field": "batch",
+    "fontPt": 20,
+    "bold": true,
+    "align": "right",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "line",
+    "xMm": 6,
+    "yMm": 91.5,
+    "toXMm": 142,
+    "toYMm": 91.5,
+    "thicknessMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 6,
+    "yMm": 93,
+    "widthMm": 82,
+    "heightMm": 3.5,
+    "text": "CUSTOMER PURCHASE ORDER",
+    "fontPt": 7,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 6,
+    "yMm": 96.8,
+    "widthMm": 82,
+    "heightMm": 7,
+    "field": "purchaseOrder",
+    "fontPt": 14,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 92,
+    "yMm": 93,
+    "widthMm": 50,
+    "heightMm": 3.5,
+    "text": "PALLET",
+    "fontPt": 7,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 92,
+    "yMm": 96.8,
+    "widthMm": 33,
+    "heightMm": 7,
+    "field": "$record.number",
+    "fontPt": 14,
+    "bold": true,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 125,
+    "yMm": 96.8,
+    "widthMm": 17,
+    "heightMm": 7,
+    "prefix": " / ",
+    "field": "$record.count",
+    "fontPt": 14,
+    "bold": true,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 6,
+    "yMm": 106,
+    "widthMm": 136,
+    "heightMm": 3.5,
+    "text": "DESCRIPTION",
+    "fontPt": 7,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 6,
+    "yMm": 109.5,
+    "widthMm": 136,
+    "heightMm": 6,
+    "field": "description",
+    "fontPt": 10,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "line",
+    "xMm": 0,
+    "yMm": 118.5,
+    "toXMm": 148,
+    "toYMm": 118.5,
+    "thicknessMm": 0.5
+   },
+   {
+    "type": "barcode",
+    "description": "GTIN と数量",
+    "xMm": 14,
+    "yMm": 121.5,
+    "widthMm": 120,
+    "heightMm": 21,
+    "symbology": "gs1-128",
+    "field": "barcodeTradeItem"
+   },
+   {
+    "type": "text",
+    "xMm": 14,
+    "yMm": 143,
+    "widthMm": 120,
+    "heightMm": 4.6,
+    "field": "barcodeTradeItem",
+    "fontPt": 10,
+    "align": "center",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "barcode",
+    "description": "賞味期限とロット",
+    "xMm": 14,
+    "yMm": 150,
+    "widthMm": 120,
+    "heightMm": 21,
+    "symbology": "gs1-128",
+    "field": "barcodeDateBatch"
+   },
+   {
+    "type": "text",
+    "xMm": 14,
+    "yMm": 171.5,
+    "widthMm": 120,
+    "heightMm": 4.6,
+    "field": "barcodeDateBatch",
+    "fontPt": 10,
+    "align": "center",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "barcode",
+    "description": "SSCC",
+    "xMm": 14,
+    "yMm": 178.5,
+    "widthMm": 120,
+    "heightMm": 21,
+    "symbology": "gs1-128",
+    "field": "barcodeSscc"
+   },
+   {
+    "type": "text",
+    "xMm": 14,
+    "yMm": 200,
+    "widthMm": 120,
+    "heightMm": 4.6,
+    "field": "barcodeSscc",
+    "fontPt": 10,
+    "align": "center",
+    "verticalAlign": "middle"
+   }
+  ]
+ }
+}

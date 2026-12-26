@@ -1,0 +1,31 @@
+{
+  "baselineVersion": 1,
+  "form": "cartonLabel",
+  "version": 1,
+  "dataset": "standard",
+  "paper": {
+    "widthMm": 100,
+    "heightMm": 150,
+    "marginMm": 0
+  },
+  "pages": 3,
+  "conditions": {
+    "data": "deb3851e03125ac113130bda60a03aabacf7c89c652c97e8c22ff08921033f34",
+    "images": {},
+    "fonts": "2d68b97cd849061097622963061ef2efee6d54d0249fcadcb5c69b113fd80370",
+    "dpi": 150
+  },
+  "environment": {
+    "chrome": "159.0.8154.112",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "poppler": "pdftoppm version 24.02.0"
+  },
+  "renderers": {
+    "traces": [
+      "browser",
+      "java"
+    ],
+    "images": "java"
+  },
+  "definition": "a74f84587325514015d6abf19ea24814ea38dfb505ad027545823279e6617179"
+}

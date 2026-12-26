@@ -1,0 +1,316 @@
+{
+ "$schema": "../../schema/form-definition.schema.json",
+ "formatVersion": 1,
+ "id": "outsourcingOrder",
+ "version": 1,
+ "title": "外注加工依頼書（印刷済み用紙に刷る）",
+ "description": "緑で印刷済みの様式（様式 PM-012）に、値だけを黒で刷る。様式は PDF から変換した SVG を background に置き、print: false で画面の位置合わせにだけ使う。材料支給と検査区分は、当てはまる選択肢に ○ を重ねる。",
+ "paper": {
+  "widthMm": 210,
+  "heightMm": 297,
+  "marginMm": 0
+ },
+ "pagination": {
+  "mode": "single"
+ },
+ "inputs": {
+  "values": {
+   "supplierName": {
+    "type": "string",
+    "label": "外注先",
+    "required": true
+   },
+   "orderNo": {
+    "type": "string",
+    "label": "依頼番号",
+    "required": true
+   },
+   "orderDate": {
+    "type": "date",
+    "label": "依頼日",
+    "required": true
+   },
+   "itemCode": {
+    "type": "string",
+    "label": "品目コード",
+    "required": true
+   },
+   "itemName": {
+    "type": "string",
+    "label": "品名"
+   },
+   "drawingNo": {
+    "type": "string",
+    "label": "図番"
+   },
+   "quantity": {
+    "type": "number",
+    "label": "数量",
+    "required": true
+   },
+   "dueDate": {
+    "type": "date",
+    "label": "納期",
+    "required": true
+   },
+   "deliveryPlace": {
+    "type": "string",
+    "label": "納入場所"
+   },
+   "workDetail": {
+    "type": "string",
+    "label": "加工内容"
+   },
+   "materialSupplied": {
+    "type": "string",
+    "label": "材料支給（true／false）"
+   },
+   "inspection": {
+    "type": "string",
+    "label": "検査区分（full／sample／none）"
+   },
+   "remarks": {
+    "type": "string",
+    "label": "備考"
+   },
+   "staffName": {
+    "type": "string",
+    "label": "担当者"
+   }
+  }
+ },
+ "font": "gothic",
+ "formats": {
+  "date": {
+   "type": "date",
+   "pattern": "yyyy年M月d日"
+  }
+ },
+ "background": {
+  "src": "images/outsourcing-order-base.svg",
+  "print": false
+ },
+ "body": {
+  "type": "box",
+  "children": [
+   {
+    "type": "text",
+    "xMm": 14,
+    "yMm": 33,
+    "widthMm": 88,
+    "heightMm": 13,
+    "field": "supplierName",
+    "fontPt": 14,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 142,
+    "yMm": 31.5,
+    "widthMm": 54,
+    "heightMm": 6,
+    "field": "orderNo",
+    "fontPt": 11,
+    "bold": true,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 142,
+    "yMm": 41.5,
+    "widthMm": 54,
+    "heightMm": 6,
+    "format": "date",
+    "field": "orderDate",
+    "fontPt": 10.5,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 14,
+    "yMm": 74,
+    "widthMm": 44,
+    "heightMm": 7,
+    "field": "itemCode",
+    "fontPt": 10.5,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 62,
+    "yMm": 74,
+    "widthMm": 86,
+    "heightMm": 7,
+    "field": "itemName",
+    "fontPt": 10.5,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 152,
+    "yMm": 74,
+    "widthMm": 44,
+    "heightMm": 7,
+    "field": "drawingNo",
+    "fontPt": 10.5,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 14,
+    "yMm": 86,
+    "widthMm": 44,
+    "heightMm": 7,
+    "format": {
+     "type": "number"
+    },
+    "suffix": " 個",
+    "field": "quantity",
+    "fontPt": 11,
+    "bold": true,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 62,
+    "yMm": 86,
+    "widthMm": 41,
+    "heightMm": 7,
+    "format": "date",
+    "field": "dueDate",
+    "fontPt": 10.5,
+    "bold": true,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 107,
+    "yMm": 86,
+    "widthMm": 89,
+    "heightMm": 7,
+    "field": "deliveryPlace",
+    "fontPt": 10,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 14,
+    "yMm": 99,
+    "widthMm": 182,
+    "heightMm": 50,
+    "field": "workDetail",
+    "fontPt": 10,
+    "verticalAlign": "top",
+    "lineHeight": 1.5
+   },
+   {
+    "type": "text",
+    "when": {
+     "field": "materialSupplied",
+     "equals": true
+    },
+    "xMm": 40,
+    "yMm": 150,
+    "widthMm": 10,
+    "heightMm": 12,
+    "text": "○",
+    "fontPt": 22,
+    "align": "center",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "when": {
+     "field": "materialSupplied",
+     "notEquals": true
+    },
+    "xMm": 56,
+    "yMm": 150,
+    "widthMm": 10,
+    "heightMm": 12,
+    "text": "○",
+    "fontPt": 22,
+    "align": "center",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "when": {
+     "field": "inspection",
+     "equals": "full"
+    },
+    "xMm": 133,
+    "yMm": 150,
+    "widthMm": 14,
+    "heightMm": 12,
+    "text": "○",
+    "fontPt": 22,
+    "align": "center",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "when": {
+     "field": "inspection",
+     "equals": "sample"
+    },
+    "xMm": 149,
+    "yMm": 150,
+    "widthMm": 14,
+    "heightMm": 12,
+    "text": "○",
+    "fontPt": 22,
+    "align": "center",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "when": {
+     "field": "inspection",
+     "equals": "none"
+    },
+    "xMm": 165,
+    "yMm": 150,
+    "widthMm": 14,
+    "heightMm": 12,
+    "text": "○",
+    "fontPt": 22,
+    "align": "center",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 14,
+    "yMm": 167,
+    "widthMm": 182,
+    "heightMm": 32,
+    "field": "remarks",
+    "fontPt": 9.5,
+    "verticalAlign": "top"
+   },
+   {
+    "type": "text",
+    "description": "担当者名（押印の代わりに縦書きで刷る）",
+    "xMm": 144,
+    "yMm": 212,
+    "widthMm": 8,
+    "heightMm": 17,
+    "field": "staffName",
+    "fontPt": 10,
+    "align": "center",
+    "verticalAlign": "middle",
+    "writingMode": "vertical"
+   }
+  ]
+ }
+}

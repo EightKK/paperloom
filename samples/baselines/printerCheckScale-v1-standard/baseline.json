@@ -1,0 +1,31 @@
+{
+  "baselineVersion": 1,
+  "form": "printerCheckScale",
+  "version": 1,
+  "dataset": "standard",
+  "paper": {
+    "widthMm": 70,
+    "heightMm": 40,
+    "marginMm": 0
+  },
+  "pages": 1,
+  "conditions": {
+    "data": "269a93f72855fde1bdce5cb50b5f61f3130893ce217d805141d520cc7947bcfb",
+    "images": {},
+    "fonts": "2d68b97cd849061097622963061ef2efee6d54d0249fcadcb5c69b113fd80370",
+    "dpi": 150
+  },
+  "environment": {
+    "chrome": "159.0.8154.112",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "poppler": "pdftoppm version 24.02.0"
+  },
+  "renderers": {
+    "traces": [
+      "browser",
+      "java"
+    ],
+    "images": "java"
+  },
+  "definition": "227c7572eebee02d88f4f5225bf0c3bd5ca2d681030353cbe872a8b1b2cb1313"
+}

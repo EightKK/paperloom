@@ -1,0 +1,31 @@
+{
+  "baselineVersion": 1,
+  "form": "waybill",
+  "version": 1,
+  "dataset": "standard",
+  "paper": {
+    "widthMm": 108,
+    "heightMm": 178,
+    "marginMm": 0
+  },
+  "pages": 2,
+  "conditions": {
+    "data": "d60acaf9fc8e83c9c1019d8c08e37e85b94e07d0bc6149f2c054a80d75e7dab1",
+    "images": {},
+    "fonts": "2d68b97cd849061097622963061ef2efee6d54d0249fcadcb5c69b113fd80370",
+    "dpi": 150
+  },
+  "environment": {
+    "chrome": "159.0.8154.112",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "poppler": "pdftoppm version 24.02.0"
+  },
+  "renderers": {
+    "traces": [
+      "browser",
+      "java"
+    ],
+    "images": "java"
+  },
+  "definition": "e7daea59f15b9170a7e2cd674ec2ce1ef9a226465867808048e1e53fe9b6926f"
+}

@@ -1,0 +1,31 @@
+{
+  "baselineVersion": 1,
+  "form": "jamaPartsTag",
+  "version": 1,
+  "dataset": "standard",
+  "paper": {
+    "widthMm": 297,
+    "heightMm": 105,
+    "marginMm": 0
+  },
+  "pages": 3,
+  "conditions": {
+    "data": "5ea772c5a04036cd3ad9205205a80d455f91b5468de436d871cdc46d69a3092d",
+    "images": {},
+    "fonts": "2d68b97cd849061097622963061ef2efee6d54d0249fcadcb5c69b113fd80370",
+    "dpi": 150
+  },
+  "environment": {
+    "chrome": "159.0.8154.112",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "poppler": "pdftoppm version 24.02.0"
+  },
+  "renderers": {
+    "traces": [
+      "browser",
+      "java"
+    ],
+    "images": "java"
+  },
+  "definition": "1ac736813c5bab6c955b5f661e8413c7569820177554d6307308b625f705a0c5"
+}

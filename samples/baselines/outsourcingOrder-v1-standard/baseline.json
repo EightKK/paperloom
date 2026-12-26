@@ -1,0 +1,33 @@
+{
+  "baselineVersion": 1,
+  "form": "outsourcingOrder",
+  "version": 1,
+  "dataset": "standard",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 0
+  },
+  "pages": 2,
+  "conditions": {
+    "data": "5764feef29973e58ccf7b306bc757d7c1e65a9ff1bf6d1dd833f7ba74b1b50f0",
+    "images": {
+      "images/outsourcing-order-base.svg": "f5be7a85641ddc03e6447e9806543b7bbfd70910f1be86e1c682d3e9c6c94eb3"
+    },
+    "fonts": "2d68b97cd849061097622963061ef2efee6d54d0249fcadcb5c69b113fd80370",
+    "dpi": 150
+  },
+  "environment": {
+    "chrome": "159.0.8154.112",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "poppler": "pdftoppm version 24.02.0"
+  },
+  "renderers": {
+    "traces": [
+      "browser",
+      "java"
+    ],
+    "images": "java"
+  },
+  "definition": "865a8a381cac3b00622e00779d31990333009919354b5534e28e4e377d089b18"
+}

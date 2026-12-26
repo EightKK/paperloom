@@ -1,0 +1,33 @@
+{
+  "baselineVersion": 1,
+  "form": "deliveryNote",
+  "version": 1,
+  "dataset": "long",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 13
+  },
+  "pages": 2,
+  "conditions": {
+    "data": "1cf19725ed5c3eb13e7c3e06fcd2f56beeacab28754ee51f57e2459b9ef2a5a7",
+    "images": {
+      "images/aoba-logo.png": "817769ae05a820538571194f3787784da0e2abce29f368509c75d6047bdd1e4b"
+    },
+    "fonts": "2d68b97cd849061097622963061ef2efee6d54d0249fcadcb5c69b113fd80370",
+    "dpi": 150
+  },
+  "environment": {
+    "chrome": "159.0.8154.112",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "poppler": "pdftoppm version 24.02.0"
+  },
+  "renderers": {
+    "traces": [
+      "browser",
+      "java"
+    ],
+    "images": "java"
+  },
+  "definition": "753d45aec4c90f1960aed5b008f31e2890649457fe5fad024eb579da2506a66d"
+}

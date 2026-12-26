@@ -1,0 +1,276 @@
+{
+ "$schema": "../../schema/form-definition.schema.json",
+ "formatVersion": 1,
+ "id": "formatDemoA",
+ "version": 1,
+ "title": "書式の例：設定A（国内向け）",
+ "description": "サンプル：同じ印字データを、設定Bとは別の formats・texts で表示する。本体（body）は設定Bと同じ。",
+ "paper": {
+  "widthMm": 148,
+  "heightMm": 105,
+  "marginMm": 8
+ },
+ "pagination": {
+  "mode": "single"
+ },
+ "inputs": {
+  "values": {
+   "customerName": {
+    "type": "string",
+    "label": "宛先",
+    "required": true
+   },
+   "issueDate": {
+    "type": "date",
+    "label": "発行日",
+    "required": true
+   },
+   "quantity": {
+    "type": "number",
+    "label": "数量"
+   },
+   "adjustment": {
+    "type": "number",
+    "label": "差異"
+   },
+   "itemCode": {
+    "type": "string",
+    "label": "品番"
+   },
+   "statusCode": {
+    "type": "string",
+    "label": "状態コード",
+    "description": "1：受付、2：出荷済、3：保留"
+   }
+  }
+ },
+ "formats": {
+  "date": {
+   "type": "date",
+   "pattern": "yyyy/MM/dd"
+  },
+  "quantity": {
+   "type": "number"
+  },
+  "signed": {
+   "type": "number",
+   "negative": "triangle"
+  },
+  "itemCode": {
+   "type": "text",
+   "padStart": {
+    "length": 8
+   }
+  },
+  "status": {
+   "type": "map",
+   "entries": {
+    "1": "受付",
+    "2": "出荷済",
+    "3": "保留"
+   },
+   "fallback": "不明"
+  }
+ },
+ "texts": {
+  "title": "出荷のお知らせ",
+  "honorific": "御中",
+  "labelDate": "発行日",
+  "labelQuantity": "数量",
+  "labelAdjustment": "差異",
+  "labelItemCode": "品番",
+  "labelStatus": "状態",
+  "unitPieces": "個",
+  "note": "数値・日付・コード値の見せ方と文言は、帳票定義の先頭の formats と texts で決まります。"
+ },
+ "body": {
+  "type": "box",
+  "children": [
+   {
+    "type": "text",
+    "xMm": 0,
+    "yMm": 0,
+    "widthMm": 132,
+    "heightMm": 8,
+    "field": "$text.title",
+    "fontPt": 14,
+    "bold": true,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "line",
+    "xMm": 0,
+    "yMm": 10,
+    "toXMm": 132,
+    "toYMm": 10,
+    "thicknessMm": 0.3
+   },
+   {
+    "type": "row",
+    "description": "宛先と敬称。敬称は宛先の長さに合わせて続けて置く",
+    "xMm": 0,
+    "yMm": 12,
+    "widthMm": 132,
+    "heightMm": 6,
+    "gapMm": 2,
+    "verticalAlign": "middle",
+    "children": [
+     {
+      "type": "text",
+      "field": "customerName",
+      "fontPt": 11,
+      "bold": true
+     },
+     {
+      "type": "text",
+      "field": "$text.honorific",
+      "fontPt": 11
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "xMm": 0,
+    "yMm": 22,
+    "widthMm": 30,
+    "heightMm": 7,
+    "field": "$text.labelDate",
+    "fontPt": 9,
+    "verticalAlign": "middle",
+    "color": "#425259"
+   },
+   {
+    "type": "text",
+    "xMm": 32,
+    "yMm": 22,
+    "widthMm": 45,
+    "heightMm": 7,
+    "format": "date",
+    "field": "issueDate",
+    "fontPt": 11,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 0,
+    "yMm": 31,
+    "widthMm": 30,
+    "heightMm": 7,
+    "field": "$text.labelQuantity",
+    "fontPt": 9,
+    "verticalAlign": "middle",
+    "color": "#425259"
+   },
+   {
+    "type": "text",
+    "xMm": 32,
+    "yMm": 31,
+    "widthMm": 28,
+    "heightMm": 7,
+    "format": "quantity",
+    "field": "quantity",
+    "fontPt": 11,
+    "bold": true,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 61.5,
+    "yMm": 31,
+    "widthMm": 15,
+    "heightMm": 7,
+    "field": "$text.unitPieces",
+    "fontPt": 9,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 0,
+    "yMm": 40,
+    "widthMm": 30,
+    "heightMm": 7,
+    "field": "$text.labelAdjustment",
+    "fontPt": 9,
+    "verticalAlign": "middle",
+    "color": "#425259"
+   },
+   {
+    "type": "text",
+    "xMm": 32,
+    "yMm": 40,
+    "widthMm": 28,
+    "heightMm": 7,
+    "format": "signed",
+    "field": "adjustment",
+    "fontPt": 11,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 0,
+    "yMm": 49,
+    "widthMm": 30,
+    "heightMm": 7,
+    "field": "$text.labelItemCode",
+    "fontPt": 9,
+    "verticalAlign": "middle",
+    "color": "#425259"
+   },
+   {
+    "type": "text",
+    "xMm": 32,
+    "yMm": 49,
+    "widthMm": 45,
+    "heightMm": 7,
+    "format": "itemCode",
+    "field": "itemCode",
+    "fontPt": 11,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 0,
+    "yMm": 58,
+    "widthMm": 30,
+    "heightMm": 7,
+    "field": "$text.labelStatus",
+    "fontPt": 9,
+    "verticalAlign": "middle",
+    "color": "#425259"
+   },
+   {
+    "type": "text",
+    "xMm": 32,
+    "yMm": 58,
+    "widthMm": 45,
+    "heightMm": 7,
+    "format": "status",
+    "field": "statusCode",
+    "fontPt": 11,
+    "bold": true,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "line",
+    "xMm": 0,
+    "yMm": 68,
+    "toXMm": 132,
+    "toYMm": 68,
+    "thicknessMm": 0.2,
+    "color": "#a4bcb7"
+   },
+   {
+    "type": "text",
+    "xMm": 0,
+    "yMm": 70,
+    "widthMm": 132,
+    "heightMm": 14,
+    "field": "$text.note",
+    "fontPt": 8,
+    "verticalAlign": "top"
+   }
+  ]
+ }
+}

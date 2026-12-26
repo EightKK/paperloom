@@ -1,0 +1,31 @@
+{
+  "baselineVersion": 1,
+  "form": "salesLedger",
+  "version": 1,
+  "dataset": "standard",
+  "paper": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 12
+  },
+  "pages": 2,
+  "conditions": {
+    "data": "480c1f652353c2190dfbbde910283fca0a86d286c08ff13bacab85155c4fb30b",
+    "images": {},
+    "fonts": "2d68b97cd849061097622963061ef2efee6d54d0249fcadcb5c69b113fd80370",
+    "dpi": 150
+  },
+  "environment": {
+    "chrome": "159.0.8154.112",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "poppler": "pdftoppm version 24.02.0"
+  },
+  "renderers": {
+    "traces": [
+      "browser",
+      "java"
+    ],
+    "images": "java"
+  },
+  "definition": "12a24c55571dd456855ff83122739c07b2c8aa1b12678b211d3998ecf5e9f822"
+}

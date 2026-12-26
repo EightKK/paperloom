@@ -1,0 +1,392 @@
+{
+ "$schema": "../../schema/form-definition.schema.json",
+ "formatVersion": 1,
+ "id": "cartonLabel",
+ "version": 1,
+ "title": "外装ラベル（段ボール）",
+ "description": "100×150mm の外装ラベル。ITF-14・PDF417・GS1 DataMatrix を使い、左の縁には 270 度回した Code 128、右の縁には 90 度回した注意書きを置く。再発行の件には透かしを重ねる。",
+ "paper": {
+  "widthMm": 100,
+  "heightMm": 150,
+  "marginMm": 0
+ },
+ "pagination": {
+  "mode": "single"
+ },
+ "inputs": {
+  "values": {
+   "cartonNo": {
+    "type": "string",
+    "label": "ケース番号",
+    "required": true
+   },
+   "shipToName": {
+    "type": "string",
+    "label": "お届け先",
+    "required": true
+   },
+   "shipToAddress": {
+    "type": "string",
+    "label": "お届け先の住所"
+   },
+   "itemCode": {
+    "type": "string",
+    "label": "品目コード",
+    "required": true
+   },
+   "itemName": {
+    "type": "string",
+    "label": "品名"
+   },
+   "quantity": {
+    "type": "number",
+    "label": "入数",
+    "required": true
+   },
+   "lotNo": {
+    "type": "string",
+    "label": "ロット"
+   },
+   "shipDate": {
+    "type": "date",
+    "label": "出荷日"
+   },
+   "pdf417Data": {
+    "type": "string",
+    "label": "PDF417 の内容",
+    "required": true
+   },
+   "gs1Data": {
+    "type": "string",
+    "label": "GS1 DataMatrix の内容（(01)GTIN(10)ロット）",
+    "required": true
+   },
+   "itf14": {
+    "type": "string",
+    "label": "集合包装用商品コード（14桁）",
+    "required": true
+   },
+   "reissued": {
+    "type": "string",
+    "label": "再発行（true のとき透かしを出す）"
+   }
+  }
+ },
+ "font": "gothic",
+ "watermark": {
+  "text": "再発行",
+  "when": {
+   "field": "reissued",
+   "equals": true
+  },
+  "fontPt": 54,
+  "angleDeg": 35
+ },
+ "body": {
+  "type": "box",
+  "children": [
+   {
+    "type": "rect",
+    "xMm": 0,
+    "yMm": 0,
+    "widthMm": 100,
+    "heightMm": 11,
+    "fill": "#16323f"
+   },
+   {
+    "type": "text",
+    "xMm": 3,
+    "yMm": 0,
+    "widthMm": 60,
+    "heightMm": 11,
+    "text": "外装ラベル",
+    "fontPt": 15,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#ffffff"
+   },
+   {
+    "type": "text",
+    "xMm": 55,
+    "yMm": 0,
+    "widthMm": 42,
+    "heightMm": 11,
+    "field": "cartonNo",
+    "fontPt": 10,
+    "bold": true,
+    "align": "right",
+    "verticalAlign": "middle",
+    "color": "#ffffff"
+   },
+   {
+    "type": "barcode",
+    "description": "270度回して、左の縁に沿って下から上へ読む",
+    "xMm": 1.5,
+    "yMm": 14,
+    "widthMm": 13,
+    "heightMm": 82,
+    "symbology": "code128",
+    "field": "cartonNo",
+    "showText": true,
+    "textFontPt": 7,
+    "rotateDeg": 270
+   },
+   {
+    "type": "rect",
+    "xMm": 91,
+    "yMm": 14,
+    "widthMm": 8,
+    "heightMm": 82,
+    "fill": "#fff3e0",
+    "stroke": "#e65100",
+    "strokeWidthMm": 0.3
+   },
+   {
+    "type": "text",
+    "xMm": 91,
+    "yMm": 14,
+    "widthMm": 8,
+    "heightMm": 82,
+    "text": "天地無用　水濡れ注意　積み重ね 5 段まで",
+    "fontPt": 9,
+    "bold": true,
+    "align": "center",
+    "verticalAlign": "middle",
+    "color": "#e65100",
+    "rotateDeg": 90
+   },
+   {
+    "type": "text",
+    "xMm": 18,
+    "yMm": 14,
+    "widthMm": 70,
+    "heightMm": 4,
+    "text": "お届け先",
+    "fontPt": 7,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 18,
+    "yMm": 18,
+    "widthMm": 70,
+    "heightMm": 8,
+    "field": "shipToName",
+    "fontPt": 13,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 18,
+    "yMm": 26,
+    "widthMm": 70,
+    "heightMm": 9,
+    "field": "shipToAddress",
+    "fontPt": 8.5,
+    "verticalAlign": "top"
+   },
+   {
+    "type": "line",
+    "xMm": 18,
+    "yMm": 36,
+    "toXMm": 88,
+    "toYMm": 36,
+    "thicknessMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 18,
+    "yMm": 37,
+    "widthMm": 22,
+    "heightMm": 4,
+    "text": "品目コード",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 18,
+    "yMm": 41,
+    "widthMm": 40,
+    "heightMm": 6,
+    "field": "itemCode",
+    "fontPt": 11,
+    "bold": true,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 18,
+    "yMm": 47,
+    "widthMm": 70,
+    "heightMm": 5,
+    "field": "itemName",
+    "fontPt": 8.5,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 62,
+    "yMm": 37,
+    "widthMm": 26,
+    "heightMm": 4,
+    "text": "入数",
+    "fontPt": 6.5,
+    "align": "right",
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 62,
+    "yMm": 41,
+    "widthMm": 26,
+    "heightMm": 6,
+    "format": {
+     "type": "number"
+    },
+    "suffix": " 個",
+    "field": "quantity",
+    "fontPt": 11,
+    "bold": true,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 18,
+    "yMm": 53,
+    "widthMm": 22,
+    "heightMm": 4,
+    "text": "ロット",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 18,
+    "yMm": 57,
+    "widthMm": 40,
+    "heightMm": 5,
+    "field": "lotNo",
+    "fontPt": 9,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 48,
+    "yMm": 53,
+    "widthMm": 22,
+    "heightMm": 4,
+    "text": "出荷日",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 48,
+    "yMm": 57,
+    "widthMm": 40,
+    "heightMm": 5,
+    "format": {
+     "type": "date",
+     "pattern": "yyyy/MM/dd"
+    },
+    "field": "shipDate",
+    "fontPt": 9,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "barcode",
+    "description": "出荷の明細（届け先コード・品目・入数・ロット）",
+    "xMm": 18,
+    "yMm": 64,
+    "widthMm": 48,
+    "heightMm": 16,
+    "symbology": "pdf417",
+    "field": "pdf417Data"
+   },
+   {
+    "type": "barcode",
+    "xMm": 70,
+    "yMm": 63,
+    "widthMm": 18,
+    "heightMm": 18,
+    "symbology": "gs1-datamatrix",
+    "field": "gs1Data"
+   },
+   {
+    "type": "text",
+    "xMm": 18,
+    "yMm": 82,
+    "widthMm": 70,
+    "heightMm": 4,
+    "text": "個数",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 18,
+    "yMm": 86,
+    "widthMm": 38,
+    "heightMm": 9,
+    "suffix": " /",
+    "field": "$record.number",
+    "fontPt": 16,
+    "bold": true,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 57,
+    "yMm": 86,
+    "widthMm": 20,
+    "heightMm": 9,
+    "field": "$record.count",
+    "fontPt": 16,
+    "bold": true,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "line",
+    "xMm": 3,
+    "yMm": 99,
+    "toXMm": 97,
+    "toYMm": 99,
+    "thicknessMm": 0.3
+   },
+   {
+    "type": "text",
+    "xMm": 5,
+    "yMm": 101,
+    "widthMm": 90,
+    "heightMm": 4,
+    "text": "集合包装用商品コード（ITF-14）",
+    "fontPt": 7,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "barcode",
+    "xMm": 5,
+    "yMm": 106,
+    "widthMm": 90,
+    "heightMm": 36,
+    "symbology": "itf14",
+    "field": "itf14",
+    "showText": true,
+    "textFontPt": 10
+   }
+  ]
+ }
+}

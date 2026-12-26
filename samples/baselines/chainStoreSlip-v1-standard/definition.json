@@ -1,0 +1,1171 @@
+{
+ "$schema": "../../schema/form-definition.schema.json",
+ "formatVersion": 1,
+ "id": "chainStoreSlip",
+ "version": 1,
+ "title": "仕入伝票（チェーンストア統一伝票 2型の再現）",
+ "description": "チェーンストア統一伝票（ターンアラウンド2型、11.5×5インチ）の項目構成を参考にした仕入伝票。明細は1枚6行で、超えると次の伝票に分かれ、合計は伝票ごとに出す。日付は年・月・日の欄に分けて書式で取り出す。",
+ "paper": {
+  "widthMm": 292.1,
+  "heightMm": 127,
+  "marginMm": 4
+ },
+ "pagination": {
+  "mode": "fixedRows",
+  "list": "lines",
+  "rowsPerPage": 6
+ },
+ "inputs": {
+  "values": {
+   "companyName": {
+    "type": "string",
+    "label": "社名（発注者）",
+    "required": true
+   },
+   "storeName": {
+    "type": "string",
+    "label": "店名",
+    "required": true
+   },
+   "storeCode": {
+    "type": "string",
+    "label": "社・店コード",
+    "required": true
+   },
+   "classCode": {
+    "type": "string",
+    "label": "分類コード"
+   },
+   "slipType": {
+    "type": "string",
+    "label": "伝票区分"
+   },
+   "slipNo": {
+    "type": "string",
+    "label": "伝票番号",
+    "required": true
+   },
+   "supplierCode": {
+    "type": "string",
+    "label": "取引先コード",
+    "required": true
+   },
+   "supplierName": {
+    "type": "string",
+    "label": "取引先名",
+    "required": true
+   },
+   "supplierAddress": {
+    "type": "string",
+    "label": "取引先住所"
+   },
+   "orderDate": {
+    "type": "date",
+    "label": "発注日",
+    "required": true
+   },
+   "deliveryDate": {
+    "type": "date",
+    "label": "納品日",
+    "required": true
+   },
+   "deliveryRun": {
+    "type": "string",
+    "label": "便"
+   },
+   "remarks": {
+    "type": "string",
+    "label": "備考"
+   }
+  },
+  "lists": {
+   "lines": {
+    "label": "明細",
+    "fields": {
+     "lineNo": {
+      "type": "number",
+      "label": "行"
+     },
+     "itemName": {
+      "type": "string",
+      "label": "品名・規格",
+      "required": true
+     },
+     "janCode": {
+      "type": "string",
+      "label": "商品コード（JAN）"
+     },
+     "packSize": {
+      "type": "string",
+      "label": "色/入数"
+     },
+     "caseSize": {
+      "type": "string",
+      "label": "サイズ/ケース"
+     },
+     "unit": {
+      "type": "string",
+      "label": "単位"
+     },
+     "quantity": {
+      "type": "number",
+      "label": "数量",
+      "required": true
+     },
+     "correctedQuantity": {
+      "type": "number",
+      "label": "訂正後数量"
+     },
+     "unitCost": {
+      "type": "number",
+      "label": "原単価"
+     },
+     "costAmount": {
+      "type": "number",
+      "label": "原価金額"
+     },
+     "unitPrice": {
+      "type": "number",
+      "label": "売単価"
+     },
+     "retailAmount": {
+      "type": "number",
+      "label": "売価金額"
+     }
+    }
+   }
+  }
+ },
+ "formats": {
+  "quantity": {
+   "type": "number"
+  },
+  "unitCost": {
+   "type": "number",
+   "fractionDigits": 2
+  },
+  "amount": {
+   "type": "number"
+  }
+ },
+ "body": {
+  "type": "box",
+  "children": [
+   {
+    "type": "text",
+    "xMm": 0,
+    "yMm": 0,
+    "widthMm": 40,
+    "heightMm": 6,
+    "text": "仕 入 伝 票",
+    "fontPt": 14,
+    "bold": true,
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 40,
+    "yMm": 0.6,
+    "widthMm": 120,
+    "heightMm": 5,
+    "text": "チェーンストア統一伝票（ターンアラウンド2型の項目構成を参考にした再現）",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 232,
+    "yMm": 0,
+    "widthMm": 52.1,
+    "heightMm": 6,
+    "prefix": "",
+    "suffix": " 枚目",
+    "field": "$page.number",
+    "fontPt": 8,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "rect",
+    "xMm": 0,
+    "yMm": 7,
+    "widthMm": 58,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 0.8,
+    "yMm": 7.3,
+    "widthMm": 56.4,
+    "heightMm": 3.2,
+    "text": "社名",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 1,
+    "yMm": 10.2,
+    "widthMm": 56,
+    "heightMm": 8.5,
+    "field": "companyName",
+    "fontPt": 11,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 58,
+    "yMm": 7,
+    "widthMm": 46,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 58.8,
+    "yMm": 7.3,
+    "widthMm": 44.4,
+    "heightMm": 3.2,
+    "text": "店名",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 59,
+    "yMm": 10.2,
+    "widthMm": 44,
+    "heightMm": 8.5,
+    "field": "storeName",
+    "fontPt": 11,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 104,
+    "yMm": 7,
+    "widthMm": 30,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 104.8,
+    "yMm": 7.3,
+    "widthMm": 28.4,
+    "heightMm": 3.2,
+    "text": "社・店コード",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 105,
+    "yMm": 10.2,
+    "widthMm": 28,
+    "heightMm": 8.5,
+    "field": "storeCode",
+    "fontPt": 10,
+    "align": "center",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 134,
+    "yMm": 7,
+    "widthMm": 20,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 134.8,
+    "yMm": 7.3,
+    "widthMm": 18.4,
+    "heightMm": 3.2,
+    "text": "分類コード",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 135,
+    "yMm": 10.2,
+    "widthMm": 18,
+    "heightMm": 8.5,
+    "field": "classCode",
+    "fontPt": 10,
+    "align": "center",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 154,
+    "yMm": 7,
+    "widthMm": 14,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 154.8,
+    "yMm": 7.3,
+    "widthMm": 12.4,
+    "heightMm": 3.2,
+    "text": "伝票区分",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 155,
+    "yMm": 10.2,
+    "widthMm": 12,
+    "heightMm": 8.5,
+    "field": "slipType",
+    "fontPt": 10,
+    "align": "center",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 168,
+    "yMm": 7,
+    "widthMm": 36,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 168.8,
+    "yMm": 7.3,
+    "widthMm": 34.4,
+    "heightMm": 3.2,
+    "text": "伝票番号",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 169,
+    "yMm": 10.2,
+    "widthMm": 34,
+    "heightMm": 8.5,
+    "field": "slipNo",
+    "fontPt": 12,
+    "bold": true,
+    "align": "center",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 204,
+    "yMm": 7,
+    "widthMm": 30,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 204.8,
+    "yMm": 7.3,
+    "widthMm": 28.4,
+    "heightMm": 3.2,
+    "text": "取引先コード",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 205,
+    "yMm": 10.2,
+    "widthMm": 28,
+    "heightMm": 8.5,
+    "field": "supplierCode",
+    "fontPt": 10,
+    "align": "center",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 234,
+    "yMm": 7,
+    "widthMm": 50.1,
+    "heightMm": 24,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 234.8,
+    "yMm": 7.3,
+    "widthMm": 30,
+    "heightMm": 3.2,
+    "text": "取引先名",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 235.5,
+    "yMm": 11,
+    "widthMm": 47.5,
+    "heightMm": 7,
+    "field": "supplierName",
+    "fontPt": 10,
+    "bold": true,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 235.5,
+    "yMm": 18.5,
+    "widthMm": 47.5,
+    "heightMm": 11.5,
+    "field": "supplierAddress",
+    "fontPt": 7,
+    "verticalAlign": "top"
+   },
+   {
+    "type": "rect",
+    "xMm": 0,
+    "yMm": 19,
+    "widthMm": 42,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 0.8,
+    "yMm": 19.3,
+    "widthMm": 40.4,
+    "heightMm": 3.2,
+    "text": "発注日",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 3,
+    "yMm": 23,
+    "widthMm": 8,
+    "heightMm": 7.5,
+    "format": {
+     "type": "date",
+     "pattern": "yy"
+    },
+    "field": "orderDate",
+    "fontPt": 11,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 11,
+    "yMm": 23,
+    "widthMm": 3.5,
+    "heightMm": 7.5,
+    "text": "年",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 15.2,
+    "yMm": 23,
+    "widthMm": 7,
+    "heightMm": 7.5,
+    "format": {
+     "type": "date",
+     "pattern": "MM"
+    },
+    "field": "orderDate",
+    "fontPt": 11,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 22.2,
+    "yMm": 23,
+    "widthMm": 3.5,
+    "heightMm": 7.5,
+    "text": "月",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 26.4,
+    "yMm": 23,
+    "widthMm": 7,
+    "heightMm": 7.5,
+    "format": {
+     "type": "date",
+     "pattern": "dd"
+    },
+    "field": "orderDate",
+    "fontPt": 11,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 33.4,
+    "yMm": 23,
+    "widthMm": 3.5,
+    "heightMm": 7.5,
+    "text": "日",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "rect",
+    "xMm": 42,
+    "yMm": 19,
+    "widthMm": 42,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 42.8,
+    "yMm": 19.3,
+    "widthMm": 40.4,
+    "heightMm": 3.2,
+    "text": "納品日",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 45,
+    "yMm": 23,
+    "widthMm": 8,
+    "heightMm": 7.5,
+    "format": {
+     "type": "date",
+     "pattern": "yy"
+    },
+    "field": "deliveryDate",
+    "fontPt": 11,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 53,
+    "yMm": 23,
+    "widthMm": 3.5,
+    "heightMm": 7.5,
+    "text": "年",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 57.2,
+    "yMm": 23,
+    "widthMm": 7,
+    "heightMm": 7.5,
+    "format": {
+     "type": "date",
+     "pattern": "MM"
+    },
+    "field": "deliveryDate",
+    "fontPt": 11,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 64.2,
+    "yMm": 23,
+    "widthMm": 3.5,
+    "heightMm": 7.5,
+    "text": "月",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 68.4,
+    "yMm": 23,
+    "widthMm": 7,
+    "heightMm": 7.5,
+    "format": {
+     "type": "date",
+     "pattern": "dd"
+    },
+    "field": "deliveryDate",
+    "fontPt": 11,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 75.4,
+    "yMm": 23,
+    "widthMm": 3.5,
+    "heightMm": 7.5,
+    "text": "日",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "rect",
+    "xMm": 84,
+    "yMm": 19,
+    "widthMm": 14,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 84.8,
+    "yMm": 19.3,
+    "widthMm": 12.4,
+    "heightMm": 3.2,
+    "text": "便",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 85,
+    "yMm": 22.2,
+    "widthMm": 12,
+    "heightMm": 8.5,
+    "field": "deliveryRun",
+    "fontPt": 11,
+    "align": "center",
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 98,
+    "yMm": 19,
+    "widthMm": 22,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 98.8,
+    "yMm": 19.3,
+    "widthMm": 20,
+    "heightMm": 3.2,
+    "text": "訂正区分",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 99,
+    "yMm": 23,
+    "widthMm": 20,
+    "heightMm": 7.5,
+    "text": "有 ・ 無",
+    "fontPt": 9,
+    "align": "center",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "rect",
+    "xMm": 120,
+    "yMm": 19,
+    "widthMm": 42,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 120.8,
+    "yMm": 19.3,
+    "widthMm": 40,
+    "heightMm": 3.2,
+    "text": "実納品日（店舗記入）",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 123,
+    "yMm": 23,
+    "widthMm": 36,
+    "heightMm": 7.5,
+    "text": "年　　月　　日",
+    "fontPt": 7.5,
+    "align": "right",
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "rect",
+    "xMm": 162,
+    "yMm": 19,
+    "widthMm": 72,
+    "heightMm": 12,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 162.8,
+    "yMm": 19.3,
+    "widthMm": 70.4,
+    "heightMm": 3.2,
+    "text": "備考",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 163,
+    "yMm": 22.2,
+    "widthMm": 70,
+    "heightMm": 8.5,
+    "field": "remarks",
+    "fontPt": 8,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "fixedTable",
+    "description": "明細。1枚に6行で、7行目からは次の伝票になる",
+    "xMm": 0,
+    "yMm": 33,
+    "source": "lines",
+    "columns": [
+     {
+      "header": "行",
+      "field": "lineNo",
+      "widthMm": 7,
+      "align": "center"
+     },
+     {
+      "header": "品名・規格",
+      "field": "itemName",
+      "widthMm": 64,
+      "align": "left"
+     },
+     {
+      "header": "商品コード",
+      "field": "janCode",
+      "widthMm": 31,
+      "align": "center"
+     },
+     {
+      "header": "色/入数",
+      "field": "packSize",
+      "widthMm": 15,
+      "align": "center"
+     },
+     {
+      "header": "サイズ/ケース",
+      "field": "caseSize",
+      "widthMm": 17,
+      "align": "center"
+     },
+     {
+      "header": "単位",
+      "field": "unit",
+      "widthMm": 10,
+      "align": "center"
+     },
+     {
+      "header": "数量",
+      "field": "quantity",
+      "widthMm": 17,
+      "align": "right",
+      "format": "quantity"
+     },
+     {
+      "header": "訂正後数量",
+      "field": "correctedQuantity",
+      "widthMm": 17.1,
+      "align": "right",
+      "format": "quantity"
+     },
+     {
+      "header": "原単価",
+      "field": "unitCost",
+      "widthMm": 22,
+      "align": "right",
+      "format": "unitCost"
+     },
+     {
+      "header": "原価金額",
+      "field": "costAmount",
+      "widthMm": 28,
+      "align": "right",
+      "format": "amount"
+     },
+     {
+      "header": "売単価",
+      "field": "unitPrice",
+      "widthMm": 20,
+      "align": "right",
+      "format": "amount"
+     },
+     {
+      "header": "売価金額",
+      "field": "retailAmount",
+      "widthMm": 36,
+      "align": "right",
+      "format": "amount"
+     }
+    ],
+    "rowHeightMm": 8,
+    "headerHeightMm": 7,
+    "fontPt": 8.5,
+    "headerFontPt": 7,
+    "lineMm": 0.2,
+    "headerFill": "#eef2f2"
+   },
+   {
+    "type": "rect",
+    "xMm": 178.1,
+    "yMm": 88,
+    "widthMm": 22,
+    "heightMm": 8,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 178.6,
+    "yMm": 88,
+    "widthMm": 21,
+    "heightMm": 8,
+    "text": "訂正後原価金額合計",
+    "fontPt": 5.8,
+    "align": "center",
+    "verticalAlign": "middle",
+    "lineHeight": 1.1
+   },
+   {
+    "type": "rect",
+    "xMm": 200.1,
+    "yMm": 88,
+    "widthMm": 28,
+    "heightMm": 8,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "rect",
+    "xMm": 228.1,
+    "yMm": 88,
+    "widthMm": 20,
+    "heightMm": 8,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 228.6,
+    "yMm": 88,
+    "widthMm": 19,
+    "heightMm": 8,
+    "text": "訂正後売価金額合計",
+    "fontPt": 5.8,
+    "align": "center",
+    "verticalAlign": "middle",
+    "lineHeight": 1.1
+   },
+   {
+    "type": "rect",
+    "xMm": 248.1,
+    "yMm": 88,
+    "widthMm": 36,
+    "heightMm": 8,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "rect",
+    "xMm": 178.1,
+    "yMm": 96,
+    "widthMm": 22,
+    "heightMm": 9,
+    "fill": "#eef2f2",
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.35
+   },
+   {
+    "type": "text",
+    "xMm": 178.6,
+    "yMm": 96,
+    "widthMm": 21,
+    "heightMm": 9,
+    "text": "原価金額合計",
+    "fontPt": 6.5,
+    "bold": true,
+    "align": "center",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "rect",
+    "xMm": 200.1,
+    "yMm": 96,
+    "widthMm": 28,
+    "heightMm": 9,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.35
+   },
+   {
+    "type": "text",
+    "xMm": 201.1,
+    "yMm": 96,
+    "widthMm": 26,
+    "heightMm": 9,
+    "format": "amount",
+    "field": "$page.sum.costAmount",
+    "fontPt": 11,
+    "bold": true,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "rect",
+    "xMm": 228.1,
+    "yMm": 96,
+    "widthMm": 20,
+    "heightMm": 9,
+    "fill": "#eef2f2",
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.35
+   },
+   {
+    "type": "text",
+    "xMm": 228.6,
+    "yMm": 96,
+    "widthMm": 19,
+    "heightMm": 9,
+    "text": "売価金額合計",
+    "fontPt": 6.5,
+    "bold": true,
+    "align": "center",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "rect",
+    "xMm": 248.1,
+    "yMm": 96,
+    "widthMm": 36,
+    "heightMm": 9,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.35
+   },
+   {
+    "type": "text",
+    "xMm": 249.1,
+    "yMm": 96,
+    "widthMm": 34,
+    "heightMm": 9,
+    "format": "amount",
+    "field": "$page.sum.retailAmount",
+    "fontPt": 11,
+    "bold": true,
+    "align": "right",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 0,
+    "yMm": 88.5,
+    "widthMm": 176,
+    "heightMm": 7,
+    "text": "（注）下請法の対象となる取引の支払期日・支払方法は、別に定める「支払方法等について」によります。訂正は訂正後数量・訂正後合計欄に記入し、訂正区分を「有」にしてください。",
+    "fontPt": 6.5,
+    "verticalAlign": "top",
+    "lineHeight": 1.25,
+    "color": "#4f5f66"
+   },
+   {
+    "type": "rect",
+    "xMm": 0,
+    "yMm": 98,
+    "widthMm": 34,
+    "heightMm": 15,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 0.8,
+    "yMm": 98.3,
+    "widthMm": 32.4,
+    "heightMm": 3.2,
+    "text": "受領日",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 1,
+    "yMm": 101.2,
+    "widthMm": 32,
+    "heightMm": 11.5,
+    "text": "　　月　　日",
+    "fontPt": 8,
+    "align": "right",
+    "verticalAlign": "middle",
+    "color": "#4f5f66",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 34,
+    "yMm": 98,
+    "widthMm": 22,
+    "heightMm": 15,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 34.8,
+    "yMm": 98.3,
+    "widthMm": 20.4,
+    "heightMm": 3.2,
+    "text": "受領印",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 35,
+    "yMm": 101.2,
+    "widthMm": 20,
+    "heightMm": 11.5,
+    "text": "",
+    "fontPt": 9,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 56,
+    "yMm": 98,
+    "widthMm": 22,
+    "heightMm": 15,
+    "stroke": "#2b3a40",
+    "strokeWidthMm": 0.2
+   },
+   {
+    "type": "text",
+    "xMm": 56.8,
+    "yMm": 98.3,
+    "widthMm": 20.4,
+    "heightMm": 3.2,
+    "text": "検収印",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "text",
+    "xMm": 57,
+    "yMm": 101.2,
+    "widthMm": 20,
+    "heightMm": 11.5,
+    "text": "",
+    "fontPt": 9,
+    "verticalAlign": "middle",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 82,
+    "yMm": 98,
+    "widthMm": 46,
+    "heightMm": 3.2,
+    "text": "伝票番号（読取用）",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   },
+   {
+    "type": "barcode",
+    "xMm": 82,
+    "yMm": 101.5,
+    "widthMm": 72,
+    "heightMm": 8.5,
+    "symbology": "code128",
+    "field": "slipNo"
+   },
+   {
+    "type": "text",
+    "xMm": 82,
+    "yMm": 110,
+    "widthMm": 72,
+    "heightMm": 3.5,
+    "field": "slipNo",
+    "fontPt": 7,
+    "align": "center",
+    "verticalAlign": "middle"
+   },
+   {
+    "type": "text",
+    "xMm": 232,
+    "yMm": 108,
+    "widthMm": 52.1,
+    "heightMm": 5,
+    "text": "納品書（控）・物品受領書とあわせて使います",
+    "fontPt": 6,
+    "align": "right",
+    "verticalAlign": "middle",
+    "color": "#4f5f66"
+   }
+  ]
+ }
+}

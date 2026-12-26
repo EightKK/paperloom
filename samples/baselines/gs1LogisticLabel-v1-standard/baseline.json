@@ -1,0 +1,31 @@
+{
+  "baselineVersion": 1,
+  "form": "gs1LogisticLabel",
+  "version": 1,
+  "dataset": "standard",
+  "paper": {
+    "widthMm": 148,
+    "heightMm": 210,
+    "marginMm": 0
+  },
+  "pages": 3,
+  "conditions": {
+    "data": "175f20358e84367761c4c6e9e5df036acb373fda48dfe543a061e184fda0f699",
+    "images": {},
+    "fonts": "2d68b97cd849061097622963061ef2efee6d54d0249fcadcb5c69b113fd80370",
+    "dpi": 150
+  },
+  "environment": {
+    "chrome": "159.0.8154.112",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "poppler": "pdftoppm version 24.02.0"
+  },
+  "renderers": {
+    "traces": [
+      "browser",
+      "java"
+    ],
+    "images": "java"
+  },
+  "definition": "80e91c635bbf660c316e59c4319fd9c25c302b144d55c11067bdd418d96bdfb1"
+}

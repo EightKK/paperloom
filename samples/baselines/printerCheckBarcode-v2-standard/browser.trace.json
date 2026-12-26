@@ -1,0 +1,17 @@
+{"traceVersion":1,"renderer":"browser","formId":"printerCheckBarcode","formVersion":2,"jobIndex":0,"includesValues":true,"pageCount":1,"pageBreaks":[],"entries":[
+{"path":"/body","type":"box","page":1,"recordIndex":0,"visible":true,"boundsMm":{"x":0,"y":0,"width":70.115,"height":40.066}},
+{"path":"/body/children/0","type":"text","page":1,"recordIndex":0,"visible":true,"displayText":"読み取り確認 Code128・QR","boundsMm":{"x":2.002,"y":1.501,"width":36.059,"height":3.004},"fontPt":6,"overflowMm":{"width":0,"height":0}},
+{"path":"/body/children/1","type":"text","page":1,"recordIndex":0,"visible":true,"sourceField":"printerName","value":"SATO CL4NX Plus 203dpi","displayText":"SATO CL4NX Plus 203dpi","boundsMm":{"x":38.062,"y":1.501,"width":30.049,"height":3.004},"fontPt":6,"overflowMm":{"width":0,"height":0}},
+{"path":"/body/children/2","type":"barcode","page":1,"recordIndex":0,"visible":true,"displayText":"2612040170","boundsMm":{"x":4.006,"y":5.507,"width":38.062,"height":6.009}},
+{"path":"/body/children/3","type":"text","page":1,"recordIndex":0,"visible":true,"displayText":"0.25mm（203dpi 2ドット/305dpi 3ドット）","boundsMm":{"x":4.006,"y":11.719,"width":38.062,"height":2.603},"fontPt":5,"overflowMm":{"width":0,"height":0}},
+{"path":"/body/children/4","type":"barcode","page":1,"recordIndex":0,"visible":true,"displayText":"2612040170","boundsMm":{"x":4.006,"y":15.023,"width":38.062,"height":6.009}},
+{"path":"/body/children/5","type":"text","page":1,"recordIndex":0,"visible":true,"displayText":"0.333mm（305dpi 4ドット）","boundsMm":{"x":4.006,"y":21.235,"width":38.062,"height":2.603},"fontPt":5,"overflowMm":{"width":0,"height":0}},
+{"path":"/body/children/6","type":"barcode","page":1,"recordIndex":0,"visible":true,"displayText":"2612040170","boundsMm":{"x":4.006,"y":24.539,"width":38.062,"height":6.009}},
+{"path":"/body/children/7","type":"text","page":1,"recordIndex":0,"visible":true,"displayText":"0.375mm（203dpi 3ドット）","boundsMm":{"x":4.006,"y":30.751,"width":38.062,"height":2.603},"fontPt":5,"overflowMm":{"width":0,"height":0}},
+{"path":"/body/children/8","type":"barcode","page":1,"recordIndex":0,"visible":true,"displayText":"2612040170","boundsMm":{"x":52.085,"y":5.006,"width":16.025,"height":16.025}},
+{"path":"/body/children/9","type":"text","page":1,"recordIndex":0,"visible":true,"displayText":"QR 0.75mm","boundsMm":{"x":41.066,"y":11.719,"width":10.516,"height":2.603},"fontPt":5,"overflowMm":{"width":0,"height":0}},
+{"path":"/body/children/10","type":"barcode","page":1,"recordIndex":0,"visible":true,"displayText":"2612040170","boundsMm":{"x":56.592,"y":23.537,"width":11.017,"height":11.017}},
+{"path":"/body/children/11","type":"text","page":1,"recordIndex":0,"visible":true,"displayText":"QR 0.5mm","boundsMm":{"x":45.573,"y":27.744,"width":10.516,"height":2.603},"fontPt":5,"overflowMm":{"width":0,"height":0}},
+{"path":"/body/children/12","type":"text","page":1,"recordIndex":0,"visible":true,"sourceField":"checkDate","value":"2026-12-04","displayText":"確認日 2026/12/04","boundsMm":{"x":2.002,"y":35.558,"width":30.049,"height":3.004},"fontPt":6,"overflowMm":{"width":0,"height":0}},
+{"path":"/body/children/13","type":"text","page":1,"recordIndex":0,"visible":true,"displayText":"値 2612040170","boundsMm":{"x":34.055,"y":35.558,"width":22.036,"height":3.004},"fontPt":6,"overflowMm":{"width":0,"height":0}}
+]}
