@@ -83,10 +83,17 @@ export function stableJson(value: unknown): string {
   );
 }
 
-/** 記録の場所から、表の列の見出し・下段・グループの見出し・空の表の文言を除き、部品か列の場所にする。 */
-export function nodePathOf(path: string): string {
-  return path.replace(
-    /(?<=\/columns\/\d+)(?:\/lower)?(?:\/header)?$|\/group\/header$|\/emptyText$/,
-    '',
-  );
+/**
+ * 記録の場所が属する部品か列の場所。表の見出し・結合したセル・グループの見出しなど、部品の中を指す場所は、それを含む
+ * いちばん近い部品にする。部品の中の場所の形を並べて判断すると、形が増えたときに、比べない記録が気付かずに増えるため。
+ *
+ * @param paths 帳票定義の、すべての部品の場所
+ * @throws {Error} 帳票定義にない場所のとき。比べられない記録を、違いのないものとして扱わないため
+ * @example ownerPathOf('/body/columns/0/header', new Set(['/body', '/body/columns/0'])) // '/body/columns/0'
+ */
+export function ownerPathOf(path: string, paths: ReadonlySet<string>): string {
+  for (let owner = path; owner !== ''; owner = owner.slice(0, owner.lastIndexOf('/'))) {
+    if (paths.has(owner)) return owner;
+  }
+  throw new Error(`描画の記録に、帳票定義にない場所があります：${path}`);
 }

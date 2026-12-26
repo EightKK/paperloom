@@ -300,6 +300,32 @@ describe('画像を比べる範囲と、知らせ', () => {
     expect(compareChanges(before, rendered(CHILDREN), plan).unusedAllowances).toEqual(plan.allow);
   });
 
+  it('違いのなかった許可の範囲は、画像から除かない', () => {
+    const plan = allow(
+      { operation: 'change', id: 'quantity', attributes: ['text'] },
+      { operation: 'change', id: 'qr', attributes: ['size'] },
+    );
+    const after = rendered(replaced(QR, { ...QR, widthMm: 11 }));
+    const { allowedRegions, unusedAllowances } = compareChanges(before, after, plan);
+    expect(allowedRegions.map(({ boundsMm }) => boundsMm.x)).toEqual([40, 40]);
+    expect(unusedAllowances).toEqual([plan.allow[0]]);
+  });
+
+  it('ブラウザだけで描いたときは、ブラウザの記録から範囲を作る', () => {
+    const inBrowser = (children: readonly Child[]) =>
+      rendered(children, { trace: { renderer: 'browser' } });
+    const plan = allow({ operation: 'change', path: '/body/children/0', attributes: ['text'] });
+    const after = inBrowser(replaced(TITLE, { ...TITLE, text: '製品票' }));
+    const { allowedRegions } = compareChanges(inBrowser(CHILDREN), after, plan);
+    expect(allowedRegions.map(({ boundsMm }) => boundsMm.y)).toEqual([5, 5]);
+  });
+
+  it('帳票定義にない場所の記録を、黙って比較から外さない', () => {
+    const edit = (entry: TraceEntry) =>
+      entry.componentId === 'quantity' ? { ...entry, path: '/unknown' } : entry;
+    expect(() => compareChanges(before, rendered(CHILDREN, { edit }))).toThrow('/unknown');
+  });
+
   it('違いを1行で説明する', () => {
     const after = rendered(replaced(QR, { ...QR, field: 'lot' }));
     const { findings } = compareChanges(before, after, { allow: [], protect: [{ id: 'qr' }] });

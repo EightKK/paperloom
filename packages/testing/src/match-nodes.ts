@@ -16,6 +16,20 @@ export interface NodeMatch {
   readonly added: readonly DefinitionNode[];
 }
 
+/** 変更前と変更後の帳票定義の、すべての部品の場所。 */
+export function pathsOf({ pairs, removed, added }: NodeMatch): {
+  readonly before: ReadonlySet<string>;
+  readonly after: ReadonlySet<string>;
+} {
+  return {
+    before: new Set([
+      ...pairs.map(({ before }) => before.path),
+      ...removed.map(({ path }) => path),
+    ]),
+    after: new Set([...pairs.map(({ after }) => after.path), ...added.map(({ path }) => path)]),
+  };
+}
+
 /** これより似ていない部品は、書き換えたものではなく、消して足したものとみなす。 */
 const MIN_SIMILARITY = 0.5;
 

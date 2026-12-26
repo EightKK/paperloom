@@ -9,8 +9,8 @@ import {
 } from './change-plan.js';
 import { compareDefinitionNodes } from './compare-definition-nodes.js';
 import { compareRenderTraces } from './compare-render-traces.js';
-import { nodePathOf, withDescendants, type DefinitionNode } from './definition-nodes.js';
-import { matchDefinitions, type NodeMatch } from './match-nodes.js';
+import { ownerPathOf, withDescendants, type DefinitionNode } from './definition-nodes.js';
+import { matchDefinitions, pathsOf, type NodeMatch } from './match-nodes.js';
 
 /** 帳票1つを描いた結果。traces には、描いたすべての描画（ブラウザ・Java）の記録を入れる。 */
 export interface RenderedForm {
@@ -22,7 +22,11 @@ export interface RenderedForm {
 export interface ChangeComparison {
   /** すべての違い。isAllowed でないものが1つでもあれば不合格。 */
   readonly findings: readonly ChangeFinding[];
-  /** 変えてよい部品が、変更前か変更後に占める範囲。画像は、ここを除いて比べる。Java の記録から作る。 */
+  /**
+   * 許した違いのあった部品が、変更前か変更後に占める範囲。画像は、ここを除いて比べる。Java の記録から作り、Java で
+   * 描いていないときだけブラウザの記録から作る（画像にする描画と同じ選び方）。ブラウザで流し込みの帳票を描いたときは、
+   * 位置を測れないので空になる。
+   */
   readonly allowedRegions: readonly PageRegion[];
   /** 保護した部品の範囲。allowedRegions と重なっていても、画像を比べる。 */
   readonly protectedRegions: readonly PageRegion[];
@@ -69,6 +73,7 @@ export function compareChanges(
     resolveAllowance(allow, { match, beforeNodes, protectedNodes, protectedSettings }, problems),
   );
   const usedAllowances = new Set<ChangeAllowance>();
+  const changedNodes = new Set<DefinitionNode>();
   const findings = merged(raw).map(({ node, ...finding }): ChangeFinding => {
     const matching = allowances.filter((allowance) => permits(allowance, finding, node));
     for (const { allow } of matching) usedAllowances.add(allow);
@@ -76,12 +81,13 @@ export function compareChanges(
     const isProtected =
       node === undefined ? protectedSettings.has(finding.path) : protectedNodes.has(node);
     const isAllowed = !isProtected && (isPageAllowed || matching.length > 0);
+    // 許可を書いただけの部品は、画像から除かない。除くと、許した違いのほかに起きた見た目の違いに気付けないため。
+    if (isAllowed && node !== undefined && matching.length > 0) changedNodes.add(node);
     return { ...finding, isAllowed, isProtected };
   });
-  const allowedNodes = new Set(allowances.flatMap(({ covered }) => [...covered]));
   return {
     findings,
-    allowedRegions: regionsOf(before, after, match, allowedNodes),
+    allowedRegions: regionsOf(before, after, match, changedNodes),
     protectedRegions: regionsOf(before, after, match, protectedNodes),
     unusedAllowances: plan.allow.filter((allow) => !usedAllowances.has(allow)),
     problems,
@@ -190,23 +196,35 @@ function targetText({ id, part = '', path }: ChangeTarget): string {
 function regionsOf(
   before: RenderedForm,
   after: RenderedForm,
-  { pairs, added }: NodeMatch,
+  match: NodeMatch,
   nodes: ReadonlySet<DefinitionNode>,
 ): PageRegion[] {
+  const { pairs, added } = match;
   const addedNodes = new Set(added);
+  const paths = pathsOf(match);
   const olds = [...nodes].filter((node) => !addedNodes.has(node)).map(({ path }) => path);
   const news = [
     ...pairs.filter((pair) => nodes.has(pair.before)).map((pair) => pair.after.path),
     ...added.filter((node) => nodes.has(node)).map(({ path }) => path),
   ];
-  return [...regionsIn(before, new Set(olds)), ...regionsIn(after, new Set(news))];
+  return [
+    ...regionsIn(before, new Set(olds), paths.before),
+    ...regionsIn(after, new Set(news), paths.after),
+  ];
 }
 
-function regionsIn({ traces }: RenderedForm, paths: ReadonlySet<string>): PageRegion[] {
+function regionsIn(
+  { traces }: RenderedForm,
+  targets: ReadonlySet<string>,
+  paths: ReadonlySet<string>,
+): PageRegion[] {
+  const usesJava = traces.some(({ renderer }) => renderer === 'java');
   return traces
-    .filter(({ renderer }) => renderer === 'java')
+    .filter(({ renderer }) => !usesJava || renderer === 'java')
     .flatMap(({ entries }) => entries)
     .flatMap(({ path, page, boundsMm }) =>
-      page !== null && boundsMm && paths.has(nodePathOf(path)) ? [{ page, boundsMm }] : [],
+      page !== null && boundsMm && targets.has(ownerPathOf(path, paths))
+        ? [{ page, boundsMm }]
+        : [],
     );
 }

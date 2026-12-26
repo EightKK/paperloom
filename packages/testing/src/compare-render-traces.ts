@@ -1,8 +1,8 @@
 import type { RenderTrace, TraceBounds, TraceEntry } from '@paperloom/core';
 import type { RawFinding } from './compare-changes.js';
 import type { ChangeAttribute } from './change-plan.js';
-import { nodePathOf, stableJson, type DefinitionNode } from './definition-nodes.js';
-import type { NodeMatch } from './match-nodes.js';
+import { ownerPathOf, stableJson, type DefinitionNode } from './definition-nodes.js';
+import { pathsOf, type NodeMatch } from './match-nodes.js';
 
 /** 記録の小数は丸めてあるので、許す差ちょうどを、計算の誤差で違いにしない。 */
 const ROUNDING_MM = 1e-6;
@@ -40,11 +40,12 @@ function compareTrace(
   toleranceMm: number,
 ): RawFinding[] {
   const { renderer } = before;
-  const olds = groupsOf(
-    before,
-    new Map(match.pairs.map((pair) => [pair.before.path, pair.before])),
-  );
-  const news = groupsOf(after, new Map(match.pairs.map((pair) => [pair.after.path, pair.before])));
+  const { pairs } = match;
+  const paths = pathsOf(match);
+  const oldNodes = new Map(pairs.map((pair) => [pair.before.path, pair.before]));
+  const newNodes = new Map(pairs.map((pair) => [pair.after.path, pair.before]));
+  const olds = groupsOf(before, oldNodes, paths.before);
+  const news = groupsOf(after, newNodes, paths.after);
   const keys = [...new Set([...olds.keys(), ...news.keys()])];
   return [
     ...comparePages(before, after, match),
@@ -79,11 +80,16 @@ function pageFinding(
 }
 
 /** 部品・件・部・面・行が同じ記録をまとめる。ページは、部品が動いたことを見つけるために、鍵に入れない。 */
-function groupsOf(trace: RenderTrace, nodes: ReadonlyMap<string, DefinitionNode>) {
+function groupsOf(
+  trace: RenderTrace,
+  nodes: ReadonlyMap<string, DefinitionNode>,
+  paths: ReadonlySet<string>,
+) {
   const groups = new Map<string, Located[]>();
   for (const entry of trace.entries) {
-    const path = nodePathOf(entry.path);
+    const path = ownerPathOf(entry.path, paths);
     const node = nodes.get(path);
+    // 足した・消した部品。帳票定義の違いとして、別に知らせる。
     if (node === undefined) continue;
     const { recordIndex, copyId, slotIndex, rowIndex, continued } = entry;
     const part = entry.path.slice(path.length);
