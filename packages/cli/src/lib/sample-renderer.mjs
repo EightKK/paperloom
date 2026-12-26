@@ -4,6 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { renderTraceSchema } from '@paperloom/core';
+import { countPdfPages } from './chrome.mjs';
 import { readRenderTrace, renderFormPage } from './form-page.mjs';
 import { renderCommandArguments } from './java-renderer.mjs';
 import { judgeTrace } from './sample-judge.mjs';
@@ -42,7 +43,13 @@ export async function checkInBrowser({ page, url }, { definition, sample, query,
   if (pdf === undefined) return [failure(`描けません：${loadError}`), ...problems];
   await writeFile(`${file}.browser.pdf`, pdf);
   const trace = renderTraceSchema.parse(await readRenderTrace(page));
-  return [...problems, ...judgeTrace(definition, sample, trace)];
+  const pages = countPdfPages(pdf);
+  // 記録は画面のページの数なので、印刷で増えた空白のページは PDF を数えないと分からない。
+  const extra =
+    trace.pageCount === null || trace.pageCount === pages
+      ? []
+      : [failure(`PDF のページ数が違います（帳票 ${trace.pageCount}、PDF ${pages}）`)];
+  return [...problems, ...extra, ...judgeTrace(definition, sample, trace)];
 }
 
 /**
