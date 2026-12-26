@@ -125,6 +125,33 @@ class RenderDiagnosticsTest {
   }
 
   @Test
+  void 表の列の画像が読めなければ_列の場所で知らせ_値が空の行は知らせない() {
+    FormDefinition definition =
+        definition(
+            """
+            {"formatVersion":1,"id":"steps","version":1,"title":"手順",
+             "paper":{"widthMm":100,"heightMm":100,"marginMm":5},"pagination":{"mode":"flow"},
+             "inputs":{"lists":{"lines":{"fields":{"name":{"type":"string"},"figure":{"type":"string"}}}}},
+             "body":{"type":"stack","children":[
+               {"type":"table","source":"lines","columns":[
+                 {"header":"手順","field":"name","weight":1},
+                 {"header":"図","field":"figure","weight":1,"image":{"heightMm":60}}]}]}}
+            """);
+    FormData record =
+        FormData.from(
+            Json.parseObject(
+                "{\"lists\":{\"lines\":[{\"name\":\"1\"},{\"name\":\"2\",\"figure\":\"\"},"
+                    + "{\"name\":\"3\",\"figure\":\"figures/a.png\"}]}}"));
+    List<RenderIssue> issues = new ArrayList<>();
+    renderer.render(definition, List.of(record), RenderOptions.builder().onRenderIssue(issues::add).build());
+    assertEquals(
+        List.of(
+            new RenderIssue(
+                Issue.error("render.asset_missing", "/body/children/0/columns/1", "画像「figures/a.png」を読み込めません"), 0, 0, 1)),
+        issues);
+  }
+
+  @Test
   void flow_の帳票の_row_の子と表の列のバーコードの場所は_vue_の_data_pl_path_と同じ() {
     // 表示しない子（when）があっても、場所は children の中の位置で数える。
     FormDefinition definition =

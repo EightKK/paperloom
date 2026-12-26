@@ -13,7 +13,7 @@ import dev.paperloom.pdf.validation.Issue;
 import dev.paperloom.pdf.values.ValueResolver;
 
 /**
- * image 部品を描く。fit が contain なら全体を収め、cover なら枠を埋めて、はみ出しを切る。
+ * image 部品と、表の列の画像を描く。fit が contain なら全体を収め、cover なら枠を埋めて、はみ出しを切る。
  */
 public final class ImageDrawer {
 
@@ -21,7 +21,17 @@ public final class ImageDrawer {
 
   /** @param path 画像の部品の場所（読めないときに知らせる） */
   public static void draw(JsonObject image, String path, Rect rect, DrawContext context) {
-    String src = sourceOf(image, context);
+    drawSource(image, sourceOf(image, context), path, rect, context);
+  }
+
+  /**
+   * パスの決まった画像を描く。image 部品と、表の列の画像（一覧の行の値で選ぶ画像）で共通。
+   *
+   * @param image fit を持つ指定（image 部品か、表の列の image）
+   * @param src 画像のパス。空なら描かない。形は描く前に確かめる
+   * @param path 読めないときに知らせる場所（image 部品、表の列）
+   */
+  public static void drawSource(JsonObject image, String src, String path, Rect rect, DrawContext context) {
     if (src.isEmpty()) {
       context.trace().notDrawn(TraceEntry.HiddenReason.EMPTY_VALUE);
       return;

@@ -76,6 +76,15 @@ export function cellBarcodeValueOf(
   return formatValue(resolveRowValue(row, column.field), { format: column.format }, formats);
 }
 
+/**
+ * 表の列に描く画像のパス。書式も前後の文言も使わず、値をそのまま使う（image 部品の field と同じ）。
+ * 値が空か文字でなければ空文字を返す（その行には画像を描かない）。
+ */
+export function cellImagePathOf(column: TableColumn, row: Row): string {
+  const value = resolveRowValue(row, column.field);
+  return typeof value === 'string' ? value : '';
+}
+
 /** 表のセルとグループの見出しの文字。列の段（上段＝列そのもの、下段＝lower）か見出しの、書式と前後の文言を当てる。 */
 export function cellTextOf(cell: RowTextSpec, row: Row, formats: NamedFormats = {}): string {
   return formatValue(resolveRowValue(row, cell.field), cell, formats);

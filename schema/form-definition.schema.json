@@ -1643,12 +1643,12 @@
               "pattern": "^\\$?[A-Za-z][A-Za-z0-9_.]*$"
             },
             "fit": {
-              "description": "枠への収め方。contain は全体を収める、cover は枠を埋める。省略すると contain",
               "type": "string",
               "enum": [
                 "contain",
                 "cover"
-              ]
+              ],
+              "description": "枠への収め方。contain は全体を収める、cover は枠を埋める。省略すると contain"
             },
             "alt": {
               "description": "画像の説明",
@@ -1978,6 +1978,27 @@
                     "additionalProperties": false,
                     "description": "列の値を、文字の代わりにバーコードで描く。値には format だけを当てる（prefix・suffix は付けない）。値が空の行には描かない"
                   },
+                  "image": {
+                    "type": "object",
+                    "properties": {
+                      "heightMm": {
+                        "description": "画像の高さ（mm）。省略すると 30。幅は、列の幅からセルの内側の余白を除いた幅",
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 450
+                      },
+                      "fit": {
+                        "type": "string",
+                        "enum": [
+                          "contain",
+                          "cover"
+                        ],
+                        "description": "枠への収め方。contain は全体を収める、cover は枠を埋める。省略すると contain"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "列の値で選ぶ画像を、文字の代わりに描く。値は画像の相対パスで、image 部品の field と同じ形。format・prefix・suffix・emptyText は使わない。値が空の行には描かず、高さも取らない。barcode と同時には指定できない"
+                  },
                   "lower": {
                     "type": "object",
                     "properties": {
@@ -2142,7 +2163,7 @@
               ]
             },
             "verticalAlign": {
-              "description": "見出しと行のセルの中での、文字とバーコードの縦の揃え。1ページより高く、途中で改ページする行では、上に揃える。省略すると top",
+              "description": "見出しと行のセルの中での、文字・バーコード・画像の縦の揃え。1ページより高く、途中で改ページする行では、上に揃える。省略すると top",
               "type": "string",
               "enum": [
                 "top",
@@ -2253,7 +2274,7 @@
                         "field"
                       ],
                       "additionalProperties": false,
-                      "description": "横に結合したセル。2列以上の続いた列を1つのセルにする。範囲の列の値・バーコード・下段は描かない。文字と背景の色は、行の書式になければ範囲の最初の列のものを使う。2段の明細では、上下2段をつないだセルになる"
+                      "description": "横に結合したセル。2列以上の続いた列を1つのセルにする。範囲の列の値・バーコード・画像・下段は描かない。文字と背景の色は、行の書式になければ範囲の最初の列のものを使う。2段の明細では、上下2段をつないだセルになる"
                     }
                   },
                   "minHeightMm": {
@@ -2833,7 +2854,7 @@
                         "field"
                       ],
                       "additionalProperties": false,
-                      "description": "固定行数の表の、横に結合したセル。2列以上の続いた列を1つのセルにする。範囲の列の値・バーコード・下段は描かない。文字と背景の色は、行の書式になければ範囲の最初の列のものを使う。2段の明細では、上下2段をつないだセルになる"
+                      "description": "固定行数の表の、横に結合したセル。2列以上の続いた列を1つのセルにする。範囲の列の値・バーコード・画像・下段は描かない。文字と背景の色は、行の書式になければ範囲の最初の列のものを使う。2段の明細では、上下2段をつないだセルになる"
                     }
                   }
                 },

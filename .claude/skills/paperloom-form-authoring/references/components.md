@@ -122,7 +122,7 @@ Every component accepts `when?` (see "Conditional display" below).
 
 **image**: exactly one of `src` (relative path ending in .png/.jpg/.jpeg/.webp/.svg, any letter case) or `field` (a plain `inputs.values` key whose value is such a path), plus `widthMm`, `heightMm`, `fit?: contain | cover = contain`, `alt?`.
 
-- Use `field` for per-record images: photos, signatures, drawings, personal seals (印影). An empty value draws nothing; pair it with a `text` that has `when: { field, isEmpty: true }` for a 「写真なし」 note. A value that is not a relative image path is the data error `data.invalid_asset_path`. Example: `nonconformance-report-v1.json`.
+- Use `field` for per-record images: photos, signatures, drawings, personal seals (印影). An empty value draws nothing; pair it with a `text` that has `when: { field, isEmpty: true }` for a 「写真なし」 note. A value that is not a relative image path is the data error `data.invalid_asset_path`. Example: `nonconformance-report-v1.json`. For one image per list row, use a `table` column `image`.
 
 - `src` is a relative path to a png, jpg, webp or svg file, resolved from the catalog root folder.
 - Paths with `..` and URLs are rejected.
@@ -159,15 +159,16 @@ Every component accepts `when?` (see "Conditional display" below).
 
 **table** (stack only, flow forms): `source` (list name) and `columns[]`.
 
-- Each column: `header`, `field` (a row key, no `$`), `weight`, `align?`, `format?`, `prefix?`, `suffix?`, `emptyText?`, `color?`, `backgroundColor?`, `barcode?`.
+- Each column: `header`, `field` (a row key, no `$`), `weight`, `align?`, `format?`, `prefix?`, `suffix?`, `emptyText?`, `color?`, `backgroundColor?`, `barcode?`, `image?`.
 - Column `barcode?: { symbology, heightMm? = 8, showText?, textFontPt?, errorCorrection? }` draws a barcode per row instead of text, as wide as the column. Only `format` applies to the value (no prefix, suffix or emptyText); rows with an empty value get no barcode. `showText` digits are always black, regular weight, in the form's `font` (column color, table font and `rowStyles` do not apply). Give linear codes a wide column (40mm or more) so the quiet zone fits.
+- Column `image?: { heightMm? = 30, fit?: contain | cover = contain }` draws the image named by the row value instead of text: step figures, part photos. The value is a relative image path, as for the `image` component's `field` (`data.invalid_asset_path`, `render.asset_missing`). The width is the column width minus the cell padding. An empty value draws nothing and takes no height. `format`, `prefix`, `suffix`, `emptyText`, `color` and `align` are ignored; `verticalAlign` applies. An image is never split across pages, so keep `heightMm` below the page height minus the header. `barcode` and `image` on one column is `schema.exactly_one_of`. Not in `fixedTable` or `lower`.
 - Table options:
   - `fontPt? = 9`, `headerFontPt?`, `cellPaddingMm? = 1.2`
   - `borders?: all | horizontal | outer | none = all`, `lineColor? = #808080`, `lineMm? = 0.2`
   - `headerFill?`, `headerColor?`, `stripeFill?`
   - `rowStyles?` (below)
   - `headerAlign?` left/center/right for the column headers (default: each column's `align`; header groups are always centred)
-  - `verticalAlign?` top (default)/middle/bottom for text and barcodes in every header and body cell; use `middle` with `headerGroups` or `minRowHeightMm`. A row taller than a page stays top-aligned. `fixedTable` has neither property (it centres vertically)
+  - `verticalAlign?` top (default)/middle/bottom for text, barcodes and images in every header and body cell; use `middle` with `headerGroups` or `minRowHeightMm`. A row taller than a page stays top-aligned. `fixedTable` has neither property (it centres vertically)
   - `headerGroups?`, `minRowHeightMm?` (see "Column spans and row height" below)
   - `group?`, `rowBreaks?` (see "Groups and page breaks" below)
   - `emptyText?`: shown when the list has no rows
@@ -192,7 +193,7 @@ Every component accepts `when?` (see "Conditional display" below).
 
 - A column with `lower` splits into an upper cell (the column's own `header`/`field`/…) and a lower cell (`lower`), in the header too.
 - Once any column has `lower`, every column without it becomes one cell spanning both tiers (line number, price, amount, long remarks). A table with no `lower` looks exactly as before.
-- `lower` has no width, colour, background or barcode of its own: it uses the column's width, `color` and `backgroundColor`. `barcode` and `hideRepeated` go on the column (upper tier) only. A barcode column may still have a text `lower`.
+- `lower` has no width, colour, background, barcode or image of its own: it uses the column's width, `color` and `backgroundColor`. `barcode`, `image` and `hideRepeated` go on the column (upper tier) only. A barcode or image column may still have a text `lower`.
 - `fixedTable`: each tier is half of `rowHeightMm` (and of `headerHeightMm`); allow about 4.5mm per tier for 9pt text, so `rowHeightMm` ≥ 10. `lower` also takes `fit`. `hideRepeated` on a column with `lower` compares the upper and lower text together and blanks both.
 - `table`: each tier is as tall as its tallest cell. A spanning cell taller than both tiers (long remarks) stretches the two tiers in proportion; the browser and Java agree. A record never splits across pages.
 - The line between tiers is drawn under `borders: all | horizontal`, only across columns with `lower`. `rowStyles` and `stripeFill` cover both tiers.
@@ -223,7 +224,7 @@ Every component accepts `when?` (see "Conditional display" below).
   - `fixedTable` divides `headerHeightMm` equally between all tiers (groups + column header, +1 with `lower`): allow about 4.5mm per tier for 9pt.
   - In `table` all tiers repeat on every page. Chrome stops repeating a header taller than about a quarter of the page, so keep it short on small paper.
 - `rowStyles[].mergedCells: [{ fromColumn, toColumn, field, align?, format?, prefix?, suffix?, emptyText?, fit? }]` merges two or more columns into one cell, only on rows that use that row style. Typical: the label of a subtotal row, or a note across the whole table. `fit` is for `fixedTable` only.
-  - Values, barcodes and `lower` of the covered columns are not drawn. Colours come from the row style, else from the first covered column. Alignment and format are not inherited from the column.
+  - Values, barcodes, images and `lower` of the covered columns are not drawn. Colours come from the row style, else from the first covered column. Alignment and format are not inherited from the column.
   - With two-tier rows the merged cell spans both tiers. After a merged row, `hideRepeated` columns it covered are shown again.
 - `minRowHeightMm` is the minimum height of every detail row; `minHeightMm` in a row style overrides it for matching rows. Longer text still makes the row taller. `fixedTable` rows always use `rowHeightMm`.
 - Vertical merging is not supported. Use `hideRepeated` in a `fixedTable`, or tell the user.

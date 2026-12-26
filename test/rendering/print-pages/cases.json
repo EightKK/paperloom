@@ -30,6 +30,13 @@
       "markersPerPage": [20, 44, 33, 19, 4]
     },
     {
+      "name": "tableImages",
+      "definition": "table-images.json",
+      "data": "table-images-data.json",
+      "pages": 7,
+      "markersPerPage": [12, 15, 3, 48, 20, 13, 9]
+    },
+    {
       "name": "fullPageHeight",
       "definition": "full-page-height.json",
       "data": "full-page-height-data.json",

@@ -97,7 +97,7 @@ export function cellsCapacityOf(count: number): TextCapacity {
 /**
  * 流し込み型の表（table）の列ごとの、1つのセルに入る目安。
  * 列の幅は、描画した見出しのセルの内側の幅（headerWidthsPx。列と同じ順）を使う。セルは折り返すので行数は決まらない。
- * バーコードの列と、見出しのセルがない列は undefined。
+ * バーコード・画像の列と、見出しのセルがない列は undefined。
  */
 export function flowTableCapacitiesOf(
   columns: readonly ColumnSummary[],
@@ -108,7 +108,7 @@ export function flowTableCapacitiesOf(
   const cell = cellMetricsOf(style, measure);
   return columns.map((column, index) => {
     const widthPx = headerWidthsPx[index];
-    if (widthPx === undefined || column.barcode !== undefined) return undefined;
+    if (widthPx === undefined || column.barcode !== undefined || column.isImage) return undefined;
     return estimateCapacity({ ...cell, widthPx, isSingleLine: false });
   });
 }

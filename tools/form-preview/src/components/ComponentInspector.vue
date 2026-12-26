@@ -175,6 +175,7 @@ const json = computed(() => JSON.stringify(summary.value?.json ?? {}, null, 2));
                 <strong>{{ column.header || '（見出しなし）' }}</strong>
                 {{ column.label }} <code>{{ column.field }}</code> · {{ column.width }}
                 <template v-if="column.barcode"> · バーコード {{ column.barcode }}</template>
+                <template v-else-if="column.isImage"> · 画像</template>
                 <template v-else-if="columnCapacityText(index)">
                   · {{ columnCapacityText(index) }}
                 </template>

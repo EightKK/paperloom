@@ -124,7 +124,7 @@ export function describeCell(
     ...common,
     content: fieldContentOf(definition, component.source, target.field),
     textStyle:
-      'barcode' in target
+      'barcode' in target || 'image' in target
         ? undefined
         : cellTextStyleOf(table.textStyle, target, type === 'groupHeader'),
   };

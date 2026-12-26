@@ -1,0 +1,103 @@
+{
+  "$schema": "../../../schema/form-definition.schema.json",
+  "formatVersion": 1,
+  "id": "tableImages",
+  "version": 1,
+  "title": "列に画像を描く表",
+  "description": "行の値で選ぶ画像を描く列（image）のある表。図のない行・1ページより高い行（ROW031〜ROW090）・上段が図の2段の明細が続く。画像を途中で分けずに、ブラウザと Java が同じ行で改ページするかを確かめる",
+  "paper": {
+    "widthMm": 148,
+    "heightMm": 210,
+    "marginMm": 8
+  },
+  "pagination": {
+    "mode": "flow"
+  },
+  "inputs": {
+    "lists": {
+      "steps": {
+        "label": "手順",
+        "fields": {
+          "mark": {
+            "type": "string",
+            "label": "印"
+          },
+          "figure": {
+            "type": "string",
+            "label": "図"
+          }
+        }
+      },
+      "checks": {
+        "label": "確認",
+        "fields": {
+          "mark": {
+            "type": "string",
+            "label": "印"
+          },
+          "figure": {
+            "type": "string",
+            "label": "図"
+          },
+          "note": {
+            "type": "string",
+            "label": "注意"
+          }
+        }
+      }
+    }
+  },
+  "body": {
+    "type": "stack",
+    "gapMm": 4,
+    "children": [
+      {
+        "type": "table",
+        "source": "steps",
+        "borders": "all",
+        "cellPaddingMm": 1.3,
+        "verticalAlign": "middle",
+        "columns": [
+          {
+            "header": "手順",
+            "field": "mark",
+            "weight": 66
+          },
+          {
+            "header": "図",
+            "field": "figure",
+            "weight": 34,
+            "image": {
+              "heightMm": 46,
+              "fit": "contain"
+            }
+          }
+        ]
+      },
+      {
+        "type": "table",
+        "source": "checks",
+        "borders": "all",
+        "columns": [
+          {
+            "header": "確認",
+            "field": "mark",
+            "weight": 1
+          },
+          {
+            "header": "図",
+            "field": "figure",
+            "weight": 1,
+            "image": {
+              "fit": "cover"
+            },
+            "lower": {
+              "header": "注意",
+              "field": "note"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { BodyRecord } from '../../layout/flow-table-rows.js';
 import BarcodeNode from './BarcodeNode.vue';
+import ImageNode from './ImageNode.vue';
 
 /** 流し込み型の表の行（tr）。path は表の場所。 */
 defineProps<{ records: readonly BodyRecord[]; path: string }>();
@@ -31,6 +32,12 @@ defineProps<{ records: readonly BodyRecord[]; path: string }>();
         <BarcodeNode
           v-if="cell.barcode !== undefined"
           :node="cell.barcode"
+          :path="`${path}/columns/${cell.columnIndex}`"
+          placement="stack"
+        />
+        <ImageNode
+          v-else-if="cell.image !== undefined"
+          :node="cell.image"
           :path="`${path}/columns/${cell.columnIndex}`"
           placement="stack"
         />

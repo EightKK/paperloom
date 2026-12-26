@@ -7,7 +7,10 @@ import dev.paperloom.pdf.definition.FormData;
 import dev.paperloom.pdf.definition.FormDefinition;
 import dev.paperloom.pdf.json.Json;
 import dev.paperloom.pdf.text.FontLibrary;
+import dev.paperloom.pdf.trace.RenderTrace;
+import dev.paperloom.pdf.trace.TraceEntry;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +21,8 @@ import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * flow の帳票の、1ページより高い表の行（2段の明細では1件）の改ページ。行の続きを次のページへ、文字の行の境で分けて描く。
@@ -30,6 +35,9 @@ class TallTableRowTest {
   private static final String TWO_TIER =
       "[{\"header\":\"No.\",\"field\":\"no\",\"weight\":1},"
           + "{\"header\":\"品名\",\"field\":\"name\",\"weight\":3,\"lower\":{\"header\":\"備考\",\"field\":\"remarks\"}}]";
+
+  private static final String SVG =
+      "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\"/></svg>";
 
   private PaperloomPdf renderer;
 
@@ -130,6 +138,31 @@ class TallTableRowTest {
         issues.stream()
             .map(issue -> issue.issue().code() + " " + issue.issue().path() + " " + issue.pageNumber())
             .toList());
+  }
+
+  @ParameterizedTest(name = "高さ {0}mm の画像は {1} ページ目")
+  @CsvSource({"40, 1", "46, 2"})
+  void 高い行の列の画像は_途中で分けずに入るページへ1回だけ描く(double heightMm, int page) {
+    // 行の文字は 1〜3 ページにまたがる。1ページ目には見出しと上下の余白があり、46mm の画像は続きのページに描く。
+    String columns =
+        "[{\"header\":\"備考\",\"field\":\"remarks\",\"weight\":2},"
+            + "{\"header\":\"図\",\"field\":\"no\",\"weight\":1,\"image\":{\"heightMm\":" + heightMm + "}}]";
+    List<Map<String, Object>> rows = List.of(Map.of("no", "a.svg", "remarks", lines("ROW", 30)));
+    List<RenderTrace> traces = new ArrayList<>();
+    PaperloomPdf.builder()
+        .fonts(FontLibrary.fromDirectory(TestPaths.fonts()))
+        .assets(src -> SVG.getBytes(StandardCharsets.UTF_8))
+        .build()
+        .render(
+            definition("", columns),
+            List.of(new FormData(Map.of(), Map.of("items", rows))),
+            RenderOptions.builder().strict(true).onRenderTrace(traces::add).build());
+    assertEquals(3, traces.getFirst().pageCount());
+    List<TraceEntry> images =
+        traces.getFirst().entries().stream().filter(entry -> entry.path().equals("/body/children/0/columns/1")).toList();
+    assertEquals(1, images.size());
+    assertEquals(page, images.getFirst().position().page());
+    assertEquals(heightMm, images.getFirst().boundsMm().height(), 0.05);
   }
 
   /** 印（英大文字の後に3桁の数字）を1行ずつ並べた文字。 */

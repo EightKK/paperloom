@@ -26,7 +26,7 @@ final class FlowTableCells {
   enum Tier { UPPER, LOWER, BOTH }
 
   /**
-   * 1つのセル。text か barcode のどちらか（どちらもないこともある）。
+   * 1つのセル。文字（text）・バーコード（barcodeSpec）・画像（imageSpec）のどれか1つを持つ（値が空のバーコードと画像では、どれも null）。
    *
    * @param column 最初の列
    * @param endColumn 最後の列の次。結合したセルとまとめの見出しは、列をまたぐ
@@ -44,20 +44,27 @@ final class FlowTableCells {
       TextBlock text,
       JsonObject barcodeSpec,
       String barcodeValue,
+      JsonObject imageSpec,
+      String imagePath,
       double contentHeightPx,
       String content,
       boolean continued) {
 
     private static Cell ofBarcode(int column, Tier tier, JsonObject spec, JsonObject barcode, String value, double heightPx) {
       return new Cell(
-          column, column + 1, tier, spec, columnPointer(column, tier), null, barcode, value, heightPx, value, false);
+          column, column + 1, tier, spec, columnPointer(column, tier), null, barcode, value, null, null, heightPx, value, false);
+    }
+
+    private static Cell ofImage(int column, Tier tier, JsonObject spec, JsonObject image, String src, double heightPx) {
+      return new Cell(
+          column, column + 1, tier, spec, columnPointer(column, tier), null, null, null, image, src, heightPx, src, false);
     }
 
     /** 文字の行 [from, to) だけのセル。 */
     Cell slice(int from, int to) {
       TextBlock part = text.slice(from, to);
       return new Cell(
-          column, endColumn, tier, spec, pointer, part, null, null, part.heightPx(), content, from > 0);
+          column, endColumn, tier, spec, pointer, part, null, null, null, null, part.heightPx(), content, from > 0);
     }
   }
 
@@ -100,7 +107,7 @@ final class FlowTableCells {
     return textCell(merged.column(), merged.endColumn(), Tier.BOTH, spec, merged.pointer(), text, align, style);
   }
 
-  /** 行の上段（列そのもの）のセル。バーコードの列は、値（format だけを当てたもの）が空ならバーコードを描かない。 */
+  /** 行の上段（列そのもの）のセル。バーコードの列は値（format だけを当てたもの）が、画像の列は値（画像のパス）が空なら、何も描かず高さも取らない。 */
   Cell upperBody(int index, Tier tier, Map<String, Object> data, TextStyle style) {
     JsonObject column = columns.get(index);
     if (column.has("barcode")) {
@@ -110,6 +117,16 @@ final class FlowTableCells {
       return text.isEmpty()
           ? Cell.ofBarcode(index, tier, column, null, null, 0)
           : Cell.ofBarcode(index, tier, column, spec, text, height);
+    }
+    if (column.has("image")) {
+      JsonObject spec = column.object("image");
+      // 書式は使わない。文字でない値は、image 部品の field と同じく空とみなす。
+      Object value = ValueResolver.rowValue(data, column.string("field"));
+      String src = value instanceof String path ? path : "";
+      double height = LineMetrics.mmToLayoutUnit(spec.number("heightMm", Defaults.TABLE_IMAGE_HEIGHT_MM));
+      return src.isEmpty()
+          ? Cell.ofImage(index, tier, column, null, null, 0)
+          : Cell.ofImage(index, tier, column, spec, src, height);
     }
     return text(index, tier, column, data, style);
   }
@@ -125,7 +142,7 @@ final class FlowTableCells {
       int column, int endColumn, Tier tier, JsonObject spec, String pointer, String text, String align, TextStyle style) {
     double width = grid.contentWidthPx(column, endColumn, false);
     TextBlock block = TextBlock.layout(text, style, context.fonts(), width, true, align);
-    return new Cell(column, endColumn, tier, spec, pointer, block, null, null, block.heightPx(), text, false);
+    return new Cell(column, endColumn, tier, spec, pointer, block, null, null, null, null, block.heightPx(), text, false);
   }
 
   private static String columnPointer(int column, Tier tier) {
@@ -147,6 +164,6 @@ final class FlowTableCells {
 
   private Cell spanning(String text, TextStyle style) {
     TextBlock block = TextBlock.layout(text, style, context.fonts(), grid.spanningContentWidthPx(), true, "left");
-    return new Cell(0, columns.size(), Tier.BOTH, null, "", block, null, null, block.heightPx(), text, false);
+    return new Cell(0, columns.size(), Tier.BOTH, null, "", block, null, null, null, null, block.heightPx(), text, false);
   }
 }

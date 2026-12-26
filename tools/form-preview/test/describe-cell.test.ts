@@ -90,6 +90,20 @@ describe('describeCell', () => {
     expect(describeCell(result.value, TABLE, { ...merged, columnIndex: 1 })).toBeUndefined();
   });
 
+  it('画像の列は、項目名で説明し、文字の設定を持たない', () => {
+    const list = structuredClone(loadExample('customer-sales-list-v1.json')) as Record<string, any>;
+    list.inputs.lists.lines.fields.figure = { type: 'string', label: '図' };
+    list.body.children[3].columns[0] = { header: '図', field: 'figure', weight: 1, image: {} };
+    const result = validateDefinition(list);
+    if (!result.ok) throw new Error(JSON.stringify(result.issues));
+    const summary = describeCell(result.value, '/body/children/3', { ...cell, columnIndex: 0 });
+    expect(summary).toMatchObject({
+      type: 'cell',
+      content: { kind: 'field', reference: 'figure', label: '図' },
+    });
+    expect(summary?.textStyle).toBeUndefined();
+  });
+
   it('見出しのセルは、見出しの文言で説明する', () => {
     const summary = describeCell(definition, TABLE, { ...cell, kind: 'header' });
     expect(summary).toMatchObject({

@@ -17,7 +17,7 @@ import java.util.List;
  *   <li>改ページの後に1行だけを残さない（CSS の widows の既定値 2）。前のページに2行（orphans の既定値）を残せるときだけ送る
  *   <li>セルの最初の文字の行も入らなければ、セルの中身を上の余白ごと次のページへ送る
  *   <li>途中のページの部分は、ページの下端まで伸ばす（背景と縦の罫線）。下の罫線は最後の部分にだけ引く
- *   <li>バーコードは分けられないので、文字の1行と同じに扱う。ページの先頭でも入らないもの（描ける領域より高いもの）は、
+ *   <li>バーコードと画像は分けられないので、文字の1行と同じに扱う。ページの先頭でも入らないもの（描ける領域より高いもの）は、
  *       そのページに描いてページの境で切る
  * </ul>
  *
@@ -178,7 +178,7 @@ final class FlowTableRowSplit {
     return new Position(page, y + rest);
   }
 
-  /** セルの中身の、分けられない単位ごとの高さ。文字は行ごと、バーコードは全体で1つ。 */
+  /** セルの中身の、分けられない単位ごとの高さ。文字は行ごと、バーコードと画像は全体で1つ。 */
   private static double[] itemHeights(Cell cell) {
     if (cell.text() != null) {
       double[] heights = new double[cell.text().lines().size()];
@@ -187,7 +187,7 @@ final class FlowTableRowSplit {
       }
       return heights;
     }
-    return cell.barcodeSpec() != null ? new double[] {cell.contentHeightPx()} : new double[0];
+    return cell.barcodeSpec() != null || cell.imageSpec() != null ? new double[] {cell.contentHeightPx()} : new double[0];
   }
 
   private List<RowPiece> pieces(int index, FlowTableRow row, Position start, Position upperEnd, Position end, List<Run> runs) {

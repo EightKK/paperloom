@@ -20,6 +20,8 @@ export const DEFAULTS = {
   barcodeTextFontPt: 7,
   /** 流し込み型の表（table）の列に描くバーコードの高さ（mm）。 */
   tableBarcodeHeightMm: 8,
+  /** 流し込み型の表（table）の列に描く画像の高さ（mm）。 */
+  tableImageHeightMm: 30,
   pageNumberFontPt: 9,
   pageNumberColor: '#000000',
   gapMm: 0,
@@ -67,7 +69,7 @@ export const DEFAULTS = {
   tableGroupHeaderBold: true,
   /** line・rule の線の種類。 */
   lineStyle: 'solid',
-  /** image の枠への収め方。 */
+  /** image と、表の列の画像の、枠への収め方。 */
   imageFit: 'contain',
   /** 部品を回す角度（度）。 */
   rotateDeg: 0,

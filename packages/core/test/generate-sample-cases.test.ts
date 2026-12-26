@@ -222,4 +222,25 @@ describe('generateSampleCases の異常系', () => {
       expect([id, issues.map(({ code, path }) => ({ code, path }))]).toEqual([id, expectedIssues]);
     }
   });
+
+  it('表の列の画像は、基のデータの値を使い、画像のパスを誤らせた1件を作る', () => {
+    const input = copy(flowDefinition) as Record<string, any>;
+    input.inputs.lists.lines.fields.figure = { type: 'string' };
+    input.body.children[1].columns.push({ header: '図', field: 'figure', weight: 1, image: {} });
+    const base = {
+      values: { title: '手順' },
+      lists: { lines: [{ name: '穴あけ', amount: 1, figure: 'figures/step-1.png' }] },
+    };
+    const { valid, invalid } = casesOf(input, base);
+    const figures = valid.flatMap(({ records }) =>
+      records.flatMap(({ lists }) => lists?.lines?.map(({ figure }) => figure) ?? []),
+    );
+    // 空は、省略できる項目を空にした1件の値。
+    expect(new Set(figures)).toEqual(new Set(['figures/step-1.png', '']));
+    const wrong = invalid.flatMap(({ expectedIssues }) => expectedIssues);
+    expect(wrong).toContainEqual({
+      code: 'data.invalid_asset_path',
+      path: '/lists/lines/0/figure',
+    });
+  });
 });

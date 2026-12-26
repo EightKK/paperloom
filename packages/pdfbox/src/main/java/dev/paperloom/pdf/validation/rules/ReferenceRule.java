@@ -37,6 +37,7 @@ public final class ReferenceRule {
       }
       case "image" -> issues.addAll(imageSource(definition, component, path));
       case "table", "fixedTable" -> {
+        issues.addAll(columnContents(component, path));
         issues.addAll(tableColumns(definition, component, path));
         issues.addAll(columnHeaders(definition, component, path));
         issues.addAll(group(definition, component, path));
@@ -64,6 +65,22 @@ public final class ReferenceRule {
       return List.of(Issue.error("reference.invalid_syntax", path + "/field", "image の field には inputs.values の項目名だけを指定できます"));
     }
     return ReferenceChecks.scopeReference(definition, field, path + "/field");
+  }
+
+  /** 1つの列に、バーコードと画像の両方を指定していないか。どちらも省略できる（文字で描く列）ので、両方あるときだけ知らせる。 */
+  private static List<Issue> columnContents(JsonObject table, String path) {
+    List<Issue> issues = new ArrayList<>();
+    List<JsonObject> columns = table.objects("columns");
+    for (int index = 0; index < columns.size(); index++) {
+      if (columns.get(index).has("barcode") && columns.get(index).has("image")) {
+        issues.add(
+            Issue.error(
+                "schema.exactly_one_of",
+                path + "/columns/" + index,
+                "表の列には barcode と image を同時に指定できません。値をバーコードにする列か、値で選ぶ画像を描く列かの、どちらか1つにしてください"));
+      }
+    }
+    return issues;
   }
 
   /** 表の一覧（source）があり、列の段と横に結合したセルの field がその一覧の項目であるか。 */
