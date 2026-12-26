@@ -7,6 +7,7 @@ import dev.paperloom.pdf.draw.DrawContext;
 import dev.paperloom.pdf.draw.barcode.BarcodeDrawer;
 import dev.paperloom.pdf.draw.canvas.Canvas;
 import dev.paperloom.pdf.draw.canvas.Rect;
+import dev.paperloom.pdf.draw.image.ImageDrawer;
 import dev.paperloom.pdf.draw.layout.FlowLayout;
 import dev.paperloom.pdf.draw.table.FlowTableCells.Cell;
 import dev.paperloom.pdf.draw.table.FlowTableCells.Tier;
@@ -183,7 +184,7 @@ public final class FlowTable {
   /**
    * 見出しと、行（の部分）を上から順に描く。
    *
-   * @param path 表の場所（列のバーコードが描けないときに、その列の場所を知らせる。続きのページに描くセルも同じ場所）
+   * @param path 表の場所（列のバーコードや画像が描けないときに、その列の場所を知らせる。続きのページに描くセルも同じ場所）
    * @param pieces 描く行の全部か一部（{@link #piece}・{@link #split}）
    * @param leftMm 表の左端（mm）
    * @param topMm 見出しの上端（mm）
@@ -287,6 +288,11 @@ public final class FlowTable {
         Rect area = new Rect(x, top, width, Units.pxToMm(cell.contentHeightPx()));
         traceCell(page, path, piece, cell, area);
         BarcodeDrawer.draw(cell.barcodeSpec(), cell.barcodeValue(), ComponentPaths.column(path, index), area, page);
+      } else if (cell.imageSpec() != null) {
+        double width = Units.pxToMm(grid.contentWidthPx(index, cell.endColumn(), false));
+        Rect area = new Rect(x, top, width, Units.pxToMm(cell.contentHeightPx()));
+        traceCell(page, path, piece, cell, area);
+        ImageDrawer.drawSource(cell.imageSpec(), cell.imagePath(), ComponentPaths.column(path, index), area, page);
       }
     }
   }
@@ -324,13 +330,13 @@ public final class FlowTable {
     page.trace().continued(false);
   }
 
-  /** 値が空で描かないバーコードと、横に結合したセルの範囲に入る列を記録する。行を分けたときは、最初の部分で1回だけ記録する。 */
+  /** 値が空で描かないバーコード・画像と、横に結合したセルの範囲に入る列を記録する。行を分けたときは、最初の部分で1回だけ記録する。 */
   private void traceHiddenCells(DrawContext page, String path, RowPiece piece) {
     if (piece.continued()) {
       return;
     }
     for (Cell cell : piece.row().cells()) {
-      if (cell.text() == null && cell.barcodeSpec() == null) {
+      if (cell.text() == null && cell.barcodeSpec() == null && cell.imageSpec() == null) {
         traceHidden(page, cellPath(path, cell), piece, cell.spec(), HiddenReason.EMPTY_VALUE);
       }
     }

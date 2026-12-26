@@ -2168,6 +2168,252 @@
       ]
     },
     {
+      "name": "table：列の値で選ぶ画像（image）は、高さと収め方を省略できる。下段は文字で描く",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "図",
+                  "field": "name",
+                  "weight": 1,
+                  "image": {}
+                },
+                {
+                  "header": "図",
+                  "field": "name",
+                  "weight": 1,
+                  "image": {
+                    "heightMm": 46,
+                    "fit": "contain"
+                  },
+                  "lower": {
+                    "header": "品名",
+                    "field": "name"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "table：1つの列にバーコードと画像の両方",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "図",
+                  "field": "photo",
+                  "weight": 1,
+                  "barcode": {
+                    "symbology": "code128"
+                  },
+                  "image": {}
+                },
+                {
+                  "header": "図",
+                  "field": "name",
+                  "weight": 1,
+                  "barcode": {
+                    "symbology": "code128"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.exactly_one_of",
+          "path": "/body/children/0/columns/0",
+          "message": "表の列には barcode と image を同時に指定できません。値をバーコードにする列か、値で選ぶ画像を描く列かの、どちらか1つにしてください"
+        },
+        {
+          "severity": "error",
+          "code": "reference.unknown_list_field",
+          "path": "/body/children/0/columns/0/field",
+          "message": "項目「photo」が一覧「lines」の fields にありません"
+        }
+      ]
+    },
+    {
+      "name": "table：列の画像の高さは 0 より大きく 450mm まで",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "図",
+                  "field": "name",
+                  "weight": 1,
+                  "image": {
+                    "heightMm": 0
+                  }
+                },
+                {
+                  "header": "図",
+                  "field": "name",
+                  "weight": 1,
+                  "image": {
+                    "heightMm": 451
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/body/children/0/columns/0/image/heightMm"
+        },
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/body/children/0/columns/1/image/heightMm"
+        }
+      ]
+    },
+    {
+      "name": "table：列の画像に image 部品の項目（src・widthMm）は書けない",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "図",
+                  "field": "name",
+                  "weight": 1,
+                  "image": {
+                    "src": "a.png"
+                  }
+                },
+                {
+                  "header": "図",
+                  "field": "name",
+                  "weight": 1,
+                  "image": {
+                    "widthMm": 20
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/body/children/0/columns/0/image",
+          "message": "仕様にない項目です：src"
+        },
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/body/children/0/columns/1/image",
+          "message": "仕様にない項目です：widthMm"
+        }
+      ]
+    },
+    {
+      "name": "table：下段には画像を書けない",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "図",
+                  "field": "name",
+                  "weight": 1,
+                  "lower": {
+                    "header": "図",
+                    "field": "name",
+                    "image": {}
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/body/children/0/columns/0/lower",
+          "message": "仕様にない項目です：image"
+        }
+      ]
+    },
+    {
+      "name": "fixedTable：列に画像を書けない",
+      "base": "fixedRows",
+      "with": {
+        "body": {
+          "type": "box",
+          "children": [
+            {
+              "type": "fixedTable",
+              "source": "lines",
+              "xMm": 0,
+              "yMm": 0,
+              "rowHeightMm": 8,
+              "columns": [
+                {
+                  "header": "図",
+                  "field": "name",
+                  "widthMm": 40,
+                  "image": {}
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "schema.invalid",
+          "path": "/body/children/0/columns/0",
+          "message": "仕様にない項目です：image"
+        }
+      ]
+    },
+    {
       "name": "数値の項目の min が max より大きい",
       "base": "flow",
       "with": {

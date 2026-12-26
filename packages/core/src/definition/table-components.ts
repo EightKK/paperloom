@@ -16,6 +16,7 @@ import { tablePaginationShape } from './table-pagination.js';
 import {
   columnBarcodeSchema,
   columnHeaderSchema,
+  columnImageSchema,
   headerGroupsShape,
   LOWER_CELL_RULES,
   lowerCellShape,
@@ -63,6 +64,7 @@ export const tableColumnSchema = z
     backgroundColor: colorSchema.optional().describe('背景の色'),
     ...valueTextShape,
     barcode: columnBarcodeSchema.optional(),
+    image: columnImageSchema.optional(),
     lower: tableLowerCellSchema.optional(),
   })
   .strict()
@@ -100,7 +102,7 @@ export const tableComponentSchema = z
     verticalAlign: verticalAlignSchema
       .optional()
       .describe(
-        `見出しと行のセルの中での、文字とバーコードの縦の揃え。1ページより高く、途中で改ページする行では、上に揃える。省略すると ${DEFAULTS.verticalAlign}`,
+        `見出しと行のセルの中での、文字・バーコード・画像の縦の揃え。1ページより高く、途中で改ページする行では、上に揃える。省略すると ${DEFAULTS.verticalAlign}`,
       ),
     minRowHeightMm: positiveLengthMmSchema
       .optional()

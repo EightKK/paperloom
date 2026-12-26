@@ -19,6 +19,8 @@ public final class Defaults {
   public static final double SHRINK_MIN_FONT_PT = 5;
   /** 流し込み型の表（table）の列に描くバーコードの高さ（mm）。 */
   public static final double TABLE_BARCODE_HEIGHT_MM = 8;
+  /** 流し込み型の表（table）の列に描く画像の高さ（mm）。 */
+  public static final double TABLE_IMAGE_HEIGHT_MM = 30;
   public static final double PAGE_NUMBER_FONT_PT = 9;
   public static final String PAGE_NUMBER_COLOR = "#000000";
   public static final double WATERMARK_FONT_PT = 48;

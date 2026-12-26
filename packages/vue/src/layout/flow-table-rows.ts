@@ -11,6 +11,7 @@ import {
   rowStyleIndexOf,
   type BarcodeComponent,
   type HeaderCellSpan,
+  type ImageComponent,
   type NamedFormats,
   type PlannedRow,
   type Row,
@@ -19,8 +20,9 @@ import {
   type TableRowStyle,
 } from '@paperloom/core';
 import type { CSSProperties } from 'vue';
-import { cellBarcodeValueOf, cellTextOf } from '../values/component-text.js';
+import { cellBarcodeValueOf, cellImagePathOf, cellTextOf } from '../values/component-text.js';
 import { columnBarcodeOf } from './column-barcode.js';
+import { columnImageOf } from './column-image.js';
 import { mm } from './css-units.js';
 import { cellKeyOf, headerCellKeyOf, mergedCellKeyOf } from './table-cell-keys.js';
 import { horizontalAlignStyle } from './text-style.js';
@@ -48,12 +50,13 @@ export interface HeaderCell {
   readonly style: CellStyle;
 }
 
-/** 行のセル。barcode の列は文字の代わりにバーコードを描く（値が空ならどちらも描かない）。 */
+/** 行のセル。barcode・image の列は文字の代わりにバーコード・画像を描く（値が空なら何も描かない）。 */
 export interface BodyCell {
   readonly key: string;
   readonly columnIndex: number;
   readonly text: string;
   readonly barcode: BarcodeComponent | undefined;
+  readonly image: ImageComponent | undefined;
   /** 1次元バーコードのセル。読み取りに要る左右の余白（クワイエットゾーン）を広げる。 */
   readonly linear: boolean;
   readonly rowspan: number | undefined;
@@ -248,9 +251,7 @@ function upperCellsOf(target: RowTarget): BodyCell[] {
     return {
       key: mergedCellKeyOf(rowIndex, rowStyleIndexOf(table.rowStyles, row), index),
       columnIndex: column,
-      text: cellTextOf(cell, row, formats),
-      barcode: undefined,
-      linear: false,
+      ...textContentOf(cellTextOf(cell, row, formats)),
       rowspan: spanning,
       colspan: columnSpan,
       style: cellStyleOf(target, table.columns[column], cell.align),
@@ -269,9 +270,7 @@ function lowerCellsOf(target: RowTarget): BodyCell[] {
           {
             key: cellKeyOf(`cell-${rowIndex}`, columnIndex, true),
             columnIndex,
-            text: cellTextOf(column.lower, row, formats),
-            barcode: undefined,
-            linear: false,
+            ...textContentOf(cellTextOf(column.lower, row, formats)),
             rowspan: undefined,
             colspan: undefined,
             style: cellStyleOf(target, column, column.lower.align),
@@ -280,21 +279,31 @@ function lowerCellsOf(target: RowTarget): BodyCell[] {
   );
 }
 
+/** セルの中身。 */
+type CellContent = Pick<BodyCell, 'text' | 'barcode' | 'image' | 'linear'>;
+
+/** 文字のセルの中身。 */
+function textContentOf(text: string): CellContent {
+  return { text, barcode: undefined, image: undefined, linear: false };
+}
+
 /** 上段（列そのもの）のセルの中身。 */
-function upperCellOf(
-  column: TableColumn,
-  row: Row,
-  formats: NamedFormats,
-): Pick<BodyCell, 'text' | 'barcode' | 'linear'> {
-  const spec = column.barcode;
-  if (spec === undefined) {
-    return { text: cellTextOf(column, row, formats), barcode: undefined, linear: false };
+function upperCellOf(column: TableColumn, row: Row, formats: NamedFormats): CellContent {
+  if (column.barcode !== undefined) {
+    const value = cellBarcodeValueOf(column, row, formats);
+    const heightMm = column.barcode.heightMm ?? DEFAULTS.tableBarcodeHeightMm;
+    return {
+      ...textContentOf(''),
+      barcode: value === '' ? undefined : columnBarcodeOf(column.barcode, value, { heightMm }),
+      linear: !isTwoDimensional(column.barcode.symbology),
+    };
   }
-  const value = cellBarcodeValueOf(column, row, formats);
-  const heightMm = spec.heightMm ?? DEFAULTS.tableBarcodeHeightMm;
-  return {
-    text: '',
-    barcode: value === '' ? undefined : columnBarcodeOf(spec, value, { heightMm }),
-    linear: !isTwoDimensional(spec.symbology),
-  };
+  if (column.image !== undefined) {
+    const path = cellImagePathOf(column, row);
+    return {
+      ...textContentOf(''),
+      image: path === '' ? undefined : columnImageOf(column.image, path),
+    };
+  }
+  return textContentOf(cellTextOf(column, row, formats));
 }

@@ -70,7 +70,8 @@
             },
             "maker": {
               "type": "string"
-            }
+            },
+            "figure": { "type": "string" }
           }
         },
         "slips": {
@@ -181,7 +182,8 @@
                 "header": "製造元",
                 "field": "maker"
               }
-            }
+            },
+            { "header": "図", "field": "figure", "weight": 1, "image": { "heightMm": 46 } }
           ]
         },
         { "type": "text", "field": "status", "format": "statusLabel" },
@@ -513,6 +515,46 @@
       },
       "issues": [
         "data.invalid_asset_path /values/photo 画像「photos/a.gif」：png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）"
+      ]
+    },
+    {
+      "name": "表の列の画像の値は、行の場所を付けて画像のパスとして確かめる（空の行は確かめない）",
+      "data": {
+        "values": {},
+        "lists": {
+          "lines": [
+            {
+              "figure": "figures/step-1.png"
+            },
+            {
+              "figure": ""
+            },
+            {
+              "figure": null
+            },
+            {},
+            {
+              "figure": "../secret.png"
+            },
+            {
+              "figure": "図1"
+            }
+          ]
+        }
+      },
+      "issues": [
+        "data.invalid_asset_path /lists/lines/4/figure 画像「../secret.png」：png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）",
+        "data.invalid_asset_path /lists/lines/5/figure 画像「図1」：png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）"
+      ]
+    },
+    {
+      "name": "表の列の画像の値は印字しないので、画像のパスの誤りだけを知らせ、書体にない文字は知らせない",
+      "data": {
+        "values": {},
+        "lists": { "lines": [{ "figure": "𠮷.png" }] }
+      },
+      "issues": [
+        "data.invalid_asset_path /lists/lines/0/figure 画像「𠮷.png」：png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）"
       ]
     },
     {

@@ -43,7 +43,9 @@ class PrintPagesTest {
     assumeTrue(fonts != null, "書体のフォルダ（PAPERLOOM_FONTS）がないので飛ばす");
     FormDefinition definition = DefinitionLoader.load(directory().resolve(testCase.string("definition")));
     List<FormData> records = FormData.listFromFile(directory().resolve(testCase.string("data")));
-    byte[] pdf = PaperloomPdf.builder().fonts(FontLibrary.fromDirectory(fonts)).build().render(definition, records);
+    PaperloomPdf renderer =
+        PaperloomPdf.builder().fonts(FontLibrary.fromDirectory(fonts)).assetDirectory(directory()).build();
+    byte[] pdf = renderer.render(definition, records);
     try (PDDocument document = Loader.loadPDF(pdf)) {
       List<PageMarkers.Marker> markers = PageMarkers.read(document);
       double marginMm = definition.paper().marginMm();

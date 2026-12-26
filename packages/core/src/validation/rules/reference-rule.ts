@@ -36,6 +36,7 @@ function checkComponent(definition: FormDefinition, visit: ComponentVisit): Issu
     case 'table':
     case 'fixedTable':
       return [
+        ...(component.type === 'table' ? checkColumnContents(component, path) : []),
         ...checkTableColumns(definition, component, path),
         ...checkColumnHeaders(definition, component, path),
         ...(component.type === 'table' ? checkGroup(definition, component, path) : []),
@@ -77,6 +78,21 @@ function checkImageSource(
     ];
   }
   return checkScopeReference(definition, component.field, `${path}/field`);
+}
+
+/** 1つの列に、バーコードと画像の両方を指定していないか。どちらも省略できる（文字で描く列）ので、両方あるときだけ知らせる。 */
+function checkColumnContents(table: TableComponent, path: string): Issue[] {
+  return table.columns.flatMap(({ barcode, image }, index) =>
+    barcode === undefined || image === undefined
+      ? []
+      : [
+          createError(
+            'schema.exactly_one_of',
+            `${path}/columns/${index}`,
+            '表の列には barcode と image を同時に指定できません。値をバーコードにする列か、値で選ぶ画像を描く列かの、どちらか1つにしてください',
+          ),
+        ],
+  );
 }
 
 /** 表の source の一覧があるか。あれば、列（下段も）と横に結合したセルの field がその一覧の行の項目か。 */

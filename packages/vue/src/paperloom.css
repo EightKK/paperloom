@@ -445,6 +445,14 @@
   break-inside: avoid;
 }
 
+/*
+ * 列の画像は、ページの境で分けずに次のページへ送る（Java の描画と同じ）。枠（高さの決まった .pl-image）を分けてしまうと、
+ * 次のページへ送られた画像が枠の外になって消えるので、size の contain で、分けられない1つの塊にする。
+ */
+.pl-table .pl-image {
+  contain: size;
+}
+
 /* 行ごとの改ページの指定（rowBreaks）と、グループごとの改ページ（group の pageBreak）。 */
 .pl-table__page-break {
   break-before: page;

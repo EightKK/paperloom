@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { barcodeOptionsShape, barcodeSymbologySchema, valueTextShape } from './component-shapes.js';
+import {
+  barcodeOptionsShape,
+  barcodeSymbologySchema,
+  imageFitSchema,
+  valueTextShape,
+} from './component-shapes.js';
 import { conditionSchema } from './condition.js';
 import { DEFAULTS } from './defaults.js';
 import {
@@ -34,6 +39,21 @@ export const columnBarcodeSchema = z
   .strict()
   .describe(
     '列の値を、文字の代わりにバーコードで描く。値には format だけを当てる（prefix・suffix は付けない）。値が空の行には描かない',
+  );
+
+/** 列の値で選ぶ画像を、文字の代わりに描く指定。table の列にだけ書ける。 */
+export const columnImageSchema = z
+  .object({
+    heightMm: positiveLengthMmSchema
+      .optional()
+      .describe(
+        `画像の高さ（mm）。省略すると ${DEFAULTS.tableImageHeightMm}。幅は、列の幅からセルの内側の余白を除いた幅`,
+      ),
+    fit: imageFitSchema.optional(),
+  })
+  .strict()
+  .describe(
+    '列の値で選ぶ画像を、文字の代わりに描く。値は画像の相対パスで、image 部品の field と同じ形。format・prefix・suffix・emptyText は使わない。値が空の行には描かず、高さも取らない。barcode と同時には指定できない',
   );
 
 /** 罫線の引き方。table と fixedTable で共通。 */
@@ -78,7 +98,7 @@ export const mergedCellShape = {
 };
 
 export const MERGED_CELL_RULES =
-  '2列以上の続いた列を1つのセルにする。範囲の列の値・バーコード・下段は描かない。文字と背景の色は、行の書式になければ範囲の最初の列のものを使う。2段の明細では、上下2段をつないだセルになる';
+  '2列以上の続いた列を1つのセルにする。範囲の列の値・バーコード・画像・下段は描かない。文字と背景の色は、行の書式になければ範囲の最初の列のものを使う。2段の明細では、上下2段をつないだセルになる';
 
 export const tableMergedCellSchema = z
   .object(mergedCellShape)
@@ -123,7 +143,7 @@ export const ROW_STYLES_DESCRIPTION =
 
 /**
  * 列の下段（2段の明細）に書ける項目。table と fixedTable に共通。
- * 幅・色・背景は列のものを使い、バーコードと hideRepeated は上段（列そのもの）にだけ書ける。
+ * 幅・色・背景は列のものを使い、バーコード・画像と hideRepeated は上段（列そのもの）にだけ書ける。
  * 下段ごとに変えたい形が出てきたら、ここに項目を足す（項目の追加は互換性を保つ変更）。
  */
 export const lowerCellShape = {

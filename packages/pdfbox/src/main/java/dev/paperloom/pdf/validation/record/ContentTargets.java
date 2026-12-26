@@ -50,7 +50,7 @@ final class ContentTargets {
   /** 文字として描く値と、その描き方（同じ書体・書式のものは1つにまとめ、部品の出てきた順）。 */
   record TextTarget(Source source, List<TextUse> uses) {}
 
-  /** 画像のパスを持つ values の項目（image の field）。 */
+  /** 画像のパスを持つ、values の項目（image の field）と一覧の行の項目（表の列の image）。 */
   private final List<Source> images = new ArrayList<>();
   private final List<BarcodeTarget> barcodes = new ArrayList<>();
   /** 値の在りかごとの、その値の描き方。 */
@@ -129,6 +129,9 @@ final class ContentTargets {
       if (column.has("barcode")) {
         JsonObject spec = column.object("barcode");
         barcodes.add(new BarcodeTarget(source, spec.string("symbology"), spec.string("errorCorrection", Defaults.QR_ERROR_CORRECTION), column.raw("format")));
+      } else if (column.has("image")) {
+        // 画像の列は、値を画像のパスとして確かめる（image 部品の field と同じ）。
+        images.add(source);
       } else {
         addText(source, font, column);
       }

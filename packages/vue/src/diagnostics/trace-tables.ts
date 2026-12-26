@@ -5,8 +5,10 @@ import {
   ownValue,
   resolveRowValue,
   rowStyleIndexOf,
+  type FixedTableColumn,
   type FixedTableComponent,
   type Row,
+  type TableColumn,
   type TableComponent,
   type TraceEntry,
 } from '@paperloom/core';
@@ -149,10 +151,8 @@ function traceRow(
     const upperElement = cells.get(key) ?? cells.get(`barcode-${rowOnPage}-${index}`);
     const isRepeated = repeated[index] === true;
     const upper = { table, path: cellPath, element: upperElement };
-    const upperEntry =
-      column.barcode === undefined
-        ? textCell(area, upper, row, rowIndex, column.field, isRepeated)
-        : barcodeCell(area, upper, row, rowIndex, column.field, isRepeated);
+    const cellOf = upperCellTracerOf(column);
+    const upperEntry = cellOf(area, upper, row, rowIndex, column.field, isRepeated);
     if (column.lower === undefined) return [upperEntry];
     const lower = { table, path: `${cellPath}/lower`, element: cells.get(`${key}-lower`) };
     return [upperEntry, textCell(area, lower, row, rowIndex, column.lower.field, isRepeated)];
@@ -204,6 +204,22 @@ function cellSource(
   };
 }
 
+/** 行のセル1つを記録する関数。 */
+type CellTracer = (
+  area: TraceArea,
+  target: CellTarget,
+  row: Row,
+  rowIndex: number,
+  field: string,
+  isRepeated: boolean,
+) => TraceEntry;
+
+/** 列の上段のセルを、描くもの（文字・バーコード・画像）に合わせて記録する関数。 */
+function upperCellTracerOf(column: TableColumn | FixedTableColumn): CellTracer {
+  if (column.barcode !== undefined) return barcodeCell;
+  return 'image' in column && column.image !== undefined ? imageCell : textCell;
+}
+
 function textCell(
   area: TraceArea,
   target: CellTarget,
@@ -244,6 +260,24 @@ function barcodeCell(
     ...source,
     ...displayTextOf(area, encodedValueOf(barcode)),
     boundsMm: area.measure.boundsOf(barcode),
+  });
+}
+
+/** 画像のセル。td の中に画像の部品を置く。image 部品の記録と同じく、描いた文字（displayText）は持たない。 */
+function imageCell(
+  area: TraceArea,
+  target: CellTarget,
+  row: Row,
+  rowIndex: number,
+  field: string,
+): TraceEntry {
+  const source = cellSource(area, target, row, rowIndex, field);
+  const image = target.element?.querySelector('.pl-image') ?? undefined;
+  if (image === undefined) return hiddenEntry(area, target.path, 'cell', 'emptyValue', source);
+  if (hasRenderError(image)) return hiddenEntry(area, target.path, 'cell', 'renderError', source);
+  return shownEntry(area, target.path, 'cell', {
+    ...source,
+    boundsMm: area.measure.boundsOf(image),
   });
 }
 

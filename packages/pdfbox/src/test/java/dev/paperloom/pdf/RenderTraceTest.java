@@ -18,10 +18,12 @@ import dev.paperloom.pdf.trace.TracePageBreak;
 import dev.paperloom.pdf.trace.TracePageBreak.Reason;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -142,6 +144,35 @@ class RenderTraceTest {
     TraceEntry barcode = broken.entries().getLast();
     assertEquals(TraceEntry.HiddenReason.RENDER_ERROR, barcode.hiddenReason());
     assertEquals(new TraceEntry.Values("LOT-123", null), barcode.values());
+  }
+
+  @Test
+  void 表の列の画像は_値と枠と描かなかった理由を記録し_描いた文字は持たない() throws IOException {
+    String definition =
+        FLOW.replace(
+            "\"weight\":1}]",
+            "\"weight\":1},{\"header\":\"図\",\"field\":\"figure\",\"weight\":1,\"image\":{\"heightMm\":20}}]")
+            .replace("\"name\":{\"type\":\"string\"}", "\"name\":{\"type\":\"string\"},\"figure\":{\"type\":\"string\"}");
+    String svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\"/></svg>";
+    renderer =
+        PaperloomPdf.builder()
+            .fonts(FontLibrary.fromDirectory(TestPaths.fonts()))
+            .assets(src -> src.equals("a.svg") ? svg.getBytes(StandardCharsets.UTF_8) : null)
+            .build();
+    FormData data =
+        data("{\"values\":{\"title\":\"手順\"},\"lists\":{\"lines\":[{\"figure\":\"a.svg\"},{\"figure\":\"\"},{\"figure\":\"b.svg\"}]}}");
+    List<TraceEntry> cells =
+        traceOf(definition, data, true).entries().stream().filter(entry -> entry.path().endsWith("/columns/1")).toList();
+    assertEquals(3, cells.size());
+    TraceEntry drawn = cells.stream().filter(entry -> entry.rowIndex() == 0).findFirst().orElseThrow();
+    assertEquals(new TraceEntry.Values("a.svg", null), drawn.values());
+    assertNull(drawn.hiddenReason());
+    assertEquals(20, drawn.boundsMm().height(), 0.05);
+    assertEquals(
+        Map.of(1, TraceEntry.HiddenReason.EMPTY_VALUE, 2, TraceEntry.HiddenReason.RENDER_ERROR),
+        cells.stream()
+            .filter(entry -> entry.hiddenReason() != null)
+            .collect(Collectors.toMap(TraceEntry::rowIndex, TraceEntry::hiddenReason)));
   }
 
   @Test

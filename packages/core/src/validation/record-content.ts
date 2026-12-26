@@ -25,7 +25,7 @@ import { createError, createWarning, type Issue } from './issue.js';
  *   qrcode・datamatrix・pdf417 は確かめない（入りきらないときだけ描けず、描画のときに分かるため）
  * - data.unsupported_character：値を印字する文字（部品の書式・前後の文言を当てたもの）が、その部品の書体にない
  * どちらも警告。描画すると、前者は赤い枠（render.barcode_invalid）、後者は別の書体の字形になるか、描かれない。
- * - data.invalid_asset_path：画像（image の field）の値が、画像の相対パスの形でない（エラー）。
+ * - data.invalid_asset_path：画像（image の field・表の列の image）の値が、画像の相対パスの形でない（エラー）。
  *   URL や .. を読ませないため（開発標準 11章）
  */
 

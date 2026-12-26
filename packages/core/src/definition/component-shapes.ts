@@ -87,6 +87,13 @@ export const barcodeOptionsShape = {
     .describe(`QRコードの誤り訂正レベル。省略すると ${DEFAULTS.qrErrorCorrection}`),
 };
 
+/** 画像の枠への収め方。image 部品と表の列の画像（columnImageSchema）で共通。 */
+export const imageFitSchema = z
+  .enum(['contain', 'cover'])
+  .describe(
+    `枠への収め方。contain は全体を収める、cover は枠を埋める。省略すると ${DEFAULTS.imageFit}`,
+  );
+
 /**
  * 部品を回す角度。時計回りに 90 度単位。
  * 位置と大きさ（xMm・yMm・widthMm・heightMm）は回した後の、用紙の上での枠を書く。

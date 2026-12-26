@@ -58,7 +58,7 @@ export interface TextTarget {
 export interface ContentTargets {
   /** 部品と透かしの field が参照する合計・頁計・繰越。 */
   readonly sums: ReadonlySet<string>;
-  /** 画像のパスを持つ values の項目（image の field）。 */
+  /** 画像のパスを持つ、values の項目（image の field）と一覧の行の項目（表の列の image）。 */
   readonly images: readonly ValueSource[];
   readonly barcodes: readonly BarcodeTarget[];
   readonly texts: readonly TextTarget[];
@@ -120,8 +120,14 @@ class TargetCollector {
       const columns: readonly (TableColumn | FixedTableColumn)[] = component.columns;
       for (const column of columns) {
         const source: ValueSource = { kind: 'list', list: component.source, field: column.field };
-        if (column.barcode === undefined) this.addText(source, component.font, column);
-        else this.addBarcode(source, column.barcode, column.format);
+        if (column.barcode !== undefined) {
+          this.addBarcode(source, column.barcode, column.format);
+        } else if ('image' in column && column.image !== undefined) {
+          // 画像の列は、値を画像のパスとして確かめる（image 部品の field と同じ）。
+          this.images.push(source);
+        } else {
+          this.addText(source, component.font, column);
+        }
         // 下段（2段の明細）はいつも文字で描き、下段の書式と前後の文言を当てる。
         if (column.lower !== undefined) {
           this.addText(
