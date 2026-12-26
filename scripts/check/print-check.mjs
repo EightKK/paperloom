@@ -71,6 +71,7 @@ const EXPECTED_PAGES = {
   'cartonLabel-v1-standard': 3,
   'binLabels-v1-standard': 1,
   'passCertificate-v1-standard': 2,
+  'passCertificate-v2-standard': 2,
   'bomList-v1-standard': 3,
   'outsourcingOrder-v1-standard': 2,
   'processTraveler-v1-running': 2,

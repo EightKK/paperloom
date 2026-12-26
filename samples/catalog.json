@@ -450,12 +450,17 @@
     {
       "id": "passCertificate",
       "title": "検査合格証",
-      "publishedVersion": 1,
+      "publishedVersion": 2,
       "versions": [
         {
           "version": 1,
           "file": "definitions/pass-certificate-v1.json",
           "note": "SVG の下地・縦書き・透かし"
+        },
+        {
+          "version": 2,
+          "file": "definitions/pass-certificate-v2.json",
+          "note": "社名・証明書番号が四隅の飾りに重ならないよう、位置を直した。「合格」の枠に重なる飾りをなくした"
         }
       ],
       "datasets": [
