@@ -1,0 +1,24 @@
+{
+  "$schema": "../../schema/change-plan.schema.json",
+  "planVersion": 1,
+  "name": "ケースマークの長い番号を枠に収める",
+  "description": "第1版は、maxLength どおりの長さの文字が枠に収まらなかった。第2版で直す。",
+  "form": "exportCaseMark",
+  "fromVersion": 1,
+  "toVersion": 2,
+  "dataset": "standard",
+  "allow": [
+    {
+      "description": "長いときに2行に折り返す。2行が収まるように、位置と高さを変える。折り返す文字は1行の幅を厳しく見るので、縮めた大きさが 0.25pt 変わる",
+      "operation": "change",
+      "path": "/body/children/39",
+      "attributes": ["font", "position", "size", "style"]
+    },
+    {
+      "description": "長いときに2行に折り返す。2行が収まるように、位置と高さを変える",
+      "operation": "change",
+      "path": "/body/children/41",
+      "attributes": ["position", "size", "style"]
+    }
+  ]
+}

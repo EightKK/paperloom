@@ -610,6 +610,11 @@
       "publishedVersion": 1,
       "versions": [
         {
+          "version": 2,
+          "file": "definitions/work-instruction-v2.json",
+          "note": "工程のコードが空のとき、QR コードを出さない"
+        },
+        {
           "version": 1,
           "file": "definitions/work-instruction-v1.json",
           "note": "A4 横、工程ごとに1ページ"
@@ -628,6 +633,11 @@
       "title": "輸出：Packing List（英文・2部）",
       "publishedVersion": 1,
       "versions": [
+        {
+          "version": 2,
+          "file": "definitions/packing-list-v2.json",
+          "note": "長い番号・住所・港名・署名欄の文字が枠に収まるように、2行に折り返し、枠の高さを配り直す"
+        },
         {
           "version": 1,
           "file": "definitions/packing-list-v1.json",
@@ -648,6 +658,11 @@
       "publishedVersion": 1,
       "versions": [
         {
+          "version": 2,
+          "file": "definitions/export-case-mark-v2.json",
+          "note": "CASE ID と INVOICE NO. を、長いときに2行に折り返す"
+        },
+        {
           "version": 1,
           "file": "definitions/export-case-mark-v1.json",
           "note": "ダイヤのマーク、荷扱い表示を選んで左に詰める、重量物・危険物の表示、SSCC、再発行の透かし"
@@ -667,6 +682,11 @@
       "publishedVersion": 1,
       "versions": [
         {
+          "version": 2,
+          "file": "definitions/kanban-cards-v2.json",
+          "note": "FROM・TO の番地と名称を、長いときに2行に折り返す"
+        },
+        {
           "version": 1,
           "file": "definitions/kanban-cards-v1.json",
           "note": "labelSheet、種類ごとの色の帯と見出し（map）、縦の番地の帯、臨時かんばんの透かし"
@@ -685,6 +705,11 @@
       "title": "製造現場（英文）：Shift Production Report（直の生産日報）",
       "publishedVersion": 1,
       "versions": [
+        {
+          "version": 2,
+          "file": "definitions/shift-production-report-v2.json",
+          "note": "工場名・氏名・日時・明細の番号などを、長いときに2行に折り返す"
+        },
         {
           "version": 1,
           "file": "definitions/shift-production-report-v1.json",
