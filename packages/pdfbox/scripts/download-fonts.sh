@@ -42,7 +42,8 @@ do
     echo "取得: $file"
     # 一時的な名前で受け取ってから名前を変える。途中で切れたファイルが本来の名前で残ると、
     # 書体が壊れたまま「ある」と扱われるため（作例のサーバと dev.ps1 も、切れたファイルを取り直す）。
-    curl -fsSL -o "$DEST/$file.part" "$BASE/$entry-$weight.ttf" || {
+    # 配布元は一時的に 503 などを返すことがあるので、間を空けて5回まで取り直す（404 などは取り直さない）。
+    curl -fsSL --retry 5 --retry-connrefused -o "$DEST/$file.part" "$BASE/$entry-$weight.ttf" || {
       rm -f "$DEST/$file.part"
       exit 1
     }
