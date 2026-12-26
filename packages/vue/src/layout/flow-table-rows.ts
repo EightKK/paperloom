@@ -117,12 +117,13 @@ export function headerTiersOf(
   );
 }
 
-/** まとめの見出しは範囲の中央に、列の見出しは列（下段は lower）の揃えに合わせる。 */
+/** まとめの見出しは範囲の中央に置く。列の見出しは headerAlign に、なければ列（下段は lower）の揃えに合わせる。 */
 function headerAlignOf(
-  { columns }: TableComponent,
+  { columns, headerAlign }: TableComponent,
   { pointer, column }: HeaderCellSpan,
 ): NonNullable<TableColumn['align']> {
   if (pointer.startsWith('/headerGroups/')) return 'center';
+  if (headerAlign !== undefined) return headerAlign;
   const cell = columns[column];
   return (pointer.endsWith('/lower') ? cell?.lower : cell)?.align ?? DEFAULTS.horizontalAlign;
 }

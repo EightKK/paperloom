@@ -5,6 +5,7 @@ import dev.paperloom.pdf.draw.canvas.Canvas;
 import dev.paperloom.pdf.draw.canvas.Rect;
 import dev.paperloom.pdf.draw.table.FlowTableHeader.TierLine;
 import dev.paperloom.pdf.draw.table.FlowTableHeader.VerticalGap;
+import dev.paperloom.pdf.draw.text.TextDrawer;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.LineMetrics;
 import dev.paperloom.pdf.text.Units;
@@ -22,6 +23,7 @@ final class FlowTableGrid {
   private final List<JsonObject> columns;
   private final double widthPx;
   private final String borders;
+  private final String verticalAlign;
   private final double paddingPx;
   private final double borderPx;
   private final double[] columnXs;
@@ -31,6 +33,7 @@ final class FlowTableGrid {
     this.columns = columns;
     this.widthPx = widthPx;
     this.borders = table.string("borders", Defaults.TABLE_BORDERS);
+    this.verticalAlign = table.string("verticalAlign", Defaults.VERTICAL_ALIGN);
     this.paddingPx = LineMetrics.mmToLayoutUnit(table.number("cellPaddingMm", Defaults.TABLE_CELL_PADDING_MM));
     this.borderPx = "none".equals(borders) ? 0 : snapBorder(Units.mmToPx(table.number("lineMm", Defaults.LINE_MM)));
     this.columnXs = columnPositions();
@@ -78,6 +81,16 @@ final class FlowTableGrid {
 
   double paddingPx() {
     return paddingPx;
+  }
+
+  /**
+   * セルの中身の上端の位置（verticalAlign）。
+   *
+   * @param topPx セルの、余白を除いた範囲の上端
+   * @param bottomPx セルの、余白を除いた範囲の下端
+   */
+  double contentTopPx(double topPx, double bottomPx, double contentHeightPx) {
+    return topPx + TextDrawer.verticalOffsetPx(verticalAlign, Math.max(bottomPx - topPx - contentHeightPx, 0));
   }
 
   /** 列の左端の位置（px）。index が列の数なら表の右端。 */

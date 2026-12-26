@@ -166,6 +166,8 @@ Every component accepts `when?` (see "Conditional display" below).
   - `borders?: all | horizontal | outer | none = all`, `lineColor? = #808080`, `lineMm? = 0.2`
   - `headerFill?`, `headerColor?`, `stripeFill?`
   - `rowStyles?` (below)
+  - `headerAlign?` left/center/right for the column headers (default: each column's `align`; header groups are always centred)
+  - `verticalAlign?` top (default)/middle/bottom for text and barcodes in every header and body cell; use `middle` with `headerGroups` or `minRowHeightMm`. A row taller than a page stays top-aligned. `fixedTable` has neither property (it centres vertically)
   - `headerGroups?`, `minRowHeightMm?` (see "Column spans and row height" below)
   - `group?`, `rowBreaks?` (see "Groups and page breaks" below)
   - `emptyText?`: shown when the list has no rows

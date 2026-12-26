@@ -28,6 +28,7 @@ const tableStyle = computed(() => ({
   fontFamily: fontFamilyStyle(props.node.font),
   '--pl-table-line': `${mm(props.node.lineMm ?? DEFAULTS.lineMm)} solid ${props.node.lineColor ?? DEFAULTS.tableLineColor}`,
   '--pl-table-cell-padding': mm(props.node.cellPaddingMm ?? DEFAULTS.tableCellPaddingMm),
+  '--pl-table-vertical-align': props.node.verticalAlign ?? DEFAULTS.verticalAlign,
   '--pl-table-header-fill': props.node.headerFill,
   '--pl-table-header-color': props.node.headerColor,
   '--pl-table-header-font-size':

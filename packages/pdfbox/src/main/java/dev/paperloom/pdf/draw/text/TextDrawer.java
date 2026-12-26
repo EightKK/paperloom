@@ -122,7 +122,11 @@ public final class TextDrawer {
    * @param boxExtentMm 行が並ぶ向きの枠の長さ（横書きは高さ、縦書きは幅）
    */
   public static double verticalOffsetPx(String verticalAlign, double boxExtentMm, TextBlock block) {
-    double free = LineMetrics.mmToLayoutUnit(boxExtentMm) - block.heightPx();
+    return verticalOffsetPx(verticalAlign, LineMetrics.mmToLayoutUnit(boxExtentMm) - block.heightPx());
+  }
+
+  /** @param free 枠の高さから中身の高さを引いた、余りの高さ（px） */
+  public static double verticalOffsetPx(String verticalAlign, double free) {
     return switch (verticalAlign) {
       case "middle" -> Math.floor(free * LineMetrics.LAYOUT_UNITS_PER_PX / 2) / LineMetrics.LAYOUT_UNITS_PER_PX;
       case "bottom" -> free;

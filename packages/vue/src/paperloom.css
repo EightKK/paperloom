@@ -387,7 +387,7 @@
 .pl-table th,
 .pl-table td {
   padding: var(--pl-table-cell-padding);
-  vertical-align: top;
+  vertical-align: var(--pl-table-vertical-align);
 }
 
 /* 1次元バーコードの列は、隣の列の文字が読み取りの邪魔をしないよう左右を広く空ける。 */

@@ -71,12 +71,17 @@ public record RowPiece(
   /**
    * 行の全部。
    *
-   * @param contentTopPx 行の上端から、上段（と上下2段をつないだセル）の中身の上端まで。下段の中身は行の lowerContentTopPx に置く
+   * @param grid セルの余白と、縦の揃えを決めるもの
    */
-  static RowPiece whole(int index, FlowTableRow row, double contentTopPx) {
+  static RowPiece whole(int index, FlowTableRow row, FlowTableGrid grid) {
     List<PlacedCell> cells = new ArrayList<>();
     for (Cell cell : row.cells()) {
-      cells.add(new PlacedCell(cell, cell.tier() == Tier.LOWER ? row.lowerContentTopPx() : contentTopPx));
+      double top = cell.tier() == Tier.LOWER ? row.lowerContentTopPx() : grid.paddingPx();
+      double end =
+          cell.tier() == Tier.UPPER
+              ? row.upperHeightPx() - grid.tierBorderHalfPx()
+              : row.heightPx() - row.bottomBorderPx();
+      cells.add(new PlacedCell(cell, grid.contentTopPx(top, end - grid.paddingPx(), cell.contentHeightPx())));
     }
     return new RowPiece(index, row, cells, row.heightPx(), row.bottomBorderPx(), row.tierLineTopPx(), false, true);
   }

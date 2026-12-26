@@ -10,6 +10,7 @@ import {
   lengthMmSchema,
   lineMmSchema,
   positiveLengthMmSchema,
+  verticalAlignSchema,
 } from './primitives.js';
 import { tablePaginationShape } from './table-pagination.js';
 import {
@@ -91,6 +92,16 @@ export const tableComponentSchema = z
     ...headerGroupsShape,
     headerFill: colorSchema.optional().describe('見出し行の背景の色'),
     headerColor: colorSchema.optional().describe('見出し行の文字の色'),
+    headerAlign: horizontalAlignSchema
+      .optional()
+      .describe(
+        '列の見出しの横の揃え。省略すると、列（2段の明細の下段では lower）の align に合わせる。まとめの見出し（headerGroups）は、いつも範囲の中央に置く',
+      ),
+    verticalAlign: verticalAlignSchema
+      .optional()
+      .describe(
+        `見出しと行のセルの中での、文字とバーコードの縦の揃え。1ページより高く、途中で改ページする行では、上に揃える。省略すると ${DEFAULTS.verticalAlign}`,
+      ),
     minRowHeightMm: positiveLengthMmSchema
       .optional()
       .describe(

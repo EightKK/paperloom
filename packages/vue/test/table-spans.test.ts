@@ -74,6 +74,21 @@ function traceOf(target: VueWrapper) {
 }
 
 describe('table', () => {
+  it('列の見出しは headerAlign に揃え、まとめの見出しは中央のままにする', async () => {
+    const definition = flowWith({
+      headerGroups: HEADER_GROUPS,
+      headerAlign: 'right',
+      verticalAlign: 'middle',
+    });
+    wrapper = await renderForm(definition, dataOf(ROWS));
+    const alignOf = (key: string) =>
+      wrapper?.get(`[data-pl-cell="${key}"]`).attributes('style') ?? '';
+    expect(alignOf('header-0')).toContain('text-align: right');
+    expect(alignOf('header-group-0-0')).toContain('text-align: center');
+    expect(alignOf('cell-0-0')).not.toContain('text-align: right');
+    expect(wrapper.get('table').attributes('style')).toContain('--pl-table-vertical-align: middle');
+  });
+
   it('まとめの見出しを列の見出しの上の段に並べ、見出しのない段は縦につなぐ', async () => {
     wrapper = await renderForm(flowWith({ headerGroups: HEADER_GROUPS }), dataOf(ROWS));
     expect(cellsOf(wrapper, 'thead tr')).toEqual([

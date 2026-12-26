@@ -1493,6 +1493,25 @@
               "type": "string",
               "pattern": "^#[0-9A-Fa-f]{6}$"
             },
+            "headerAlign": {
+              "description": "列の見出しの横の揃え。省略すると、列（2段の明細の下段では lower）の align に合わせる。まとめの見出し（headerGroups）は、いつも範囲の中央に置く",
+              "type": "string",
+              "enum": [
+                "left",
+                "center",
+                "right",
+                "distribute"
+              ]
+            },
+            "verticalAlign": {
+              "description": "見出しと行のセルの中での、文字とバーコードの縦の揃え。1ページより高く、途中で改ページする行では、上に揃える。省略すると top",
+              "type": "string",
+              "enum": [
+                "top",
+                "middle",
+                "bottom"
+              ]
+            },
             "minRowHeightMm": {
               "description": "明細の行の最低の高さ（mm）。文字が収まらない行は、これより高くなる。2段の明細では、上段と下段のそれぞれを、少なくともこの半分の高さにする。列の見出し・グループの見出し・emptyText の行には使わない",
               "type": "number",

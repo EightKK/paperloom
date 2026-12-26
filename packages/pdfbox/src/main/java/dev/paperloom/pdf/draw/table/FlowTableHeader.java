@@ -49,7 +49,11 @@ record FlowTableHeader(RowPiece piece, List<TierLine> tierLines, List<VerticalGa
       HeaderCell header = headers.get(index);
       double inset = header.row() == 0 ? edge : tier;
       double top = edge + tops[header.row()] + inset;
-      placed.add(new PlacedCell(contents.get(index), top + grid.paddingPx()));
+      double bottom = edge + tops[header.endRow()] - (header.endRow() == rowCount ? edge : tier);
+      Cell cell = contents.get(index);
+      placed.add(
+          new PlacedCell(
+              cell, grid.contentTopPx(top + grid.paddingPx(), bottom - grid.paddingPx(), cell.contentHeightPx())));
       if (header.endColumn() - header.column() > 1) {
         gaps.add(new VerticalGap(header.column(), header.endColumn(), top, edge + tops[header.endRow()] + tier));
       }

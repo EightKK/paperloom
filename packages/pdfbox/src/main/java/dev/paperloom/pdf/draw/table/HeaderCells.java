@@ -1,5 +1,6 @@
 package dev.paperloom.pdf.draw.table;
 
+import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.json.JsonObject;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -30,9 +31,11 @@ final class HeaderCells {
       return pointer.endsWith("/lower");
     }
 
-    /** 流し込み型の表での揃え。まとめの見出しは中央、列の見出しは列（下段は lower）の揃え。 */
-    String align(String defaultAlign) {
-      return isGroup() ? GROUP_ALIGN : spec.string("align", defaultAlign);
+    /** 流し込み型の表での揃え。まとめの見出しは中央、列の見出しは headerAlign か、なければ列（下段は lower）の揃え。 */
+    String align(JsonObject table) {
+      return isGroup()
+          ? GROUP_ALIGN
+          : table.string("headerAlign", spec.string("align", Defaults.HORIZONTAL_ALIGN));
     }
   }
 

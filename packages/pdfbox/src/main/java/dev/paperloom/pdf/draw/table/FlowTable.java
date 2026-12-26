@@ -118,7 +118,7 @@ public final class FlowTable {
 
   /** 行の入っているグループの見出し。continued は、前のページで描いた見出しをもう一度描くか。 */
   RowPiece groupHeaderPiece(int index, boolean continued) {
-    RowPiece piece = RowPiece.whole(index, groupHeaders.get(index), grid.paddingPx());
+    RowPiece piece = RowPiece.whole(index, groupHeaders.get(index), grid);
     return continued ? piece.asContinued() : piece;
   }
 
@@ -133,7 +133,7 @@ public final class FlowTable {
 
   /** 行の全部を1ページに描く部分。 */
   RowPiece piece(int index) {
-    return RowPiece.whole(index, rows.get(index), grid.paddingPx());
+    return RowPiece.whole(index, rows.get(index), grid);
   }
 
   /** すべての行を、分けずに描く部分。 */

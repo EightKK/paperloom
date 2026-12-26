@@ -826,7 +826,7 @@
 
 例：サンプルの「A社向け納品書」（`customer-a-delivery-note-v1.json`）と「B社向け納品書」（`customer-b-delivery-note-v1.json`）は、住所欄（`parts/address-v1.json`）と自社情報（`parts/company-v1.json`）を使います。この形に決めた理由は [ADR 0017](adr/0017-form-parts.md) にあります。
 
-### 4.22 列をまたぐ見出しと結合したセル、行の最低の高さ（headerGroups・mergedCells・minRowHeightMm）
+### 4.22 列をまたぐ見出しと結合したセル、行の最低の高さ、セルの中の揃え（headerGroups・mergedCells・minRowHeightMm・headerAlign・verticalAlign）
 
 `table`・`fixedTable` で、列の見出しの上にまとめの見出しを付け、条件に合う行のセルを横に結合します。流し込みの `table` では、行の最低の高さも決められます。
 
@@ -889,7 +889,7 @@
 
 - `minRowHeightMm` は、すべての明細の行の最低の高さです。列の見出し・グループの見出し・`emptyText` の行には使いません。
 - 行の書式の `minHeightMm` は、その書式を使う行だけの最低の高さで、`minRowHeightMm` より優先します。
-- 文字が収まらない行は、これまでどおり文字に合わせて高くなります。文字はセルの上端に寄せます。
+- 文字が収まらない行は、これまでどおり文字に合わせて高くなります。文字の縦の位置は `verticalAlign` で決めます（省略時は上端）。
 - 2段の明細では、上段と下段のそれぞれを、少なくとも指定の半分の高さにします。
 - `fixedTable` の行の高さは `rowHeightMm` で決まるので、書けません。
 
@@ -900,7 +900,14 @@
 | `layout.invalid_column_range` | 範囲が列の数を超える、`fromColumn` が `toColumn` より後ろ、結合の範囲が1列だけ                   |
 | `layout.column_range_overlap` | 同じ段の見出しや、同じ行の書式の結合の範囲が重なる。下の段の見出しが、上の段の見出しの境をまたぐ |
 
-- 例：サンプルの「月次 受払・在庫一覧」（`monthly-stock-list-v1.json`、`flow`）と「寸法検査成績書」（`dimension-inspection-report-v1.json`、`fixedRows`）。この形に決めた理由は [ADR 0019](adr/0019-table-column-spans.md) にあります。
+**headerAlign・verticalAlign（セルの中の揃え。`table` だけ）**
+
+- `headerAlign` は、列の見出しの横の揃えです。省略すると、列の `align`（2段の明細の下段では `lower` の `align`）に合わせます。数字を右に揃えた列の見出しを中央に置くときに使います。まとめの見出しは、いつも範囲の中央に置きます。
+- `verticalAlign` は、見出しと行のセルの中での縦の揃えです。`top`（省略時）・`middle`・`bottom` から選びます。段をまたぐ見出しや、最低の高さで高くした行の文字を中央に置くときは `middle` にします。
+- 1ページより高く、途中で改ページする行では、`verticalAlign` にかかわらず上に揃えます。
+- `fixedTable` は、見出しを上下左右の中央に、行の文字を上下の中央に置きます。この2つの項目はありません。
+
+- 例：サンプルの「月次 受払・在庫一覧」（`monthly-stock-list-v1.json`、`flow`）と「寸法検査成績書」（`dimension-inspection-report-v1.json`、`fixedRows`）。この形に決めた理由は [ADR 0019](adr/0019-table-column-spans.md) と [ADR 0020](adr/0020-table-cell-alignment.md) にあります。
 
 ## 5. 書くときの手順（AI向け）
 

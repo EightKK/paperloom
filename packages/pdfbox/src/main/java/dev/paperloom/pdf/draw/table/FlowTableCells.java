@@ -88,7 +88,7 @@ final class FlowTableCells {
   /** 見出しのセル。 */
   Cell header(HeaderCell header, TextStyle style) {
     String label = ValueResolver.resolveLabel(header.spec().string("header"), context.texts());
-    String align = header.align(Defaults.HORIZONTAL_ALIGN);
+    String align = header.align(table);
     return textCell(header.column(), header.endColumn(), Tier.BOTH, header.spec(), header.pointer(), label, align, style);
   }
 

@@ -4,7 +4,7 @@
   "id": "tableSpans",
   "version": 1,
   "title": "列をまたぐセルと最低の高さ",
-  "description": "3段の見出し、すべての列を結合した1ページより高い行（ROW021〜ROW090）、最低の高さのある行の続く表。改ページの位置と、続きの描き方がブラウザと Java で同じになるかを確かめる",
+  "description": "3段の見出し、すべての列を結合した1ページより高い行（ROW021〜ROW090）、最低の高さのある行の続く表。文字は上下の中央に置く（1ページより高い行だけは上に揃う）。改ページの位置と、続きの描き方がブラウザと Java で同じになるかを確かめる",
   "paper": {
     "widthMm": 100,
     "heightMm": 200,
@@ -40,6 +40,8 @@
       {
         "type": "table",
         "source": "items",
+        "headerAlign": "center",
+        "verticalAlign": "middle",
         "minRowHeightMm": 8,
         "headerGroups": [
           [
