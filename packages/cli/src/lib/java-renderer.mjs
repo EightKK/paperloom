@@ -11,6 +11,7 @@ import { pdfPageCount } from './page-diff.mjs';
  * @property {string} file PDF を書き出すファイル
  * @property {string} fonts 書体（TTF）のフォルダ
  * @property {string} assets 画像の相対パスの起点
+ * @property {number} [labelSkip] ラベル用紙の1枚目で飛ばす面の数
  * @property {string} [trace] 描画の記録（JSON。印字データの値を含む）を書き出すファイル。省略すると記録しない
  */
 
@@ -35,7 +36,7 @@ export async function requireFonts(fonts) {
  */
 export function renderCommandArguments(
   classpath,
-  { definition, data, file, fonts, assets, trace },
+  { definition, data, file, fonts, assets, trace, labelSkip = 0 },
 ) {
   return [
     '-Dfile.encoding=UTF-8',
@@ -43,6 +44,7 @@ export function renderCommandArguments(
     '-Dstderr.encoding=UTF-8',
     ...['-cp', classpath, 'dev.paperloom.pdf.RenderCommand'],
     ...[definition, data, file, '--fonts', fonts, '--assets', assets],
+    ...(labelSkip === 0 ? [] : ['--label-skip', String(labelSkip)]),
     ...(trace === undefined ? [] : ['--trace', trace, '--trace-values']),
   ];
 }

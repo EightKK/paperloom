@@ -187,6 +187,9 @@ async function checkCommands(project) {
   project.expect('diff が、同じ描画結果を合格にする', 0, ['diff', ...folders]);
   const direct = ['forms/definitions/item-label-v2.json', DATA, '--fonts', project.fonts];
   project.expect('render で、帳票定義と印字データを直接描く', 0, ['render', ...direct]);
+  project.expect('sample-test が、作った試験データを描いて合格する', 0, [
+    ...['sample-test', '--only', 'itemLabel-v2'],
+  ]);
   project.expect('ブラウザだけの設定で描く', 0, [
     ...['render', '--config', 'browser.config.json', '--only', 'itemLabel'],
   ]);

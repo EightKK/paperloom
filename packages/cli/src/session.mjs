@@ -10,7 +10,7 @@ import { WEB_DIRECTORY } from './tool.mjs';
 /** @typedef {import('./config.mjs').Renderer} Renderer */
 
 /** 帳票の一覧のあるフォルダを、画面に配信する場所。 */
-const FORMS_PREFIX = '/forms/';
+export const FORMS_PREFIX = '/forms/';
 
 /**
  * 描く準備をして main を動かし、終わったら Chrome と配信を閉じる。

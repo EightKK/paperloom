@@ -1,0 +1,8 @@
+{
+  "$schema": "../schema/cli-config.schema.json",
+  "catalog": "catalog.json",
+  "tests": "tests",
+  "baselines": "baselines",
+  "fonts": "../fonts",
+  "output": "../output/paperloom"
+}

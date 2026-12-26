@@ -45,6 +45,21 @@ async function asSettings(main) {
 }
 
 /**
+ * 帳票の一覧を読む。
+ *
+ * @param {Settings} settings 設定
+ * @returns {Promise<import('@paperloom/core').Catalog>}
+ * @throws {SettingsError} 読めない・誤りがあるとき
+ * @example (await readCatalog(settings)).forms
+ */
+export async function readCatalog({ catalog }) {
+  const parsed = validateCatalog(await readJsonFile(catalog, '帳票の一覧'));
+  if (parsed.ok) return parsed.value;
+  const problems = parsed.issues.map(({ code, path, message }) => `  ${code} ${path} ${message}`);
+  throw new SettingsError(`帳票の一覧 ${catalog} に誤りがあります\n${problems.join('\n')}`);
+}
+
+/**
  * 帳票の一覧から、描く組を作る。
  *
  * @param {Settings} settings 設定
@@ -53,14 +68,11 @@ async function asSettings(main) {
  * @throws {SettingsError} 一覧に誤りがある・対象がないとき
  * @example await loadCases(settings, ['itemLabel'])
  */
-export async function loadCases({ catalog, formsDirectory }, only) {
-  const parsed = validateCatalog(await readJsonFile(catalog, '帳票の一覧'));
-  if (!parsed.ok) {
-    const problems = parsed.issues.map(({ code, path, message }) => `  ${code} ${path} ${message}`);
-    throw new SettingsError(`帳票の一覧 ${catalog} に誤りがあります\n${problems.join('\n')}`);
-  }
+export async function loadCases(settings, only) {
+  const { formsDirectory } = settings;
+  const catalog = await readCatalog(settings);
   return asSettings(() =>
-    selectCases(listCompareCases(parsed.value, formsDirectory, []), only).map((item) => ({
+    selectCases(listCompareCases(catalog, formsDirectory, []), only).map((item) => ({
       ...item,
       query: queryOf(formsDirectory, item),
     })),

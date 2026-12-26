@@ -3,11 +3,11 @@ import { parseSampleDataArguments } from '../src/cli/sample-data-arguments.js';
 
 describe('parseSampleDataArguments', () => {
   it('--out を省くと、帳票定義と基の印字データを順に受け取り、標準出力に書く', () => {
-    expect(parseSampleDataArguments(['form.json', 'base.json'])).toEqual({
+    expect(parseSampleDataArguments(['form.json', 'base.json'])).toMatchObject({
       ok: true,
       value: { definitionFile: 'form.json', baseFile: 'base.json', outFile: undefined },
     });
-    expect(parseSampleDataArguments(['form.json'])).toEqual({
+    expect(parseSampleDataArguments(['form.json'])).toMatchObject({
       ok: true,
       value: { definitionFile: 'form.json', baseFile: undefined, outFile: undefined },
     });
@@ -18,12 +18,12 @@ describe('parseSampleDataArguments', () => {
       ok: true,
       value: { definitionFile: 'form.json', baseFile: 'base.json', outFile: 'worst.json' },
     };
-    expect(parseSampleDataArguments(['form.json', 'base.json', '--out', 'worst.json'])).toEqual(
-      expected,
-    );
-    expect(parseSampleDataArguments(['--out', 'worst.json', 'form.json', 'base.json'])).toEqual(
-      expected,
-    );
+    expect(
+      parseSampleDataArguments(['form.json', 'base.json', '--out', 'worst.json']),
+    ).toMatchObject(expected);
+    expect(
+      parseSampleDataArguments(['--out', 'worst.json', 'form.json', 'base.json']),
+    ).toMatchObject(expected);
   });
 
   it.each([
@@ -50,5 +50,20 @@ describe('parseSampleDataArguments', () => {
     const parsed = parseSampleDataArguments(['form.json', 'base.json', 'extra.json']);
     expect(parsed.ok).toBe(false);
     expect(parsed.ok ? '' : parsed.message).toContain('extra.json');
+  });
+
+  it('--cases と --seed で、規則ごとの試験データを書くフォルダと番号を受け取る', () => {
+    expect(parseSampleDataArguments(['form.json', '--cases', 'out', '--seed', '7'])).toMatchObject({
+      ok: true,
+      value: { casesDirectory: 'out', seed: 7, outFile: undefined },
+    });
+  });
+
+  it.each([
+    [['form.json', '--cases', 'out', '--out', 'a.json']],
+    [['form.json', '--seed', '7']],
+    [['form.json', '--cases', 'out', '--seed', 'abc']],
+  ])('組み合わせられない指定と、数でない seed は使い方の誤りにする（%j）', (argv) => {
+    expect(parseSampleDataArguments(argv).ok).toBe(false);
   });
 });

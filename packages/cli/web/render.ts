@@ -1,5 +1,5 @@
 // CLI（packages/cli/src）が Chrome で開き、帳票を1つ描く画面。URL の definition・data・assets で描くファイルを、
-// trace=1 で描画の記録を出すことを指定する。結果は、CLI（src/lib/form-page.mjs・chrome.mjs）が読む属性と class で出す。
+// trace=1 で描画の記録を出すこと、labelSkip でラベル用紙の1枚目の飛ばす面の数を指定する。結果は、CLI（src/lib/form-page.mjs・chrome.mjs）が読む属性と class で出す。
 import '@fontsource/biz-udgothic/400.css';
 import '@fontsource/biz-udgothic/700.css';
 import '@fontsource/biz-udmincho/400.css';
@@ -84,16 +84,16 @@ async function main(): Promise<void> {
     return;
   }
   const container = elementOf('app');
+  const labelSkip = Number(params.get('labelSkip') ?? 0);
   const onRendered = (issues: Issue[]): void => {
     showIssues(issues);
     if (params.get('trace') !== '1') return;
-    const trace = collectRenderTrace(container, { ...form, includeValues: true });
+    const trace = collectRenderTrace(container, { ...form, labelSkip, includeValues: true });
     append('render-trace', JSON.stringify(trace)).hidden = true;
   };
   const resolveAsset = (path: string): string => new URL(path, assets).href;
-  createApp({ render: () => h(PaperloomDocument, { ...form, resolveAsset, onRendered }) }).mount(
-    container,
-  );
+  const props = { ...form, labelSkip, resolveAsset, onRendered };
+  createApp({ render: () => h(PaperloomDocument, props) }).mount(container);
 }
 
 main().catch((error: unknown) => {

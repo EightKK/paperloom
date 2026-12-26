@@ -93,6 +93,20 @@ export {
   DEFAULT_SAMPLE_LENGTH,
   type SampleDataOptions,
 } from './tools/generate-sample-data.js';
+export {
+  generateSampleCases,
+  DEFAULT_SAMPLE_SEED,
+  type SampleCasesOptions,
+} from './tools/sample-cases/generate-sample-cases.js';
+export {
+  SAMPLE_RULES_VERSION,
+  type InvalidSampleCase,
+  type SampleCases,
+  type SampleCasesResult,
+  type UnmetCondition,
+  type ValidSampleCase,
+  type ValidSampleRule,
+} from './tools/sample-cases/sample-case.js';
 export { generateTypeScriptTypes } from './tools/generate-types.js';
 export { generateJavaRecord, type JavaTypeOptions } from './tools/generate-java-record.js';
 export {

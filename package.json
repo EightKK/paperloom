@@ -41,6 +41,7 @@
     "baseline-updates": "node scripts/check/baseline-updates.mjs",
     "form-test": "node scripts/check/form-test.mjs",
     "form-test-mutations": "node scripts/check/form-test-mutations.mjs",
+    "sample-test": "node scripts/check/sample-test.mjs",
     "form-preview": "node scripts/check/form-preview.mjs",
     "cli-package-test": "node scripts/check/cli-package-test.mjs",
     "check": "npm run format:check && npm run lint && npm run build && npm run typecheck:sources && npm run test"

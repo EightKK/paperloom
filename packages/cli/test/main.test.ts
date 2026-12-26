@@ -37,6 +37,8 @@ describe('CLI の終了コードと出力', () => {
     ['片方だけのフォルダ', ['diff', '--baseline', 'forms']],
     ['描画結果のないフォルダ', ['diff', '--baseline', 'forms', '--candidate', 'forms']],
     ['印字データのない render', ['render', 'forms/item-label-v2.json']],
+    ['対象のない sample-test', ['sample-test', '--only', 'nothing']],
+    ['数でない --seed', ['sample-test', '--seed', 'abc']],
     ['ないフォルダの preview', ['preview', 'none']],
   ])('引数か設定の誤り（%s）は 2 にする', async (_title, args) => {
     createProject();

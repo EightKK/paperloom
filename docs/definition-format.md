@@ -637,6 +637,7 @@
 5. `npm run validate -- <定義.json> <データ.json>` で検証し、検証結果が0件になるまで直す。カタログに登録したら `npm run validate -- --catalog <catalog.json>` で、すべての版と印字データ、カタログと定義の id・版の一致も確かめる。カタログの帳票の `id`、帳票ごとの版の番号と試し刷りの印字データ（`datasets`）の `id` は、重ならないようにする（`catalog.duplicate_form`・`catalog.duplicate_version`・`catalog.duplicate_dataset`）。
 6. `npm run render-check -- <定義.json> <データ.json>` で描画し、出力されたページの画像で見た目を確かめる。`render.*` の診断が出ないようにする。
 7. `npm run sample-data -- <定義.json> <データ.json> --out <試験.json>` で、いちばん長い・大きい・多い印字データを作り、`render-check` で描いて、はみ出しや改ページを確かめる。
+   業務アプリのリポジトリでは `paperloom sample-test`、このリポジトリの作例では `npm run sample-test` で、行数の境界や条件の分岐も含めて自動で確認できる（[ADR 0014](adr/0014-generated-sample-cases.md)）。
 8. 印刷するプリンタが決まっていれば、`npm run validate -- <定義.json> --lint --dpi <解像度>`（白黒なら `--monochrome`）で点検する。
 9. 作例の一覧（`samples/catalog.json`）に加えた帳票は、`npm run compare-renderers -- --only <帳票の id>` で Java の結果とも突き合わせる。
 

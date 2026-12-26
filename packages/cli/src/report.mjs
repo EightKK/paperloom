@@ -11,7 +11,7 @@ export const REPORT_VERSION = 1;
 
 /**
  * @typedef {object} CheckStep 1種類の検査の結果
- * @property {'validate' | 'render' | 'test' | 'diff'} step 検査の種類
+ * @property {'validate' | 'render' | 'test' | 'diff' | 'sample'} step 検査の種類
  * @property {'passed' | 'failed' | 'notRun' | 'notConfigured'} status 全体の結果。設定にない検査は notConfigured
  * @property {string} [reason] 実行していない理由
  * @property {{ total: number, passed: number, failed: number, notRun: number }} counts 件数。実行していないものを合格に数えない
@@ -34,6 +34,7 @@ const STEP_NAMES = {
   render: '描画',
   test: '期待値の検査',
   diff: '承認済みの描画結果との比較',
+  sample: '自動で作った試験データの検査',
 };
 
 /** @type {Record<CheckResult['status'], string>} */
