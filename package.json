@@ -66,5 +66,13 @@
     "vue": "^3.5.47",
     "vue-tsc": "^3.3.14",
     "zxing-wasm": "^3.1.9"
+  },
+  "overrides": {
+    "js-beautify": {
+      "glob": "^15.0.15"
+    },
+    "editorconfig": {
+      "minimatch": "^11.0.10"
+    }
   }
 }
