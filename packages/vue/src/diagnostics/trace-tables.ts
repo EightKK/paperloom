@@ -1,12 +1,17 @@
 import {
+  columnCellsOf,
+  headerCellSpansOf,
+  isMergedColumn,
   ownValue,
   resolveRowValue,
+  rowStyleIndexOf,
   type FixedTableComponent,
   type Row,
   type TableComponent,
   type TraceEntry,
 } from '@paperloom/core';
 import { fixedTableBodyOf } from '../layout/fixed-table-body.js';
+import { headerCellKeyOf, mergedCellKeyOf } from '../layout/table-cell-keys.js';
 import {
   componentIdOf,
   displayTextOf,
@@ -20,7 +25,8 @@ import {
 
 /**
  * 表の見出しと行のセルの記録。セルの要素は、FixedTableNode.vue・TableNode.vue が付ける data-pl-cell
- * （header-列、group-最初の行、cell-行-列、barcode-行-列。下段は末尾に -lower）で見分ける。
+ * （layout/table-cell-keys.ts の header-列・header-group-段-順番・cell-行-列・merged-行-書式-順番のほか、group-最初の行、
+ * barcode-行-列。下段は末尾に -lower）で見分ける。
  */
 
 type TableNode = TableComponent | FixedTableComponent;
@@ -98,12 +104,9 @@ function traceHeader(
     const details = { ...componentIdOf(table), ...cellTextDetails(area, element) };
     return [shownEntry(area, cellPath, 'headerCell', withCellOverflow(area, element, details))];
   };
-  return table.columns.flatMap((column, index) => [
-    ...entryOf(`${path}/columns/${index}/header`, `header-${index}`),
-    ...(column.lower === undefined
-      ? []
-      : entryOf(`${path}/columns/${index}/lower/header`, `header-${index}-lower`)),
-  ]);
+  return headerCellSpansOf(table).flatMap((span) =>
+    entryOf(`${path}${span.pointer}/header`, headerCellKeyOf(span)),
+  );
 }
 
 /** グループの見出し。ブラウザの記録は改ページの前のものなので、次のページでもう一度描く見出しは含まない。 */
@@ -136,7 +139,11 @@ function traceRow(
   rowIndex: number,
   repeated: readonly boolean[],
 ): TraceEntry[] {
-  return table.columns.flatMap((column, index) => {
+  const target = { area, table, path, row, rowIndex };
+  const styleIndex = rowStyleIndexOf(table.rowStyles, row);
+  const mergedCells = table.rowStyles?.[styleIndex]?.mergedCells;
+  const columnCells = table.columns.flatMap((column, index) => {
+    if (isMergedColumn(mergedCells, index)) return mergedColumnEntries(target, index);
     const key = `cell-${rowOnPage}-${index}`;
     const cellPath = `${path}/columns/${index}`;
     const upperElement = cells.get(key) ?? cells.get(`barcode-${rowOnPage}-${index}`);
@@ -149,6 +156,37 @@ function traceRow(
     if (column.lower === undefined) return [upperEntry];
     const lower = { table, path: `${cellPath}/lower`, element: cells.get(`${key}-lower`) };
     return [upperEntry, textCell(area, lower, row, rowIndex, column.lower.field, isRepeated)];
+  });
+  const merged = (mergedCells ?? []).map(({ field }, index) => {
+    const cellPath = `${path}/rowStyles/${styleIndex}/mergedCells/${index}`;
+    const element = cells.get(mergedCellKeyOf(rowOnPage, styleIndex, index));
+    return textCell(area, { table, path: cellPath, element }, row, rowIndex, field, false);
+  });
+  return [...columnCells, ...merged];
+}
+
+/** 横に結合したセルの範囲に入って、描かない列（上段と下段）。 */
+function mergedColumnEntries(
+  {
+    area,
+    table,
+    path,
+    row,
+    rowIndex,
+  }: Omit<CellTarget, 'element'> & {
+    readonly area: TraceArea;
+    readonly row: Row;
+    readonly rowIndex: number;
+  },
+  index: number,
+): TraceEntry[] {
+  const column = table.columns[index];
+  if (column === undefined) return [];
+  const cellPath = `${path}/columns/${index}`;
+  return columnCellsOf(column).map(({ cell, pointer }) => {
+    const target = { table, path: `${cellPath}${pointer}`, element: undefined };
+    const source = cellSource(area, target, row, rowIndex, cell.field);
+    return hiddenEntry(area, target.path, 'cell', 'merged', source);
   });
 }
 

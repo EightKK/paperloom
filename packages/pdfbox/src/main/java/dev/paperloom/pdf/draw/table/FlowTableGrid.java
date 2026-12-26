@@ -3,6 +3,8 @@ package dev.paperloom.pdf.draw.table;
 import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.draw.canvas.Canvas;
 import dev.paperloom.pdf.draw.canvas.Rect;
+import dev.paperloom.pdf.draw.table.FlowTableHeader.TierLine;
+import dev.paperloom.pdf.draw.table.FlowTableHeader.VerticalGap;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.LineMetrics;
 import dev.paperloom.pdf.text.Units;
@@ -88,10 +90,10 @@ final class FlowTableGrid {
     return "none".equals(borders) ? 0 : borderPx;
   }
 
-  /** 列の中で文字を置ける幅（px）。罫線の半分と左右の余白を除く。 */
-  double contentWidthPx(int columnIndex, boolean linearBarcode) {
-    double width = columnXs[columnIndex + 1] - columnXs[columnIndex];
-    double inset = paddingPx * 2 + verticalBorderInsetPx(columnIndex, true) + verticalBorderInsetPx(columnIndex, false);
+  /** 列 column から endColumn の前までの中で、文字を置ける幅（px）。罫線の半分と左右の余白を除く。 */
+  double contentWidthPx(int column, int endColumn, boolean linearBarcode) {
+    double width = columnXs[endColumn] - columnXs[column];
+    double inset = paddingPx * 2 + verticalBorderInsetPx(column, true) + verticalBorderInsetPx(endColumn - 1, false);
     if (linearBarcode) {
       inset += LineMetrics.mmToLayoutUnit(LINEAR_BARCODE_EXTRA_MM) * 2;
     }
@@ -134,13 +136,13 @@ final class FlowTableGrid {
    *
    * @param lines 横の罫線の上端（mm）と太さ（px）。outer では、1つ目が外枠の上の線、2つ目が見出しの下の線、その後が
    *     グループごとの下の線
-   * @param spans 列をまたぐ行（グループの見出し）の上端と下端（mm）。all でも、列の間の縦の罫線を引かない
+   * @param gaps 列をまたぐセルの、列の間の縦の罫線を引かない範囲（位置は表の上端から）
    * @param closed 行の境で終わるか。outer で、行の途中で分けたページ（false）には外枠の下の線を引かない
    */
   void drawBorders(
       Canvas canvas,
       List<double[]> lines,
-      List<double[]> spans,
+      List<VerticalGap> gaps,
       double leftMm,
       double topMm,
       double bottomMm,
@@ -172,21 +174,24 @@ final class FlowTableGrid {
     }
     if ("all".equals(borders)) {
       for (int index = 0; index < columnXs.length; index++) {
-        boolean isEdge = index == 0 || index == columnXs.length - 1;
-        drawVertical(canvas, leftMm + Units.pxToMm(columnXs[index]), topMm, bottomMm, isEdge ? List.of() : spans);
+        int boundary = index;
+        List<VerticalGap> crossing =
+            gaps.stream().filter(gap -> gap.column() < boundary && boundary < gap.endColumn()).toList();
+        drawVertical(canvas, leftMm + Units.pxToMm(columnXs[index]), topMm, bottomMm, crossing);
       }
     }
   }
 
-  /** 縦の罫線を、spans の範囲を除いて引く。 */
-  private void drawVertical(Canvas canvas, double centerMm, double topMm, double bottomMm, List<double[]> spans) {
+  /** 縦の罫線を、gaps（上から順）の範囲を除いて引く。 */
+  private void drawVertical(Canvas canvas, double centerMm, double topMm, double bottomMm, List<VerticalGap> gaps) {
     double border = Units.pxToMm(borderPx);
     double top = topMm;
-    for (double[] span : spans) {
-      if (span[0] > top) {
-        canvas.fillRect(new Rect(centerMm - border / 2, top, border, span[0] - top), lineColor);
+    for (VerticalGap gap : gaps) {
+      double gapTop = topMm + Units.pxToMm(gap.topPx());
+      if (gapTop > top) {
+        canvas.fillRect(new Rect(centerMm - border / 2, top, border, gapTop - top), lineColor);
       }
-      top = span[1];
+      top = topMm + Units.pxToMm(gap.bottomPx());
     }
     if (bottomMm > top) {
       canvas.fillRect(new Rect(centerMm - border / 2, top, border, bottomMm - top), lineColor);
@@ -194,22 +199,17 @@ final class FlowTableGrid {
   }
 
   /**
-   * 上段と下段の間の罫線。下段のある列が続く範囲ごとに引く。縦の罫線がある（all）ときは、その半分まで延ばして継ぎ目を埋める。
+   * 段の間の罫線。縦の罫線がある（all）ときは、その半分まで延ばして継ぎ目を埋める。
    *
-   * @param tierLines 線の上端（mm）
+   * @param tierLines 線の範囲と、表の上端からの位置
    */
-  void drawTierLines(Canvas canvas, List<Double> tierLines, double leftMm) {
-    if (tierLines.isEmpty()) {
-      return;
-    }
+  void drawTierLines(Canvas canvas, List<TierLine> tierLines, double leftMm, double topMm) {
     double border = Units.pxToMm(borderPx);
     double extend = "all".equals(borders) ? border / 2 : 0;
-    for (LowerColumnRun run : LowerColumnRun.of(columns)) {
-      double from = leftMm + Units.pxToMm(columnXs[run.first()]) - extend;
-      double width = Units.pxToMm(columnXs[run.end()] - columnXs[run.first()]) + extend * 2;
-      for (double top : tierLines) {
-        canvas.fillRect(new Rect(from, top, width, border), lineColor);
-      }
+    for (TierLine line : tierLines) {
+      double from = leftMm + Units.pxToMm(columnXs[line.run().first()]) - extend;
+      double width = Units.pxToMm(columnXs[line.run().end()] - columnXs[line.run().first()]) + extend * 2;
+      canvas.fillRect(new Rect(from, topMm + Units.pxToMm(line.topPx()), width, border), lineColor);
     }
   }
 }

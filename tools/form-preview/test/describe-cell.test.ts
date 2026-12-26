@@ -19,6 +19,14 @@ describe('parseCellKey', () => {
     ['cell-2-1-lower', { kind: 'cell', rowOnPage: 2, columnIndex: 1, isLower: true }],
     ['barcode-0-4', { kind: 'cell', rowOnPage: 0, columnIndex: 4, isLower: false }],
     ['group-7', { kind: 'groupHeader', rowOnPage: 7, columnIndex: 0, isLower: false }],
+    [
+      'header-group-1-2',
+      { kind: 'headerGroup', rowOnPage: undefined, listIndex: 1, columnIndex: 2, isLower: false },
+    ],
+    [
+      'merged-12-0-1',
+      { kind: 'mergedCell', rowOnPage: 12, listIndex: 0, columnIndex: 1, isLower: false },
+    ],
     ['empty', undefined],
   ])('%s を読む', (key, expected) => {
     expect(parseCellKey(key)).toEqual(expected);
@@ -50,6 +58,36 @@ describe('describeCell', () => {
       textStyle: { fontPt: 9, bold: true },
     });
     expect(describeCell(definition, TABLE, address)).toBeUndefined();
+  });
+
+  it('まとめの見出しと、横に結合したセルを、それぞれの設定で説明する', () => {
+    const spanned = structuredClone(definition) as Record<string, any>;
+    Object.assign(spanned.body.children[11], {
+      headerGroups: [[{ fromColumn: 1, toColumn: 2, header: '品目' }]],
+      rowStyles: [
+        {
+          when: { field: 'itemName', equals: '計' },
+          mergedCells: [{ fromColumn: 1, toColumn: 3, field: 'itemName', align: 'right' }],
+        },
+      ],
+    });
+    const result = validateDefinition(spanned);
+    if (!result.ok) throw new Error(JSON.stringify(result.issues));
+    const header = parseCellKey('header-group-0-0');
+    const merged = parseCellKey('merged-4-0-0');
+    if (header === undefined || merged === undefined) throw new Error('セルの名前を読めません');
+    expect(describeCell(result.value, TABLE, header)).toMatchObject({
+      path: `${TABLE}/headerGroups/0/0/header`,
+      type: 'headerCell',
+      content: { kind: 'text', text: '品目' },
+    });
+    expect(describeCell(result.value, TABLE, merged)).toMatchObject({
+      path: `${TABLE}/rowStyles/0/mergedCells/0`,
+      type: 'cell',
+      content: { kind: 'field', reference: 'itemName', label: '品名' },
+      textStyle: { align: 'right' },
+    });
+    expect(describeCell(result.value, TABLE, { ...merged, columnIndex: 1 })).toBeUndefined();
   });
 
   it('見出しのセルは、見出しの文言で説明する', () => {

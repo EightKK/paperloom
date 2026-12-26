@@ -16,7 +16,9 @@ import {
   type fixedTableColumnSchema,
   type fixedTableLowerCellSchema,
   type rowBreakSchema,
-  type rowStyleSchema,
+  type fixedTableRowStyleSchema,
+  type headerGroupSchema,
+  type tableRowStyleSchema,
   type tableColumnSchema,
   type tableGroupSchema,
   type tableLowerCellSchema,
@@ -37,7 +39,8 @@ export {
   MAX_ROW_BREAKS,
   MAX_ROW_STYLES,
   ROW_BREAK_RULES,
-  rowStyleSchema,
+  headerGroupSchema,
+  MAX_HEADER_GROUP_TIERS,
   tableComponentSchema,
 } from './table-components.js';
 export { textCellsSchema, textComponentSchema } from './text-component.js';
@@ -193,7 +196,15 @@ export type TableLowerCell = z.infer<typeof tableLowerCellSchema>;
 export type FixedTableComponent = z.infer<typeof fixedTableComponentSchema>;
 export type FixedTableColumn = z.infer<typeof fixedTableColumnSchema>;
 export type FixedTableLowerCell = z.infer<typeof fixedTableLowerCellSchema>;
-export type RowStyle = z.infer<typeof rowStyleSchema>;
+export type HeaderGroup = z.infer<typeof headerGroupSchema>;
+/** 流し込み型の表の行の書式。 */
+export type TableRowStyle = z.infer<typeof tableRowStyleSchema>;
+/** 固定行数の表の行の書式。 */
+export type FixedTableRowStyle = z.infer<typeof fixedTableRowStyleSchema>;
+/** 表（table・fixedTable）の行の書式。 */
+export type RowStyle = TableRowStyle | FixedTableRowStyle;
+export type TableMergedCell = NonNullable<TableRowStyle['mergedCells']>[number];
+export type FixedTableMergedCell = NonNullable<FixedTableRowStyle['mergedCells']>[number];
 export type RowBreak = z.infer<typeof rowBreakSchema>;
 export type TableGroup = z.infer<typeof tableGroupSchema>;
 

@@ -21,6 +21,7 @@ import dev.paperloom.pdf.validation.rules.PlacementRule;
 import dev.paperloom.pdf.validation.rules.ReferenceRule;
 import dev.paperloom.pdf.validation.rules.SheetOptionsRule;
 import dev.paperloom.pdf.validation.rules.TableBreakRule;
+import dev.paperloom.pdf.validation.rules.TableSpanRule;
 import dev.paperloom.pdf.validation.schema.SchemaValidator;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -104,6 +105,7 @@ public final class PaperloomValidator {
     issues.addAll(FormatRule.check(root, visits));
     issues.addAll(SheetOptionsRule.check(root));
     issues.addAll(TableBreakRule.check(root, visits));
+    issues.addAll(TableSpanRule.check(visits));
     return issues;
   }
 

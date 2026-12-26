@@ -7,6 +7,8 @@ import dev.paperloom.pdf.draw.DrawContext;
 import dev.paperloom.pdf.draw.barcode.BarcodeDrawer;
 import dev.paperloom.pdf.draw.canvas.Canvas;
 import dev.paperloom.pdf.draw.canvas.Rect;
+import dev.paperloom.pdf.draw.table.HeaderCells.HeaderCell;
+import dev.paperloom.pdf.draw.table.MergedCells.MergedCell;
 import dev.paperloom.pdf.draw.text.TextDrawer;
 import dev.paperloom.pdf.draw.text.TextPainter;
 import dev.paperloom.pdf.json.JsonObject;
@@ -15,6 +17,7 @@ import dev.paperloom.pdf.text.TextFitter;
 import dev.paperloom.pdf.text.TextStyle;
 import dev.paperloom.pdf.text.Units;
 import dev.paperloom.pdf.trace.TraceEntry.HiddenReason;
+import dev.paperloom.pdf.values.ComponentText;
 import dev.paperloom.pdf.values.RowStyles;
 import dev.paperloom.pdf.values.ValueResolver;
 import java.util.List;
@@ -25,8 +28,9 @@ import java.util.Map;
  * 罫線はセルの枠ではなく独立した線として、セルとバーコードの上に描く（{@link FixedTableGrid}）。行ごとの表示の文字と
  * 隠すセルは {@link FixedTableBody} が決める。
  *
- * <p>2段の明細（下段 lower のある列）では、見出しと行をそれぞれ半分の高さの上段・下段に分け、段の間の横線を
- * 下段のある列にだけ引く（vue の layout/fixed-table-layout.ts と同じ）。下段のない列は上下2段をつないだ1つのセルになる。
+ * <p>2段の明細（下段 lower のある列）では、行を半分の高さの上段・下段に分け、段の間の横線を下段のある列にだけ
+ * 引く（vue の layout/fixed-table-layout.ts と同じ）。下段のない列は上下2段をつないだ1つのセルになる。見出しは、まとめの
+ * 見出し（headerGroups）も含めた段の数で、高さを等しく分ける（{@link HeaderCells}）。
  */
 public final class FixedTableDrawer {
 
@@ -64,21 +68,22 @@ public final class FixedTableDrawer {
     }
     double fontPt = table.number("fontPt", Defaults.TABLE_FONT_PT);
     if (headerHeight > 0) {
-      drawHeader(table, path, columns, columnXs, area, headerHeight, table.number("headerFontPt", fontPt), context);
+      drawHeader(table, path, columnXs, area, headerHeight, table.number("headerFontPt", fontPt), context);
     }
     List<Map<String, Object>> rows =
         context.scope().page() == null ? List.of() : context.scope().page().rows();
-    List<FixedTableBody.Row> body = FixedTableBody.of(columns, rows, context);
+    List<FixedTableBody.Row> body = FixedTableBody.of(table, rows, context);
     int firstRowIndex = context.scope().page() == null ? 0 : context.scope().page().firstRowIndex();
     for (int rowIndex = 0; rowIndex < body.size(); rowIndex++) {
       double top = headerHeight + rowIndex * rowHeight;
       traceHiddenCells(table, path, columns, firstRowIndex + rowIndex, body.get(rowIndex), context);
       drawRow(table, path, columns, columnXs, area, top, firstRowIndex + rowIndex, body.get(rowIndex), context);
     }
-    FixedTableGrid.draw(table, columns, area, columnXs, headerHeight, rowHeight, context);
+    List<MergedCells> merged = body.stream().map(FixedTableBody.Row::merged).toList();
+    FixedTableGrid.draw(table, merged, area, columnXs, headerHeight, rowHeight, context);
   }
 
-  /** 列の上段の高さ。下段のある列は、行（見出し）の高さの半分。 */
+  /** 列の上段の高さ。下段のある列は、行の高さの半分。 */
   private static double upperHeight(JsonObject column, double height) {
     return column.has("lower") ? height / 2 : height;
   }
@@ -104,7 +109,7 @@ public final class FixedTableDrawer {
     TextStyle style =
         new TextStyle(context.fontOf(table), bold, table.number("fontPt", Defaults.TABLE_FONT_PT), CELL_LINE_HEIGHT, 0);
     for (int columnIndex = 0; columnIndex < columns.size(); columnIndex++) {
-      if (row.hidden()[columnIndex]) {
+      if (row.hidden()[columnIndex] || row.merged().covers(columnIndex)) {
         continue;
       }
       JsonObject column = columns.get(columnIndex);
@@ -132,12 +137,21 @@ public final class FixedTableDrawer {
         drawCell(columnPath, texts.lower(), style, lower.string("align", Defaults.HORIZONTAL_ALIGN), lower.string("fit", Defaults.FIXED_TABLE_CELL_FIT), lowerCell, color, context);
       }
     }
+    for (MergedCell merged : row.merged().cells()) {
+      JsonObject spec = merged.spec();
+      double left = columnXs[merged.column()];
+      Rect cell = area.child(left, top, columnXs[merged.endColumn()] - left, rowHeight);
+      String cellPath = path + merged.pointer();
+      String text = ComponentText.cellTextOf(spec, row.data(), context.formats());
+      context.trace().cell(table, cellPath, rowIndex, row.data(), spec.string("field"), cell);
+      drawCell(cellPath, text, style, spec.string("align", Defaults.HORIZONTAL_ALIGN), spec.string("fit", Defaults.FIXED_TABLE_CELL_FIT), cell, color, context);
+    }
   }
 
+  /** 見出しのセル（まとめの見出し・列の見出し・下段の見出し）。高さは、段の数で等しく分ける。 */
   private static void drawHeader(
       JsonObject table,
       String path,
-      List<JsonObject> columns,
       double[] columnXs,
       Rect area,
       double headerHeight,
@@ -145,22 +159,17 @@ public final class FixedTableDrawer {
       DrawContext context) {
     TextStyle style = new TextStyle(context.fontOf(table), true, headerFontPt, CELL_LINE_HEIGHT, 0);
     String color = table.string("headerColor", null);
-    for (int index = 0; index < columns.size(); index++) {
-      JsonObject column = columns.get(index);
-      double width = column.number("widthMm");
-      double upperHeight = upperHeight(column, headerHeight);
-      String label = ValueResolver.resolveLabel(column.string("header"), context.texts());
-      String columnPath = ComponentPaths.column(path, index);
-      Rect cell = area.child(columnXs[index], 0, width, upperHeight);
-      context.trace().part("headerCell", ComponentPaths.header(columnPath), table, cell);
-      drawCell(columnPath, label, style, "center", "shrink", cell, color, context);
-      if (column.has("lower")) {
-        String lowerLabel = ValueResolver.resolveLabel(column.object("lower").string("header"), context.texts());
-        Rect lowerCell = area.child(columnXs[index], upperHeight, width, headerHeight - upperHeight);
-        String lowerPath = ComponentPaths.header(ComponentPaths.lower(columnPath));
-        context.trace().part("headerCell", lowerPath, table, lowerCell);
-        drawCell(columnPath, lowerLabel, style, "center", "shrink", lowerCell, color, context);
-      }
+    int rowCount = HeaderCells.rowCount(table);
+    for (HeaderCell header : HeaderCells.of(table)) {
+      double left = columnXs[header.column()];
+      double top = headerHeight * header.row() / rowCount;
+      double height = headerHeight * header.endRow() / rowCount - top;
+      Rect cell = area.child(left, top, columnXs[header.endColumn()] - left, height);
+      context.trace().part("headerCell", ComponentPaths.header(path + header.pointer()), table, cell);
+      String label = ValueResolver.resolveLabel(header.spec().string("header"), context.texts());
+      // 下段の見出しの描けない文字は、列の場所で知らせる。
+      String textPath = header.isGroup() ? path + header.pointer() : ComponentPaths.column(path, header.column());
+      drawCell(textPath, label, style, "center", "shrink", cell, color, context);
     }
   }
 
@@ -206,23 +215,25 @@ public final class FixedTableDrawer {
         cell.height() - BARCODE_INSET_Y_MM * 2);
   }
 
-  /** 描かないセル（hideRepeated で隠したセルと、値が空のバーコード）を記録する。 */
+  /** 描かないセル（hideRepeated で隠したセル、横に結合したセルの範囲に入る列、値が空のバーコード）を記録する。 */
   private static void traceHiddenCells(
       JsonObject table, String path, List<JsonObject> columns, int rowIndex, FixedTableBody.Row row, DrawContext context) {
     for (int index = 0; index < columns.size(); index++) {
       JsonObject column = columns.get(index);
       String columnPath = ComponentPaths.column(path, index);
-      boolean isRepeated = row.hidden()[index];
+      boolean isMerged = row.merged().covers(index);
+      boolean isSkipped = isMerged || row.hidden()[index];
+      HiddenReason skipped = isMerged ? HiddenReason.MERGED : HiddenReason.REPEATED;
       boolean isEmptyBarcode = column.has("barcode") && row.texts().get(index).upper().isEmpty();
-      if (isRepeated || isEmptyBarcode) {
-        HiddenReason reason = isRepeated ? HiddenReason.REPEATED : HiddenReason.EMPTY_VALUE;
+      if (isSkipped || isEmptyBarcode) {
+        HiddenReason reason = isSkipped ? skipped : HiddenReason.EMPTY_VALUE;
         context.trace().hiddenCell(table, columnPath, rowIndex, row.data(), column.string("field"), reason);
       }
-      if (isRepeated && column.has("lower")) {
+      if (isSkipped && column.has("lower")) {
         String field = column.object("lower").string("field");
         context
             .trace()
-            .hiddenCell(table, ComponentPaths.lower(columnPath), rowIndex, row.data(), field, HiddenReason.REPEATED);
+            .hiddenCell(table, ComponentPaths.lower(columnPath), rowIndex, row.data(), field, skipped);
       }
     }
   }

@@ -15,13 +15,25 @@ import { tablePaginationShape } from './table-pagination.js';
 import {
   columnBarcodeSchema,
   columnHeaderSchema,
+  headerGroupsShape,
   LOWER_CELL_RULES,
   lowerCellShape,
-  rowStylesShape,
+  MAX_ROW_STYLES,
+  MERGED_CELLS_DESCRIPTION,
+  MERGED_CELL_RULES,
+  mergedCellShape,
+  ROW_STYLES_DESCRIPTION,
+  rowStyleShape,
   tableBordersSchema,
+  tableRowStyleSchema,
 } from './table-shapes.js';
 
-export { MAX_ROW_STYLES, rowStyleSchema } from './table-shapes.js';
+export {
+  headerGroupSchema,
+  MAX_HEADER_GROUP_TIERS,
+  MAX_ROW_STYLES,
+  tableRowStyleSchema,
+} from './table-shapes.js';
 export {
   MAX_ROW_BREAKS,
   ROW_BREAK_RULES,
@@ -76,10 +88,21 @@ export const tableComponentSchema = z
       .describe(
         '罫線の太さ（mm）。印刷では約 0.265mm 単位に丸められる（ブラウザの表の罫線の制約）',
       ),
+    ...headerGroupsShape,
     headerFill: colorSchema.optional().describe('見出し行の背景の色'),
     headerColor: colorSchema.optional().describe('見出し行の文字の色'),
+    minRowHeightMm: positiveLengthMmSchema
+      .optional()
+      .describe(
+        '明細の行の最低の高さ（mm）。文字が収まらない行は、これより高くなる。2段の明細では、上段と下段のそれぞれを、少なくともこの半分の高さにする。列の見出し・グループの見出し・emptyText の行には使わない',
+      ),
     stripeFill: colorSchema.optional().describe('偶数行の背景の色'),
-    ...rowStylesShape,
+    rowStyles: z
+      .array(tableRowStyleSchema)
+      .min(1)
+      .max(MAX_ROW_STYLES)
+      .optional()
+      .describe(ROW_STYLES_DESCRIPTION),
     ...tablePaginationShape,
     emptyText: z.string().optional().describe('行がないときに表示する文言'),
   })
@@ -98,7 +121,7 @@ export const fixedTableLowerCellSchema = z
   .object({ ...lowerCellShape, fit: cellFitSchema })
   .strict()
   .describe(
-    `固定行数の表の列の下段（2段の明細）。${LOWER_CELL_RULES}。各段の高さは、行は rowHeightMm、見出しは headerHeightMm の半分`,
+    `固定行数の表の列の下段（2段の明細）。${LOWER_CELL_RULES}。各段の高さは、行は rowHeightMm、見出しは headerHeightMm を見出しの段の数で等しく分けた高さ`,
   );
 
 export const fixedTableColumnSchema = z
@@ -112,7 +135,7 @@ export const fixedTableColumnSchema = z
       .boolean()
       .optional()
       .describe(
-        '前の行と同じ表示なら空欄にする（得意先や日付の繰り返しを消す）。ページの最初の行と、左にある hideRepeated の列の値が変わった行では表示する。lower を書いた列は、上段と下段の両方が前の行と同じときに両方を空欄にする。省略すると false',
+        '前の行と同じ表示なら空欄にする（得意先や日付の繰り返しを消す）。横に結合したセル（rowStyles の mergedCells）の範囲に入る列は、次の行で値をもう一度表示する。ページの最初の行と、左にある hideRepeated の列の値が変わった行では表示する。lower を書いた列は、上段と下段の両方が前の行と同じときに両方を空欄にする。省略すると false',
       ),
     ...valueTextShape,
     barcode: columnBarcodeSchema.optional(),
@@ -120,6 +143,23 @@ export const fixedTableColumnSchema = z
   })
   .strict()
   .describe('固定行数の表の列');
+
+export const fixedTableMergedCellSchema = z
+  .object({ ...mergedCellShape, fit: cellFitSchema })
+  .strict()
+  .describe(`固定行数の表の、横に結合したセル。${MERGED_CELL_RULES}`);
+
+export const fixedTableRowStyleSchema = z
+  .object({
+    ...rowStyleShape,
+    mergedCells: z
+      .array(fixedTableMergedCellSchema)
+      .min(1)
+      .optional()
+      .describe(MERGED_CELLS_DESCRIPTION),
+  })
+  .strict()
+  .describe('固定行数の表の行の書式。when を満たす行の背景・文字の色・太さ・結合を変える');
 
 export const fixedTableComponentSchema = z
   .object({
@@ -134,18 +174,24 @@ export const fixedTableComponentSchema = z
     headerHeightMm: lengthMmSchema
       .optional()
       .describe(
-        `見出し行の高さ（mm）。0 にすると見出しを出さない。省略すると ${DEFAULTS.fixedTableHeaderHeightMm}`,
+        `見出し行の高さ（mm）。0 にすると見出しを出さない。まとめの見出し（headerGroups）や下段（lower）があるときは、全部の段の高さで、段の数で等しく分ける。省略すると ${DEFAULTS.fixedTableHeaderHeightMm}`,
       ),
     fontPt: fontPtSchema
       .optional()
       .describe(`文字の大きさ（pt）。省略すると ${DEFAULTS.tableFontPt}`),
     headerFontPt: fontPtSchema.optional().describe('見出しの文字の大きさ（pt）'),
+    ...headerGroupsShape,
     borders: tableBordersSchema,
     lineColor: colorSchema.optional().describe('罫線の色'),
     lineMm: lineMmSchema.optional().describe('罫線の太さ（mm）'),
     headerFill: colorSchema.optional().describe('見出し行の背景の色'),
     headerColor: colorSchema.optional().describe('見出し行の文字の色'),
-    ...rowStylesShape,
+    rowStyles: z
+      .array(fixedTableRowStyleSchema)
+      .min(1)
+      .max(MAX_ROW_STYLES)
+      .optional()
+      .describe(ROW_STYLES_DESCRIPTION),
   })
   .strict()
   .describe(

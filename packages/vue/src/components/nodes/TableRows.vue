@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { BodyRecord } from '../../layout/flow-table-rows.js';
-import { cellKeyOf } from '../../layout/flow-table-rows.js';
 import BarcodeNode from './BarcodeNode.vue';
 
 /** 流し込み型の表の行（tr）。path は表の場所。 */
@@ -12,6 +11,7 @@ defineProps<{ records: readonly BodyRecord[]; path: string }>();
     <tr
       v-for="(tier, tierIndex) in record.tiers"
       :key="tierIndex"
+      :style="tier.style"
       :class="{
         'pl-table__stripe': record.isStriped,
         'pl-table__upper': tier.isUpper,
@@ -21,9 +21,10 @@ defineProps<{ records: readonly BodyRecord[]; path: string }>();
     >
       <td
         v-for="cell in tier.cells"
-        :key="cell.columnIndex"
-        :data-pl-cell="cellKeyOf(`cell-${record.index}`, cell.columnIndex, tierIndex)"
+        :key="cell.key"
+        :data-pl-cell="cell.key"
         :rowspan="cell.rowspan"
+        :colspan="cell.colspan"
         :class="{ 'pl-table__linear-barcode': cell.linear }"
         :style="cell.style"
       >

@@ -86,7 +86,7 @@ interface HideRepeatedParity {
   readonly cases: readonly {
     name: string;
     hideRepeated: boolean[];
-    rows: (string | string[])[][];
+    rows: (string | string[] | null)[][];
     hidden: boolean[][];
   }[];
 }

@@ -69,6 +69,8 @@ public record TraceEntry(
     PARENT_HIDDEN("parentHidden"),
     /** hideRepeated で、前の行と同じ値を隠した。 */
     REPEATED("repeated"),
+    /** 横に結合したセルの範囲に入る列。 */
+    MERGED("merged"),
     /** 値が空。 */
     EMPTY_VALUE("emptyValue"),
     /** 印刷しない下地。 */

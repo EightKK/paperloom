@@ -74,7 +74,11 @@
           }
         },
         "slips": {
-          "fields": { "kind": { "type": "string" }, "note": { "type": "string" } }
+          "fields": {
+            "kind": { "type": "string" },
+            "note": { "type": "string" },
+            "memo": { "type": "string" }
+          }
         }
       }
     },
@@ -193,6 +197,12 @@
         {
           "type": "table",
           "source": "slips",
+          "rowStyles": [
+            {
+              "when": { "field": "kind", "equals": "B" },
+              "mergedCells": [{ "fromColumn": 1, "toColumn": 2, "field": "memo" }]
+            }
+          ],
           "columns": [
             {
               "header": "区分",
@@ -200,7 +210,8 @@
               "weight": 1,
               "format": "statusLabel",
               "lower": { "header": "備考", "field": "note", "emptyText": "🈳" }
-            }
+            },
+            { "header": "メモ", "field": "kind", "weight": 1, "format": "statusLabel" }
           ]
         }
       ]
@@ -639,6 +650,16 @@
         "data.invalid_asset_path /2/values/photo 画像「.png」：png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）",
         "data.invalid_asset_path /3/values/photo 画像「a.png\n」：png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）",
         "data.invalid_asset_path /4/values/photo 画像「a\n/../a.png」：png・jpg・webp・svg の相対パスで指定してください（.. や URL は使えません）"
+      ]
+    },
+    {
+      "name": "横に結合したセルに描く値も確かめる",
+      "data": {
+        "values": {},
+        "lists": { "slips": [{ "kind": "B", "note": "済", "memo": "𠮷田" }] }
+      },
+      "issues": [
+        "data.unsupported_character /lists/slips/0/memo 「𠮷」（U+20BB7）は書体 gothic（BIZ UDGothic）にありません。ブラウザでは端末にある別の書体で描き、Java の PDF では読み込んだ他の書体にあればその字形で描き、なければ描きません（幅だけ空けます）。見た目が変わるか文字が欠けるので、字形の近い文字に置き換えるか、その文字のある書体を選んでください。書式（map など）・prefix・suffix・emptyText から出た文字なら、帳票定義を直してください"
       ]
     }
   ]

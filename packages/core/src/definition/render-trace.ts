@@ -38,6 +38,7 @@ export const HIDDEN_REASONS = [
   'condition',
   'parentHidden',
   'repeated',
+  'merged',
   'emptyValue',
   'notPrinted',
   'renderError',
@@ -128,7 +129,7 @@ const traceEntrySchema = z
       .enum(HIDDEN_REASONS)
       .optional()
       .describe(
-        '描かなかった理由。condition は when を満たさない、parentHidden は親の部品を描かない、repeated は hideRepeated、emptyValue は値が空、notPrinted は印刷しない下地、renderError は描けない値や画像',
+        '描かなかった理由。condition は when を満たさない、parentHidden は親の部品を描かない、repeated は hideRepeated、merged は横に結合したセルの範囲に入る列、emptyValue は値が空、notPrinted は印刷しない下地、renderError は描けない値や画像',
       ),
     sourceField: z.string().optional().describe('値の参照元（field）。表のセルでは行の項目名'),
     value: scalarValueSchema

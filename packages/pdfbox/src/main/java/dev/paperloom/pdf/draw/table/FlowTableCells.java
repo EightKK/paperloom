@@ -2,6 +2,8 @@ package dev.paperloom.pdf.draw.table;
 
 import dev.paperloom.pdf.definition.Defaults;
 import dev.paperloom.pdf.draw.DrawContext;
+import dev.paperloom.pdf.draw.table.HeaderCells.HeaderCell;
+import dev.paperloom.pdf.draw.table.MergedCells.MergedCell;
 import dev.paperloom.pdf.json.JsonObject;
 import dev.paperloom.pdf.text.LineMetrics;
 import dev.paperloom.pdf.text.TextBlock;
@@ -26,12 +28,19 @@ final class FlowTableCells {
   /**
    * 1つのセル。text か barcode のどちらか（どちらもないこともある）。
    *
+   * @param column 最初の列
+   * @param endColumn 最後の列の次。結合したセルとまとめの見出しは、列をまたぐ
+   * @param spec セルの指定（列・下段・まとめの見出し・結合したセル）。表の幅いっぱいのセルでは null
+   * @param pointer 表から spec の場所への JSON Pointer の続き。表の幅いっぱいのセルでは空
    * @param content 描く文字の全部。行の途中で分けたセルでも、分ける前の文字を持つ（描画の記録に使う）
    * @param continued 前のページで描き始めたセルの続きか
    */
   record Cell(
       int column,
+      int endColumn,
       Tier tier,
+      JsonObject spec,
+      String pointer,
       TextBlock text,
       JsonObject barcodeSpec,
       String barcodeValue,
@@ -39,18 +48,16 @@ final class FlowTableCells {
       String content,
       boolean continued) {
 
-    private static Cell ofText(int column, Tier tier, TextBlock text, String content) {
-      return new Cell(column, tier, text, null, null, text.heightPx(), content, false);
-    }
-
-    private static Cell ofBarcode(int column, Tier tier, JsonObject spec, String value, double heightPx) {
-      return new Cell(column, tier, null, spec, value, heightPx, value, false);
+    private static Cell ofBarcode(int column, Tier tier, JsonObject spec, JsonObject barcode, String value, double heightPx) {
+      return new Cell(
+          column, column + 1, tier, spec, columnPointer(column, tier), null, barcode, value, heightPx, value, false);
     }
 
     /** 文字の行 [from, to) だけのセル。 */
     Cell slice(int from, int to) {
       TextBlock part = text.slice(from, to);
-      return new Cell(column, tier, part, null, null, part.heightPx(), content, from > 0);
+      return new Cell(
+          column, endColumn, tier, spec, pointer, part, null, null, part.heightPx(), content, from > 0);
     }
   }
 
@@ -78,11 +85,19 @@ final class FlowTableCells {
     return new TextStyle(context.fontOf(table), bold, table.number("fontPt", Defaults.TABLE_FONT_PT), LINE_HEIGHT, 0);
   }
 
-  /** 見出しのセル。cell は列そのもの（上段）か lower（下段）。 */
-  Cell header(int index, Tier tier, JsonObject cell, TextStyle style) {
-    String label = ValueResolver.resolveLabel(cell.string("header"), context.texts());
-    TextBlock block = TextBlock.layout(label, style, context.fonts(), grid.contentWidthPx(index, false), true, cell.string("align", Defaults.HORIZONTAL_ALIGN));
-    return Cell.ofText(index, tier, block, label);
+  /** 見出しのセル。 */
+  Cell header(HeaderCell header, TextStyle style) {
+    String label = ValueResolver.resolveLabel(header.spec().string("header"), context.texts());
+    String align = header.align(Defaults.HORIZONTAL_ALIGN);
+    return textCell(header.column(), header.endColumn(), Tier.BOTH, header.spec(), header.pointer(), label, align, style);
+  }
+
+  /** 横に結合したセル。2段の明細では、上下2段をつなぐ。 */
+  Cell merged(MergedCell merged, Map<String, Object> data, TextStyle style) {
+    JsonObject spec = merged.spec();
+    String text = ComponentText.cellTextOf(spec, data, context.formats());
+    String align = spec.string("align", Defaults.HORIZONTAL_ALIGN);
+    return textCell(merged.column(), merged.endColumn(), Tier.BOTH, spec, merged.pointer(), text, align, style);
   }
 
   /** 行の上段（列そのもの）のセル。バーコードの列は、値（format だけを当てたもの）が空ならバーコードを描かない。 */
@@ -92,7 +107,9 @@ final class FlowTableCells {
       JsonObject spec = column.object("barcode");
       String text = ComponentText.cellBarcodeValueOf(column, data, context.formats());
       double height = LineMetrics.mmToLayoutUnit(spec.number("heightMm", Defaults.TABLE_BARCODE_HEIGHT_MM));
-      return text.isEmpty() ? Cell.ofBarcode(index, tier, null, null, 0) : Cell.ofBarcode(index, tier, spec, text, height);
+      return text.isEmpty()
+          ? Cell.ofBarcode(index, tier, column, null, null, 0)
+          : Cell.ofBarcode(index, tier, column, spec, text, height);
     }
     return text(index, tier, column, data, style);
   }
@@ -100,8 +117,19 @@ final class FlowTableCells {
   /** 文字のセル（上段か下段）。cell は列そのもの（上段）か lower（下段）。 */
   Cell text(int index, Tier tier, JsonObject cell, Map<String, Object> data, TextStyle style) {
     String text = ComponentText.cellTextOf(cell, data, context.formats());
-    TextBlock block = TextBlock.layout(text, style, context.fonts(), grid.contentWidthPx(index, false), true, cell.string("align", Defaults.HORIZONTAL_ALIGN));
-    return Cell.ofText(index, tier, block, text);
+    String align = cell.string("align", Defaults.HORIZONTAL_ALIGN);
+    return textCell(index, index + 1, tier, cell, columnPointer(index, tier), text, align, style);
+  }
+
+  private Cell textCell(
+      int column, int endColumn, Tier tier, JsonObject spec, String pointer, String text, String align, TextStyle style) {
+    double width = grid.contentWidthPx(column, endColumn, false);
+    TextBlock block = TextBlock.layout(text, style, context.fonts(), width, true, align);
+    return new Cell(column, endColumn, tier, spec, pointer, block, null, null, block.heightPx(), text, false);
+  }
+
+  private static String columnPointer(int column, Tier tier) {
+    return "/columns/" + column + (tier == Tier.LOWER ? "/lower" : "");
   }
 
   /** 一覧が空のときの文言（emptyText）を、表の幅いっぱいの1つのセルに置く。 */
@@ -119,6 +147,6 @@ final class FlowTableCells {
 
   private Cell spanning(String text, TextStyle style) {
     TextBlock block = TextBlock.layout(text, style, context.fonts(), grid.spanningContentWidthPx(), true, "left");
-    return Cell.ofText(0, Tier.BOTH, block, text);
+    return new Cell(0, columns.size(), Tier.BOTH, null, "", block, null, null, block.heightPx(), text, false);
   }
 }

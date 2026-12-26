@@ -15,11 +15,17 @@ import CellText from './CellText.vue';
 const props = defineProps(nodeProps<FixedTableComponent>());
 const context = useRenderContext();
 
-const layout = computed(() => layoutFixedTable(props.node, context.rowsPerPage));
 const rows = computed(() => context.scope.page?.rows ?? []);
 const body = computed(() => fixedTableBodyOf(props.node, rows.value, context.formats));
+const layout = computed(() =>
+  layoutFixedTable(
+    props.node,
+    context.rowsPerPage,
+    body.value.rowStyles.map((style) => style?.mergedCells),
+  ),
+);
 const cells = computed(() => fixedTableCells(props.node, layout.value, body.value, context.texts));
-const rowFills = computed(() => fixedTableRowFills(props.node, layout.value, rows.value));
+const rowFills = computed(() => fixedTableRowFills(props.node, layout.value, body.value));
 const barcodes = computed(() => fixedTableBarcodes(props.node, layout.value, body.value));
 const lineMm = computed(() => props.node.lineMm ?? DEFAULTS.lineMm);
 const tableStyle = computed(() => ({

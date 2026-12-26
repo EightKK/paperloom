@@ -83,6 +83,8 @@ const EXPECTED_PAGES = {
   'customerAPlant2DeliveryNote-v1-standard': 1,
   'customerBDeliveryNote-v1-standard': 2,
   'customerSalesList-v1-standard': 3,
+  'monthlyStockList-v1-standard': 2,
+  'dimensionInspectionReport-v1-standard': 1,
   'nonconformanceReport-v1-standard': 2,
   'packingList-v1-standard': 4,
   'packingList-v2-standard': 4,

@@ -1,9 +1,11 @@
 import type {
   FixedTableColumn,
   FixedTableComponent,
+  FixedTableMergedCell,
   TableColumn,
   TableComponent,
   TableLowerCell,
+  TableMergedCell,
 } from './components.js';
 
 /**
@@ -58,7 +60,7 @@ export function tableCellsOf(table: TableComponent | FixedTableComponent): Table
   );
 }
 
-/** 表の行の値を、書式を当てて文字にする指定（列の段とグループの見出しに共通の項目）。 */
+/** 表の行の値を、書式を当てて文字にする指定（列の段・グループの見出し・横に結合したセルに共通の項目）。 */
 export type RowTextSpec = Omit<ColumnCell, 'header' | 'align'>;
 
 /** 表の中の、行の値を文字にする1つの場所と、表からその場所への JSON Pointer の続き。 */
@@ -68,7 +70,7 @@ export interface RowTextPart {
 }
 
 /**
- * 表のすべての列の段と、グループの見出し。書式の検証や試験データの日付のように、見出しの文言（header）を使わずに、
+ * 表のすべての列の段と、グループの見出しと、横に結合したセル。書式の検証や試験データの日付のように、見出しの文言（header）を使わずに、
  * 行の値の描き方だけを見る処理で使う。
  *
  * @example rowTextPartsOf(table).map(({ pointer }) => pointer) // ['/columns/0', '/columns/1', '/group/header']
@@ -78,7 +80,28 @@ export function rowTextPartsOf(table: TableComponent | FixedTableComponent): Row
   return [
     ...tableCellsOf(table),
     ...(header === undefined ? [] : [{ cell: header, pointer: '/group/header' }]),
+    ...mergedCellsOf(table),
   ];
+}
+
+/** 行の書式で横に結合したセルと、表からその場所への JSON Pointer の続き。 */
+export interface MergedCellPart {
+  readonly cell: TableMergedCell | FixedTableMergedCell;
+  readonly pointer: string;
+}
+
+/**
+ * 表のすべての行の書式の、横に結合したセル。
+ *
+ * @example mergedCellsOf(table).map(({ pointer }) => pointer) // ['/rowStyles/0/mergedCells/0']
+ */
+export function mergedCellsOf(table: TableComponent | FixedTableComponent): MergedCellPart[] {
+  return (table.rowStyles ?? []).flatMap(({ mergedCells }, styleIndex) =>
+    (mergedCells ?? []).map((cell, index) => ({
+      cell,
+      pointer: `/rowStyles/${styleIndex}/mergedCells/${index}`,
+    })),
+  );
 }
 
 /**

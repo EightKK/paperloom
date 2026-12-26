@@ -42,8 +42,13 @@ export function textInfoOf(element: Element, summary: ComponentSummary): TextInf
     case 'text':
       return textComponentInfo(element, summary, style, measure);
     case 'table': {
-      const headers = Array.from(element.querySelectorAll<HTMLElement>(VUE_DOM.tableHeaderCell));
-      const headerWidthsPx = headers.map((header) => innerSizeOf(header).widthPx);
+      // まとめの見出しがある表では、列の見出しが違う段に分かれるので、列の番号で1つずつ探す。
+      const headerWidthsPx = summary.columns.map((_, index) => {
+        const key = `${VUE_DOM.columnHeaderKey}${index}`;
+        const selector = `[${VUE_DOM.cellAttribute}="${key}"]`;
+        const header = element.querySelector<HTMLElement>(selector);
+        return header === null ? 0 : innerSizeOf(header).widthPx;
+      });
       return {
         ...NO_TEXT,
         columnCapacities: flowTableCapacitiesOf(summary.columns, style, headerWidthsPx, measure),

@@ -17,6 +17,17 @@ public final class RowStyles {
     return table.has("rowStyles") ? find(table.objects("rowStyles"), row) : null;
   }
 
+  /** 行が最初に満たす書式の番号。行の書式がない・どれも満たさないときは -1。 */
+  public static int indexOf(JsonObject table, Map<String, Object> row) {
+    List<JsonObject> rowStyles = table.objects("rowStyles");
+    for (int index = 0; index < rowStyles.size(); index++) {
+      if (Conditions.evaluateRow(rowStyles.get(index).object("when"), row)) {
+        return index;
+      }
+    }
+    return -1;
+  }
+
   /** 書式の一覧から、行が最初に満たすものを返す。どれも満たさないときは null。 */
   public static JsonObject find(List<JsonObject> rowStyles, Map<String, Object> row) {
     for (JsonObject style : rowStyles) {

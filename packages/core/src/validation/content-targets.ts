@@ -1,3 +1,4 @@
+import { mergedCellsOf } from '../definition/table-columns.js';
 import type { BarcodeSymbology } from '../barcode/render-barcode.js';
 import type {
   BarcodeComponent,
@@ -134,6 +135,10 @@ class TargetCollector {
       if (header !== undefined) {
         const source: ValueSource = { kind: 'list', list: component.source, field: header.field };
         this.addText(source, component.font, header);
+      }
+      for (const { cell } of mergedCellsOf(component)) {
+        const source: ValueSource = { kind: 'list', list: component.source, field: cell.field };
+        this.addText(source, component.font, cell);
       }
     }
   }

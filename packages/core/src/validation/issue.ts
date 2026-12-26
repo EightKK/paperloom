@@ -24,6 +24,8 @@ export const ISSUE_CODES = [
   'layout.background_margin',
   'layout.vertical_text_cells',
   'layout.module_not_supported',
+  'layout.invalid_column_range',
+  'layout.column_range_overlap',
   'reference.invalid_syntax',
   'reference.unknown_field',
   'reference.unknown_list',

@@ -842,6 +842,44 @@
           "file": "data/customer-b-delivery-note.json"
         }
       ]
+    },
+    {
+      "id": "monthlyStockList",
+      "title": "月次 受払・在庫一覧",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/monthly-stock-list-v1.json",
+          "note": "A4 横・流し込み、入庫・出庫をまとめる見出し、計の行と注記の行の横の結合、行の最低の高さ"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "品目 19 件・2倉庫（2ページ）",
+          "file": "data/monthly-stock-list.json"
+        }
+      ]
+    },
+    {
+      "id": "dimensionInspectionReport",
+      "title": "寸法検査成績書",
+      "publishedVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "file": "definitions/dimension-inspection-report-v1.json",
+          "note": "A4 縦・固定行、規格と測定値をまとめる見出し、外観などの行だけの横の結合"
+        }
+      ],
+      "datasets": [
+        {
+          "id": "standard",
+          "name": "検査項目 13 件（1ページ）",
+          "file": "data/dimension-inspection-report.json"
+        }
+      ]
     }
   ]
 }

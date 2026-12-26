@@ -3763,6 +3763,647 @@
           "componentId": "shipTo"
         }
       ]
+    },
+    {
+      "name": "まとめの見出し：2段を重ね、1列だけの見出しと、上の段に見出しのない列の見出しも書ける",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "列1",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列2",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列3",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列4",
+                  "field": "name",
+                  "weight": 1
+                }
+              ],
+              "headerGroups": [
+                [
+                  {
+                    "fromColumn": 1,
+                    "toColumn": 3,
+                    "header": "見出し"
+                  }
+                ],
+                [
+                  {
+                    "fromColumn": 1,
+                    "toColumn": 2,
+                    "header": "見出し"
+                  },
+                  {
+                    "fromColumn": 3,
+                    "toColumn": 3,
+                    "header": "見出し"
+                  },
+                  {
+                    "fromColumn": 4,
+                    "toColumn": 4,
+                    "header": "見出し"
+                  }
+                ]
+              ],
+              "minRowHeightMm": 8
+            }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "まとめの見出し：列の数を超える範囲と、前後が逆の範囲",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "列1",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列2",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列3",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列4",
+                  "field": "name",
+                  "weight": 1
+                }
+              ],
+              "headerGroups": [
+                [
+                  {
+                    "fromColumn": 3,
+                    "toColumn": 5,
+                    "header": "見出し"
+                  },
+                  {
+                    "fromColumn": 2,
+                    "toColumn": 1,
+                    "header": "見出し"
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.invalid_column_range",
+          "path": "/body/children/0/headerGroups/0/0",
+          "message": "列の範囲 3〜5 が正しくありません。fromColumn は toColumn 以下に、toColumn は列の数（4）以下にしてください"
+        },
+        {
+          "severity": "error",
+          "code": "layout.invalid_column_range",
+          "path": "/body/children/0/headerGroups/0/1",
+          "message": "列の範囲 2〜1 が正しくありません。fromColumn は toColumn 以下に、toColumn は列の数（4）以下にしてください"
+        }
+      ]
+    },
+    {
+      "name": "まとめの見出し：同じ段の見出しの重なり",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "列1",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列2",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列3",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列4",
+                  "field": "name",
+                  "weight": 1
+                }
+              ],
+              "headerGroups": [
+                [
+                  {
+                    "fromColumn": 1,
+                    "toColumn": 2,
+                    "header": "見出し"
+                  },
+                  {
+                    "fromColumn": 2,
+                    "toColumn": 3,
+                    "header": "見出し"
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.column_range_overlap",
+          "path": "/body/children/0/headerGroups/0/1",
+          "message": "2〜3 列目が、1〜2 列目の指定と重なっています"
+        }
+      ]
+    },
+    {
+      "name": "まとめの見出し：下の段の見出しが、上の段の見出しの境をまたぐ",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "列1",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列2",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列3",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列4",
+                  "field": "name",
+                  "weight": 1
+                }
+              ],
+              "headerGroups": [
+                [
+                  {
+                    "fromColumn": 1,
+                    "toColumn": 2,
+                    "header": "見出し"
+                  }
+                ],
+                [
+                  {
+                    "fromColumn": 2,
+                    "toColumn": 3,
+                    "header": "見出し"
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.column_range_overlap",
+          "path": "/body/children/0/headerGroups/1/0",
+          "message": "2〜3 列目の見出しが、上の段の 1〜2 列目の見出しの境をまたいでいます。上の段の見出しの範囲に収めてください"
+        }
+      ]
+    },
+    {
+      "name": "まとめの見出し：下の段の見出しが、上の段の見出しより広い",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "列1",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列2",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列3",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列4",
+                  "field": "name",
+                  "weight": 1
+                }
+              ],
+              "headerGroups": [
+                [
+                  {
+                    "fromColumn": 2,
+                    "toColumn": 3,
+                    "header": "見出し"
+                  }
+                ],
+                [
+                  {
+                    "fromColumn": 1,
+                    "toColumn": 4,
+                    "header": "見出し"
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.column_range_overlap",
+          "path": "/body/children/0/headerGroups/1/0",
+          "message": "1〜4 列目の見出しが、上の段の 2〜3 列目の見出しの境をまたいでいます。上の段の見出しの範囲に収めてください"
+        }
+      ]
+    },
+    {
+      "name": "まとめの見出し：texts にない文言",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "列1",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列2",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列3",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列4",
+                  "field": "name",
+                  "weight": 1
+                }
+              ],
+              "headerGroups": [
+                [
+                  {
+                    "fromColumn": 1,
+                    "toColumn": 2,
+                    "header": "$text.missing"
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_text",
+          "path": "/body/children/0/headerGroups/0/0/header",
+          "message": "文言「missing」が帳票定義の texts にありません"
+        }
+      ]
+    },
+    {
+      "name": "横の結合：離れた2つの範囲と、行ごとの最低の高さ",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "列1",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列2",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列3",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列4",
+                  "field": "name",
+                  "weight": 1
+                }
+              ],
+              "rowStyles": [
+                {
+                  "when": {
+                    "field": "name",
+                    "equals": "計"
+                  },
+                  "mergedCells": [
+                    {
+                      "fromColumn": 1,
+                      "toColumn": 2,
+                      "field": "name"
+                    },
+                    {
+                      "fromColumn": 3,
+                      "toColumn": 4,
+                      "field": "name",
+                      "align": "right"
+                    }
+                  ],
+                  "minHeightMm": 12
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": []
+    },
+    {
+      "name": "横の結合：範囲の重なり。別の行の書式とは比べない",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "列1",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列2",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列3",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列4",
+                  "field": "name",
+                  "weight": 1
+                }
+              ],
+              "rowStyles": [
+                {
+                  "when": {
+                    "field": "name",
+                    "equals": "計"
+                  },
+                  "mergedCells": [
+                    {
+                      "fromColumn": 1,
+                      "toColumn": 2,
+                      "field": "name"
+                    },
+                    {
+                      "fromColumn": 2,
+                      "toColumn": 3,
+                      "field": "name"
+                    }
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "name",
+                    "equals": "計"
+                  },
+                  "mergedCells": [
+                    {
+                      "fromColumn": 1,
+                      "toColumn": 3,
+                      "field": "name"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.column_range_overlap",
+          "path": "/body/children/0/rowStyles/0/mergedCells/1",
+          "message": "2〜3 列目が、1〜2 列目の指定と重なっています"
+        }
+      ]
+    },
+    {
+      "name": "横の結合：1列だけの範囲と、列の数を超える範囲",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "列1",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列2",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列3",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列4",
+                  "field": "name",
+                  "weight": 1
+                }
+              ],
+              "rowStyles": [
+                {
+                  "when": {
+                    "field": "name",
+                    "equals": "計"
+                  },
+                  "mergedCells": [
+                    {
+                      "fromColumn": 2,
+                      "toColumn": 2,
+                      "field": "name"
+                    },
+                    {
+                      "fromColumn": 4,
+                      "toColumn": 5,
+                      "field": "name"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "layout.invalid_column_range",
+          "path": "/body/children/0/rowStyles/0/mergedCells/0",
+          "message": "列の範囲 2〜2 が正しくありません。結合する範囲は2列以上（fromColumn は toColumn より前）に、toColumn は列の数（4）以下にしてください"
+        },
+        {
+          "severity": "error",
+          "code": "layout.invalid_column_range",
+          "path": "/body/children/0/rowStyles/0/mergedCells/1",
+          "message": "列の範囲 4〜5 が正しくありません。結合する範囲は2列以上（fromColumn は toColumn より前）に、toColumn は列の数（4）以下にしてください"
+        }
+      ]
+    },
+    {
+      "name": "横の結合：一覧にない項目と、formats にない書式",
+      "base": "flow",
+      "with": {
+        "body": {
+          "type": "stack",
+          "children": [
+            {
+              "type": "table",
+              "source": "lines",
+              "columns": [
+                {
+                  "header": "列1",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列2",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列3",
+                  "field": "name",
+                  "weight": 1
+                },
+                {
+                  "header": "列4",
+                  "field": "name",
+                  "weight": 1
+                }
+              ],
+              "rowStyles": [
+                {
+                  "when": {
+                    "field": "name",
+                    "equals": "計"
+                  },
+                  "mergedCells": [
+                    {
+                      "fromColumn": 1,
+                      "toColumn": 2,
+                      "field": "missing",
+                      "format": "none"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "reference.unknown_list_field",
+          "path": "/body/children/0/rowStyles/0/mergedCells/0/field",
+          "message": "項目「missing」が一覧「lines」の fields にありません"
+        },
+        {
+          "severity": "error",
+          "code": "reference.unknown_format",
+          "path": "/body/children/0/rowStyles/0/mergedCells/0/format",
+          "message": "書式「none」が帳票定義の formats にありません"
+        }
+      ]
     }
   ]
 }

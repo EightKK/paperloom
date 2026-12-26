@@ -2,7 +2,7 @@
 import type { TableComponent } from '@paperloom/core';
 import { computed } from 'vue';
 import { useRenderContext } from '../../injection.js';
-import { cellKeyOf, headerTiersOf } from '../../layout/flow-table-rows.js';
+import { headerTiersOf } from '../../layout/flow-table-rows.js';
 
 /** 流し込み型の表の、列の見出し（thead）。 */
 const props = defineProps<{ node: TableComponent }>();
@@ -15,10 +15,12 @@ const headerTiers = computed(() => headerTiersOf(props.node, context.texts));
     <tr v-for="(tier, tierIndex) in headerTiers" :key="tierIndex">
       <th
         v-for="cell in tier"
-        :key="cell.columnIndex"
-        :data-pl-cell="cellKeyOf('header', cell.columnIndex, tierIndex)"
-        scope="col"
+        :key="cell.key"
+        :data-pl-cell="cell.key"
+        :class="{ 'pl-table__header-bottom': cell.isBottom }"
+        :scope="cell.colspan === undefined ? 'col' : 'colgroup'"
         :rowspan="cell.rowspan"
+        :colspan="cell.colspan"
         :style="cell.style"
       >
         {{ cell.text }}

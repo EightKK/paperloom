@@ -142,6 +142,11 @@ final class ContentTargets {
       JsonObject header = table.object("group").object("header");
       addText(new Source(table.string("source"), header.string("field")), font, header);
     }
+    for (JsonObject style : table.objects("rowStyles")) {
+      for (JsonObject cell : style.objects("mergedCells")) {
+        addText(new Source(table.string("source"), cell.string("field")), font, cell);
+      }
+    }
   }
 
   /** field が帳票の values の項目を指すときだけ、値の在りかにする（$page などは印字データの値ではない）。 */

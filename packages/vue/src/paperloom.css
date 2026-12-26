@@ -475,9 +475,8 @@
   border: var(--pl-table-line);
 }
 
-/* 見出しの下の線。2段の見出しでは、下段の行と、上下2段をつないだセルの下にだけ引く。 */
-.pl-table--outer thead tr:last-child th,
-.pl-table--outer thead th[rowspan] {
+/* 見出しの下の線。何段かの見出しでは、いちばん下の段まで届くセルの下にだけ引く。 */
+.pl-table--outer thead th.pl-table__header-bottom {
   border-bottom: var(--pl-table-line);
 }
 

@@ -2,6 +2,8 @@ package dev.paperloom.pdf.draw.table;
 
 import dev.paperloom.pdf.draw.table.FlowTableCells.Cell;
 import dev.paperloom.pdf.draw.table.FlowTableCells.Tier;
+import dev.paperloom.pdf.draw.table.FlowTableHeader.TierLine;
+import dev.paperloom.pdf.draw.table.FlowTableHeader.VerticalGap;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,6 +36,28 @@ public record RowPiece(
    * @param topPx 部分の上端から、セルの中身（文字かバーコード）の上端まで
    */
   record PlacedCell(Cell cell, double topPx) {}
+
+  /** 上段と下段の間の横線。下段のセルのある列にだけ引く。 */
+  List<TierLine> tierLines() {
+    if (tierLineTopPx < 0) {
+      return List.of();
+    }
+    return ColumnRun.join(
+            row.cells().stream()
+                .filter(cell -> cell.tier() == Tier.LOWER)
+                .map(cell -> new ColumnRun(cell.column(), cell.endColumn())))
+        .stream()
+        .map(run -> new TierLine(run, tierLineTopPx))
+        .toList();
+  }
+
+  /** 列をまたぐセル（グループの見出し・横に結合したセル）の、縦の罫線を引かない範囲。空の表の文言には引く。 */
+  List<VerticalGap> gaps() {
+    return row.cells().stream()
+        .filter(cell -> cell.endColumn() - cell.column() > 1 && (isGroupHeader() || !row.spanning()))
+        .map(cell -> new VerticalGap(cell.column(), cell.endColumn(), 0, heightPx))
+        .toList();
+  }
 
   boolean isGroupHeader() {
     return row.groupHeader() != null;

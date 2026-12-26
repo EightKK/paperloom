@@ -166,6 +166,7 @@ Every component accepts `when?` (see "Conditional display" below).
   - `borders?: all | horizontal | outer | none = all`, `lineColor? = #808080`, `lineMm? = 0.2`
   - `headerFill?`, `headerColor?`, `stripeFill?`
   - `rowStyles?` (below)
+  - `headerGroups?`, `minRowHeightMm?` (see "Column spans and row height" below)
   - `group?`, `rowBreaks?` (see "Groups and page breaks" below)
   - `emptyText?`: shown when the list has no rows
 - The header repeats on every printed page, and rows never split across pages.
@@ -182,7 +183,7 @@ Every component accepts `when?` (see "Conditional display" below).
   - `fontPt? = 9`, `headerFontPt?`
   - `borders? = all`, `lineColor? = #808080`, `lineMm? = 0.2`
   - `headerFill?`, `headerColor?`
-  - `rowStyles?` (below)
+  - `rowStyles?` (below), `headerGroups?` (see "Column spans and row height" below)
 - Size: width = sum of column `widthMm`; height = `headerHeightMm + rowsPerPage × rowHeightMm`. Unused rows are drawn as empty ruled lines.
 
 **Two-tier rows** (`lower` on `table` and `fixedTable` columns): one record printed on two lines, such as item code above item name and quantity above unit.
@@ -213,7 +214,21 @@ Every component accepts `when?` (see "Conditional display" below).
 - With `group` or `rowBreaks`, a single row taller than a page is the error `render.row_too_tall`. Limit the text with `maxLength`.
 - Example: `customer-sales-list-v1.json`.
 
-**Row styles** (`rowStyles` on `table` and `fixedTable`): 1–20 entries of `{ when, fill?, color?, bold? }`.
+**Column spans and row height** (`headerGroups` on both tables, `mergedCells` in a row style, `minRowHeightMm` on `table` only). Columns are numbered from 1 and `toColumn` is included.
+
+- `headerGroups: [[{ fromColumn, toColumn, header }, …], …]`: 1–2 tiers of grouped headings above the column headers, top tier first. `header` may be `$text.name` and is centred. A column without a group in a tier gets a header cell stretched up over it.
+  - A lower-tier group must fit inside one upper-tier group, or cover only columns with no upper-tier group.
+  - `fixedTable` divides `headerHeightMm` equally between all tiers (groups + column header, +1 with `lower`): allow about 4.5mm per tier for 9pt.
+  - In `table` all tiers repeat on every page. Chrome stops repeating a header taller than about a quarter of the page, so keep it short on small paper.
+- `rowStyles[].mergedCells: [{ fromColumn, toColumn, field, align?, format?, prefix?, suffix?, emptyText?, fit? }]` merges two or more columns into one cell, only on rows that use that row style. Typical: the label of a subtotal row, or a note across the whole table. `fit` is for `fixedTable` only.
+  - Values, barcodes and `lower` of the covered columns are not drawn. Colours come from the row style, else from the first covered column. Alignment and format are not inherited from the column.
+  - With two-tier rows the merged cell spans both tiers. After a merged row, `hideRepeated` columns it covered are shown again.
+- `minRowHeightMm` is the minimum height of every detail row; `minHeightMm` in a row style overrides it for matching rows. Longer text still makes the row taller. `fixedTable` rows always use `rowHeightMm`.
+- Vertical merging is not supported. Use `hideRepeated` in a `fixedTable`, or tell the user.
+- Errors: `layout.invalid_column_range`, `layout.column_range_overlap`.
+- Examples: `monthly-stock-list-v1.json` (flow) and `dimension-inspection-report-v1.json` (fixedRows).
+
+**Row styles** (`rowStyles` on `table` and `fixedTable`): 1–20 entries of `{ when, fill?, color?, bold?, mergedCells?, minHeightMm? }` (the last two: see above; `minHeightMm` on `table` only).
 
 - Each row uses the first entry whose `when` is true; entries never combine, so put combined conditions (`all`) first.
 - `when` takes the same operators as "Conditional display" below, but `field` is a row key of the table's list (no `$` references: `reference.invalid_syntax`; unknown keys: `reference.unknown_list_field`).

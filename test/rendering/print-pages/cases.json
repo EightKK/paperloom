@@ -21,6 +21,13 @@
       "data": "table-groups-data.json",
       "pages": 6,
       "markersPerPage": [18, 25, 25, 8, 27, 17]
+    },
+    {
+      "name": "tableSpans",
+      "definition": "table-spans.json",
+      "data": "table-spans-data.json",
+      "pages": 5,
+      "markersPerPage": [20, 44, 33, 19, 4]
     }
   ]
 }

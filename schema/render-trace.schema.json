@@ -207,12 +207,13 @@
             "description": "描いたか"
           },
           "hiddenReason": {
-            "description": "描かなかった理由。condition は when を満たさない、parentHidden は親の部品を描かない、repeated は hideRepeated、emptyValue は値が空、notPrinted は印刷しない下地、renderError は描けない値や画像",
+            "description": "描かなかった理由。condition は when を満たさない、parentHidden は親の部品を描かない、repeated は hideRepeated、merged は横に結合したセルの範囲に入る列、emptyValue は値が空、notPrinted は印刷しない下地、renderError は描けない値や画像",
             "type": "string",
             "enum": [
               "condition",
               "parentHidden",
               "repeated",
+              "merged",
               "emptyValue",
               "notPrinted",
               "renderError"

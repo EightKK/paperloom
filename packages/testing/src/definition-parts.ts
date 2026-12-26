@@ -1,4 +1,9 @@
-import { isContainerComponent, type Component, type FormDefinition } from '@paperloom/core';
+import {
+  isContainerComponent,
+  mergedCellsOf,
+  type Component,
+  type FormDefinition,
+} from '@paperloom/core';
 
 /** flow の帳票のページ番号の場所。 */
 export const PAGE_NUMBER_PATH = '/pagination/pageNumber';
@@ -44,7 +49,7 @@ function componentsUnder(
   ];
 }
 
-/** 表の見出し・列・下段・グループの見出し・空の表の文言の場所。 */
+/** 表の見出し・列・下段・まとめの見出し・横に結合したセル・グループの見出し・空の表の文言の場所。 */
 function tablePartsOf(component: Component, path: string): string[] {
   if (component.type !== 'table' && component.type !== 'fixedTable') return [];
   const columns = component.columns.flatMap((column, index) => {
@@ -52,7 +57,11 @@ function tablePartsOf(component: Component, path: string): string[] {
     const lower = column.lower === undefined ? [] : [`${own}/lower`, `${own}/lower/header`];
     return [own, `${own}/header`, ...lower];
   });
-  if (component.type !== 'table') return columns;
+  const headerGroups = (component.headerGroups ?? []).flatMap((tier, tierIndex) =>
+    tier.map((_, index) => `${path}/headerGroups/${tierIndex}/${index}/header`),
+  );
+  const merged = mergedCellsOf(component).map(({ pointer }) => `${path}${pointer}`);
+  if (component.type !== 'table') return [...columns, ...headerGroups, ...merged];
   const group = component.group === undefined ? [] : [`${path}/group/header`];
-  return [...columns, ...group, `${path}/emptyText`];
+  return [...columns, ...headerGroups, ...merged, ...group, `${path}/emptyText`];
 }

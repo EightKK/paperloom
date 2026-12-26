@@ -1,20 +1,28 @@
 import {
   DEFAULTS,
+  columnSpanOf,
   findRowStyle,
-  hasLowerCells,
+  headerCellSpansOf,
+  headerRowCountOf,
+  isMergedColumn,
   isTwoDimensional,
   planTableRows,
   resolveLabel,
+  rowStyleIndexOf,
   type BarcodeComponent,
+  type HeaderCellSpan,
   type NamedFormats,
   type PlannedRow,
   type Row,
   type TableColumn,
   type TableComponent,
+  type TableRowStyle,
 } from '@paperloom/core';
 import type { CSSProperties } from 'vue';
 import { cellBarcodeValueOf, cellTextOf } from '../values/component-text.js';
 import { columnBarcodeOf } from './column-barcode.js';
+import { mm } from './css-units.js';
+import { cellKeyOf, headerCellKeyOf, mergedCellKeyOf } from './table-cell-keys.js';
 import { horizontalAlignStyle } from './text-style.js';
 
 /**
@@ -23,27 +31,34 @@ import { horizontalAlignStyle } from './text-style.js';
  * 2段の明細（下段 lower のある列がある表）では、見出しと1件の行をそれぞれ上段と下段の2つの tr にする。
  * 下段のない列は rowspan="2" で上下2段をつなぐ。上段の tr には改ページしない印（pl-table__upper）を付け、
  * 1件の上段と下段が別のページに分かれないようにする（rowspan のセルがない表でも分かれないように）。
+ *
+ * まとめの見出し（headerGroups）と、横に結合したセル（行の書式の mergedCells）は colspan でつなぐ。
  */
 
 type CellStyle = Readonly<CSSProperties>;
 
 /** 見出しのセル。 */
 export interface HeaderCell {
-  readonly columnIndex: number;
+  readonly key: string;
   readonly text: string;
-  /** 上下2段をつなぐセル（2段の明細で、下段のない列）は 2。 */
   readonly rowspan: number | undefined;
+  readonly colspan: number | undefined;
+  /** 見出しのいちばん下の段まで届くセル（この下に、見出しと行の間の罫線を引く）。 */
+  readonly isBottom: boolean;
   readonly style: CellStyle;
 }
 
 /** 行のセル。barcode の列は文字の代わりにバーコードを描く（値が空ならどちらも描かない）。 */
 export interface BodyCell {
+  readonly key: string;
   readonly columnIndex: number;
   readonly text: string;
   readonly barcode: BarcodeComponent | undefined;
   /** 1次元バーコードのセル。読み取りに要る左右の余白（クワイエットゾーン）を広げる。 */
   readonly linear: boolean;
   readonly rowspan: number | undefined;
+  /** 横に結合したセルの列の数。 */
+  readonly colspan: number | undefined;
   readonly style: CellStyle;
 }
 
@@ -52,6 +67,8 @@ export interface BodyTier {
   readonly cells: readonly BodyCell[];
   /** 2段の明細の上段（この tr の後では改ページしない）。 */
   readonly isUpper: boolean;
+  /** この tr の最低の高さ。 */
+  readonly style: CellStyle;
 }
 
 /** 1件の行。偶数件目（2件目・4件目…）は偶数行の背景（stripeFill）を敷く。 */
@@ -75,40 +92,44 @@ export interface BodyGroup {
   readonly records: readonly BodyRecord[];
 }
 
-/** 上下2段をつなぐセルの rowspan。 */
-const SPANNING_ROWS = 2;
+/** 2段の明細の段の数（上下2段をつなぐセルの rowspan）。 */
+const TWO_TIERS = 2;
 
-/** 描画の記録（diagnostics/collect-render-trace.ts）がセルを見分ける名前。下段は -lower を付ける。 */
-export function cellKeyOf(row: string, columnIndex: number, tierIndex: number): string {
-  return `${row}-${columnIndex}${tierIndex > 0 ? '-lower' : ''}`;
-}
-
-/** 見出しの tr ごとのセル。2段の明細では上段・下段の2つ。 */
+/** 見出しの tr ごとのセル。まとめの見出しの段の下に、列の見出しの1段か、2段の明細の上段・下段を並べる。 */
 export function headerTiersOf(
   table: TableComponent,
   texts: Readonly<Record<string, string>>,
 ): HeaderCell[][] {
-  const isTwoTier = hasLowerCells(table);
-  const upper = table.columns.map((column, columnIndex) => ({
-    columnIndex,
-    text: resolveLabel(column.header, texts),
-    rowspan: isTwoTier && column.lower === undefined ? SPANNING_ROWS : undefined,
-    style: horizontalAlignStyle(column.align ?? DEFAULTS.horizontalAlign),
-  }));
-  if (!isTwoTier) return [upper];
-  const lower = table.columns.flatMap((column, columnIndex): HeaderCell[] =>
-    column.lower === undefined
-      ? []
-      : [
-          {
-            columnIndex,
-            text: resolveLabel(column.lower.header, texts),
-            rowspan: undefined,
-            style: horizontalAlignStyle(column.lower.align ?? DEFAULTS.horizontalAlign),
-          },
-        ],
+  const rowCount = headerRowCountOf(table);
+  const cells = headerCellSpansOf(table);
+  return Array.from({ length: rowCount }, (_, row) =>
+    cells
+      .filter((cell) => cell.row === row)
+      .sort((a, b) => a.column - b.column)
+      .map((cell) => ({
+        key: headerCellKeyOf(cell),
+        text: resolveLabel(cell.header, texts),
+        rowspan: spanOf(cell.rowSpan),
+        colspan: spanOf(cell.columnSpan),
+        isBottom: row + cell.rowSpan === rowCount,
+        style: horizontalAlignStyle(headerAlignOf(table, cell)),
+      })),
   );
-  return [upper, lower];
+}
+
+/** まとめの見出しは範囲の中央に、列の見出しは列（下段は lower）の揃えに合わせる。 */
+function headerAlignOf(
+  { columns }: TableComponent,
+  { pointer, column }: HeaderCellSpan,
+): NonNullable<TableColumn['align']> {
+  if (pointer.startsWith('/headerGroups/')) return 'center';
+  const cell = columns[column];
+  return (pointer.endsWith('/lower') ? cell?.lower : cell)?.align ?? DEFAULTS.horizontalAlign;
+}
+
+/** rowspan・colspan の属性の値。1 なら属性を付けない。 */
+function spanOf(count: number): number | undefined {
+  return count === 1 ? undefined : count;
 }
 
 /** 行を、グループごとにまとめる。group のない表では、1つの集まりにする。 */
@@ -157,52 +178,102 @@ function recordMaker(
   table: TableComponent,
   formats: NamedFormats,
 ): (row: Row, rowIndex: number) => Omit<BodyRecord, 'breakBefore'> {
-  const isTwoTier = hasLowerCells(table);
   return (row, rowIndex) => {
     const rowStyle = findRowStyle(table.rowStyles, row);
-    const styleOf: StyleOf = (column, align) => ({
-      ...horizontalAlignStyle(align ?? DEFAULTS.horizontalAlign),
-      color: rowStyle?.color ?? column.color,
-      backgroundColor: rowStyle?.fill ?? column.backgroundColor,
-      fontWeight: rowStyle?.bold === true ? 700 : undefined,
-    });
-    const upper = table.columns.map((column, columnIndex) => ({
-      ...upperCellOf(column, row, formats),
-      columnIndex,
-      rowspan: isTwoTier && column.lower === undefined ? SPANNING_ROWS : undefined,
-      style: styleOf(column, column.align),
-    }));
-    const tiers = isTwoTier
-      ? [
-          { cells: upper, isUpper: true },
-          { cells: lowerCellsOf(table, row, formats, styleOf), isUpper: false },
-        ]
-      : [{ cells: upper, isUpper: false }];
+    const target: RowTarget = { table, formats, row, rowIndex, rowStyle };
+    const upper = upperCellsOf(target);
+    const lower = lowerCellsOf(target);
+    const minHeightMm = rowStyle?.minHeightMm ?? table.minRowHeightMm;
+    const heightOf = (tierCount: number): CellStyle =>
+      minHeightMm === undefined ? {} : { height: mm(minHeightMm / tierCount) };
+    // 下段の列がすべて結合したセルに入る行は、2段の明細の表でも1つの tr にする（空の tr を作らない）。
+    const tiers: BodyTier[] =
+      lower.length > 0
+        ? [
+            { cells: upper, isUpper: true, style: heightOf(TWO_TIERS) },
+            { cells: lower, isUpper: false, style: heightOf(TWO_TIERS) },
+          ]
+        : [{ cells: upper, isUpper: false, style: heightOf(1) }];
     return { index: rowIndex, tiers, isStriped: rowIndex % 2 === 1 };
   };
 }
 
-/** 列と揃えから、行の書式を当てたセルの書式を作る。 */
-type StyleOf = (column: TableColumn, align: TableColumn['align']) => CellStyle;
+/** セルを作る行。 */
+interface RowTarget {
+  readonly table: TableComponent;
+  readonly formats: NamedFormats;
+  readonly row: Row;
+  readonly rowIndex: number;
+  readonly rowStyle: TableRowStyle | undefined;
+}
 
-/** 下段（lower）のセル。いつも文字で描き、文字の色と背景は列のものを使う。 */
-function lowerCellsOf(
-  table: TableComponent,
-  row: Row,
-  formats: NamedFormats,
-  styleOf: StyleOf,
-): BodyCell[] {
-  return table.columns.flatMap((column, columnIndex): BodyCell[] =>
-    column.lower === undefined
+function cellStyleOf(
+  { rowStyle }: RowTarget,
+  column: TableColumn | undefined,
+  align: TableColumn['align'],
+): CellStyle {
+  return {
+    ...horizontalAlignStyle(align ?? DEFAULTS.horizontalAlign),
+    color: rowStyle?.color ?? column?.color,
+    backgroundColor: rowStyle?.fill ?? column?.backgroundColor,
+    fontWeight: rowStyle?.bold === true ? 700 : undefined,
+  };
+}
+
+/** 上段の tr のセル。下段のない列と、横に結合したセルは、2段の明細では上下2段をつなぐ。 */
+function upperCellsOf(target: RowTarget): BodyCell[] {
+  const { table, formats, row, rowIndex, rowStyle } = target;
+  const mergedCells = rowStyle?.mergedCells;
+  const isTwoTier = table.columns.some(
+    ({ lower }, index) => lower !== undefined && !isMergedColumn(mergedCells, index),
+  );
+  const spanning = isTwoTier ? TWO_TIERS : undefined;
+  const columns = table.columns.flatMap((column, columnIndex): BodyCell[] =>
+    isMergedColumn(mergedCells, columnIndex)
       ? []
       : [
           {
+            ...upperCellOf(column, row, formats),
+            key: cellKeyOf(`cell-${rowIndex}`, columnIndex, false),
+            columnIndex,
+            rowspan: column.lower === undefined ? spanning : undefined,
+            colspan: undefined,
+            style: cellStyleOf(target, column, column.align),
+          },
+        ],
+  );
+  const merged = (mergedCells ?? []).map((cell, index): BodyCell => {
+    const { column, columnSpan } = columnSpanOf(cell);
+    return {
+      key: mergedCellKeyOf(rowIndex, rowStyleIndexOf(table.rowStyles, row), index),
+      columnIndex: column,
+      text: cellTextOf(cell, row, formats),
+      barcode: undefined,
+      linear: false,
+      rowspan: spanning,
+      colspan: columnSpan,
+      style: cellStyleOf(target, table.columns[column], cell.align),
+    };
+  });
+  return [...columns, ...merged].sort((a, b) => a.columnIndex - b.columnIndex);
+}
+
+/** 下段（lower）のセル。いつも文字で描き、文字の色と背景は列のものを使う。 */
+function lowerCellsOf(target: RowTarget): BodyCell[] {
+  const { table, formats, row, rowIndex, rowStyle } = target;
+  return table.columns.flatMap((column, columnIndex): BodyCell[] =>
+    column.lower === undefined || isMergedColumn(rowStyle?.mergedCells, columnIndex)
+      ? []
+      : [
+          {
+            key: cellKeyOf(`cell-${rowIndex}`, columnIndex, true),
             columnIndex,
             text: cellTextOf(column.lower, row, formats),
             barcode: undefined,
             linear: false,
             rowspan: undefined,
-            style: styleOf(column, column.lower.align),
+            colspan: undefined,
+            style: cellStyleOf(target, column, column.lower.align),
           },
         ],
   );

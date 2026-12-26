@@ -32,12 +32,41 @@ record ColumnCell(JsonObject cell, String path) {
     return cells;
   }
 
-  /** 表のすべての列の段と、グループの見出し（core の rowTextPartsOf と同じ）。行の値の書式を見る処理で使う。 */
+  /** 行の書式で横に結合したセル（core の mergedCellsOf と同じ順）。 */
+  static List<ColumnCell> mergedOf(JsonObject table, String path) {
+    List<ColumnCell> cells = new ArrayList<>();
+    List<JsonObject> styles = table.objects("rowStyles");
+    for (int style = 0; style < styles.size(); style++) {
+      List<JsonObject> merged =
+          styles.get(style).objects("mergedCells");
+      for (int index = 0; index < merged.size(); index++) {
+        cells.add(new ColumnCell(merged.get(index), path + "/rowStyles/" + style + "/mergedCells/" + index));
+      }
+    }
+    return cells;
+  }
+
+  /** まとめの見出し。上の段から、定義に書いた順。 */
+  static List<List<ColumnCell>> headerGroupsOf(JsonObject table, String path) {
+    List<List<ColumnCell>> result = new ArrayList<>();
+    List<List<JsonObject>> tiers = table.objectLists("headerGroups");
+    for (int tier = 0; tier < tiers.size(); tier++) {
+      List<ColumnCell> groups = new ArrayList<>();
+      for (int index = 0; index < tiers.get(tier).size(); index++) {
+        groups.add(new ColumnCell(tiers.get(tier).get(index), path + "/headerGroups/" + tier + "/" + index));
+      }
+      result.add(groups);
+    }
+    return result;
+  }
+
+  /** 表のすべての列の段と、グループの見出しと、横に結合したセル（core の rowTextPartsOf と同じ）。行の値の書式を見る処理で使う。 */
   static List<ColumnCell> textPartsOf(JsonObject table, String path) {
     List<ColumnCell> parts = allOf(table, path);
     if (table.has("group")) {
       parts.add(new ColumnCell(table.object("group").object("header"), path + "/group/header"));
     }
+    parts.addAll(mergedOf(table, path));
     return parts;
   }
 }

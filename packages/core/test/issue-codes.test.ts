@@ -161,6 +161,15 @@ const CASES: Record<Exclude<IssueCode, `render.${string}`>, () => Issue[] | Prom
     definitionIssues(labelDefinition, (definition) => {
       Object.assign(definition.body.children[1], { symbology: 'japanpost', moduleMm: 0.6 });
     }),
+  'layout.invalid_column_range': () =>
+    definitionIssues(flowDefinition, (d) => {
+      d.body.children[1].headerGroups = [[{ fromColumn: 1, toColumn: 99, header: 'まとめ' }]];
+    }),
+  'layout.column_range_overlap': () =>
+    definitionIssues(flowDefinition, (d) => {
+      const group = { fromColumn: 1, toColumn: 2, header: 'まとめ' };
+      d.body.children[1].headerGroups = [[group, group]];
+    }),
   'layout.vertical_text_cells': () =>
     definitionIssues(labelDefinition, (d) => {
       d.body.children[0].writingMode = 'vertical';

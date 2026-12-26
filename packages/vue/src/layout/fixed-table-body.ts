@@ -1,6 +1,9 @@
 import {
   findRepeatedCells,
+  findRowStyle,
+  isMergedColumn,
   type FixedTableComponent,
+  type FixedTableRowStyle,
   type NamedFormats,
   type Row,
 } from '@paperloom/core';
@@ -25,6 +28,10 @@ export interface FixedTableBody {
   readonly rows: readonly Row[];
   readonly texts: readonly (readonly ColumnTexts[])[];
   readonly hidden: readonly (readonly boolean[])[];
+  /** 行ごとの、行の書式（rowStyles）。 */
+  readonly rowStyles: readonly (FixedTableRowStyle | undefined)[];
+  /** 行ごとの、横に結合したセルの表示の文字。 */
+  readonly mergedTexts: readonly (readonly string[])[];
 }
 
 /**
@@ -38,7 +45,11 @@ export function fixedTableBodyOf(
   formats: NamedFormats = {},
 ): FixedTableBody {
   const texts = fixedTableTextsOf(table, rows, formats);
-  return { rows, texts, hidden: hiddenCellsOf(table, texts) };
+  const rowStyles = rows.map((row) => findRowStyle(table.rowStyles, row));
+  const mergedTexts = rows.map((row, index) =>
+    (rowStyles[index]?.mergedCells ?? []).map((cell) => cellTextOf(cell, row, formats)),
+  );
+  return { rows, texts, hidden: hiddenCellsOf(table, texts, rowStyles), rowStyles, mergedTexts };
 }
 
 /** 行ごと・列ごとの表示の文字。バーコードの列の上段は、バーコードにする値（format だけを当てたもの）。 */
@@ -60,18 +71,22 @@ function fixedTableTextsOf(
 
 /**
  * hideRepeated で表示しないセル（上段と下段をまとめて隠す）。hideRepeated の列がなければ計算しない。
- * 下段のある列は、上段と下段の組で前の行と比べる。
+ * 下段のある列は、上段と下段の組で前の行と比べる。横に結合したセルの範囲に入る列は、描かないので null にする。
  */
 function hiddenCellsOf(
   table: FixedTableComponent,
   texts: readonly (readonly ColumnTexts[])[],
+  rowStyles: FixedTableBody['rowStyles'],
 ): boolean[][] {
   const flags = table.columns.map((column) => column.hideRepeated === true);
   if (!flags.includes(true)) return [];
   return findRepeatedCells(
     flags,
-    texts.map((row) =>
-      row.map(({ upper, lower }) => (lower === undefined ? upper : [upper, lower])),
+    texts.map((row, rowIndex) =>
+      row.map(({ upper, lower }, columnIndex) => {
+        if (isMergedColumn(rowStyles[rowIndex]?.mergedCells, columnIndex)) return null;
+        return lower === undefined ? upper : [upper, lower];
+      }),
     ),
   );
 }

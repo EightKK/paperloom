@@ -22,6 +22,6 @@ export const VUE_DOM = {
   overflowCheck: 'overflow',
   /** 表のセルに付く、行と列を表す名前（describe-cell.ts の parseCellKey で読む）。 */
   cellAttribute: 'data-pl-cell',
-  /** 流し込み型の表（table）の見出しのセル。列の幅を測るのに使う。 */
-  tableHeaderCell: 'thead th',
+  /** 流し込み型の表（table）の、列ごとの見出しのセルの名前（cellAttribute の値）の先頭。列の幅を測るのに使う。 */
+  columnHeaderKey: 'header-',
 } as const;

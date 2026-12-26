@@ -99,6 +99,20 @@ describe('グループのある表', () => {
 });
 
 describe('改ページの指定', () => {
+  it('すべての列を横に結合した行があっても、1ページに収まらない行を調べられる', async () => {
+    const definition = definitionWith({
+      group: GROUP,
+      rowStyles: [
+        {
+          when: { field: 'name', equals: '小計' },
+          mergedCells: [{ fromColumn: 1, toColumn: 2, field: 'name' }],
+        },
+      ],
+    });
+    wrapper = await renderForm(definition, dataOf(ROWS));
+    expect(collectDiagnostics(wrapper.element as HTMLElement)).toEqual([]);
+  });
+
   it('行ごとの指定を、行の前の改ページにする', async () => {
     wrapper = await renderForm(definitionWith({ rowBreaks: ROW_BREAKS }), dataOf(ROWS));
     const rows = wrapper.findAll('tbody tr');

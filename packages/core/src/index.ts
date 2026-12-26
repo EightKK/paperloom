@@ -31,10 +31,19 @@ export {
   type PositionMm,
   type SizeMm,
 } from './definition/geometry.js';
+export {
+  columnSpanOf,
+  headerCellSpansOf,
+  headerRowCountOf,
+  isMergedColumn,
+  type ColumnSpan,
+  type HeaderCellSpan,
+} from './definition/table-spans.js';
 export { MM_PER_PT, ptToMm } from './definition/units.js';
 export {
   columnCellsOf,
   hasLowerCells,
+  mergedCellsOf,
   type ColumnCell,
   type ColumnCellPart,
   type RowTextSpec,
@@ -77,7 +86,7 @@ export {
 export { resolveFieldValue, resolveRowValue, sumOf } from './values/resolve-value.js';
 export { evaluateCondition } from './values/evaluate-condition.js';
 export { evaluateRowCondition } from './values/row-condition.js';
-export { findRowStyle } from './values/row-style.js';
+export { findRowStyle, rowStyleIndexOf } from './values/row-style.js';
 export {
   planTableRows,
   type KeepRule,
