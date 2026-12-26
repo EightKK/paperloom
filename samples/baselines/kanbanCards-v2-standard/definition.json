@@ -1,0 +1,704 @@
+{
+ "$schema": "../../schema/form-definition.schema.json",
+ "formatVersion": 1,
+ "id": "kanbanCards",
+ "version": 2,
+ "title": "Kanban Cards（かんばん・A4 8面）",
+ "description": "海外工場向けの英文かんばん（A4 に 95×68mm を 2列×4段・labelSheet）。種類（引取り WITHDRAWAL・生産指示 PRODUCTION・外注 SUPPLIER）で帯の色を変え、FROM・TO の見出しは map の書式で種類から選ぶ。左の帯はかんばんポストの番地を縦に出す。臨時かんばんは期限を帯に出し、透かしを入れる。カラーのレーザープリンタで印刷し、切り取ってラミネートする前提。",
+ "paper": {
+  "widthMm": 210,
+  "heightMm": 297,
+  "marginMm": 0
+ },
+ "pagination": {
+  "mode": "labelSheet",
+  "columns": 2,
+  "rows": 4,
+  "labelWidthMm": 95,
+  "labelHeightMm": 68,
+  "pitchXMm": 99,
+  "pitchYMm": 71,
+  "offsetXMm": 8,
+  "offsetYMm": 8
+ },
+ "inputs": {
+  "values": {
+   "kanbanType": {
+    "type": "string",
+    "label": "Kanban type",
+    "required": true,
+    "description": "WITHDRAWAL・PRODUCTION・SUPPLIER"
+   },
+   "kanbanId": {
+    "type": "string",
+    "label": "Kanban ID (Code 128)",
+    "required": true,
+    "maxLength": 12
+   },
+   "kanbanQr": {
+    "type": "string",
+    "label": "QR code content",
+    "required": true,
+    "maxLength": 80
+   },
+   "cardNo": {
+    "type": "string",
+    "label": "Card No. (T1, T2… for temporary cards)",
+    "required": true,
+    "maxLength": 3
+   },
+   "cardsTotal": {
+    "type": "number",
+    "label": "Cards in the loop",
+    "required": true,
+    "min": 1,
+    "max": 99
+   },
+   "partNo": {
+    "type": "string",
+    "label": "Part No.",
+    "required": true,
+    "maxLength": 20
+   },
+   "partName": {
+    "type": "string",
+    "label": "Part name",
+    "maxLength": 60
+   },
+   "postLocation": {
+    "type": "string",
+    "label": "Kanban post location (side band)",
+    "required": true,
+    "maxLength": 12
+   },
+   "fromLocation": {
+    "type": "string",
+    "label": "From: location code",
+    "required": true,
+    "maxLength": 16
+   },
+   "fromName": {
+    "type": "string",
+    "label": "From: name",
+    "maxLength": 20
+   },
+   "toLocation": {
+    "type": "string",
+    "label": "To: location code",
+    "required": true,
+    "maxLength": 16
+   },
+   "toName": {
+    "type": "string",
+    "label": "To: name",
+    "maxLength": 22
+   },
+   "qtyPerContainer": {
+    "type": "number",
+    "label": "Quantity per container",
+    "required": true,
+    "min": 1,
+    "max": 99999
+   },
+   "unit": {
+    "type": "string",
+    "label": "Unit",
+    "maxLength": 5
+   },
+   "containerType": {
+    "type": "string",
+    "label": "Container type code",
+    "description": "TB20・TB40・ESD40・RL7・CB（formats の container で表示名にする）",
+    "maxLength": 6
+   },
+   "route": {
+    "type": "string",
+    "label": "Milk-run route and cycle in minutes, e.g. R2-60 (withdrawal)",
+    "maxLength": 8
+   },
+   "lotSize": {
+    "type": "number",
+    "label": "Production lot size (production)",
+    "min": 1
+   },
+   "deliveryCycle": {
+    "type": "string",
+    "label": "Delivery cycle, e.g. 1-4-2 (supplier)",
+    "maxLength": 10
+   },
+   "isTemporary": {
+    "type": "string",
+    "label": "Temporary kanban (true)"
+   },
+   "validUntil": {
+    "type": "date",
+    "label": "Temporary kanban valid until"
+   }
+  }
+ },
+ "font": "pgothic",
+ "formats": {
+  "qty": {
+   "type": "number"
+  },
+  "shortDate": {
+   "type": "date",
+   "pattern": "d MMM",
+   "locale": "en"
+  },
+  "kanbanType": {
+   "type": "map",
+   "entries": {
+    "WITHDRAWAL": "WITHDRAWAL KANBAN",
+    "PRODUCTION": "PRODUCTION KANBAN",
+    "SUPPLIER": "SUPPLIER KANBAN"
+   }
+  },
+  "fromLabel": {
+   "type": "map",
+   "entries": {
+    "WITHDRAWAL": "FROM STORE",
+    "PRODUCTION": "PROCESS",
+    "SUPPLIER": "SUPPLIER"
+   },
+   "fallback": "FROM"
+  },
+  "toLabel": {
+   "type": "map",
+   "entries": {
+    "WITHDRAWAL": "TO LINE SIDE",
+    "PRODUCTION": "TO STORE",
+    "SUPPLIER": "TO RECEIVING"
+   },
+   "fallback": "TO"
+  },
+  "container": {
+   "type": "map",
+   "entries": {
+    "TB20": "TOTE 20 L",
+    "TB40": "TOTE 40 L",
+    "ESD40": "ESD TOTE 40 L",
+    "RL7": "REEL BOX 7\"",
+    "CB": "CARTON"
+   }
+  }
+ },
+ "watermark": {
+  "text": "TEMPORARY",
+  "when": {
+   "field": "isTemporary",
+   "equals": true
+  },
+  "fontPt": 30,
+  "color": "#c62828",
+  "opacity": 0.2,
+  "angleDeg": 20
+ },
+ "body": {
+  "type": "box",
+  "children": [
+   {
+    "type": "rect",
+    "description": "切り取り線（カードの外形）",
+    "xMm": 0,
+    "yMm": 0,
+    "widthMm": 95,
+    "heightMm": 68,
+    "stroke": "#9e9e9e",
+    "strokeWidthMm": 0.25,
+    "radiusMm": 3
+   },
+   {
+    "type": "rect",
+    "when": {
+     "field": "kanbanType",
+     "equals": "WITHDRAWAL"
+    },
+    "xMm": 1.5,
+    "yMm": 1.5,
+    "widthMm": 92,
+    "heightMm": 9,
+    "fill": "#1f5fae",
+    "stroke": "#1f5fae",
+    "radiusMm": 1.5
+   },
+   {
+    "type": "rect",
+    "when": {
+     "field": "kanbanType",
+     "equals": "PRODUCTION"
+    },
+    "xMm": 1.5,
+    "yMm": 1.5,
+    "widthMm": 92,
+    "heightMm": 9,
+    "fill": "#2e7d32",
+    "stroke": "#2e7d32",
+    "radiusMm": 1.5
+   },
+   {
+    "type": "rect",
+    "when": {
+     "field": "kanbanType",
+     "equals": "SUPPLIER"
+    },
+    "xMm": 1.5,
+    "yMm": 1.5,
+    "widthMm": 92,
+    "heightMm": 9,
+    "fill": "#d84315",
+    "stroke": "#d84315",
+    "radiusMm": 1.5
+   },
+   {
+    "type": "text",
+    "xMm": 4,
+    "yMm": 1.5,
+    "widthMm": 45,
+    "heightMm": 9,
+    "format": "kanbanType",
+    "field": "kanbanType",
+    "fontPt": 10.5,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#ffffff",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "when": {
+     "field": "isTemporary",
+     "equals": true
+    },
+    "xMm": 49,
+    "yMm": 2.1,
+    "widthMm": 24,
+    "heightMm": 3.8,
+    "text": "TEMPORARY",
+    "fontPt": 7,
+    "bold": true,
+    "align": "right",
+    "color": "#ffe082"
+   },
+   {
+    "type": "text",
+    "when": {
+     "field": "isTemporary",
+     "equals": true
+    },
+    "xMm": 49,
+    "yMm": 5.9,
+    "widthMm": 24,
+    "heightMm": 3.8,
+    "format": "shortDate",
+    "prefix": "UNTIL ",
+    "field": "validUntil",
+    "fontPt": 7,
+    "minFontPt": 6,
+    "bold": true,
+    "align": "right",
+    "color": "#ffe082",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 74,
+    "yMm": 1.5,
+    "widthMm": 10,
+    "heightMm": 9,
+    "field": "cardNo",
+    "fontPt": 13,
+    "minFontPt": 6,
+    "bold": true,
+    "align": "right",
+    "verticalAlign": "middle",
+    "color": "#ffffff",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 84.4,
+    "yMm": 1.5,
+    "widthMm": 8.6,
+    "heightMm": 9,
+    "prefix": "/",
+    "field": "cardsTotal",
+    "fontPt": 8,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#ffffff",
+    "fit": "shrink"
+   },
+   {
+    "type": "rect",
+    "xMm": 1.5,
+    "yMm": 12,
+    "widthMm": 10,
+    "heightMm": 54.5,
+    "fill": "#263238",
+    "stroke": "#263238",
+    "radiusMm": 1
+   },
+   {
+    "type": "text",
+    "xMm": 1.5,
+    "yMm": 12,
+    "widthMm": 10,
+    "heightMm": 54.5,
+    "field": "postLocation",
+    "fontPt": 13,
+    "minFontPt": 6,
+    "bold": true,
+    "align": "center",
+    "verticalAlign": "middle",
+    "color": "#ffffff",
+    "fit": "shrink",
+    "rotateDeg": 270
+   },
+   {
+    "type": "text",
+    "xMm": 14,
+    "yMm": 12,
+    "widthMm": 53,
+    "heightMm": 3,
+    "text": "PART NO.",
+    "fontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#607d8b"
+   },
+   {
+    "type": "text",
+    "xMm": 14,
+    "yMm": 15,
+    "widthMm": 54,
+    "heightMm": 7.5,
+    "field": "partNo",
+    "fontPt": 16,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#263238",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 14,
+    "yMm": 23,
+    "widthMm": 53,
+    "heightMm": 3,
+    "text": "PART NAME",
+    "fontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#607d8b"
+   },
+   {
+    "type": "text",
+    "xMm": 14,
+    "yMm": 26,
+    "widthMm": 54,
+    "heightMm": 8.6,
+    "field": "partName",
+    "fontPt": 8,
+    "minFontPt": 6,
+    "lineHeight": 1.2,
+    "color": "#263238",
+    "fit": "wrapShrink"
+   },
+   {
+    "type": "barcode",
+    "xMm": 70.5,
+    "yMm": 12.5,
+    "widthMm": 22,
+    "heightMm": 22,
+    "symbology": "qrcode",
+    "field": "kanbanQr",
+    "errorCorrection": "M"
+   },
+   {
+    "type": "line",
+    "xMm": 14,
+    "yMm": 36.5,
+    "toXMm": 93.5,
+    "toYMm": 36.5,
+    "thicknessMm": 0.2,
+    "color": "#b0bec5"
+   },
+   {
+    "type": "text",
+    "xMm": 14,
+    "yMm": 37.5,
+    "widthMm": 33,
+    "heightMm": 3,
+    "format": "fromLabel",
+    "field": "kanbanType",
+    "fontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#607d8b"
+   },
+   {
+    "type": "text",
+    "xMm": 14,
+    "yMm": 40.6,
+    "widthMm": 33,
+    "heightMm": 5.4,
+    "field": "fromLocation",
+    "fontPt": 11,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "lineHeight": 1.25,
+    "color": "#263238",
+    "fit": "wrapShrink"
+   },
+   {
+    "type": "text",
+    "xMm": 14,
+    "yMm": 46,
+    "widthMm": 33,
+    "heightMm": 4.9,
+    "field": "fromName",
+    "fontPt": 6.5,
+    "minFontPt": 6,
+    "verticalAlign": "middle",
+    "lineHeight": 1.15,
+    "color": "#455a64",
+    "fit": "wrapShrink"
+   },
+   {
+    "type": "line",
+    "xMm": 48,
+    "yMm": 43.5,
+    "toXMm": 54.5,
+    "toYMm": 43.5,
+    "thicknessMm": 0.6,
+    "color": "#263238"
+   },
+   {
+    "type": "line",
+    "xMm": 54.5,
+    "yMm": 43.5,
+    "toXMm": 52.2,
+    "toYMm": 41.9,
+    "thicknessMm": 0.6,
+    "color": "#263238"
+   },
+   {
+    "type": "line",
+    "xMm": 54.5,
+    "yMm": 43.5,
+    "toXMm": 52.2,
+    "toYMm": 45.1,
+    "thicknessMm": 0.6,
+    "color": "#263238"
+   },
+   {
+    "type": "text",
+    "xMm": 55.5,
+    "yMm": 37.5,
+    "widthMm": 38,
+    "heightMm": 3,
+    "format": "toLabel",
+    "field": "kanbanType",
+    "fontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#607d8b"
+   },
+   {
+    "type": "text",
+    "xMm": 55.5,
+    "yMm": 40.6,
+    "widthMm": 38,
+    "heightMm": 5.4,
+    "field": "toLocation",
+    "fontPt": 11,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "lineHeight": 1.25,
+    "color": "#263238",
+    "fit": "wrapShrink"
+   },
+   {
+    "type": "text",
+    "xMm": 55.5,
+    "yMm": 46,
+    "widthMm": 38,
+    "heightMm": 4.9,
+    "field": "toName",
+    "fontPt": 6.5,
+    "minFontPt": 6,
+    "verticalAlign": "middle",
+    "lineHeight": 1.15,
+    "color": "#455a64",
+    "fit": "wrapShrink"
+   },
+   {
+    "type": "line",
+    "xMm": 14,
+    "yMm": 51,
+    "toXMm": 93.5,
+    "toYMm": 51,
+    "thicknessMm": 0.2,
+    "color": "#b0bec5"
+   },
+   {
+    "type": "text",
+    "xMm": 14,
+    "yMm": 52,
+    "widthMm": 20,
+    "heightMm": 3,
+    "text": "QTY / BOX",
+    "fontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#607d8b"
+   },
+   {
+    "type": "text",
+    "xMm": 14,
+    "yMm": 55,
+    "widthMm": 20,
+    "heightMm": 7.5,
+    "format": "qty",
+    "field": "qtyPerContainer",
+    "fontPt": 16,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#263238",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "xMm": 14,
+    "yMm": 62.6,
+    "widthMm": 20,
+    "heightMm": 3.6,
+    "field": "unit",
+    "fontPt": 6.5,
+    "verticalAlign": "middle",
+    "color": "#455a64"
+   },
+   {
+    "type": "line",
+    "xMm": 34.5,
+    "yMm": 51,
+    "toXMm": 34.5,
+    "toYMm": 66.5,
+    "thicknessMm": 0.2,
+    "color": "#b0bec5"
+   },
+   {
+    "type": "text",
+    "xMm": 36,
+    "yMm": 52,
+    "widthMm": 22,
+    "heightMm": 3,
+    "text": "CONTAINER",
+    "fontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#607d8b"
+   },
+   {
+    "type": "text",
+    "xMm": 36,
+    "yMm": 55,
+    "widthMm": 22,
+    "heightMm": 5,
+    "format": "container",
+    "field": "containerType",
+    "fontPt": 8.5,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#263238",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "when": {
+     "field": "kanbanType",
+     "equals": "WITHDRAWAL"
+    },
+    "xMm": 36,
+    "yMm": 60.6,
+    "widthMm": 22,
+    "heightMm": 3.8,
+    "prefix": "ROUTE ",
+    "field": "route",
+    "fontPt": 7,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#455a64",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "when": {
+     "field": "kanbanType",
+     "equals": "PRODUCTION"
+    },
+    "xMm": 36,
+    "yMm": 60.6,
+    "widthMm": 22,
+    "heightMm": 3.8,
+    "format": "qty",
+    "prefix": "LOT ",
+    "field": "lotSize",
+    "fontPt": 7,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#455a64",
+    "fit": "shrink"
+   },
+   {
+    "type": "text",
+    "when": {
+     "field": "kanbanType",
+     "equals": "SUPPLIER"
+    },
+    "xMm": 36,
+    "yMm": 60.6,
+    "widthMm": 22,
+    "heightMm": 3.8,
+    "prefix": "CYCLE ",
+    "field": "deliveryCycle",
+    "fontPt": 7,
+    "minFontPt": 6,
+    "bold": true,
+    "verticalAlign": "middle",
+    "color": "#455a64",
+    "fit": "shrink"
+   },
+   {
+    "type": "line",
+    "xMm": 58.5,
+    "yMm": 51,
+    "toXMm": 58.5,
+    "toYMm": 66.5,
+    "thicknessMm": 0.2,
+    "color": "#b0bec5"
+   },
+   {
+    "type": "barcode",
+    "xMm": 61,
+    "yMm": 52.5,
+    "widthMm": 31,
+    "heightMm": 13,
+    "symbology": "code128",
+    "field": "kanbanId",
+    "showText": true,
+    "textFontPt": 6.5
+   }
+  ]
+ }
+}

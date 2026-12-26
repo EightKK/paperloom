@@ -1,0 +1,40 @@
+{
+  "baselineVersion": 1,
+  "form": "workInstruction",
+  "version": 2,
+  "dataset": "allOperations",
+  "paper": {
+    "widthMm": 297,
+    "heightMm": 210,
+    "marginMm": 10
+  },
+  "pages": 12,
+  "conditions": {
+    "data": "18820dd2e1f24aab00748e53e3a813f4b9ab806458194c2172a5bebc1d5b7d4c",
+    "images": {
+      "images/ppe-earplugs.svg": "c9abd4f0c297ad376b0e5ceba431ccdadd50dfb73d16504156d2d5e315acbaa7",
+      "images/ppe-glasses.svg": "2cdb8eb5b2a2385969198db82f29d05b71b25d9d09cd0b945c2a5f67a3958015",
+      "images/ppe-gloves.svg": "0b1d148e64c803ad58401623c3d1601e720d70582136beb367d26598bbf05fdd",
+      "images/ppe-shoes.svg": "8f421a5a56e3242faa88b4d0ececb8b966216e7d8e35694d5291c9a9b4e74799",
+      "images/wi-grinding.svg": "60d994ead08e95c2a878cd34a1409af2359c1f2b3159c23b851f3eb3c8ec0fa0",
+      "images/wi-inspection.svg": "9e6980044738726c6022f47fa3342631a4f167cb5d35de56758ce40d9ba63c6e",
+      "images/wi-milling.svg": "342d591eb53d881cd0cec123de0ba2793c25ef5b4353d5a0558bfb37807d426c",
+      "images/wi-turning.svg": "401810557f268a239607b49314afcc1493acdf4106c725128e2ceaac091959db"
+    },
+    "fonts": "2d68b97cd849061097622963061ef2efee6d54d0249fcadcb5c69b113fd80370",
+    "dpi": 150
+  },
+  "environment": {
+    "chrome": "159.0.8154.112",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "poppler": "pdftoppm version 24.02.0"
+  },
+  "renderers": {
+    "traces": [
+      "browser",
+      "java"
+    ],
+    "images": "java"
+  },
+  "definition": "ee868fc7eb610f7779a6c798c08a70288ae675dd2237bad3faeefe461443c321"
+}
