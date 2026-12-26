@@ -71,7 +71,7 @@ describe('基準の読み書き', () => {
   });
 
   it('承認では、基準に要るファイルだけを写し、前の基準を残さない', async () => {
-    const approved = join(directory, 'approved');
+    const approved = join(await mkdtemp(join(tmpdir(), 'baselines-approved-')), 'label');
     await writeFile(join(directory, 'page-2.png'), '');
     await approveCandidate(directory, approved);
     await rm(join(directory, 'page-2.png'));
@@ -85,6 +85,9 @@ describe('基準の読み書き', () => {
       'java.trace.json',
       'page-1.png',
     ]);
+    // 入れ替えに使ったフォルダを残さない。
+    expect(await readdir(join(approved, '..'))).toEqual(['label']);
+    await rm(join(approved, '..'), { recursive: true });
   });
 });
 

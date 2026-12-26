@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { z } from 'zod';
 import { SettingsError } from './errors.mjs';
 import { resolveArgumentPath } from './lib/arguments.mjs';
+import { foldersOverlap } from './lib/folders.mjs';
 
 export const CONFIG_FILE_NAME = 'paperloom.config.json';
 
@@ -33,7 +34,9 @@ export const configSchema = z
       ),
     output: pathSchema
       .optional()
-      .describe('描画結果と result.json の出力先。省略すると output/paperloom'),
+      .describe(
+        '描画結果と result.json の出力先。省略すると output/paperloom。baselines と同じフォルダや、一方が他方の中にあるフォルダは指定できない',
+      ),
     renderers: z
       .array(z.enum(RENDERERS))
       .min(1)
@@ -72,20 +75,39 @@ export async function loadSettings({ config, fonts, out }) {
   const pathOf = (path) => (path === undefined ? undefined : resolve(directory, path));
   const catalog = resolve(directory, values.catalog);
   const renderers = values.renderers ?? RENDERERS;
+  const baselines = pathOf(values.baselines);
+  const output =
+    out === undefined
+      ? resolve(directory, values.output ?? 'output/paperloom')
+      : resolveArgumentPath(out);
+  if (baselines !== undefined) await requireSeparateOutput(output, baselines);
   return {
     directory,
     catalog,
     formsDirectory: dirname(catalog),
     tests: pathOf(values.tests),
-    baselines: pathOf(values.baselines),
+    baselines,
     fonts: fontsOf(fonts, pathOf(values.fonts), directory),
-    output:
-      out === undefined
-        ? resolve(directory, values.output ?? 'output/paperloom')
-        : resolveArgumentPath(out),
+    output,
     // 結果の並びが、書いた順で変わらないようにする。
     renderers: RENDERERS.filter((name) => renderers.includes(name)),
   };
+}
+
+/**
+ * 出力先と、承認済みの描画結果のフォルダが重なっていないことを確かめる。描く前に出力先の組のフォルダを消すので、
+ * 重なっていると、承認済みの描画結果を失い、描いた結果どうしを比べて合格にしてしまう。
+ *
+ * @param {string} output 出力先
+ * @param {string} baselines 承認済みの描画結果のフォルダ
+ * @throws {SettingsError} 重なっているとき
+ * @example await requireSeparateOutput('output/paperloom', 'forms/approved')
+ */
+export async function requireSeparateOutput(output, baselines) {
+  if (!(await foldersOverlap(output, baselines))) return;
+  throw new SettingsError(
+    `出力先と、承認済みの描画結果のフォルダが重なっています：${output}・${baselines}（互いに含まれない、別のフォルダを指定してください）`,
+  );
 }
 
 /**

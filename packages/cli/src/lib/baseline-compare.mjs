@@ -39,6 +39,7 @@ export async function compareWithBaseline(approved, current, plan) {
   const problems = [
     ...rendererProblems(approved, current),
     ...conditionProblemsFor(approved, current, plan),
+    ...pageCountProblem(approved, current, plan),
     ...compared.problems,
   ];
   const isExpected = compared.findings.every(({ isAllowed }) => isAllowed) && images.length === 0;
@@ -46,7 +47,11 @@ export async function compareWithBaseline(approved, current, plan) {
     problems,
     findings: [...compared.findings],
     images,
-    notes: [...environmentNotes(approved, current), ...compared.unusedAllowances.map(unusedNote)],
+    notes: [
+      ...environmentNotes(approved, current),
+      ...compared.unusedAllowances.map(unusedNote),
+      ...unmeasuredNotes(current, compared, images),
+    ],
     ok: problems.length === 0 && isExpected,
   };
 }
@@ -65,6 +70,37 @@ function rendererProblems(approved, current) {
   return before === after
     ? []
     : [`使う描画（renderers）が、承認したときと違います：${before} → ${after}`];
+}
+
+/**
+ * ページ数の違い。流し込みの帳票をブラウザだけで描くと、記録にページ数がないので、PDF から数えた値を比べる。
+ *
+ * @param {Baseline} approved
+ * @param {Baseline} current
+ * @param {ChangePlan | undefined} plan
+ * @returns {string[]}
+ */
+function pageCountProblem(approved, current, plan) {
+  const [before, after] = [approved.info.pages, current.info.pages];
+  if (before === after || plan?.allowPageCountChange === true) return [];
+  return [`ページ数が、承認したときと違います：${before} → ${after}`];
+}
+
+/**
+ * 許した部品の位置を測れず、画像から除けなかったことの知らせ。許した変更なのに不合格になる理由が分かるようにする。
+ *
+ * @param {Baseline} current
+ * @param {import('@paperloom/testing').ChangeComparison} compared
+ * @param {readonly ImageDifference[]} images
+ * @returns {string[]}
+ */
+function unmeasuredNotes({ info, definition }, { findings }, images) {
+  const isUnmeasured = info.renderers.images === 'browser' && definition.pagination.mode === 'flow';
+  const hasAllowed = findings.some(({ isAllowed }) => isAllowed);
+  if (!isUnmeasured || !hasAllowed || images.length === 0) return [];
+  return [
+    '内容に応じて改ページする帳票は、ブラウザだけでは部品の位置を測れないため、許した部品も含めて画像を比べました（設定の renderers に java を加えると、許した部品を除いて比べます）',
+  ];
 }
 
 /**
@@ -99,7 +135,7 @@ function conditionProblemsFor(approved, current, plan) {
 async function compareImages(approved, current, { allowedRegions, protectedRegions }) {
   /** @type {ImageDifference[]} */
   const differences = [];
-  // ページ数の違いは、記録の違いとして知らせる。両方にあるページだけを比べる。
+  // ページ数の違いは、別に知らせる（pageCountProblem）。両方にあるページだけを比べる。
   const pages = Math.min(approved.info.pages, current.info.pages);
   for (let page = 1; page <= pages; page += 1) {
     const before = await readPageImage(approved, page);

@@ -28,7 +28,7 @@
       "minLength": 1
     },
     "output": {
-      "description": "描画結果と result.json の出力先。省略すると output/paperloom",
+      "description": "描画結果と result.json の出力先。省略すると output/paperloom。baselines と同じフォルダや、一方が他方の中にあるフォルダは指定できない",
       "type": "string",
       "minLength": 1
     },

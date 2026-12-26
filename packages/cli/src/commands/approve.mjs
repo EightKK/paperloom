@@ -6,7 +6,7 @@ import { loadSettings } from '../config.mjs';
 import { requireEnvironment } from '../environment.mjs';
 import { EXIT_CODES, SettingsError } from '../errors.mjs';
 import { parseCommandArguments, UsageError } from '../lib/arguments.mjs';
-import { staleReasons } from '../lib/baseline-renderer.mjs';
+import { refusalReasons } from '../lib/baseline-renderer.mjs';
 import { approveCandidate, readBaseline } from '../lib/baselines.mjs';
 import { readEnvironment } from '../lib/measurement.mjs';
 
@@ -42,7 +42,7 @@ export const approve = {
     for (const formCase of cases) {
       const { name } = formCase;
       const candidate = join(output, name);
-      const reasons = await staleReasons(
+      const reasons = await refusalReasons(
         formCase,
         await readBaseline(candidate),
         fonts,

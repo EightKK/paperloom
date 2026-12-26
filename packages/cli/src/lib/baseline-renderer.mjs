@@ -4,7 +4,13 @@ import { spawnSync } from 'node:child_process';
 import { access, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isAssetPath, renderTraceSchema } from '@paperloom/core';
-import { conditionProblems, pageImageName, sha256Of, writeBaseline } from './baselines.mjs';
+import {
+  conditionProblems,
+  imageProblems,
+  pageImageName,
+  sha256Of,
+  writeBaseline,
+} from './baselines.mjs';
 import { commandFailureOf } from './command-failure.mjs';
 import { readRenderTrace, renderFormPage } from './form-page.mjs';
 import { loadDefinition } from './form-tests.mjs';
@@ -35,7 +41,7 @@ export const BASELINE_DPI = 150;
  * @param {CompareCase} testCase 描く組
  * @param {string} directory 書き出すフォルダ。先に空にする
  * @returns {Promise<string[]>} 部品は描けたが、確認が必要なエラー（書体にない文字など）。合否には関わらない
- * @throws {Error} 描けないとき・描けなかった部品があるとき。後の場合は、確認できるように PDF・記録・ページ画像を残す
+ * @throws {Error} 描けないとき・描けなかった部品があるとき・ブラウザと Java のページ数が違うとき。後の2つの場合は、確認できるように PDF・記録・ページ画像を残す
  * @example await renderBaseline(context, testCase, 'output/baselines/itemLabel-v2-batch')
  */
 export async function renderBaseline(context, testCase, directory) {
@@ -55,6 +61,10 @@ export async function renderBaseline(context, testCase, directory) {
   // 基準の形で書き出す前に止める。描けなかった部品のある結果を、合格や、承認できる候補にしないため。
   const undrawn = errorTexts(outputs, isUndrawn);
   if (undrawn.length > 0) throw new Error(`描けなかった部品があります：${undrawn.join('、')}`);
+  const mismatches = pageCountProblems(
+    outputs.map(({ renderer, pdfFile }) => ({ renderer, pages: pdfPageCount(pdfFile) })),
+  );
+  if (mismatches.length > 0) throw new Error(mismatches.join('、'));
   const { chrome, java, poppler, fonts } = context.environment;
   const { form, dataset } = testCase;
   const info = {
@@ -65,6 +75,20 @@ export async function renderBaseline(context, testCase, directory) {
   const traces = outputs.map(({ trace }) => renderTraceSchema.parse(trace));
   await writeBaseline(directory, info, definition, traces);
   return errorTexts(outputs, (text) => !isUndrawn(text));
+}
+
+/**
+ * 描画によるページ数の違い。流し込みの帳票では、ブラウザの記録にページ数がなく、基準のページ数と画像は Java のものなので、
+ * ブラウザの PDF だけに増えた空白のページなどは、ここで比べないと見つからない。
+ *
+ * @param {readonly { renderer: string, pages: number }[]} outputs 描画の種類と、PDF のページ数
+ * @returns {string[]} 違いの説明。なければ空
+ * @example pageCountProblems([{ renderer: 'ブラウザ', pages: 2 }, { renderer: 'Java', pages: 1 }])
+ */
+export function pageCountProblems(outputs) {
+  if (new Set(outputs.map(({ pages }) => pages)).size <= 1) return [];
+  const counts = outputs.map(({ renderer, pages }) => `${renderer} ${pages}`);
+  return [`ページ数が、描画によって違います：${counts.join('・')}`];
 }
 
 /**
@@ -190,7 +214,8 @@ function isFile(file) {
 }
 
 /**
- * 描いた後に帳票定義やデータが変わった候補は、見て確かめたものと違うので承認しない。
+ * 候補を承認できない理由。描いた後に帳票定義やデータが変わった候補は、見て確かめたものと違うので承認しない。ページ画像が
+ * 欠けた候補は、承認しても次の比較に使えないので承認しない。
  *
  * @param {CompareCase} testCase 組
  * @param {import('./baselines.mjs').Baseline | undefined} candidate 候補
@@ -198,7 +223,7 @@ function isFile(file) {
  * @param {string} formsDirectory 画像の相対パスの起点
  * @returns {Promise<string[]>} 承認できない理由。なければ空
  */
-export async function staleReasons(testCase, candidate, fonts, formsDirectory) {
+export async function refusalReasons(testCase, candidate, fonts, formsDirectory) {
   if (candidate === undefined)
     return ['候補がありません（先に create か compare を実行してください）'];
   const definition = await loadDefinition(testCase.definition);
@@ -210,5 +235,6 @@ export async function staleReasons(testCase, candidate, fonts, formsDirectory) {
   return [
     ...(isSameDefinition ? [] : ['候補を描いた後に、帳票定義が変わっています']),
     ...problems.map((problem) => problem.replace('承認した', '候補を描いた')),
+    ...(await imageProblems(candidate)),
   ];
 }

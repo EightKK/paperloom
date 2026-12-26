@@ -2,9 +2,10 @@
 //   baseline.json：何から・どの条件で描いたか、definition.json：描いた帳票定義（派生定義は重ねた後）、
 //   browser.trace.json・java.trace.json：描画の記録、page-1.png など：Java で描いたページの画像
 import { createHash } from 'node:crypto';
-import { access, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, cp, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { renderTraceSchema } from '@paperloom/core';
+import { foldersOverlap } from './folders.mjs';
 import { decodePng } from './png.mjs';
 
 /** baseline.json の形の版。 */
@@ -158,19 +159,84 @@ export function conditionProblems(before, after) {
 }
 
 /**
- * 候補を、承認済みの基準の置き場に写す。
+ * ページ画像の不足・破損と、記録とのページ数の違い。
+ *
+ * @param {Baseline} baseline 描画結果
+ * @returns {Promise<string[]>} 問題の説明。なければ空
+ * @example await imageProblems(candidate) // ['ページの画像を読めません：page-2.png（…）']
+ */
+export async function imageProblems(baseline) {
+  const { pages } = baseline.info;
+  /** @type {string[]} */
+  const problems = [];
+  for (const { renderer, pageCount } of baseline.traces) {
+    if (pageCount === null || pageCount === pages) continue;
+    problems.push(`ページ数が、描画の記録（${renderer}）と違います：${pages}・${pageCount}`);
+  }
+  for (let page = 1; page <= pages; page += 1) {
+    try {
+      await readPageImage(baseline, page);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      problems.push(`ページの画像を読めません：${pageImageName(page)}（${reason}）`);
+    }
+  }
+  return problems;
+}
+
+/**
+ * 候補を、承認済みの基準の置き場に写す。すべて写し終えてから前の基準と入れ替え、途中で失敗しても前の基準を残す。
  *
  * @param {string} candidate 候補のフォルダ
  * @param {string} approved 承認済みの基準のフォルダ
+ * @throws {Error} 2つのフォルダが重なっているとき・写せないとき
  */
 export async function approveCandidate(candidate, approved) {
-  await rm(approved, { recursive: true, force: true });
-  await mkdir(approved, { recursive: true });
+  if (await foldersOverlap(candidate, approved)) {
+    throw new Error(`候補と承認済みの基準のフォルダが重なっています：${candidate}・${approved}`);
+  }
+  // 名前を変えるだけで入れ替えられるよう、同じ場所に作る。
+  const [fresh, old] = [`${approved}.new`, `${approved}.old`];
+  await rm(fresh, { recursive: true, force: true });
+  try {
+    await copyResult(candidate, fresh);
+    await replaceFolder(fresh, approved, old);
+  } finally {
+    await rm(fresh, { recursive: true, force: true });
+  }
+}
+
+/**
+ * @param {string} fresh 新しいフォルダ
+ * @param {string} target 置き換えるフォルダ。なくてもよい
+ * @param {string} old 前のフォルダを、置き換えが終わるまで残しておく場所
+ */
+async function replaceFolder(fresh, target, old) {
+  const hasOld = await exists(target);
+  if (hasOld) {
+    await rm(old, { recursive: true, force: true });
+    await rename(target, old);
+  }
+  try {
+    await rename(fresh, target);
+  } catch (error) {
+    if (hasOld) await rename(old, target);
+    throw error;
+  }
+  if (hasOld) await rm(old, { recursive: true, force: true });
+}
+
+/**
+ * @param {string} candidate 候補のフォルダ
+ * @param {string} directory 写す先
+ */
+async function copyResult(candidate, directory) {
+  await mkdir(directory, { recursive: true });
   // 比べたときに作った画像（*-diff.png）などは写さない。
   const names = (await readdir(candidate)).filter((name) =>
     /^(?:baseline|definition|browser\.trace|java\.trace)\.json$|^page-\d+\.png$/.test(name),
   );
-  for (const name of names) await cp(join(candidate, name), join(approved, name));
+  for (const name of names) await cp(join(candidate, name), join(directory, name));
 }
 
 /**

@@ -27,11 +27,12 @@ import {
   runCommand,
   UsageError,
 } from '../../packages/cli/src/lib/arguments.mjs';
+import { requireSeparateOutput } from '../../packages/cli/src/config.mjs';
 import {
   compareWithBaseline,
   describeComparison,
 } from '../../packages/cli/src/lib/baseline-compare.mjs';
-import { renderBaseline, staleReasons } from '../../packages/cli/src/lib/baseline-renderer.mjs';
+import { renderBaseline, refusalReasons } from '../../packages/cli/src/lib/baseline-renderer.mjs';
 import {
   approveCandidate,
   unlistedBaselines,
@@ -353,7 +354,7 @@ async function approve(options) {
   let failed = 0;
   for (const testCase of await listCases(options.only)) {
     const directory = join(options.out, testCase.name);
-    const reasons = await staleReasons(
+    const reasons = await refusalReasons(
       testCase,
       await readBaseline(directory),
       fonts,
@@ -373,6 +374,7 @@ async function approve(options) {
 await runCommand(USAGE, async () => {
   const options = parseArguments(process.argv.slice(2));
   const { operation, planFile } = options;
+  await requireSeparateOutput(options.out, options.baselines);
   const main =
     planFile !== undefined
       ? checkChange(options, planFile)

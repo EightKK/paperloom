@@ -6,6 +6,7 @@ import { comparePair } from '../checks.mjs';
 import { readJsonFile } from '../config.mjs';
 import { SettingsError } from '../errors.mjs';
 import { parseCommandArguments, resolveArgumentPath, UsageError } from '../lib/arguments.mjs';
+import { foldersOverlap } from '../lib/folders.mjs';
 import { checkStep, finishChecks } from '../report.mjs';
 
 const OPTIONS = /** @type {const} */ ({
@@ -126,6 +127,11 @@ export const diff = {
       resolveArgumentPath(path),
     );
     if (baseline === undefined || candidate === undefined) throw new UsageError(this.usage);
+    if (await foldersOverlap(baseline, candidate)) {
+      throw new UsageError(
+        '--baseline と --candidate には、互いに含まれない、別のフォルダを指定してください',
+      );
+    }
     const plan =
       values.plan === undefined ? undefined : await readPlan(resolveArgumentPath(values.plan));
     const pairs =
