@@ -24,10 +24,15 @@ const style = computed(() => ({
 </script>
 
 <template>
+  <!--
+    Chrome は SVG の領域の高さを 1/64px 単位に切り捨てる。縦横比を保つ既定のままだと、細く長い線では幅も一緒に縮み、
+    線の両端が指定より短くなるので、縦と横を別々に合わせる。
+  -->
   <svg
     class="pl-shape"
     :style="style"
     :viewBox="viewBoxOf(layout.box.widthMm, layout.box.heightMm)"
+    preserveAspectRatio="none"
     aria-hidden="true"
   >
     <line
