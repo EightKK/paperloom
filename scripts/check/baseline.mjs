@@ -36,6 +36,7 @@ import {
   extractBaselines,
   readBaseline,
 } from '../lib/baselines.mjs';
+import { unlistedBaselines } from '../lib/baseline-updates.mjs';
 import { withAppInChrome } from '../lib/chrome.mjs';
 import { listCompareCases } from '../lib/compare-cases.mjs';
 import { loadDefinition } from '../lib/form-tests.mjs';
@@ -183,6 +184,9 @@ async function checkCase(context, { testCase, approvedDirectory, plan, out }) {
   }
 }
 
+const UNLISTED_MESSAGE =
+  '帳票の一覧にない基準です（帳票を一覧から外したときは、この基準のフォルダも削除してください）';
+
 const STATUS_TEXT = {
   ok: 'OK  ',
   changed: 'NG  ',
@@ -254,9 +258,17 @@ async function renderAll(options) {
   }
   await mkdir(out, { recursive: true });
   const approvedRoot = operation === 'compare' ? await baselineDirectoryOf(options) : undefined;
+  const unlisted =
+    approvedRoot === undefined || options.only.length > 0
+      ? []
+      : await unlistedBaselines(
+          approvedRoot,
+          cases.map(({ name }) => name),
+        );
   const results = await withRenderers(options, mounts, async (context) => {
     /** @type {CaseResult[]} */
-    const checked = [];
+    const checked = unlisted.map((name) => ({ name, status: 'error', error: UNLISTED_MESSAGE }));
+    checked.forEach(report);
     for (const testCase of cases) {
       const approvedDirectory =
         approvedRoot === undefined ? {} : { approvedDirectory: join(approvedRoot, testCase.name) };

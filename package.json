@@ -34,6 +34,7 @@
     "compare-definitions": "node scripts/check/compare-definitions.mjs",
     "compare-renderers": "node scripts/check/compare-renderers.mjs",
     "baseline": "node scripts/check/baseline.mjs",
+    "baseline-updates": "node scripts/check/baseline-updates.mjs",
     "form-test": "node scripts/check/form-test.mjs",
     "form-test-mutations": "node scripts/check/form-test-mutations.mjs",
     "form-preview": "node scripts/check/form-preview.mjs",

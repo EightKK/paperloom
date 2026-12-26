@@ -14,6 +14,7 @@ import {
   readBaseline,
   writeBaseline,
 } from '../../scripts/lib/baselines.mjs';
+import { listBaselineUpdates, unlistedBaselines } from '../../scripts/lib/baseline-updates.mjs';
 import { encodePng } from '../../scripts/lib/color-image.mjs';
 import { findUnexpectedDifferences } from '../../scripts/lib/masked-compare.mjs';
 import { decodePng } from '../../scripts/lib/png.mjs';
@@ -87,7 +88,7 @@ describe('基準の読み書き', () => {
   });
 });
 
-describe('extractBaselines', () => {
+describe('git にある基準', () => {
   let root = '';
   const git = (...args: string[]) =>
     execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], {
@@ -117,6 +118,37 @@ describe('extractBaselines', () => {
     await expect(extractBaselines(root, 'nothing', out)).rejects.toThrow('git');
     await expect(extractBaselines(root, '--output=x', out)).rejects.toThrow('git');
     await expect(access(join(root, 'x'))).rejects.toThrow();
+  });
+
+  it('更新された基準を、組ごとに追加・変更・削除に分けて一覧にする', async () => {
+    const at = (path: string) => join(root, 'samples/baselines', path);
+    const write = async (path: string) => {
+      await mkdir(join(at(path), '..'), { recursive: true });
+      await writeFile(at(path), path);
+    };
+    const commit = () => {
+      git('add', '-A');
+      git('-c', 'commit.gpgsign=false', 'commit', '--quiet', '-m', 'test');
+    };
+    await write('removed/baseline.json');
+    await write('same/baseline.json');
+    commit();
+    expect(listBaselineUpdates(root, 'HEAD')).toEqual([]);
+    await rm(at('removed'), { recursive: true });
+    await write('new/baseline.json');
+    await write('new/page-1.png');
+    // 既存の基準にページが増えただけのものは、組の追加ではない。
+    await write('a/page-2.png');
+    await writeFile(join(root, 'other.txt'), '');
+    commit();
+    expect(listBaselineUpdates(root, 'HEAD^1')).toEqual([
+      { name: 'a', kind: '変更' },
+      { name: 'new', kind: '追加' },
+      { name: 'removed', kind: '削除' },
+    ]);
+    expect(() => listBaselineUpdates(root, 'nothing')).toThrow('git diff');
+    expect(await unlistedBaselines(at(''), ['a', 'same'])).toEqual(['new']);
+    expect(await unlistedBaselines(join(root, 'nothing'), [])).toEqual([]);
   });
 });
 

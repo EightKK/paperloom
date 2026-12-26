@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
-import { defineConfig } from 'vitest/config';
+import { defineConfig, type ViteUserConfig } from 'vitest/config';
 
 // テストでは、ビルド前のソースを直接使う。ビルドを待たずにテストを回せるようにするため。
 const alias = {
@@ -9,8 +9,16 @@ const alias = {
   '@paperloom/testing': fileURLToPath(new URL('./packages/testing/src/index.ts', import.meta.url)),
 };
 
+// CI で、スキップされたテストの数を調べるために、結果をファイルにも書き出す。数えるためだけにテストを2回実行しないようにする。
+const reportFile = process.env.PAPERLOOM_TEST_REPORT;
+const reporters: ViteUserConfig['test'] =
+  reportFile === undefined
+    ? {}
+    : { reporters: ['default', 'github-actions', ['json', { outputFile: reportFile }]] };
+
 export default defineConfig({
   test: {
+    ...reporters,
     projects: [
       {
         resolve: { alias },

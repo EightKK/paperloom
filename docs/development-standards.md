@@ -174,7 +174,9 @@ Paperloom の開発で守る決まりごとをまとめます。人もAIも、�
 3. 完了前に `npm run check` を実行し、成功を確認します。
 4. 帳票定義の仕様を変えたら、同じ変更でスキーマと項目一覧の再生成（`npm run schema`）と、仕様書の更新を行います。
 5. 描画に関わる変更では、`npm run build` の後に `npm run print-check` を実行し、Chrome で作ったPDFのページ数が期待どおりかを確かめます。
-6. プルリクエストと main への push では、GitHub Actions（`.github/workflows/ci.yml`）が `npm run check` と `mvn verify` を書体を揃えて実行し、スキップされたテストが0件であることも確かめます。リリース前は、同じワークフローを手動で実行し、全帳票の `compare-renderers` と `print-check` も確かめます。
+6. プルリクエストと main への push では、GitHub Actions（`.github/workflows/ci.yml`）が `npm run check` と `mvn verify` を書体を揃えて実行し、スキップされたテストが0件であることも確かめます。プルリクエストでは、全帳票を承認済みの基準と比べ（`npm run baseline -- compare`）、期待値も検査します（`npm run form-test`）。リリース前は、同じワークフローを手動で実行し、`compare-renderers`・`print-check`・`form-test-mutations` も確かめます。
+7. プルリクエストの CI に「承認済みの基準が更新されています」と表示されたら、レビューする人が、更新されたページ画像の差分を開き、意図した変更だけであることを確認します。
+8. CI が失敗したら、実行結果の画面から `renderers-output` をダウンロードします。`baselines/result.json` に違いの一覧、`baselines/<組の名前>/page-<番号>-diff.png` に違う箇所の画像があります。保存期間は14日です。
 
 ## 13. AIに作業させるときの追加ルール
 
