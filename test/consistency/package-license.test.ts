@@ -28,10 +28,13 @@ describe('配るパッケージの LICENSE', () => {
     expect(notices).toContain('Permission is hereby granted, free of charge');
   });
 
-  it.each(['core', 'vue'])('@paperloom/%s の pack に、ルートと同じ LICENSE が入る', (name) => {
-    expect(packedFilesOf(name)).toContain('LICENSE');
-    expect(readFileSync(`packages/${name}/LICENSE`, 'utf8')).toBe(root);
-  });
+  it.each(['core', 'vue', 'testing'])(
+    '@paperloom/%s の pack に、ルートと同じ LICENSE が入る',
+    (name) => {
+      expect(packedFilesOf(name)).toContain('LICENSE');
+      expect(readFileSync(`packages/${name}/LICENSE`, 'utf8')).toBe(root);
+    },
+  );
 
   it.each(['pdfbox', 'print'])(
     'Java の JAR に入れる packages/%s/LICENSE も、ルートと同じ',

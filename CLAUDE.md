@@ -13,7 +13,7 @@ A library for issuing labels and business forms from line-of-business systems. F
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Definition of done (all TS checks)    | `npm run check` (format, lint, build, typecheck, test)                                                                      |
 | Test a single file                    | `npx vitest run packages/core/test/format-value.test.ts`                                                                    |
-| Test a single project                 | `npx vitest run --project core` (`core`, `vue`, `examples`, `form-preview`, `repo`)                                         |
+| Test a single project                 | `npx vitest run --project core` (`core`, `vue`, `testing`, `examples`, `form-preview`, `repo`)                              |
 | Format                                | `npm run format`                                                                                                            |
 | Java build and test                   | `mvn install` (set `PAPERLOOM_FONTS` to a font folder to also run the PDF tests)                                            |
 | Java library only                     | `mvn -pl packages/pdfbox test`                                                                                              |
@@ -27,12 +27,14 @@ A library for issuing labels and business forms from line-of-business systems. F
 | Check printed page counts             | `npm run print-check` (after `npm run build`)                                                                               |
 | Compare browser and Java output       | `npm run compare-renderers -- --only <form id>` (after build; needs Maven and `pdftoppm`)                                   |
 | Compare two versions of a definition  | `npm run compare-definitions -- <before.json> <after.json> <data.json>` (Java only, exact match; exits 1 on any difference) |
+| Check values against expectations     | `npm run form-test -- [--only <name or form id>]` (after build; browser and Java; needs Maven)                              |
+| Check that form-test finds errors     | `npm run form-test-mutations` (same requirements)                                                                           |
 | Regenerate schema and field docs      | `npm run schema`                                                                                                            |
 | Rebuild the SKILL's bundled validator | `npm run build:skill`                                                                                                       |
 | Regenerate the GS1 AI table for Java  | `npm run gs1-syntax` (after upgrading bwip-js)                                                                              |
 | Regenerate the font coverage table    | `npm run font-coverage` (after changing fonts; reads the TTFs in `fonts/` or `PAPERLOOM_FONTS`)                             |
 
-- Tests run against unbuilt sources (aliases in `vitest.config.ts`). `validate`, `render-check`, `print-check` and `compare-renderers` use `dist`, so build first.
+- Tests run against unbuilt sources (aliases in `vitest.config.ts`). `validate`, `render-check`, `print-check`, `compare-renderers` and `form-test` use `dist`, so build first.
 - On Windows, `dev-start.cmd` / `dev-stop.cmd` (wrappers for `scripts\dev.ps1 start|stop|restart|status|logs`) start and stop the example app: frontend on 5173, backend on 8080, logs and PIDs in `output\dev`. They install or build only what is missing or outdated. Use `scripts\dev.ps1 status` to check whether it is already running before starting servers yourself. Keep `scripts\dev.ps1` compatible with Windows PowerShell 5.1 and saved as UTF-8 with BOM; keep `.cmd` files ASCII with CRLF line endings.
 - If Chrome / Edge is not found, set `CHROME_PATH`. Fetch fonts into `fonts/` (git-ignored) with `packages/pdfbox/scripts/download-fonts.sh fonts`.
 
@@ -57,6 +59,7 @@ The full rules are in [docs/development-standards.md](docs/development-standards
 - Errors in definitions or print data are returned as a list of `Issue`s, not thrown. `Issue` `code`s are public API; changing or removing one is a breaking change.
 - Never disable or weaken validation, tests or lint to make something pass. When fixing a bug, write a failing test that reproduces it first.
 - Never modify a published form definition version; create `<name>-v<N+1>.json` instead.
+- Expected values in `samples/tests` are confirmed by a person against the business data. Never copy them from rendered output or change them to make `form-test` pass; ask the user to confirm new values.
 - `packages/print` has no dependencies (JDK only) and knows nothing about form definitions. Printer addresses come from the application's configuration, never from definitions or print data. `PrintException.Reason` values are public API.
 
 ## Authoring form definitions

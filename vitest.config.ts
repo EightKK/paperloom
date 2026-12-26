@@ -6,6 +6,7 @@ import { defineConfig } from 'vitest/config';
 const alias = {
   '@paperloom/core': fileURLToPath(new URL('./packages/core/src/index.ts', import.meta.url)),
   '@paperloom/vue': fileURLToPath(new URL('./packages/vue/src/index.ts', import.meta.url)),
+  '@paperloom/testing': fileURLToPath(new URL('./packages/testing/src/index.ts', import.meta.url)),
 };
 
 export default defineConfig({
@@ -19,6 +20,10 @@ export default defineConfig({
         plugins: [vue()],
         resolve: { alias },
         test: { name: 'vue', root: 'packages/vue', environment: 'happy-dom' },
+      },
+      {
+        resolve: { alias },
+        test: { name: 'testing', root: 'packages/testing', environment: 'node' },
       },
       {
         plugins: [vue()],

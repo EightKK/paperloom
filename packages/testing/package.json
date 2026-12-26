@@ -1,0 +1,25 @@
+{
+  "name": "@paperloom/testing",
+  "version": "0.1.0",
+  "description": "帳票に正しい値が出ることを、業務の担当者が確かめた期待値と描画の記録で検査するパッケージ",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@paperloom/core": "0.1.0",
+    "zod": "^4.6.7"
+  }
+}

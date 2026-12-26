@@ -91,3 +91,5 @@ jobs:
       - run: npm run build
       - run: npm run print-check
       - run: npm run compare-renderers
+      - run: npm run form-test
+      - run: npm run form-test-mutations

@@ -5,6 +5,7 @@
   "workspaces": [
     "packages/core",
     "packages/vue",
+    "packages/testing",
     "examples/business-app/frontend",
     "tools/form-preview"
   ],
@@ -14,15 +15,15 @@
   "scripts": {
     "prepare": "npm run build:packages",
     "build": "npm run build:packages && npm run build -w paperloom-example-business-app && npm run build:skill",
-    "build:packages": "npm run build -w @paperloom/core && npm run build -w @paperloom/vue",
+    "build:packages": "npm run build -w @paperloom/core && npm run build -w @paperloom/vue && npm run build -w @paperloom/testing",
     "build:skill": "node scripts/generate/skill-validator.mjs",
     "test": "vitest run",
     "typecheck": "npm run build:packages && npm run typecheck:sources",
-    "typecheck:sources": "npm run typecheck -w @paperloom/core && tsc -p tsconfig.json && npm run typecheck -w @paperloom/vue && npm run typecheck -w paperloom-example-business-app && npm run typecheck -w paperloom-form-preview",
+    "typecheck:sources": "npm run typecheck -w @paperloom/core && tsc -p tsconfig.json && npm run typecheck -w @paperloom/vue && npm run typecheck -w @paperloom/testing && npm run typecheck -w paperloom-example-business-app && npm run typecheck -w paperloom-form-preview",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "schema": "npm run build -w @paperloom/core && node scripts/generate/schema.mjs",
+    "schema": "npm run build -w @paperloom/core && npm run build -w @paperloom/testing && node scripts/generate/schema.mjs",
     "gs1-syntax": "node scripts/generate/gs1-syntax.mjs",
     "font-coverage": "node scripts/generate/font-coverage.mjs",
     "validate": "node packages/core/dist/cli/validate.js",
@@ -32,6 +33,8 @@
     "print-check": "node scripts/check/print-check.mjs",
     "compare-definitions": "node scripts/check/compare-definitions.mjs",
     "compare-renderers": "node scripts/check/compare-renderers.mjs",
+    "form-test": "node scripts/check/form-test.mjs",
+    "form-test-mutations": "node scripts/check/form-test-mutations.mjs",
     "form-preview": "node scripts/check/form-preview.mjs",
     "check": "npm run format:check && npm run lint && npm run build && npm run typecheck:sources && npm run test"
   },

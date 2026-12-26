@@ -7,12 +7,13 @@
 - サーバで作った PDF は、印刷ダイアログを出さずに、ネットワークのプリンタ・複合機へ直接送れます（IPP・LPR・Raw）。部数・両面・用紙・給紙口を指定できます。PDF を印刷できないラベルプリンタには、SATO の SBPL か Zebra の ZPL のデータにして送れます。
 - 帳票定義と印字データの誤りは、場所（JSON Pointer）付きの検証結果で返します。描画したときの文字のはみ出しなども診断できます。
 
-| パッケージ                              | 言語       | 役割                                                                                     |
-| --------------------------------------- | ---------- | ---------------------------------------------------------------------------------------- |
-| `@paperloom/core`（`packages/core`）    | TypeScript | 帳票定義の形と検証、値の書式、ページ分割、バーコード。画面に依存しない                   |
-| `@paperloom/vue`（`packages/vue`）      | TypeScript | Vue の画面部品として描画し、ブラウザで印刷する                                           |
-| `paperloom-pdfbox`（`packages/pdfbox`） | Java       | 同じ帳票定義を PDF にする（[説明](packages/pdfbox/README.md)）。形式の検証も行う         |
-| `paperloom-print`（`packages/print`）   | Java       | PDF などを、ネットワークのプリンタ・複合機へ直接送る（[説明](packages/print/README.md)） |
+| パッケージ                                 | 言語       | 役割                                                                                           |
+| ------------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------- |
+| `@paperloom/core`（`packages/core`）       | TypeScript | 帳票定義の形と検証、値の書式、ページ分割、バーコード。画面に依存しない                         |
+| `@paperloom/vue`（`packages/vue`）         | TypeScript | Vue の画面部品として描画し、ブラウザで印刷する                                                 |
+| `@paperloom/testing`（`packages/testing`） | TypeScript | 帳票に正しい値が出ることを、期待値と描画の記録で確かめる（[説明](packages/testing/README.md)） |
+| `paperloom-pdfbox`（`packages/pdfbox`）    | Java       | 同じ帳票定義を PDF にする（[説明](packages/pdfbox/README.md)）。形式の検証も行う               |
+| `paperloom-print`（`packages/print`）      | Java       | PDF などを、ネットワークのプリンタ・複合機へ直接送る（[説明](packages/print/README.md)）       |
 
 ## できること
 
@@ -98,7 +99,7 @@ function showIssues(issues: Issue[]): void {
 
 TypeScript の部分は Node.js 22 以上、Java の部分は Java 21 以上と Maven が必要です。Windows・Mac・Linux で動きます。
 
-1. `npm install`：依存ライブラリを入れ、最後にライブラリ（core・vue）を自動でビルドする。
+1. `npm install`：依存ライブラリを入れ、最後にライブラリ（core・vue・testing）を自動でビルドする。
 2. `npm run dev -w paperloom-example-business-app`：作例の画面を開く（表示された `http://localhost:5173/` をブラウザで開く）。サーバがなくても、帳票の見本は画面とブラウザの印刷で使える。
 3. サーバも動かすときは、書体を取得し（`packages/pdfbox/scripts/download-fonts.sh fonts`）、`mvn install` でライブラリとサーバを作ってから、`examples/business-app/backend` で `mvn spring-boot:run` を実行する（[作例の説明](examples/business-app/README.md)）。
 4. 印刷の確認（`render-check`・`print-check`・`compare-renderers`）を使うときは、先に `npm run build` を実行する。Chrome か Edge を自動で探す。見つからないときは環境変数 `CHROME_PATH` に場所を指定する。ページの画像を作るには poppler の `pdftoppm` が必要（なければ PDF だけを出す）。
@@ -107,18 +108,18 @@ Windows では、リポジトリの最上位の `dev-start.cmd` と `dev-stop.cm
 
 ## 文書
 
-| 文書                                                 | 内容                                                                                                                            |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| [開発標準](docs/development-standards.md)            | コードと帳票定義を書くときの決まり                                                                                              |
-| [開発のコマンド](docs/commands.md)                   | 検証・確認・生成のコマンドの一覧と、Windows での起動・停止                                                                      |
-| [構成](docs/architecture.md)                         | パッケージとモジュールの役割、部品の追加手順、サーバーでPDFを作る方法                                                           |
-| [Java のライブラリ](packages/pdfbox/README.md)       | Java（PDFBox）で PDF を作るときの使い方、指定、確認                                                                             |
-| [プリンタへ送るライブラリ](packages/print/README.md) | ネットワークのプリンタ・複合機へ直接送るときの使い方、指定、失敗の扱い                                                          |
-| [業務アプリの作例](examples/business-app/README.md)  | 画面とサーバで帳票定義を共有する作り方、API、動かし方                                                                           |
-| [帳票のサンプル](samples/README.md)                  | すべての帳票定義と試し刷りのデータ、見本の画像                                                                                  |
-| [帳票定義の書き方](docs/definition-format.md)        | 帳票定義の考え方と書き方。AIに渡す文書                                                                                          |
-| [帳票定義の項目一覧](docs/definition-reference.md)   | すべての項目の説明（スキーマから生成）                                                                                          |
-| [設計判断の記録](docs/adr)                           | ブラウザへの印刷の委任、zod を唯一の定義にすること、汎用部品の木構造、Java の描画、プリンタへ直接送ること、ラベルプリンタの言語 |
+| 文書                                                 | 内容                                                                                                                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [開発標準](docs/development-standards.md)            | コードと帳票定義を書くときの決まり                                                                                                                            |
+| [開発のコマンド](docs/commands.md)                   | 検証・確認・生成のコマンドの一覧と、Windows での起動・停止                                                                                                    |
+| [構成](docs/architecture.md)                         | パッケージとモジュールの役割、部品の追加手順、サーバーでPDFを作る方法                                                                                         |
+| [Java のライブラリ](packages/pdfbox/README.md)       | Java（PDFBox）で PDF を作るときの使い方、指定、確認                                                                                                           |
+| [プリンタへ送るライブラリ](packages/print/README.md) | ネットワークのプリンタ・複合機へ直接送るときの使い方、指定、失敗の扱い                                                                                        |
+| [業務アプリの作例](examples/business-app/README.md)  | 画面とサーバで帳票定義を共有する作り方、API、動かし方                                                                                                         |
+| [帳票のサンプル](samples/README.md)                  | すべての帳票定義と試し刷りのデータ、見本の画像                                                                                                                |
+| [帳票定義の書き方](docs/definition-format.md)        | 帳票定義の考え方と書き方。AIに渡す文書                                                                                                                        |
+| [帳票定義の項目一覧](docs/definition-reference.md)   | すべての項目の説明（スキーマから生成）                                                                                                                        |
+| [設計判断の記録](docs/adr)                           | ブラウザへの印刷の委任、zod を唯一の定義にすること、汎用部品の木構造、Java の描画、プリンタへ直接送ること、ラベルプリンタの言語、描画の記録、期待値による検査 |
 
 ## ライセンス
 
