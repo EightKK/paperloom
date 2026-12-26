@@ -11,6 +11,9 @@
   /* fi・ffi などを合字の1字にしない。Java の PDF は1文字ずつ描く（合字にすると文字を抽出できない）ので、
      合字にすると字の幅が変わり、折り返しや右揃えの位置が合わなくなる。 */
   font-variant-ligatures: none;
+  /* 「AV」などの字の間を、書体の情報で詰めない（カーニングしない）。Java の PDF は1文字ずつの幅で並べるので、
+     詰めると合字と同じ理由で位置が合わず、枠に合わせて縮める大きさも変わる。 */
+  font-kerning: none;
   /* 塗りや背景色を、印刷設定の「背景のグラフィック」に関係なく印刷する。 */
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
