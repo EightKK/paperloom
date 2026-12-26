@@ -126,7 +126,7 @@ If you cannot fix it within these limits, stop and report:
 
 1. Read the catalog and the published definition. Restate the requested change precisely, and run `verify --only <id>` first, so that you know what already failed.
 2. Copy the definition to the next version file and bump `version`.
-3. Write a change plan (schema `change-plan.schema.json`) before editing, from the request alone: `form`, `fromVersion`, `toVersion`, `dataset`, and one `allow` entry for each requested change (`operation` `add`, `remove` or `change`, the part's `id` or `path`, and `attributes` for `change`). Put parts that must not change, such as barcodes, in `protect` (parts only: settings such as `/inputs` are rejected there, and any change to them already fails unless allowed). Keep it with the other change plans of the project, or in `changes/` next to the catalog if there are none.
+3. Write a change plan (schema `change-plan.schema.json`) before editing, from the request alone: `form`, `fromVersion`, `toVersion`, `dataset`, and one `allow` entry for each requested change (`operation` `add`, `remove` or `change`, the part's `id` or `path`, and `attributes` for `change`). Put parts that must not change, such as barcodes, in `protect` (a part's `id` or `path`, or a setting such as `/inputs`). Keep it with the other change plans of the project, or in `changes/` next to the catalog if there are none.
 
    ```json
    {

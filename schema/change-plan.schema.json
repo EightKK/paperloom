@@ -111,7 +111,7 @@
       "description": "許す変更。ここにない違いは不合格にする"
     },
     "protect": {
-      "description": "変えてはならない部品。allow と重ねると誤りにし、周りの部品の変更に隠れた違いも不合格にする",
+      "description": "変えてはならない部品と、部品でない項目（/inputs・/texts・/formats など）。allow と重ねると誤りにし、周りの部品の変更に隠れた違いも不合格にする",
       "type": "array",
       "items": {
         "type": "object",

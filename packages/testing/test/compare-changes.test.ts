@@ -242,6 +242,27 @@ describe('保護した部品', () => {
     ]);
   });
 
+  it('部品でない項目（/inputs など）も保護できる', () => {
+    const settings = { allow: [], protect: [{ path: '/paper' }, { path: '/texts' }] };
+    const unchanged = compareChanges(before, rendered(CHILDREN), settings);
+    expect(unchanged.problems).toEqual([]);
+
+    const paper = { widthMm: 100, heightMm: 61, marginMm: 0 };
+    const after = rendered(CHILDREN, { definition: { paper } });
+    expect(
+      compareChanges(before, after, settings).findings.filter(({ path }) => path === '/paper'),
+    ).toMatchObject([{ isAllowed: false, isProtected: true }]);
+
+    const overlapping = {
+      ...settings,
+      ...allow({ operation: 'change', path: '/paper' }),
+      protect: settings.protect,
+    };
+    const result = compareChanges(before, after, overlapping);
+    expect(result.problems).toHaveLength(1);
+    expect(result.findings.every(({ isAllowed }) => !isAllowed)).toBe(true);
+  });
+
   it('枠ごと消す許可でも、中の保護した部品は消せない', () => {
     const boxed = rendered([
       { type: 'box', id: 'frame', xMm: 0, yMm: 0, widthMm: 60, heightMm: 40, children: [QR] },

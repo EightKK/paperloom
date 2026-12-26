@@ -110,7 +110,7 @@ export const changePlanSchema = z
       .array(targetSchema)
       .optional()
       .describe(
-        '変えてはならない部品。allow と重ねると誤りにし、周りの部品の変更に隠れた違いも不合格にする',
+        '変えてはならない部品と、部品でない項目（/inputs・/texts・/formats など）。allow と重ねると誤りにし、周りの部品の変更に隠れた違いも不合格にする',
       ),
     positionToleranceMm: z
       .number()

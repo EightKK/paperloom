@@ -2,6 +2,7 @@ import type { FormDefinition, RenderTrace } from '@paperloom/core';
 import type { ChangeFinding, PageRegion } from './change-finding.js';
 import {
   DEFAULT_POSITION_TOLERANCE_MM,
+  isSettingPath,
   type ChangeAllowance,
   type ChangePlan,
   type ChangeTarget,
@@ -63,15 +64,17 @@ export function compareChanges(
   const problems: string[] = [];
   const beforeNodes = [...match.pairs.map((pair) => pair.before), ...match.removed];
   const protectedNodes = resolveProtected(plan.protect ?? [], beforeNodes, problems);
+  const protectedSettings = new Set((plan.protect ?? []).filter(isSetting).map(({ path }) => path));
   const allowances = plan.allow.map((allow) =>
-    resolveAllowance(allow, { match, beforeNodes, protectedNodes }, problems),
+    resolveAllowance(allow, { match, beforeNodes, protectedNodes, protectedSettings }, problems),
   );
   const usedAllowances = new Set<ChangeAllowance>();
   const findings = merged(raw).map(({ node, ...finding }): ChangeFinding => {
     const matching = allowances.filter((allowance) => permits(allowance, finding, node));
     for (const { allow } of matching) usedAllowances.add(allow);
     const isPageAllowed = finding.attribute === 'page' && plan.allowPageCountChange === true;
-    const isProtected = node !== undefined && protectedNodes.has(node);
+    const isProtected =
+      node === undefined ? protectedSettings.has(finding.path) : protectedNodes.has(node);
     const isAllowed = !isProtected && (isPageAllowed || matching.length > 0);
     return { ...finding, isAllowed, isProtected };
   });
@@ -107,17 +110,21 @@ interface NodeSets {
   readonly match: NodeMatch;
   readonly beforeNodes: readonly DefinitionNode[];
   readonly protectedNodes: ReadonlySet<DefinitionNode>;
+  /** 保護した、部品でない項目の場所（/inputs など）。 */
+  readonly protectedSettings: ReadonlySet<string | undefined>;
 }
 
 function resolveAllowance(
   allow: ChangeAllowance,
-  { match, beforeNodes, protectedNodes }: NodeSets,
+  { match, beforeNodes, protectedNodes, protectedSettings }: NodeSets,
   problems: string[],
 ): ResolvedAllowance {
   const target = findTarget(allow, allow.operation === 'add' ? match.added : beforeNodes);
   if (target === undefined) {
     if (!isSettingAllowance(allow)) {
       problems.push(`allow の部品がありません：${allow.operation} ${targetText(allow)}`);
+    } else if (protectedSettings.has(allow.path)) {
+      problems.push(`保護した項目の変更は許せません：${allow.path}`);
     }
     return { allow, covered: new Set() };
   }
@@ -134,7 +141,8 @@ function resolveProtected(
   before: readonly DefinitionNode[],
   problems: string[],
 ): ReadonlySet<DefinitionNode> {
-  const nodes = targets.flatMap((target) => {
+  const components = targets.filter((target) => !isSetting(target));
+  const nodes = components.flatMap((target) => {
     const node = findTarget(target, before);
     if (node === undefined) problems.push(`protect の部品がありません：${targetText(target)}`);
     return node === undefined ? [] : withDescendants(node);
@@ -151,6 +159,11 @@ function permits(
   if (node === undefined) return isSettingAllowance(allow) && allow.path === path;
   if (!covered.has(node)) return false;
   return operation !== 'change' || (allow.attributes ?? []).some((name) => name === attribute);
+}
+
+/** 部品ではない項目（/inputs など）の指定か。変更前になくても、足されたことを見つけられるので、誤りにしない。 */
+function isSetting({ id, path }: ChangeTarget): boolean {
+  return id === undefined && isSettingPath(path);
 }
 
 function isSettingAllowance({ operation, path, attributes }: ChangeAllowance): boolean {
