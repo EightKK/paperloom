@@ -16,6 +16,8 @@ const DOWNLOAD_FONTS_SH = new URL(
   '../../packages/pdfbox/scripts/download-fonts.sh',
   import.meta.url,
 );
+/** 取得した書体が決めた版かを確かめるハッシュ（sha256sum の形）。 */
+const FONT_HASHES = new URL('../../packages/pdfbox/scripts/fonts.sha256', import.meta.url);
 const DEV_PS1 = new URL('../../scripts/dev.ps1', import.meta.url);
 
 /** FontLibrary.java の FILE_STEMS（書体のキーと、ファイル名の前半）を書いた順に読む。 */
@@ -77,6 +79,20 @@ describe('書体のファイル名の写し', () => {
     const stems = (await readJavaStems()).map(([, stem]) => stem);
     expect(fileNamesOfEntries(quoted(entries), quoted(weights))).toEqual(
       fileNamesOf(stems, ['Regular', 'Bold']),
+    );
+  });
+
+  it('取得する版とハッシュは、2つのスクリプトで同じものを使う', async () => {
+    const shell = await readFile(DOWNLOAD_FONTS_SH, 'utf8');
+    const powerShell = await readFile(DEV_PS1, 'utf8');
+    const commit = /^COMMIT="([0-9a-f]{40})"$/m.exec(shell)?.[1];
+    expect(commit).toBeDefined();
+    expect(/^\$FontCommit = '([0-9a-f]{40})'$/m.exec(powerShell)?.[1]).toBe(commit);
+    const lines = (await readFile(FONT_HASHES, 'utf8')).trimEnd().split('\n');
+    expect(lines.every((line) => /^[0-9a-f]{64} {2}\S+$/.test(line))).toBe(true);
+    const stems = (await readJavaStems()).map(([, stem]) => stem);
+    expect(lines.map((line) => line.slice(66)).sort()).toEqual(
+      fileNamesOf(stems, ['Regular', 'Bold']).sort(),
     );
   });
 

@@ -61,6 +61,8 @@
 scripts/download-fonts.sh fonts
 ```
 
+取得する書体の版は固定しています。書体が更新されると字の形や幅が変わり、帳票を直していないのに結果が変わるためです。取得したファイルは `scripts/fonts.sha256` のハッシュで確かめます。
+
 | 書体のキー  | ファイル                                          |
 | ----------- | ------------------------------------------------- |
 | `gothic`    | BIZUDGothic-Regular.ttf・BIZUDGothic-Bold.ttf     |

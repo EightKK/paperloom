@@ -53,7 +53,10 @@ $Services = [ordered]@{
 
 # 帳票の6書体。ファイル名は Java の FontLibrary と packages/pdfbox/scripts/download-fonts.sh と同じ
 # （test/consistency/font-files.test.ts で一致を確かめる）
-$FontBaseUrl = 'https://raw.githubusercontent.com/google/fonts/main/ofl'
+# いつ取得しても同じ描画の結果になるように、配布元の版（コミット）を固定し、ハッシュで同じファイルかを確かめる
+$FontCommit = 'd50d12f162efc7bde4ce60f64b03949c56c9f317'
+$FontBaseUrl = "https://raw.githubusercontent.com/google/fonts/$FontCommit/ofl"
+$FontHashFile = Join-Path $Root 'packages\pdfbox\scripts\fonts.sha256'
 $FontEntries = @(
   'bizudgothic/BIZUDGothic', 'bizudmincho/BIZUDMincho', 'bizudpgothic/BIZUDPGothic',
   'bizudpmincho/BIZUDPMincho', 'zenoldmincho/ZenOldMincho', 'zenmarugothic/ZenMaruGothic'
@@ -107,49 +110,37 @@ function Install-NodeModules {
   try { Invoke-Native 'npm.cmd' @('install') } finally { Pop-Location }
 }
 
-# ビッグエンディアンの 4 バイトの符号なし整数を読む
-function Read-UInt32BigEndian([byte[]]$Bytes, [int]$Offset) {
-  return ([int64]$Bytes[$Offset] -shl 24) + ([int64]$Bytes[$Offset + 1] -shl 16) +
-    ([int64]$Bytes[$Offset + 2] -shl 8) + [int64]$Bytes[$Offset + 3]
+# 決めた版の書体のハッシュを読む（ファイル名からハッシュを引く表）
+function Get-FontHashes {
+  $hashes = @{}
+  foreach ($line in Get-Content -LiteralPath $FontHashFile) {
+    $hash, $name = $line -split '\s+', 2
+    if ($name) { $hashes[$name] = $hash }
+  }
+  return $hashes
 }
 
-# TTF の表の一覧（ファイルの先頭）を読み、どの表もファイルの中に収まっているかを確かめる。
-# 取得が途中で切れたファイルは、後ろの表がファイルからはみ出すので見分けられる
-# （作例のサーバの FontFiles.isComplete と同じ確かめ方。サーバを作る前に書体を取得するので共有できない。直すときは両方を直す）
-function Test-FontFile([string]$Path) {
+# 決めた版と同じファイルか。途中で切れたファイルも、別の版の書体も見分けられる
+function Test-FontFile([string]$Path, [string]$ExpectedHash) {
   if (-not (Test-Path -LiteralPath $Path)) { return $false }
-  $stream = [System.IO.File]::OpenRead($Path)
-  try {
-    $header = New-Object byte[] 12
-    if ($stream.Read($header, 0, $header.Length) -ne $header.Length) { return $false }
-    $tableCount = $header[4] * 256 + $header[5]
-    if ($tableCount -eq 0) { return $false }
-    $records = New-Object byte[] (16 * $tableCount)
-    if ($stream.Read($records, 0, $records.Length) -ne $records.Length) { return $false }
-    for ($index = 0; $index -lt $tableCount; $index++) {
-      $offset = Read-UInt32BigEndian $records ($index * 16 + 8)
-      $length = Read-UInt32BigEndian $records ($index * 16 + 12)
-      if ($offset + $length -gt $stream.Length) { return $false }
-    }
-    return $true
-  } finally {
-    $stream.Dispose()
-  }
+  return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -eq $ExpectedHash
 }
 
 # 書体を取得する。一時的な名前で受け取り、確かめてから名前を変える。取得が途中で失敗しても、切れた
 # ファイルが書体の名前で残らないようにするため（残ると、次の起動で取得済みとみなして飛ばしてしまう）
 function Get-Fonts {
+  $hashes = Get-FontHashes
   foreach ($entry in $FontEntries) {
     foreach ($weight in @('Regular', 'Bold')) {
       $file = Join-Path $FontsDir ('{0}-{1}.ttf' -f (Split-Path -Leaf $entry), $weight)
-      if (Test-FontFile $file) { continue }
+      $expected = $hashes[(Split-Path -Leaf $file)]
+      if (Test-FontFile $file $expected) { continue }
       Write-Step "書体を取得: $(Split-Path -Leaf $file)"
       New-Item -ItemType Directory -Force $FontsDir | Out-Null
       $partial = "$file.download"
       try {
         Invoke-WebRequest -UseBasicParsing -Uri "$FontBaseUrl/$entry-$weight.ttf" -OutFile $partial
-        if (-not (Test-FontFile $partial)) { throw "取得した書体のファイルが壊れています: $(Split-Path -Leaf $file)" }
+        if (-not (Test-FontFile $partial $expected)) { throw "取得した書体が、決めた版と違います: $(Split-Path -Leaf $file)" }
         Move-Item -LiteralPath $partial -Destination $file -Force
       } finally {
         Remove-Item -LiteralPath $partial -Force -ErrorAction SilentlyContinue
