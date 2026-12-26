@@ -51,10 +51,10 @@ public record RowPiece(
         .toList();
   }
 
-  /** 列をまたぐセル（グループの見出し・横に結合したセル）の、縦の罫線を引かない範囲。空の表の文言には引く。 */
+  /** 列をまたぐセル（グループの見出し・空の表の文言・横に結合したセル）の、縦の罫線を引かない範囲。 */
   List<VerticalGap> gaps() {
     return row.cells().stream()
-        .filter(cell -> cell.endColumn() - cell.column() > 1 && (isGroupHeader() || !row.spanning()))
+        .filter(cell -> cell.endColumn() - cell.column() > 1)
         .map(cell -> new VerticalGap(cell.column(), cell.endColumn(), 0, heightPx))
         .toList();
   }
