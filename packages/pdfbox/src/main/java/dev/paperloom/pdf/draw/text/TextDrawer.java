@@ -37,6 +37,8 @@ public final class TextDrawer {
     context.trace().text(contentOf(text, context), block);
     if (checksOverflow(text)) {
       context.trace().textOverflow(block, Units.mmToPx(rect.width()), Units.mmToPx(rect.height()), false);
+    } else if (shrinksInAutoHeight(text)) {
+      context.trace().textWidthOverflow(block, Units.mmToPx(rect.width()));
     }
     double offsetPx = verticalOffsetPx(text.string("verticalAlign", Defaults.VERTICAL_ALIGN), rect.height(), block);
     canvas.save();
@@ -94,6 +96,14 @@ public final class TextDrawer {
    */
   static boolean checksOverflow(JsonObject text) {
     return text.has("heightMm") && !"clip".equals(text.string("fit", Defaults.TEXT_FIT));
+  }
+
+  /**
+   * 高さを決めない shrink の文字か。1行のままなので、縮小の下限でも幅に収まらないと切れる。ブラウザの描画の診断
+   * （TextNode.vue の overflow-width）と同じ条件。
+   */
+  private static boolean shrinksInAutoHeight(JsonObject text) {
+    return !text.has("heightMm") && "shrink".equals(text.string("fit", Defaults.TEXT_FIT));
   }
 
   static TextStyle styleOf(JsonObject text, DrawContext context) {

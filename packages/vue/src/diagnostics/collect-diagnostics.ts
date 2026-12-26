@@ -22,8 +22,8 @@ const CHECK_ATTRIBUTE = 'data-pl-check';
 const ERROR_CODE_ATTRIBUTE = 'data-pl-error-code';
 const ERROR_MESSAGE_ATTRIBUTE = 'data-pl-error-message';
 
-/** 枠からのはみ出しを確かめる要素に付ける値。 */
-const CHECK_OVERFLOW = 'overflow';
+/** 枠からのはみ出しを確かめる要素に付ける値。overflow-width は、高さを決めない shrink の文字（TextNode.vue）。 */
+const CHECK_OVERFLOW = ['overflow', 'overflow-width'];
 
 /** はみ出した文字をメッセージに含めるときの最大の長さ。 */
 const PREVIEW_LENGTH = 20;
@@ -40,7 +40,9 @@ export function collectDiagnostics(root: HTMLElement): Issue[] {
 
 function collectOverflows(root: HTMLElement): Issue[] {
   const containers = Array.from(
-    root.querySelectorAll<HTMLElement>(`[${CHECK_ATTRIBUTE}="${CHECK_OVERFLOW}"]`),
+    root.querySelectorAll<HTMLElement>(
+      CHECK_OVERFLOW.map((value) => `[${CHECK_ATTRIBUTE}="${value}"]`).join(', '),
+    ),
   );
   return containers.flatMap((container) => {
     const content = container.firstElementChild;

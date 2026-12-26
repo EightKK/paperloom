@@ -3,6 +3,7 @@ package dev.paperloom.pdf;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -71,6 +72,16 @@ class RenderTraceTest {
     assertEquals(new TraceEntry.Values("一覧", "一覧"), title.values());
     assertEquals(new TraceEntry.Overflow(0, 0.0), title.overflowMm());
     assertNotNull(title.fontPt());
+  }
+
+  @Test
+  void 高さを決めないshrinkの文字は_幅に収まらないときだけはみ出しを記録する() throws IOException {
+    String definition = FLOW.replace("\"heightMm\":6", "\"fit\":\"shrink\"");
+    assertNull(entry(traceOf(definition, flowData("一覧", 1), true), "title").overflowMm());
+    TraceEntry.Overflow overflow =
+        entry(traceOf(definition, flowData("長い題".repeat(60), 1), true), "title").overflowMm();
+    assertTrue(overflow.width() > 0, overflow.toString());
+    assertEquals(0.0, overflow.height());
   }
 
   @Test

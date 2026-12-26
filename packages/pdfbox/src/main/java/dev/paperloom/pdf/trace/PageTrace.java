@@ -162,6 +162,17 @@ public final class PageTrace {
     overflow(new TraceEntry.Overflow(isVertical ? acrossMm : alongMm, isVertical ? alongMm : acrossMm));
   }
 
+  /**
+   * 直前に知らせた、高さを決めない1行の文字の、幅からのはみ出し。収まっているときは書かない（書くと、すべての帳票の
+   * 承認済みの記録と違ってしまう）。
+   */
+  public void textWidthOverflow(TextBlock block, double widthPx) {
+    double excessPx = isOn() ? TextFitter.excessPx(block.maxLineWidthPx(), widthPx) : 0;
+    if (excessPx > 0) {
+      overflow(new TraceEntry.Overflow(Units.pxToMm(excessPx), 0.0));
+    }
+  }
+
   /** 直前に知らせた桁枠の文字が、枠からはみ出した長さ。文字の数が枠の数より多いと横にはみ出す。 */
   public void cellsOverflow(double widthPx, TextBlock block, Rect box) {
     if (isOn()) {

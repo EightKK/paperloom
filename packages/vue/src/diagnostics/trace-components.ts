@@ -105,9 +105,18 @@ function textDetailsOf(
     ...sourceOf(area, component.field),
     ...displayTextOf(area, content?.textContent ?? null),
     fontPt,
-    // 診断と同じく、高さの決まった枠でだけ測る（決まらない枠は文字に合わせて伸びる。clip は切ることを選んでいる）。
-    ...(element.hasAttribute('data-pl-check') ? { overflowMm } : {}),
+    ...(recordsOverflow(element, overflowMm) ? { overflowMm } : {}),
   };
+}
+
+/**
+ * はみ出しを記録する文字か。診断と同じ文字だけを測る（data-pl-check。TextNode.vue）。高さを決めない shrink の文字
+ * （overflow-width）は、収まっているときは書かない。書くと、すべての帳票の承認済みの記録と違ってしまう。
+ */
+function recordsOverflow(element: Element, overflowMm: TraceEntry['overflowMm']): boolean {
+  const check = element.getAttribute('data-pl-check');
+  if (check === 'overflow-width') return overflowMm?.width !== 0;
+  return check !== null;
 }
 
 function barcodeEntry(

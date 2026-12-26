@@ -146,7 +146,7 @@ const traceEntrySchema = z
       .nullable()
       .optional()
       .describe(
-        '枠からはみ出した長さ。高さの決まった枠の文字・桁枠・fixedTable のセル・row で書く。切ることを選んだ文字（fit: clip）では書かない',
+        '枠からはみ出した長さ。高さの決まった枠の文字・桁枠・fixedTable のセル・row で書く。高さを決めない shrink の文字は、はみ出したときだけ書く。切ることを選んだ文字（fit: clip）では書かない',
       ),
   })
   .strict()
